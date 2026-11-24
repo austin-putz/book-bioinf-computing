@@ -1,0 +1,729 @@
+---
+title: "Chapter 12: Hands-on checks for Austin"
+subtitle: "What to run on the Mac, WSL, Nova, SCINet (Ceres, Atlas), and in VS Code"
+date: 2026-11-24
+---
+
+These are the checks the Chapter 12 plan (`chapter_12.md`, *Checks to
+capture*) needs from machines and programs I can't drive from here:
+the book's R 4.4 environment with the new packages, VS Code's R
+extension, the clusters, and Open OnDemand. Every R output in the plan
+so far came from the Mac's own R 4.5.3, not the book environment.
+
+**What is already done**, so you don't repeat it:
+
+- **The new environment solves** (2026-11-24, here, no install): the
+  current `setup/pixi.toml` plus `r-ggplot2`, `r-dplyr`, `r-readr`,
+  `r-tibble`, `r-tidyr`, `r-rmarkdown`, `r-knitr`, `r-languageserver`,
+  `r-httpgd`, `r-reprex`, `quarto` (Decision 1) locks for **linux-64,
+  osx-64, and osx-arm64** with pixi 0.84.2: `r-base 4.4.3`, ggplot2
+  4.0.4, dplyr 1.2.1, readr 2.2.0, languageserver 0.3.22, httpgd 2.1.4,
+  reprex 2.1.1, quarto 1.11.9; 209 packages on linux-64. Not yet
+  **installed** anywhere: that is Block A.
+- **Base-R messages on R 4.5.3** (the plan's *checked (laptop R
+  4.5.3)* items). Block B recaptures them on R 4.4.3; most should match.
+
+- **The blocks themselves were dry-run** (2026-11-24, here) with the
+  Mac's own R 4.5.3 and Quarto 1.9 in place of `pixi run`: Blocks B, C,
+  and D run to the end without script errors (Block D's report
+  rendered, embedded the PNG, followed the `min_count` change, and
+  failed without `_quarto.yml`, as intended; `reprex` wrote
+  `small_reprex.md` with no clipboard). Block A was not dry-run (it is
+  the install). Your runs are about **R 4.4.3 inside pixi** and the
+  machines, not about whether the scripts work.
+
+**What I do from here, not you** (author-side, needs Rsubread and
+DESeq2, which readers never install): regenerate `gene_counts.tsv` and
+`deseq2_results.tsv` from the pinned commit, and capture the DESeq2
+"not integers" error. Your checks use nf-core's small `countFile.tsv`
+and toy tables instead, so nothing here waits on that.
+
+**How to work.**
+
+- Each machine has its own part. Do them in any order and skip what
+  you can't do yet. Give me the results one part (or one block) at a
+  time, as you said; I update the plan and this file after each.
+- Everything runs in a throwaway folder, `ch12-checks`, which is its
+  own small pixi workspace. **Your real `~/bioinf-computing` project is
+  never changed**: its `pixi.toml` and `pixi.lock` are copied, not
+  edited.
+  - Laptop and WSL: `~/bioinf-computing-checks/ch12-checks`.
+  - Clusters: in project storage, never home (Chapter 10):
+    `/work/<group>/<netid>/bioinf-computing-checks/ch12-checks` on Nova,
+    `/project/<project>/<user>/bioinf-computing-checks/ch12-checks` on
+    Ceres and Atlas. On a cluster, Blocks A–D run **inside an
+    interactive job** (the install is slow on a login node: 25–40
+    minutes on Nova in November).
+  - Delete it at the end with `rm -r <that folder>`.
+- **Recording:** Blocks A–D write their output to files named
+  `block<X>-<machine>.txt`. Paste those into the chat (or `scp` them
+  back, Chapter 9). For the hand checks (VS Code, OnDemand), copy what
+  you see, or take a screenshot. Replace user, group, and project names
+  with `you`, `<group>`, `<project>` if you prefer.
+- I'll give you ready-to-paste versions of the cluster commands with
+  your real paths in the chat when you get to them; this file uses
+  placeholders because it is committed.
+
+**Priority** if time is short:
+
+1. Mac Part 1.1–1.3 (Blocks A, B, C): the environment and every R
+   output the chapter shows.
+2. Mac Part 1.4 (Block D): the Quarto report route (Decision 4).
+3. Mac Part 1.5: VS Code with the pixi R (the plan's biggest open
+   question).
+4. WSL Part 2 (Blocks A, B, D and the VS Code check).
+5. Nova Part 3 (job, `detectCores()`, OnDemand).
+6. Ceres/Atlas Part 4.
+
+---
+
+## The four shared blocks
+
+Most parts run the same blocks. They are written out once here. Run
+them in order: A makes the workspace the others use.
+
+**First, once per terminal**, say where the check folder is (each
+part below gives the line for its machine):
+
+```bash
+export CH12=~/bioinf-computing-checks/ch12-checks
+```
+
+Every block starts with `cd "$CH12"`, so it does not matter where your
+shell is when you paste it, and the output files land next to the
+folder, in `$CH12/..`.
+
+### Block A: build the check environment and measure it
+
+One paste. It copies your project's
+environment files, adds the eleven packages, and records time, size,
+file count, and where R finds each package.
+
+```bash
+mkdir -p "$CH12" && cd "$CH12" && {
+h() { printf '\n=== %s\n' "$*"; }
+h machine
+hostname -s; uname -sm; grep PRETTY_NAME /etc/os-release 2>/dev/null || sw_vers 2>/dev/null
+h pixi
+pixi --version; echo "PIXI_CACHE_DIR=[$PIXI_CACHE_DIR]"
+cp ~/bioinf-computing/pixi.toml ~/bioinf-computing/pixi.lock . 2>/dev/null ||
+  echo "no ~/bioinf-computing here: copy pixi.toml and pixi.lock from the project by hand"
+h "size before (the book environment as it is)"
+time pixi install --locked 2>&1 | tail -n 2
+du -sh .pixi; find .pixi -type f | wc -l
+h "add the Chapter 12 packages"
+time pixi add r-ggplot2 r-dplyr r-readr r-tibble r-tidyr r-rmarkdown r-knitr \
+  r-languageserver r-httpgd r-reprex quarto 2>&1 | tail -n 14
+h "size after"
+du -sh .pixi; find .pixi -type f | wc -l
+h "versions"
+pixi run Rscript --version
+pixi run quarto --version
+pixi run quarto check knitr 2>&1 | tail -n 12
+h "which R, inside and outside pixi"
+type -a R Rscript 2>&1
+pixi run bash -c 'type -a R Rscript'
+h "library paths and package locations"
+pixi run Rscript --vanilla -e '
+cat("R.home:", R.home(), "\n")
+cat(".libPaths():\n"); print(.libPaths())
+cat("first library writable:", file.access(.libPaths()[1], 2) == 0, "\n")
+cat("R_LIBS_USER:", Sys.getenv("R_LIBS_USER"), " exists:", dir.exists(Sys.getenv("R_LIBS_USER")), "\n")
+for (p in c("ggplot2","dplyr","readr","tibble","tidyr","rmarkdown","knitr","languageserver","httpgd","reprex"))
+  cat(sprintf("%-15s %-8s %s\n", p, as.character(packageVersion(p)), find.package(p)))
+'
+h "the same outside pixi (another R, if any)"
+command -v Rscript >/dev/null && Rscript --vanilla -e 'cat(R.home(), "\n"); print(.libPaths())' 2>&1 || echo "no Rscript outside pixi"
+} 2>&1 | tee "$CH12/../blockA-$(hostname -s).txt"
+```
+
+**Record:** the file `blockA-<machine>.txt`. It answers Decision 1's
+"measure before release" (time, `du -sh .pixi`, file count before and
+after) and the plan's §2/§6 points: `R.home()` inside `.pixi/`, every
+package found inside `.pixi/`, and whether `install.packages()` would
+write into the environment (first library writable: `TRUE`) or offer a
+personal library. If your laptop has CRAN's R as well, the last section
+shows its different home and libraries: the chapter's "which R?"
+point.
+
+### Block B: the chapter's R outputs, in R 4.4
+
+After Block A. One paste. It downloads nf-core's
+`countFile.tsv` from the book's pinned commit (1.7 kB), writes one R
+script, runs it with `Rscript --vanilla`, and saves everything. Each
+check prints its own heading; errors and warnings are caught and
+printed so the script runs to the end. (The exact `Rscript` error
+formats are Block C's job.)
+
+```bash
+cd "$CH12" && {
+curl -fsSL -o countFile.tsv \
+  https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/deseq2qc/countFile.tsv
+md5sum countFile.tsv; wc -lc countFile.tsv
+gzip -kf countFile.tsv
+cat > blockB.R <<'EOF'
+h <- function(x) cat("\n===", x, "\n")
+show <- function(expr) withCallingHandlers(
+  tryCatch(print(expr), error = function(e) cat("Error:", conditionMessage(e), "\n")),
+  warning = function(w) { cat("Warning:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") })
+h("R"); cat(R.version.string, "\n")
+
+h("§3 calls and rounding")
+show(round(2.567)); show(round(2.567, digits = 1)); show(round(digits = 1, x = 2.567))
+show(round(2.5)); show(log(100)); show(log(100, base = 10))
+
+h("§3 types")
+show(class(50000)); show(class(50000L)); show(class("WT_REP1")); show(class(TRUE)); show(class(NA))
+show(is.integer(c(12, 7))); show(is.integer(7L)); show(class(5L / 2L)); show(class(5L %/% 2L))
+show(c(1, "a")); show(c(TRUE, 2L)); show(as.integer(c("12", "7", "n/a"))); show(as.integer(2.9))
+show(as.numeric(factor(c("10", "5"))))
+
+h("§3 vectors and recycling")
+lib <- c(WT_REP1 = 120, WT_REP2 = 95)
+show(lib / 10); show(lib[1]); show(lib["WT_REP2"]); show(1:3)
+show(1:6 + c(10, 20)); show(1:6 + 1:4)
+
+h("§3 logicals and NA")
+padj <- c(0.01, 0.2, 0.04)
+show(padj < 0.05); show(sum(padj < 0.05))
+show(mean(c(1, NA))); show(NA == NA); show(NA & FALSE); show(NA | TRUE)
+show(sum(c(0.01, 0.2, NA) < 0.05)); show(sum(c(0.01, 0.2, NA) < 0.05, na.rm = TRUE))
+show(0 / 0); show(is.na(c(1, NA, NaN)))
+
+h("§3 floating point")
+show(0.1 + 0.2 == 0.3); show(sprintf("%.17f", 0.1 + 0.2)); show(isTRUE(all.equal(0.1 + 0.2, 0.3)))
+show(all.equal(1, 1.1)); show(sqrt(2)^2 == 2); show(0.5 + 0.25 == 0.75); show(0.1 * 3 == 0.3)
+show(.Machine$integer.max)
+
+h("§3 lists")
+s <- list(sample = "WT_REP1", runs = c("SRR6357070", "SRR6357071"), paired = TRUE)
+str(s); show(class(s["runs"])); show(s[["runs"]])
+
+h("§4 read_tsv: column specification (printed as a message)")
+suppressPackageStartupMessages({library(readr); library(dplyr); library(tibble); library(tidyr)})
+cf <- read_tsv("countFile.tsv")
+show(class(cf)); show(dim(cf)); print(cf, n = 3); glimpse(cf)
+h("§4 read_tsv on .gz, and read.delim types")
+show(dim(read_tsv("countFile.tsv.gz", show_col_types = FALSE)))
+str(read.delim("countFile.tsv.gz"))
+writeLines(c("gene_id\tA\tB", "g1\t56\t70", "g2\t34\tNA", "g3\t3000000000\t2"), "big.tsv")
+str(read.delim("big.tsv")); str(read_tsv("big.tsv", show_col_types = FALSE))
+
+h("§4 matrix route")
+m_txt <- cf |> column_to_rownames("gene_id") |> as.matrix()
+show(typeof(m_txt))
+m <- cf |> select(-gene_name) |> column_to_rownames("gene_id") |> as.matrix()
+show(typeof(m)); show(dim(m)); print(m[1:3, ])
+
+h("§4 count checks")
+show(all(vapply(cf[-(1:2)], is.numeric, logical(1))))
+show(!anyNA(m)); show(all(is.finite(m))); show(all(m >= 0)); show(all(m == round(m)))
+show(all(c(-3, 2) == round(c(-3, 2)))); show(all(c(1, NA) == round(c(1, NA))))
+
+h("§5 dplyr verbs")
+print(cf |> select(gene_id, WT_REP1, WT_REP2) |> head(3))
+print(cf |> filter(WT_REP2 > 100) |> select(gene_id, WT_REP2))
+print(cf |> filter(grepl("^YAL00", gene_id)) |> select(gene_id))
+print(cf |> arrange(desc(WT_REP2)) |> slice_head(n = 3) |> select(gene_id, WT_REP2))
+print(cf |> slice_max(WT_REP2, n = 1) |> select(gene_id, WT_REP2))
+show(select(cf, WT_REP3))
+
+h("§5 one column; $ on a data frame and a tibble")
+show(head(pull(cf, WT_REP2), 3))
+f <- data.frame(WT_REP2 = 1:2)
+show(f$WT); show(f$WT_rep2); show(f$WT_rep2 + 1); show(f[, "WT_rep2"])
+show(cf$WT); show(cf[["WT"]])
+show(m[, "WT_REP2"][1:3]); show(dim(m[, "WT_REP2", drop = FALSE]))
+
+h("§5 NA in a condition")
+res <- tibble(gene = c("A", "B", "C", "D"), padj = c(0.01, NA, 0.3, 0.04))
+print(filter(res, padj < 0.05)); print(res[res$padj < 0.05, ])
+print(res[!is.na(res$padj) & res$padj < 0.05, ]); print(res[which(res$padj < 0.05), ])
+rdf <- as.data.frame(res); print(rdf[rdf$padj < 0.05, ])
+
+h("§5 membership vs order")
+cs <- tibble(sample = c("WT_REP2", "WT_REP1", "RAP1_IAA_30M_REP1", "RAP1_UNINDUCED_REP2", "RAP1_UNINDUCED_REP1"))
+show(all(colnames(m) %in% cs$sample)); show(anyDuplicated(cs$sample) == 0); show(identical(colnames(m), cs$sample))
+show(setdiff(colnames(m), c("WT_REP1", "WT_REP2", "RAP1_IAA_30M_REP1")))
+
+h("§5 colSums and rowSums")
+toy <- matrix(c(5, 0, 2, 12), nrow = 2, dimnames = list(c("g1", "g2"), c("A", "B")))
+show(toy); show(colSums(toy)); show(rowSums(toy)); show(toy >= 10); show(colSums(toy >= 10))
+show(colSums(m)); show(sum(rowSums(m) == 0))
+print(cf |> summarise(across(where(is.numeric), sum)))
+
+h("§5 write_tsv vs write.table defaults")
+summary_df <- tibble(sample = c("A", "B"), total_counts = c(5, 14), min_count = 10, genes_ge_min_count = c(0L, 1L))
+write_tsv(summary_df, "summary_readr.tsv"); cat(readLines("summary_readr.tsv"), sep = "\n")
+write.table(summary_df, "summary_default.txt"); cat(readLines("summary_default.txt"), sep = "\n")
+
+h("§10 pivot_longer")
+print(cf |> select(-gene_name) |> pivot_longer(-gene_id, names_to = "sample", values_to = "count") |> head(4))
+
+h("§6 packages")
+show(exists("ggplot")); show(class(ggplot2::ggplot)); library(ggplot2); show(exists("ggplot"))
+show(tryCatch(library(notapkg), error = function(e) conditionMessage(e)))
+show(packageVersion("ggplot2")); show(find.package("ggplot2"))
+show(nrow(vignette(package = "ggplot2")$results))
+
+h("§6 plot saved with plot = p")
+p <- ggplot(cf, aes(x = gene_id, y = WT_REP2)) + geom_col()
+q <- ggplot(cf, aes(x = WT_REP1, y = WT_REP2)) + geom_point()
+ggsave("p.png", plot = p, width = 6, height = 4, dpi = 150)
+print(q); ggsave("last.png", width = 6, height = 4, dpi = 150)
+show(file.size(c("p.png", "last.png")))
+
+h("§10 cores")
+show(parallel::detectCores()); show(Sys.getenv("SLURM_CPUS_PER_TASK", "(not in a job)"))
+
+h("§8 sessionInfo")
+print(sessionInfo())
+EOF
+pixi run Rscript --vanilla blockB.R
+} 2>&1 | tee "$CH12/../blockB-$(hostname -s).txt"
+```
+
+**Record:** `blockB-<machine>.txt`. I compare it line by line with the
+plan. Things I'm most unsure of, so worth a glance as it scrolls by:
+the `read_tsv()` column specification text, what `ggsave()` without
+`plot =` saved (`last.png` should be the scatter plot `q`, not `p`;
+open both), and the `vignette()` count.
+
+### Block C: exact `Rscript` messages, startup files, and a fresh run
+
+After Block B (it uses `countFile.tsv`). One paste. Each case is its own small script, so
+the output shows `Rscript`'s real format (`Error in …`, `Calls:`,
+`Execution halted`) and the exit status. Nothing here touches your
+project.
+
+```bash
+mkdir -p "$CH12/c" && cd "$CH12/c" && {
+run() { printf '\n=== %s\n' "$1"; shift; "$@"; echo "status $?"; }
+printf 'x <- sqrt(16)\nx\nsqrt(16)\ncat("x is", x, "\\n")\n' > autoprint.R
+run "Rscript prints bare values"           pixi run Rscript --vanilla autoprint.R
+run "source() does not (default)"          pixi run Rscript --vanilla -e 'source("autoprint.R")'
+run "source(echo = TRUE)"                  pixi run Rscript --vanilla -e 'source("autoprint.R", echo = TRUE)'
+
+printf 'cat("before\\n")\nwriteLines("written", "made_before_error.txt")\ny <- c(1, 2\nz <- 3\n' > syntax.R
+rm -f made_before_error.txt
+run "syntax error under Rscript"           pixi run Rscript --vanilla syntax.R
+ls made_before_error.txt 2>&1
+rm -f made_before_error.txt
+run "the same file under source()"         pixi run Rscript --vanilla -e 'source("syntax.R")'
+ls made_before_error.txt 2>&1
+
+printf 'counts <- 1:3\nprint(countz)\n' > object.R
+run "object not found"                     pixi run Rscript --vanilla object.R
+printf 'f <- read.delim("../countFile.tsv")\nf[, 10]\n' > column.R
+run "undefined columns (base data frame)"  pixi run Rscript --vanilla column.R
+printf 'df <- data.frame(x = 1:3)\nggplot(df, aes(x, x))\n' > nolibrary.R
+run "library() line missing"               pixi run Rscript --vanilla nolibrary.R
+printf 'read.delim("data/meta/samples.csv")\n' > missingfile_base.R
+run "missing file, base R"                 pixi run Rscript --vanilla missingfile_base.R
+printf 'readr::read_tsv("data/meta/samples.csv")\n' > missingfile_readr.R
+run "missing file, readr"                  pixi run Rscript --vanilla missingfile_readr.R
+printf 'x <- as.integer(c("12", "7", "n/a"))\nprint(x)\n' > warning.R
+run "warning, script goes on"              pixi run Rscript --vanilla warning.R
+printf 'library(dplyr)\nselect(tibble::tibble(a = 1), b)\n' > tidyerror.R
+run "dplyr error format"                   pixi run Rscript --vanilla tidyerror.R
+
+printf 'if (!exists("min_count")) stop("min_count is not set")\ncat("min_count is", min_count, "\\n")\n' > stale.R
+printf 'min_count <- 99\n' > .Rprofile
+run "plain Rscript reads ./.Rprofile"      pixi run Rscript stale.R
+run "--vanilla does not"                   pixi run Rscript --vanilla stale.R
+rm .Rprofile
+run "Rscript -e cannot see console objects" pixi run Rscript --vanilla -e 'print(x)'
+
+printf 'df <- data.frame(a = 1:3)\ndf$b + 1\nmean(df$a)\n' > small.R
+run "reprex on a file (no clipboard needed?)" pixi run Rscript --vanilla -e 'reprex::reprex(input = "small.R", html_preview = FALSE)'
+ls small_reprex* 2>&1; cat small_reprex.md 2>/dev/null
+} 2>&1 | tee "$CH12/../blockC-$(hostname -s).txt"
+```
+
+**Record:** `blockC-<machine>.txt`. It settles §1 (auto-print,
+`source()`), §8 (each message's first useful line, whether
+`made_before_error.txt` exists after the syntax error under `Rscript`
+but not under `source()`, exit statuses), the `.Rprofile` difference
+between plain `Rscript` and `--vanilla`, and whether `reprex` writes a
+file without a clipboard.
+
+### Block D: the Quarto report from the project root
+
+After Block B. One paste. It builds a miniature version of the
+chapter's project (a `_quarto.yml` with `execute-dir: project`, a
+results TSV and PNG made by a script, a report in `reports/` that reads
+them), renders, copies the HTML away to test `embed-resources`, then
+changes the result and re-renders to show the report follows it. Last,
+it removes `_quarto.yml` and renders again to show the failure without
+it.
+
+````bash
+mkdir -p "$CH12/d" && cd "$CH12/d" && {
+h() { printf '\n=== %s\n' "$*"; }
+mkdir -p src results reports
+cat > _quarto.yml <<'EOF'
+project:
+  type: default
+  execute-dir: project
+
+format:
+  html:
+    embed-resources: true
+EOF
+cat > src/04_toy_summary.R <<'EOF'
+#!/usr/bin/env Rscript
+suppressPackageStartupMessages({library(readr); library(dplyr); library(ggplot2)})
+min_count <- as.numeric(Sys.getenv("MIN_COUNT", "10"))
+cf <- read_tsv("../countFile.tsv", show_col_types = FALSE)
+m <- as.matrix(cf[, -(1:2)])
+out <- tibble(sample = colnames(m), total_counts = colSums(m),
+              min_count = min_count, genes_ge_min_count = colSums(m >= min_count))
+write_tsv(out, "results/library_sizes.tsv")
+p <- ggplot(out, aes(sample, total_counts / 1e3)) + geom_col() +
+  labs(x = NULL, y = "Sum of counts (thousands)")
+ggsave("results/library_sizes.png", plot = p, width = 6, height = 4, dpi = 150)
+message("wrote results/library_sizes.tsv and .png")
+EOF
+cat > reports/count_summary.qmd <<'EOF'
+---
+title: "Toy count summary"
+---
+
+Working directory: `r getwd()`
+
+@@@{r}
+lib <- readr::read_tsv("results/library_sizes.tsv", show_col_types = FALSE)
+knitr::kable(lib)
+@@@
+
+![Sum of counts per sample](../results/library_sizes.png)
+EOF
+sed -i.bak 's/^@@@/```/' reports/count_summary.qmd && rm reports/count_summary.qmd.bak
+h "script, then render"
+pixi run Rscript --vanilla src/04_toy_summary.R
+pixi run quarto render reports/count_summary.qmd 2>&1 | tail -n 6
+ls -la reports
+h "embedded? copy away and look for the PNG and the table"
+cp reports/count_summary.html "$CH12/copied_report.html"
+grep -c 'data:image/png;base64' "$CH12/copied_report.html"
+grep -o 'Working directory:.\{0,120\}' "$CH12/copied_report.html" | sed 's/<[^>]*>//g'
+grep -o '<td[^>]*>[0-9][0-9.]*</td>' "$CH12/copied_report.html" | head -n 4
+h "change min_count, rerun the script, re-render: does the report follow?"
+MIN_COUNT=1 pixi run Rscript --vanilla src/04_toy_summary.R
+pixi run quarto render reports/count_summary.qmd 2>&1 | tail -n 2
+grep -o '<td[^>]*>[0-9][0-9.]*</td>' reports/count_summary.html | head -n 4
+cat results/library_sizes.tsv
+h "without _quarto.yml (paths now relative to reports/)"
+mv _quarto.yml _quarto.yml.off
+pixi run quarto render reports/count_summary.qmd 2>&1 | tail -n 12
+mv _quarto.yml.off _quarto.yml
+} 2>&1 | tee "$CH12/../blockD-$(hostname -s).txt"
+````
+
+**Record:** `blockD-<machine>.txt`, and open
+`~/bioinf-computing-checks/ch12-checks/copied_report.html` in a browser
+(table and plot both visible?). One thing to watch: the image line uses
+`../results/…`, because Markdown image paths are relative to the
+`.qmd` file even when R chunks run from the project root. If the copy
+shows the plot, `embed-resources` handled it; if Quarto complains
+about the image path, tell me and I'll change the report to include it
+from an R chunk instead.
+
+---
+
+## Part 1: the Mac (Intel, iTerm2)
+
+Needs: the Mac with `~/bioinf-computing` from Chapters 2–3. About 30
+minutes, most of it Block A's download.
+
+### 1.1 Block A
+
+```bash
+export CH12=~/bioinf-computing-checks/ch12-checks
+```
+
+then paste **Block A**.
+
+What it settles: Decision 1's size and file count on macOS; whether
+`install.packages()` would write into the pixi environment; that every
+package is found inside `.pixi/`; and the Mac's CRAN R (`/usr/local/bin`,
+R 4.5.3) as the "another R" example.
+
+### 1.2 Block B
+
+Paste **Block B**.
+
+### 1.3 Block C
+
+Paste **Block C**. Your `rm -i` alias does not matter here (the blocks
+use `rm -f`, which the alias does not prompt for; tell me if it does).
+
+### 1.4 Block D
+
+Paste **Block D**, then open `copied_report.html` in a browser.
+
+### 1.5 VS Code with the book's R (by hand)
+
+The plan's main open question: can the R extension's **terminal** and
+its **background R** (language server, help) both use the pixi R?
+
+1. In VS Code, **File → Open Folder** →
+   `~/bioinf-computing-checks/ch12-checks`. Install the **R** extension
+   (REditorSupport) if it isn't there.
+2. Create `.vscode/settings.json` in that folder:
+
+   ```json
+   {
+     "r.rterm.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
+     "r.rpath.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
+     "r.plot.useHttpgd": true
+   }
+   ```
+
+   (If VS Code says `${workspaceFolder}` is not allowed in these
+   settings, replace it with the full path,
+   `/Users/<you>/bioinf-computing-checks/ch12-checks`, and tell me which
+   one worked.)
+3. Command Palette → **R: Create R terminal**. In it:
+
+   ```r
+   R.home()
+   R.version.string
+   find.package("languageserver")
+   commandArgs()
+   ```
+
+   **Record:** all four. `R.home()` should be inside `.pixi/`;
+   `commandArgs()` shows whether the extension added `--no-save
+   --no-restore`.
+4. Create `try.R` with these lines, put the cursor on each, press
+   **Cmd-Enter**:
+
+   ```r
+   library(ggplot2)
+   counts <- readr::read_tsv("countFile.tsv")
+   ggplot(counts, aes(WT_REP1, WT_REP2)) + geom_point()
+   ```
+
+   **Record:** did the lines run in the R terminal; where did the plot
+   appear (a VS Code tab with httpgd, a separate window, nothing)?
+5. Hover the mouse over `read_tsv` and over `geom_point` in the editor.
+   **Record:** does a help popup appear (the language server works)?
+   Then in the Output panel, choose **R Language Server** from the
+   drop-down and copy any error lines.
+6. In the R terminal, type `c(1, 2` and Enter (you see `+`). Press
+   **Esc**: back to `>`? If not, press **Ctrl-C**. **Record:** which
+   key worked.
+7. Type `q()`. **Record:** did it ask "Save workspace image?" (it
+   should not, if `--no-save` was passed).
+8. **The test that matters:** quit VS Code completely, reopen the
+   folder, and repeat step 3. Then rename `.vscode/settings.json` to
+   `settings.json.off`, reload the window, create an R terminal, and
+   run `R.home()` again. **Record:** which R the extension finds with
+   no settings (CRAN's `/Library/Frameworks/R.framework/…` would show
+   why the setting is needed).
+
+---
+
+## Part 2: WSL (Ubuntu 26.04)
+
+Needs: the Windows PC with `~/bioinf-computing` from Chapter 2. About
+30 minutes.
+
+### 2.1 Blocks A, B, C, D
+
+```bash
+export CH12=~/bioinf-computing-checks/ch12-checks
+```
+
+Then **Block A**, **Block B**, **Block C**, **Block D**. Ubuntu 26.04's
+uutils tools do not matter much here (R does the work), but `md5sum`
+and `wc` in Block B are uutils: tell me if any line looks different
+from the Mac's.
+
+What WSL settles: the Linux build of the environment (size, file
+count; `linux-64` is also what the clusters get), R's outputs on Linux,
+and `reprex` with no clipboard (WSL has no X clipboard by default).
+
+### 2.2 VS Code with the book's R, through the WSL extension
+
+As Part 1.5, but open the folder **in WSL** (Chapter 2: `code .` from
+the Ubuntu terminal, or **Connect to WSL**), and use the Linux setting
+names, in the folder's `.vscode/settings.json`:
+
+```json
+{
+  "r.rterm.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.rpath.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.plot.useHttpgd": true
+}
+```
+
+**Record:** steps 3–8 of Part 1.5. In particular: does the R extension
+install itself on the WSL side ("Install in WSL: Ubuntu"), and where
+does the httpgd plot open (a VS Code tab, a Windows browser)?
+
+---
+
+## Part 3: Nova (ISU)
+
+Needs: a Nova login (ISU VPN off campus). About 45 minutes, most of it
+Block A inside a job.
+
+### 3.1 Blocks A and B inside an interactive job
+
+On the login node:
+
+```bash
+srun --cpus-per-task=2 --mem=8G --time=01:30:00 --pty bash -l
+```
+
+Then, on the compute node:
+
+```bash
+export CH12=/work/<group>/<netid>/bioinf-computing-checks/ch12-checks
+```
+
+Block A copies `~/bioinf-computing/pixi.toml`; on Nova the project is
+at `/work/<group>/<netid>/bioinf-computing`, so first run:
+
+```bash
+mkdir -p "$CH12" && cp /work/<group>/<netid>/bioinf-computing/pixi.{toml,lock} "$CH12/"
+```
+
+and ignore Block A's "no ~/bioinf-computing here" line if it appears.
+Then paste **Block A** and **Block B**. `exit` when done.
+
+What Nova settles: install time and `du` on Nova's compressed `/work`;
+`detectCores()` against `SLURM_CPUS_PER_TASK=2` inside a job (Block B's
+last section: the plan's `detectcores-is-my-share`).
+
+### 3.2 R modules (login node, one minute)
+
+```bash
+module spider r 2>&1 | head -n 30
+```
+
+**Record:** the module names and versions (Nova's `r/4.x` naming). The
+chapter's §1 says "a cluster may also have an `R` module"; this names
+it.
+
+### 3.3 The chapter's job route (login node)
+
+A small batch job that runs Block D's script with `Rscript --vanilla`,
+then compares the result with the laptop's. From the check folder:
+
+```bash
+cd "$CH12/d"
+mkdir -p logs jobs
+cat > jobs/04_toy_summary.sbatch <<'EOF'
+#!/usr/bin/env bash
+#SBATCH --job-name=04_toy_summary
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+#SBATCH --time=00:10:00
+#SBATCH --output=logs/%x_%j.out
+set -euo pipefail
+echo "job ${SLURM_JOB_ID:-local} on $(hostname), started $(date)"
+pixi run Rscript --vanilla -e 'cat("detectCores:", parallel::detectCores(), " SLURM_CPUS_PER_TASK:", Sys.getenv("SLURM_CPUS_PER_TASK"), "\n")'
+MIN_COUNT=10 pixi run Rscript --vanilla src/04_toy_summary.R
+md5sum results/library_sizes.tsv
+echo "job ${SLURM_JOB_ID:-local} finished $(date)"
+EOF
+sbatch jobs/04_toy_summary.sbatch
+```
+
+When `squeue -u $USER` no longer shows it:
+
+```bash
+sacct -j <jobid> --format=JobID%20,State%15,ExitCode,Elapsed,AllocCPUS,ReqMem,MaxRSS
+cat logs/04_toy_summary_<jobid>.out
+```
+
+On the Mac, in `~/bioinf-computing-checks/ch12-checks/d`:
+
+```bash
+MIN_COUNT=10 pixi run Rscript --vanilla src/04_toy_summary.R && md5sum results/library_sizes.tsv
+```
+
+**Record:** the `sacct` lines, the log, and both MD5s (they should
+match: same input, same setting, same column order).
+
+### 3.4 Open OnDemand: VS Code and RStudio (by hand)
+
+Two short checks for the plan's open questions.
+
+1. **VS Code session** (Nova OnDemand → VS Code Server, small
+   request): open
+   `/work/<group>/<netid>/bioinf-computing-checks/ch12-checks`, add the
+   Linux `.vscode/settings.json` from Part 2.2, and do Part 1.5 steps
+   3–5. **Record:** `R.home()`, whether help popups work, where the plot
+   appears.
+2. **RStudio session**, if Nova's OnDemand offers one. **Record:** the
+   form's R version choices; in the RStudio console, `R.home()` and
+   `R.version.string`; whether there is any way in the form or the
+   session to choose another R (for example an "R module" field). Then
+   in RStudio's **Terminal** tab: `cd` to the check folder and `pixi
+   run Rscript -e 'R.home()'` (does pixi work from inside RStudio's
+   terminal?). End both sessions with **Delete** in OnDemand.
+
+---
+
+## Part 4: SCINet (Ceres; Atlas short)
+
+Needs: a SCINet login. Same as Nova, with SCINet's paths and `-A`.
+
+### 4.1 Ceres: Blocks A and B in an interactive job
+
+```bash
+srun -A <project> --cpus-per-task=2 --mem=8G --time=01:30:00 --pty bash -l
+export CH12=/project/<project>/<user>/bioinf-computing-checks/ch12-checks
+mkdir -p "$CH12" && cp /project/<project>/<user>/bioinf-computing/pixi.{toml,lock} "$CH12/"
+```
+
+Then **Block A** and **Block B**. `exit` when done.
+
+### 4.2 Ceres: modules, job, OnDemand
+
+- `module spider r 2>&1 | head -n 30` (as 3.2).
+- Part 3.3's job, with `#SBATCH --account=<project>` added under the
+  job name, from `/project/<project>/<user>/bioinf-computing-checks/ch12-checks/d`.
+- Part 3.4 on Ceres's OnDemand (SCINet's RStudio Server app is the
+  likelier one to exist; its form's R choices are what I need).
+
+### 4.3 Atlas (optional, short)
+
+Only if Ceres showed something odd: Block A inside an `srun -A
+<project> …` job, and the RStudio form's R choices on Atlas's OnDemand.
+
+---
+
+## Results table
+
+Fill in, or paste outputs into the chat and I'll fill it in.
+
+| Check | Mac (Intel) | WSL | Nova | Ceres | Plan section it changes |
+|:------|:-----------:|:---:|:----:|:-----:|:------------------------|
+| Environment: install time; `du -sh .pixi` before → after; files before → after | | | | | Decision 1; Chapter 2 sizes |
+| `R.home()` and every package inside `.pixi/` | | | | | §2, §6 |
+| First library writable (`install.packages()` target) | | | | | §6 pitfall, `fig-package-routes` |
+| Another R outside pixi (home, version) | | | | | §1 "which R" |
+| `quarto check knitr` finds the pixi R | | | | | §9 |
+| Block B matches the plan's R 4.5.3 outputs | | | | | §3–§6, tables |
+| `read_tsv()` column specification text | | | | | §4 |
+| `ggsave()` without `plot =` saves the last shown plot | | | | | §6 |
+| Rscript auto-prints; `source()` does not | | | | | §1, `tbl-r-run-modes` |
+| Syntax error: earlier lines ran (file made) under Rscript, not under `source()` | | | | | §8 |
+| First useful line of each error (object, columns, no `library()`, missing file base/readr, dplyr) | | | | | §8, `tbl-r-errors` |
+| Plain `Rscript` reads `./.Rprofile`; `--vanilla` does not | | | | | §8 |
+| `reprex` on a file writes `small_reprex.md` without a clipboard | | | | | §8 |
+| Report: renders; table + plot embedded; follows `min_count`; fails without `_quarto.yml` | | | | | §9, Decision 4 |
+| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | | (OnDemand) | (OnDemand) | §2 |
+| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | | | | §1, §2 |
+| VS Code with no settings finds which R | | | | | §2 |
+| `detectCores()` vs `SLURM_CPUS_PER_TASK` in a 2-CPU job | — | — | | | §10 |
+| R module names (`module spider r`) | — | — | | | §1 |
+| Job: `COMPLETED 0:0`; MD5 matches the laptop | — | — | | | §10, Outcome |
+| OnDemand RStudio: R choices; can it use the pixi R? pixi from its terminal? | — | — | | | Open question |

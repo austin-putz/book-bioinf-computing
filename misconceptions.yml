@@ -100,7 +100,7 @@
     found", but `pixi run seqkit stats` works, and you have not installed
     seqkit any other way. Why? (Correct: the environment is only active
     through `pixi run` or `pixi shell`.)
-  chapters: [02-book-setup, 07-linux-system, 23-environments]
+  chapters: [02-book-setup, 07-linux-system, 11-language-landscape, 23-environments]
 
 - id: need-sudo-to-install
   claim: "I need admin rights (sudo) to install the tools I use."
@@ -468,7 +468,7 @@
     `plot.py` starts with `#!/usr/bin/env python3`. What happens with
     `bash plot.py`? (Correct: bash tries to read Python as shell commands
     and fails; run `./plot.py` or `python3 plot.py`.)
-  chapters: [07-linux-system, 08-shell-scripts]
+  chapters: [07-linux-system, 08-shell-scripts, 11-language-landscape]
 
 - id: which-is-enough
   claim: "`which` tells me exactly what will run."
@@ -480,7 +480,7 @@
     On Ubuntu, `which ls` prints `/usr/bin/ls`. What does typing `ls`
     actually run? (Correct: the alias `ls --color=auto`, as `type -a ls`
     shows.)
-  chapters: [07-linux-system]
+  chapters: [07-linux-system, 11-language-landscape]
 
 - id: export-is-permanent
   claim: "Once I `export` a variable, it stays set."
@@ -712,3 +712,65 @@
     Your job shows (Priority) after 20 minutes. What do you do? (Correct:
     wait; check squeue --start; ask the site only if hours pass.)
   chapters: [10-hpc-slurm]
+
+# Chapter 11 -----------------------------------------------------------------
+
+- id: binary-runs-anywhere
+  claim: "A program that runs on my laptop will run on the cluster if I copy it over."
+  reality: >
+    A native executable needs a compatible operating system, CPU, and
+    libraries. Copy the environment's files (pixi.toml, pixi.lock) or the
+    source, and install there. Script source often travels, but its
+    interpreter, packages, and tools must be installed on each machine.
+  probe: >
+    You copy .pixi/envs/default/bin/seqkit from a Mac to the cluster and
+    run it. What happens? (Correct: "Exec format error"; install it on the
+    cluster from the environment instead.)
+  chapters: [11-language-landscape, 09-working-remotely]
+
+- id: pick-the-best-language
+  claim: "I have to find the best language before I start."
+  reality: >
+    The languages here can all do the everyday tasks (the same read count
+    in AWK, R, and Python). Choose by the packages your field uses and
+    what your lab writes, and learn the other well enough to read it.
+  probe: >
+    A lab's analyses are all DESeq2 and GenomicRanges. Which language
+    should a new student practise first? (Correct: R.)
+  chapters: [11-language-landscape, 12-r-essentials, 13-python-essentials]
+
+- id: r-python-too-slow
+  claim: "R and Python are too slow for real genomic data."
+  reality: >
+    The heavy steps usually run in compiled tools, and many R and Python
+    operations run optimized compiled code underneath. They get slow
+    mainly when code loops over each element where a library operation
+    exists.
+  probe: >
+    Summing a column of 10 million numbers with sum(x) in R or x.sum() in
+    pandas: fast or slow? (Correct: fast, because it runs compiled code.)
+  chapters: [11-language-landscape, 35-performance]
+
+- id: java-uses-job-memory
+  claim: "If my job asks for 8 GB, my Java tool can safely use an 8 GB heap."
+  reality: >
+    -Xmx sets only the maximum Java heap. The JVM needs memory beyond the
+    heap, and the job's limit covers everything in the job, so give the
+    heap less than the request (how much less depends on the tool).
+  probe: >
+    A job has --mem=8G and runs GATK with -Xmx8g. Safe? (Correct: no; the
+    job can pass its limit and be stopped. Give the heap less, e.g. 6 GB,
+    as an illustration, not a rule.)
+  chapters: [11-language-landscape, 10-hpc-slurm]
+
+- id: install-means-compile
+  claim: "Installing a tool means downloading its source and compiling it."
+  reality: >
+    For almost every bioinformatics tool, a package (Bioconda via pixi), a
+    module, or a container is faster and easier to reproduce. Build from
+    source only when no package exists, and record the commit you built.
+  probe: >
+    A tool's README starts with "./configure && make". What do you try
+    first? (Correct: search Bioconda; then the site's modules; then a
+    container.)
+  chapters: [11-language-landscape, 23-environments, 24-containers]

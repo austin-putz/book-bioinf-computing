@@ -32,6 +32,12 @@ temporary space as a fourth storage tier; why jobs wait or fail
 (pending reasons, out of memory, time limit); chains of jobs
 (dependencies, overview); and connecting to a held compute node
 (`ProxyJump`, completing Chapter 9). Topics in the chapter's order.
+Revised 2026-11-24 (Chapter 11 plan, after its Codex review): Chapter
+11 opens with what runs when you type a command (launcher, runtime,
+implementation) and platforms (why the environment is reinstalled on
+each machine); adds Go, one read count in three languages, tools vs
+packages vs runtimes, and Java's `-Xmx`; the build from source is a
+captured example with an optional run. Topics in the chapter's order.
 
 **Guiding idea:** most readers will work on a Linux HPC cluster (SCINet
 Ceres/Atlas, ISU Nova, and similar), with a laptop for editing, small
@@ -256,13 +262,19 @@ writing them is Part VIII.
 
 ### 11. The language landscape [overview]
 
+- What runs when you type a command: script or native executable
+  (`file`, the shebang); launcher vs runtime vs implementation
+- Platforms: OS, CPU, and libraries; why the environment is
+  reinstalled, not copied (pixi's `platforms`)
 - Bash as glue for running tools
-- R and Python: who uses which, and for what
-- Julia (brief)
-- Perl as history
-- Compiled languages (C/C++, Rust, Java): what your tools are written in
-- Building tools from source (`make`, `cmake`) briefly
-- The series' division of labour
+- R and Python: who uses which, and for what; one read count in three
+  languages (on one known file); tools, packages, and runtimes;
+  where packages come from; the series' division of labour
+- What your tools are written in (C/C++, Java, Rust, Go) and what it
+  means for running them (Java's `-Xmx` vs the job's `--mem`)
+- Building tools from source (`make`, `cmake`) briefly: a captured
+  tiny build (optional to run); package, module, or container first
+- Julia (brief) and Perl as history; Groovy, SQL, Fortran in passing
 
 ### 12. R essentials [core]
 

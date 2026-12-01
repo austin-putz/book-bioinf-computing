@@ -432,8 +432,11 @@ separate environment: `[feature.tools]` and
   `java` in the environment's `bin/` (seen on osx-64), and FastQC 0.13
   runs the first `java` on `PATH`. On macOS, `/usr/bin/java` follows
   `JAVA_HOME`, so it works; on Austin's Mac, Homebrew's Java 26 was
-  found first. Linux is to check (`appendix_b_checks.md`): if FastQC finds no
-  Java there, the `tools` feature adds `$JAVA_HOME/bin` to `PATH`.
+  found first. On the Apple silicon Mac (2026-11-30), a system Java 11
+  was installed, yet `/usr/bin/java` ran the environment's Java 27, so
+  macOS is settled. On Linux (Nova, 2026-11-30) the package does put
+  `java` in `bin/` (OpenJDK 23.0.1-internal), so FastQC works with no
+  extra setting; no `pixi.toml` change.
 - **`tools` includes the core dependencies** (pixi's default: an
   environment includes the default feature unless told otherwise).
   Readers then have Python, R, and seqkit beside the tools in one
@@ -521,7 +524,7 @@ Status 2026-11-30. Evidence for every "done" in
 | 6 | STAR `--genomeSAindexNbases` | **done:** 7 for chromosome I |
 | 7 | STAR memory for a mammal | **done:** README "at least 16GB of RAM, ideally 32GB"; default `limitGenomeGenerateRAM` 31 GB "enough for human or mouse genome" |
 | 8 | Long-read fixture | **done:** *Arabidopsis* chloroplast HiFi reads + NC_000932.1 |
-| 9 | Pixi solve and card runs | solve **done** (3 platforms); cards **done on osx-64**; Apple silicon and Linux runs: `appendix_b_checks.md` |
+| 9 | Pixi solve and card runs | solve **done** (3 platforms); cards **done on osx-64, osx-arm64, and linux-64 (Nova)** (same results); WSL optional: `appendix_b_checks.md` |
 | 10 | FastQC RNA-seq sentence | **done** (quoted above) |
 | 11 | Pages that refused automated access | GATK docs, NCBI BLAST+ manual: `appendix_b_checks.md` |
 | 12 | Darwin Tree of Life ENA accession for the chloroplast reads | to do |

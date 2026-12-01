@@ -147,6 +147,30 @@ env PATH="/usr/bin:/bin:$HOME/.pixi/bin" pixi run -e tools bash -c \
 `/usr/bin/java` (Apple's stub, which follows `JAVA_HOME`) and ran
 Java 27 from the environment.
 
+::: {.callout-note}
+## Result (2026-11-30): done, all cards pass
+
+Run over SSH from the Intel Mac (borrowed M-series Mac, macOS 27.2.1,
+arm64, 8 cores, run with 2 threads; pixi 0.85.0 installed for the
+check). Same tool versions as osx-64; every sanity check matches the
+Intel Mac exactly (fastp 95,212; STAR 81.79 %; Salmon 82.882 %, ISR;
+minimap2 138/138; bcftools 3 of 5). Numbers in the results table.
+
+**Java on macOS is settled:** the Mac had an old system Java 11
+(AdoptOpenJDK), yet FastQC ran on the environment's Java 27, with
+and without a bare `PATH`. `/usr/bin/java` is Apple's stub, which
+follows the `JAVA_HOME` the environment sets. So on both Macs the
+Java package is enough; Linux (Part 2/3) is still open.
+
+Script note: the summary file had every timing line, but the screen
+showed only three, because cards that send stdout to a log took their
+timing line with them. Fixed: timing lines now go to stderr as well
+(`scripts/appB_cards.sh`).
+
+Cleaned up afterwards: check folder, `~/.pixi`, the rattler cache,
+and the temporary SSH key on both machines.
+:::
+
 ### 1.5 Clean up (it's IT's Mac)
 
 ```bash
@@ -195,7 +219,39 @@ What Nova settles:
   times without memory if `/usr/bin/time` is missing).
 - **bcftools 1.25** (Linux's version) behaving like 1.24.
 
+::: {.callout-note}
+## Result (2026-11-30): done, all cards pass; Java on Linux settled
+
+Run by Claude over SSH in a 2-CPU compute job (AlmaLinux 9.6, pixi
+0.84.2). Same tool versions as the Macs except bcftools 1.25; every
+sanity check identical (95,212; 81.79 %; 82.882 %, ISR; 138/138; 3 of
+5). Numbers in the results table.
+
+**Java:** on `linux-64` the conda `openjdk` **does** put `java` in the
+environment's `bin/` (`PATH java: <env>/bin/java`, OpenJDK
+**23.0.1-internal**, `JAVA_HOME <env>/lib/jvm`), and Nova has no
+system Java. So FastQC works on Linux with nothing extra; no
+`pixi.toml` change is needed. The Java version differs by platform
+(23 on Linux, 27 on macOS). `/usr/bin/time` is GNU time 1.9.
+
+Cleaned up with `rm -rf "$CHECKS"`.
+:::
+
 Clean up: `rm -rf "$CHECKS"`.
+
+---
+
+## Part 2b: Ceres (SCINet), added by Claude
+
+::: {.callout-note}
+## Result (2026-11-30): done, all cards pass
+The shared block in a 2-CPU Ceres compute job (RHEL 9.8, pixi 0.84.2),
+`CHECKS` under `/project/<project>/<user>/`. Same results as Nova: the
+environment's own Java (OpenJDK 23.0.1-internal), no system Java,
+bcftools 1.25, GNU time, every sanity check identical. The install
+took 5 m 52 s because two other check installs were using the same
+cache at once; not a reader-typical figure. Folder removed afterwards.
+:::
 
 ---
 
@@ -242,16 +298,16 @@ are still unchecked. Open each and record what it says.
 
 Fill in, or paste outputs into the chat and I'll fill it in.
 
-| Check | Intel Mac (osx-64), 2026-11-30 | Apple silicon | Nova (Linux) | WSL |
-|:------|:--|:--|:--|:--|
-| `pixi install -e tools --locked` | ok, 21 s (warm cache), 2.3 GB | | | |
-| `java` FastQC uses | Homebrew 26.0.2.1 (first on PATH); bare PATH: `/usr/bin/java` → env's 27.0.1.1 | | | |
-| FastQC | 4.5 s, 216 MB | | | |
-| fastp | 0.9 s, 1,118 MB; 100,000 → 95,212 | | | |
-| STAR index / align | 0.2 s, 13 MB / 33.4 s, 219 MB; 81.79 % unique | | | |
-| samtools sort, index | 0.2 s, 37 MB; `.bai` written | | | |
-| Salmon index / quant | 0.1 s, 17 MB / 0.2 s, 17 MB; 82.9 %, ISR | | | |
-| minimap2 | 0.4 s, 122 MB; 138/138 mapped | | | |
-| bcftools | 0.0 s; 3 of 5 kept | | | |
-| MultiQC | 5.0 s, 199 MB; report built | | | |
-| Peak-memory timer | BSD `time -l` | | | |
+| Check | Intel Mac (osx-64), 2026-11-30 | Apple silicon (osx-arm64, macOS 27.2.1), 2026-11-30 | Nova (Linux, compute node, 2 CPUs), 2026-11-30 | Ceres (Linux, compute node, 2 CPUs), 2026-11-30 | WSL |
+|:------|:--|:--|:--| :-- |:--|
+| `pixi install -e tools --locked` | ok, 21 s (warm cache), 2.3 GB | ok, 20 s (cold cache), 2.2 GB; pixi 0.85.0 | ok, 51 s (warm `/work` cache), 1.9 GB; pixi 0.84.2 | ok, 5 m 52 s (shared cache busy with two other installs), 2.6 GB | |
+| `java` FastQC uses | Homebrew 26.0.2.1 (first on PATH); bare PATH: `/usr/bin/java` → env's 27.0.1.1 | `/usr/bin/java` → env's 27.0.1.1 (system Java 11 present but not used); same with bare PATH | **env's own** `<env>/bin/java`, OpenJDK 23.0.1-internal; no system Java | env's own `bin/java`, OpenJDK 23.0.1-internal; no system Java | |
+| FastQC | 4.5 s, 216 MB | 3.5 s, 215 MB; 2 reports | 6.3 s, 231 MB; 2 reports | 5.7 s, 220 MB | |
+| fastp | 0.9 s, 1,118 MB; 100,000 → 95,212 | 0.3 s, 1,108 MB; 100,000 → 95,212 | 1.3 s, 1,109 MB; 100,000 → 95,212 | 0.9 s, 1,112 MB; 100,000 → 95,212 | |
+| STAR index / align | 0.2 s, 13 MB / 33.4 s, 219 MB; 81.79 % unique | 0.1 s, 15 MB / 19.4 s, 220 MB; 81.79 % unique | 0.2 s, 14 MB / 43.2 s, 272 MB; 81.79 % unique | 0.3 s, 14 MB / 37.0 s, 274 MB; 81.79 % unique | |
+| samtools sort, index | 0.2 s, 37 MB; `.bai` written | 0.1 s, 37 MB; `.bai` written | 0.3 s, 34 MB; `.bai` written | 0.3 s, 36 MB; `.bai` written | |
+| Salmon index / quant | 0.1 s, 17 MB / 0.2 s, 17 MB; 82.9 %, ISR | 0.1 s, 23 MB / 0.1 s, 23 MB; 82.9 %, ISR | 0.6 s, 54 MB / 0.4 s, 63 MB; 82.9 %, ISR | 1.5 s, 45 MB / 0.5 s, 64 MB; 82.9 %, ISR | |
+| minimap2 | 0.4 s, 122 MB; 138/138 mapped | 0.2 s, 128 MB; 138/138 mapped | 0.7 s, 137 MB; 138/138 mapped | 0.6 s, 150 MB; 138/138 mapped | |
+| bcftools | 0.0 s; 3 of 5 kept | 0.0 s, 4 MB; 3 of 5 kept | 0.0 s, 6 MB; 3 of 5 kept (1.25) | 0.1 s, 7 MB; 3 of 5 kept (1.25) | |
+| MultiQC | 5.0 s, 199 MB; report built | 2.0 s, 214 MB; report built | 4.1 s, 201 MB; report built | 11.9 s, 235 MB; report built | |
+| Peak-memory timer | BSD `time -l` | BSD `time -l` | GNU `time` 1.9 (`-v`) | GNU `time` 1.9 | |

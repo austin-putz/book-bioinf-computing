@@ -114,6 +114,9 @@ du -sh .pixi; find .pixi -type f | wc -l
 h "add the Chapter 12 packages"
 time pixi add r-ggplot2 r-dplyr r-readr r-tibble r-tidyr r-rmarkdown r-knitr \
   r-languageserver r-httpgd r-reprex quarto 2>&1 | tail -n 14
+# pixi 0.85 updates pixi.toml and pixi.lock on add but installs later;
+# install now so "size after" measures the real environment
+time pixi install 2>&1 | tail -n 2
 h "size after"
 du -sh .pixi; find .pixi -type f | wc -l
 h "versions"
@@ -134,10 +137,10 @@ for (p in c("ggplot2","dplyr","readr","tibble","tidyr","rmarkdown","knitr","lang
 '
 h "the same outside pixi (another R, if any)"
 command -v Rscript >/dev/null && Rscript --vanilla -e 'cat(R.home(), "\n"); print(.libPaths())' 2>&1 || echo "no Rscript outside pixi"
-} 2>&1 | tee "$CH12/../blockA-$(hostname -s).txt"
+} 2>&1 | tee "$CH12/../ch12-blockA-$(hostname -s).txt"
 ```
 
-**Record:** the file `blockA-<machine>.txt`. It answers Decision 1's
+**Record:** the file `ch12-blockA-<machine>.txt`. It answers Decision 1's
 "measure before release" (time, `du -sh .pixi`, file count before and
 after) and the plan's §2/§6 points: `R.home()` inside `.pixi/`, every
 package found inside `.pixi/`, and whether `install.packages()` would
@@ -280,10 +283,10 @@ h("§8 sessionInfo")
 print(sessionInfo())
 EOF
 pixi run Rscript --vanilla blockB.R
-} 2>&1 | tee "$CH12/../blockB-$(hostname -s).txt"
+} 2>&1 | tee "$CH12/../ch12-blockB-$(hostname -s).txt"
 ```
 
-**Record:** `blockB-<machine>.txt`. I compare it line by line with the
+**Record:** `ch12-blockB-<machine>.txt`. I compare it line by line with the
 plan. Things I'm most unsure of, so worth a glance as it scrolls by:
 the `read_tsv()` column specification text, what `ggsave()` without
 `plot =` saved (`last.png` should be the scatter plot `q`, not `p`;
@@ -337,10 +340,10 @@ run "Rscript -e cannot see console objects" pixi run Rscript --vanilla -e 'print
 printf 'df <- data.frame(a = 1:3)\ndf$b + 1\nmean(df$a)\n' > small.R
 run "reprex on a file (no clipboard needed?)" pixi run Rscript --vanilla -e 'reprex::reprex(input = "small.R", html_preview = FALSE)'
 ls small_reprex* 2>&1; cat small_reprex.md 2>/dev/null
-} 2>&1 | tee "$CH12/../blockC-$(hostname -s).txt"
+} 2>&1 | tee "$CH12/../ch12-blockC-$(hostname -s).txt"
 ```
 
-**Record:** `blockC-<machine>.txt`. It settles §1 (auto-print,
+**Record:** `ch12-blockC-<machine>.txt`. It settles §1 (auto-print,
 `source()`), §8 (each message's first useful line, whether
 `made_before_error.txt` exists after the syntax error under `Rscript`
 but not under `source()`, exit statuses), the `.Rprofile` difference
@@ -417,10 +420,10 @@ h "without _quarto.yml (paths now relative to reports/)"
 mv _quarto.yml _quarto.yml.off
 pixi run quarto render reports/count_summary.qmd 2>&1 | tail -n 12
 mv _quarto.yml.off _quarto.yml
-} 2>&1 | tee "$CH12/../blockD-$(hostname -s).txt"
+} 2>&1 | tee "$CH12/../ch12-blockD-$(hostname -s).txt"
 ````
 
-**Record:** `blockD-<machine>.txt`, and open
+**Record:** `ch12-blockD-<machine>.txt`, and open
 `~/bioinf-computing-checks/ch12-checks/copied_report.html` in a browser
 (table and plot both visible?). One thing to watch: the image line uses
 `../results/…`, because Markdown image paths are relative to the
@@ -525,6 +528,61 @@ its **background R** (language server, help) both use the pixi R?
 
 ---
 
+### 1.5a Intel Mac, 2026-11-30: Blocks A–D run by Claude
+
+::: {.callout-warning}
+## Result: an old user R library crashes the book's R
+
+Run locally (pixi 0.84.2); 1.5 (VS Code) is still yours, and
+`~/bioinf-computing-checks/ch12-checks` is left for it. Values in the
+Mac (Intel) column.
+
+**The finding.** This Mac has `~/Library/R/x86_64/4.4/library` (133
+packages, May 2026, from an old CRAN R 4.4). R's default
+`R_LIBS_USER` points there, so inside `pixi run` it comes **first** in
+`.libPaths()`, ahead of the environment. Its old `rlang` made the pixi
+R segfault (`*** caught segfault *** … dyn.load …
+requireNamespace("rlang") … R is aborting now`), first in `quarto
+check knitr`, then at Block B's first tidyverse load (§4) and in the
+3.3 command. Without a crash, ggplot2, dplyr, tibble, and tidyr still
+loaded from there (ggplot2 4.0.0, not 4.0.4). With `R_LIBS_USER=NULL`
+only the environment's library is used and Blocks B–D and 3.3 all
+pass. This is §6's `install.packages()` pitfall in its worst form; an
+open question in `chapter_12.md` proposed setting `R_LIBS_USER` in
+the book's `pixi.toml`. **Done 2026-12-01** (`R_LIBS_USER = "NULL"`
+under `[activation.env]`); the same line was added to
+`~/bioinf-computing-checks/ch12-checks/pixi.toml`, where `.libPaths()`
+now shows only `.pixi/envs/default/lib/R/library` and ggplot2 is
+4.0.4.
+
+3.3's laptop MD5 is `8608647f…`, the same as Nova's job.
+:::
+
+### 1.6 Apple silicon (borrowed M1), 2026-11-30: Blocks A–D done over SSH
+
+::: {.callout-note}
+## Result: all four blocks run on `osx-arm64`
+M1, 8 GB, macOS 27.2.1, pixi 0.85.0; `~/bioinf-computing` from commit
+b95c0da. VS Code (1.5) not done. Values in the results table's
+"Mac (M1)" column. Raw outputs kept locally by Claude.
+
+- **Block A measured nothing new under pixi 0.85.0:** `pixi add`
+  printed "✔ Added …" (3.6 s) but the "size after" was still 1.1 GB /
+  11,978 files; the packages were installed by the next `pixi run`.
+  Real size afterwards: **1.6 GB, 23,614 files**; 114 R packages
+  (book env 15). **Changed in this file:** Block A now runs `pixi
+  install` after `pixi add`. Check whether the plan's Chapter 12 text
+  assumes `pixi add` installs at once (pixi 0.84.2 on the other
+  machines may still behave the old way; compare). The progress
+  spinner also fills the log with junk lines.
+- `sessionInfo()`: `aarch64-apple-darwin20.0.0`, OpenBLAS, locale
+  `en_US.UTF-8`. `R_LIBS_USER` would be `~/Library/R/arm64/4.4/library`
+  (not created). `vignette()` count 5. `detectCores()` 8.
+- `countFile.tsv`: MD5 `b851537f…`, 18 lines, 1,697 bytes; its counts
+  are decimals (e.g. 3.019432), so `all(m == round(m))` is `FALSE`.
+- Every Block B–D result matches the R 4.5.3 dry run.
+:::
+
 ## Part 2: WSL (Ubuntu 26.04)
 
 Needs: the Windows PC with `~/bioinf-computing` from Chapter 2. About
@@ -597,6 +655,26 @@ Then paste **Block A** and **Block B**. `exit` when done.
 What Nova settles: install time and `du` on Nova's compressed `/work`;
 `detectCores()` against `SLURM_CPUS_PER_TASK=2` inside a job (Block B's
 last section: the plan's `detectcores-is-my-share`).
+
+::: {.callout-note}
+## Nova result (2026-11-30): 3.1–3.3 done by Claude over SSH (3.4 by hand still open)
+
+Blocks A, B, and D in compute jobs (`nova18-71`), pixi 0.84.2. Values in
+the Nova column. Notes:
+
+- **pixi 0.84.2's `pixi add` installs at once** (size grew 768 MB →
+  1.2 GB in the same block), unlike 0.85.0 on the M1. The added
+  `pixi install` line is harmless here.
+- `R_LIBS_USER` would be `~/R/x86_64-conda-linux-gnu-library/4.4` (not
+  created). BLAS: OpenBLAS 0.3.34 from the environment.
+- `detectCores()` = **96** in a 2-CPU interactive job (72 on the batch
+  node), so the chapter's point holds: use `SLURM_CPUS_PER_TASK`.
+- **3.3:** a job asking for 1 CPU got **AllocCPUS 2** (Nova rounds up
+  to whole cores, as in Chapter 10). The laptop MD5 to compare with is
+  captured since: the Intel Mac gives the same
+  `8608647f…`, so the job reproduces the laptop.
+- The `ch12-checks` folder is left on Nova for 3.4 (OnDemand).
+:::
 
 ### 3.2 R modules (login node, one minute)
 
@@ -685,6 +763,14 @@ mkdir -p "$CH12" && cp /project/<project>/<user>/bioinf-computing/pixi.{toml,loc
 
 Then **Block A** and **Block B**. `exit` when done.
 
+::: {.callout-note}
+## Ceres result (2026-11-30): Blocks A, B, D in a compute job, by Claude
+RHEL 9.8, pixi 0.84.2. Values in the Ceres column. Same as Nova:
+everything inside `.pixi`, `R_LIBS_USER` would be
+`~/R/x86_64-conda-linux-gnu-library/4.4` (absent), OpenBLAS 0.3.34,
+`detectCores()` 96 in a 2-CPU job.
+:::
+
 ### 4.2 Ceres: modules, job, OnDemand
 
 - `module spider r 2>&1 | head -n 30` (as 3.2).
@@ -693,6 +779,14 @@ Then **Block A** and **Block B**. `exit` when done.
 - Part 3.4 on Ceres's OnDemand (SCINet's RStudio Server app is the
   likelier one to exist; its form's R choices are what I need).
 
+::: {.callout-note}
+## Ceres result (2026-11-30): modules and job done (OnDemand by hand still open)
+Modules `r/3.4.4` … `r/4.5.3` (no hash suffixes, unlike Nova). The
+job route: COMPLETED 0:0 in 10 s, AllocCPUS 2 for
+`--cpus-per-task=1`, MaxRSS 317 MB, and the same `library_sizes.tsv`
+MD5 as the Mac and Nova.
+:::
+
 ### 4.3 Atlas (optional, short)
 
 Only if Ceres showed something odd: Block A inside an `srun -A
@@ -700,30 +794,40 @@ Only if Ceres showed something odd: Block A inside an `srun -A
 
 ---
 
+
+::: {.callout-note}
+## Atlas result (2026-11-30): Block A done, by Claude
+Rocky 9.6, pixi 0.84.2: install 24 s, 1.3 GB / 13,001 files; add 53 s
+→ 1.8 GB / 24,647 files; libraries as on Ceres. Over non-interactive
+SSH (`bash -lc`) pixi was not found, because Atlas's `~/.bashrc`
+returns early for non-interactive shells (as the book-folder checks
+found); `PATH` and `PIXI_CACHE_DIR` had to be exported by hand.
+:::
+
 ## Results table
 
 Fill in, or paste outputs into the chat and I'll fill it in.
 
-| Check | Mac (Intel) | WSL | Nova | Ceres | Plan section it changes |
-|:------|:-----------:|:---:|:----:|:-----:|:------------------------|
-| Environment: install time; `du -sh .pixi` before → after; files before → after | | | | | Decision 1; Chapter 2 sizes |
-| `R.home()` and every package inside `.pixi/` | | | | | §2, §6 |
-| First library writable (`install.packages()` target) | | | | | §6 pitfall, `fig-package-routes` |
-| Another R outside pixi (home, version) | | | | | §1 "which R" |
-| `quarto check knitr` finds the pixi R | | | | | §9 |
-| Block B matches the plan's R 4.5.3 outputs | | | | | §3–§6, tables |
-| `read_tsv()` column specification text | | | | | §4 |
-| `ggsave()` without `plot =` saves the last shown plot | | | | | §6 |
-| Rscript auto-prints; `source()` does not | | | | | §1, `tbl-r-run-modes` |
-| Syntax error: earlier lines ran (file made) under Rscript, not under `source()` | | | | | §8 |
-| First useful line of each error (object, columns, no `library()`, missing file base/readr, dplyr) | | | | | §8, `tbl-r-errors` |
-| Plain `Rscript` reads `./.Rprofile`; `--vanilla` does not | | | | | §8 |
-| `reprex` on a file writes `small_reprex.md` without a clipboard | | | | | §8 |
-| Report: renders; table + plot embedded; follows `min_count`; fails without `_quarto.yml` | | | | | §9, Decision 4 |
-| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | | (OnDemand) | (OnDemand) | §2 |
-| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | | | | §1, §2 |
-| VS Code with no settings finds which R | | | | | §2 |
-| `detectCores()` vs `SLURM_CPUS_PER_TASK` in a 2-CPU job | — | — | | | §10 |
-| R module names (`module spider r`) | — | — | | | §1 |
-| Job: `COMPLETED 0:0`; MD5 matches the laptop | — | — | | | §10, Outcome |
-| OnDemand RStudio: R choices; can it use the pixi R? pixi from its terminal? | — | — | | | Open question |
+| Check | Mac (Intel) | Mac (M1) | WSL | Nova | Ceres | Plan section it changes |
+|:------|:-----------:|:---:|:---:|:----:|:-----:|:------------------------|
+| Environment: install time; `du -sh .pixi` before → after; files before → after | 4.4 s (warm); 1.1 GB, 12,001 → 1.7 GB, 23,639 files (pixi 0.84.2: `pixi add` 7.5 s installed at once) | 1.2 s (warm); 1.1 GB → **1.6 GB**; 11,978 → **23,614** files (measured after the next `pixi run`; see note) | | 5.1 s; 768 MB → 1.2 GB; 13,003 → 24,649 files (pixi 0.84.2: `pixi add` 13.8 s installed at once) | 41.5 s; 1.3 GB, 13,001 → 1.8 GB, 24,647 files (add 1 m 19 s) | Decision 1; Chapter 2 sizes |
+| `R.home()` and every package inside `.pixi/` | `R.home()` in `.pixi`; **4 of 10 packages from the old user library** (ggplot2 4.0.0) | yes: `R.home()` in `.pixi/envs/default/lib/R`; all 10 packages in `.pixi` | | yes, all inside `.pixi` | yes, all inside `.pixi` | §2, §6 |
+| First library writable (`install.packages()` target) | `TRUE`, but it is `~/Library/R/x86_64/4.4/library`, **not** `.pixi` | yes: only the env library, writable `TRUE` | | yes (`TRUE`) | yes (`TRUE`) | §6 pitfall, `fig-package-routes` |
+| Another R outside pixi (home, version) | `/usr/local/bin/R`, CRAN R 4.5 | none (`R: not found`) | | none on `PATH` (modules only) | none on `PATH` (modules only) | §1 "which R" |
+| `quarto check knitr` finds the pixi R | **segfault** (old `rlang`); OK with `R_LIBS_USER=NULL` | yes (Quarto 1.11.9, knitr 1.52) | | yes (knitr 1.52, rmarkdown 2.32) | yes (knitr 1.52, rmarkdown 2.32) | §9 |
+| Block B matches the plan's R 4.5.3 outputs | yes with `R_LIBS_USER=NULL`; as written, crashed at §4 | yes (17 rows × 7; counts not whole numbers, `FALSE`) | | yes | yes | §3–§6, tables |
+| `read_tsv()` column specification text | `Rows: 17 Columns: 7`, `chr (2)`, `dbl (5)`, both ℹ lines | `Rows: 17 Columns: 7`, `chr (2)`, `dbl (5)`, both ℹ lines | | | as planned | §4 |
+| `ggsave()` without `plot =` saves the last shown plot | yes (39,169 / 29,084 B) | yes (`last.png` = `q`) | | yes (12,789 / 9,805 B) | yes (12,789 / 9,805 B) | §6 |
+| Rscript auto-prints; `source()` does not | yes | yes | | | | §1, `tbl-r-run-modes` |
+| Syntax error: earlier lines ran (file made) under Rscript, not under `source()` | yes (file made, status 1; not under `source()`) | yes (file made, status 1; not under `source()`) | | | | §8 |
+| First useful line of each error (object, columns, no `library()`, missing file base/readr, dplyr) | as expected | as expected (`Calls:` lines, readr/vroom, dplyr backtraces) | | | | §8, `tbl-r-errors` |
+| Plain `Rscript` reads `./.Rprofile`; `--vanilla` does not | yes (`min_count is 99`; `--vanilla` stops, status 1) | yes ("min_count is 99"; `--vanilla` stops) | | | | §8 |
+| `reprex` on a file writes `small_reprex.md` without a clipboard | yes, status 0 | yes, status 0 (`CLIPR_ALLOW` note) | | | | §8 |
+| Report: renders; table + plot embedded; follows `min_count`; fails without `_quarto.yml` | yes (1.25 MB, 1 PNG); 10 → 1, genes 13 → 16; fails without `_quarto.yml` | yes: 1 PNG embedded; 10 → 1, genes 13 → 16; fails without `_quarto.yml` | | yes (1.22 MB HTML); follows `min_count`; fails without `_quarto.yml` (readr path error, `Execution halted`) | yes; follows `min_count`; fails without `_quarto.yml` (`vroom:::check_path`) | §9, Decision 4 |
+| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | — | | (OnDemand) | (OnDemand) | §2 |
+| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | — | | | | §1, §2 |
+| VS Code with no settings finds which R | | — | | | | §2 |
+| `detectCores()` vs `SLURM_CPUS_PER_TASK` in a 2-CPU job | 16 (no job) | 8 (no SLURM) | — | **96** vs `"2"`; batch job: 72 vs `1` | 96 vs `"2"`; batch job 96 vs `1` | §10 |
+| R module names (`module spider r`) | — | — | — | `r/4.1.3` … `r/4.5.1`, e.g. `r/4.4.3-py311-xspgsan` | `r/3.4.4`, 4.2.2, 4.2.3, 4.3.0, 4.3.1, 4.4.1, 4.5.3 | §1 |
+| Job: `COMPLETED 0:0`; MD5 matches the laptop | — | — | — | COMPLETED 0:0, 7 s, **AllocCPUS 2** (asked 1), MaxRSS 263 MB; MD5 `8608647f…` = Intel Mac's (matches) | COMPLETED 0:0, 10 s, **AllocCPUS 2** (asked 1), MaxRSS 317 MB; MD5 `8608647f…` (matches Mac and Nova) | §10, Outcome |
+| OnDemand RStudio: R choices; can it use the pixi R? pixi from its terminal? | — | — | — | | | Open question |

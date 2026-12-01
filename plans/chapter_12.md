@@ -1353,6 +1353,26 @@ proposal, two did not (1 and 3).
   (`WT_REP1`: SRR6357070 + 071; `RAP1_UNINDUCED_REP2`: SRR6357074 +
   075) and the counted layout (paired for three labels, single-end for
   two) without inventing biology.
+- **An old user R library breaks the pixi R (found 2026-11-30 on the
+  Intel Mac).** If a reader once used a CRAN R of the same minor
+  version (4.4), `~/Library/R/x86_64/4.4/library` (Linux:
+  `~/R/x86_64-…-library/4.4`) exists, R's default `R_LIBS_USER` puts
+  it **first** in `.libPaths()` inside `pixi run`, and packages load
+  from there: on Austin's Mac its old `rlang` made the pixi R segfault
+  (`quarto check knitr`, the first tidyverse load), and ggplot2 came
+  out as 4.0.0, not the environment's 4.0.4. With `R_LIBS_USER=NULL`
+  everything works. Options: (a) set `R_LIBS_USER` in the book's
+  `pixi.toml` (`[activation.env]`, e.g. to a value that disables it),
+  so the environment ignores user libraries; (b) teach it in §6 as the
+  pitfall's real form, with the `.libPaths()` check and the fix.
+  Recommendation: (a) plus a short §6 note. Details in
+  `chapter_12_checks.md` §1.1 result.
+  **Done for (a), 2026-12-01:** `setup/pixi.toml` now has
+  `[activation.env] R_LIBS_USER = "NULL"`; on the Intel Mac
+  `.libPaths()` then shows only the environment's library and ggplot2
+  loads as 4.0.4. The lock file is unchanged. Still to write: the
+  short §6 note (why `.libPaths()` shows one folder, and that
+  `install.packages()` goes into the environment).
 
 ## Checks to capture
 

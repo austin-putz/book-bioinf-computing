@@ -197,10 +197,10 @@ for p in $(type -ap python3 | awk '!seen[$0]++'); do
 done
 h "pixi list (the new packages)"
 pixi list 2>/dev/null | grep -E '^(pandas|matplotlib |seaborn|biopython|pysam|ipykernel|numpy |scipy|statsmodels|libopenblas|mkl )'
-} 2>&1 | tee "$CH13/../blockA-$(hostname -s).txt"
+} 2>&1 | tee "$CH13/../ch13-blockA-$(hostname -s).txt"
 ```
 
-**Record:** `blockA-<machine>.txt`. It answers check 1 (time, size,
+**Record:** `ch13-blockA-<machine>.txt`. It answers check 1 (time, size,
 file count on this machine) and check 3 (`type -a python3`, the
 `ModuleNotFoundError` from a Python without Biopython, the PEP 668
 message).
@@ -317,10 +317,10 @@ with pysam.FastxFile(path) as fh:
 print("pysam:", r.name, len(r.sequence), r.quality[:10])
 EOF
 pixi run python values.py
-} 2>&1 | tee "$CH13/../blockB-$(hostname -s).txt"
+} 2>&1 | tee "$CH13/../ch13-blockB-$(hostname -s).txt"
 ```
 
-**Record:** `blockB-<machine>.txt`. Expected MD5s:
+**Record:** `ch13-blockB-<machine>.txt`. Expected MD5s:
 `d19f3c7a…` (`_1`), `d126cc66…` (`_2`), `504334f6…` (GTF),
 `fb28ab0a…` (sheet). The traceback lines inside `values.py` will show
 `show(...)` lines; that is my test harness, not what the chapter shows.
@@ -443,10 +443,10 @@ diff = (100 * both["gc_fraction"] - both["gc_pct"]).abs()
 print("max |difference| (percentage points):", round(diff.max(), 4))
 print("reads differing by more than seqkit's rounding (0.005):", (diff > 0.005 + 1e-9).sum())
 EOF
-} 2>&1 | tee "$CH13/../blockC-$(hostname -s).txt"
+} 2>&1 | tee "$CH13/../ch13-blockC-$(hostname -s).txt"
 ```
 
-**Record:** `blockC-<machine>.txt`. Expected on every machine: the
+**Record:** `ch13-blockC-<machine>.txt`. Expected on every machine: the
 summary line `… 50000 reads; mean of per-read mean base quality 35.21
 (Phred); mean per-read GC 40.25%`, `50001`, the TSV MD5 `9400ad7b…`
 (if it differs, the floats print differently there: tell me), three
@@ -530,7 +530,7 @@ rm -f results/read_quality_SRR6357070_1.*
 h "submit"
 sbatch ${ACCOUNT:+--account="$ACCOUNT"} jobs/05_read_quality.sbatch
 sbatch ${ACCOUNT:+--account="$ACCOUNT"} jobs/threads.sbatch
-} 2>&1 | tee "$CH13/../blockD-$(hostname -s).txt"
+} 2>&1 | tee "$CH13/../ch13-blockD-$(hostname -s).txt"
 ```
 
 ### Block E (clusters only): read the jobs back
@@ -550,10 +550,10 @@ head -3 results/read_quality_SRR6357070_1.tsv
 md5sum results/read_quality_SRR6357070_1.tsv
 h "threads: log"
 cat "$(ls -t logs/threads_*.out | head -n 1)"
-} 2>&1 | tee "$CH13/../blockE-$(hostname -s).txt"
+} 2>&1 | tee "$CH13/../ch13-blockE-$(hostname -s).txt"
 ```
 
-**Record:** `blockD-<machine>.txt` and `blockE-<machine>.txt`. They
+**Record:** `ch13-blockD-<machine>.txt` and `ch13-blockE-<machine>.txt`. They
 answer check 9: `COMPLETED` **and** a 50,001-line TSV with the Mac's
 MD5; `MaxRSS` for a 2G request; and whether, in a 2-CPU job,
 `os.cpu_count()` shows the whole node while the "may use" number shows
@@ -719,6 +719,21 @@ system `python3` (and any others on `PATH`) as "the other Python";
 whether it is marked externally managed (RHEL-family systems usually
 are not); the same TSV MD5 on Linux.
 
+::: {.callout-note}
+## Nova result (2026-11-30): 3.1–3.3 done by Claude over SSH (3.4 by hand still open)
+
+Blocks A–C in a compute job (`nova18-wide-27`), D and E from the login
+node, pixi 0.84.2. Values in the Nova column. Versions: Python
+3.12.16, pandas 3.1.2, numpy 2.5.5, matplotlib 3.11.2, seaborn 0.13.2,
+biopython 1.88, pysam 0.24.0, ipykernel 7.4.0. Block C max RSS 185 MB;
+the TSV MD5 is the same on rerun and in the batch job. Inside a 2-CPU
+job polars and OpenBLAS already use 2 threads without any limit set
+(the laptop used 16), so on Nova the limits change nothing. The
+system `python3` is 3.9.21 with no pip module. All Nova modules are
+older than pandas 3, so a module Python will not match the chapter's
+pandas outputs. The `ch13-checks` folder is left on Nova for 3.4.
+:::
+
 ### 3.2 Python modules (login node, one minute)
 
 ```bash
@@ -782,6 +797,13 @@ export PROJECT=/project/<project>/<user>/bioinf-computing
 
 Then **Blocks A, B, C**. `exit` when done.
 
+::: {.callout-note}
+## Ceres result (2026-11-30): Blocks A–C in a compute job, by Claude
+RHEL 9.8, pixi 0.84.2; values in the Ceres column. Same versions as
+Nova. The 8-minute install is not typical: two other check installs
+shared the cache at the same moment.
+:::
+
 ### 4.2 Ceres: modules, jobs, OnDemand
 
 - `module spider python` and `module spider py-pandas` (as 3.2).
@@ -791,6 +813,16 @@ Then **Blocks A, B, C**. `exit` when done.
 - Part 3.4 on Ceres's OnDemand (SCINet's apps include JupyterLab and
   VS Code; their forms' Python choices are what I need).
 
+::: {.callout-note}
+## Ceres result (2026-11-30): modules and Blocks D–E done (OnDemand by hand still open)
+`module spider python` → **`python_3/3.9.18, 3.11.1, 3.13.7`** (the
+module is named `python_3`); `py-pandas` → `Unable to find`. Jobs
+COMPLETED; AllocCPUS 2 for a 1-CPU request; inside a 2-CPU job
+`os.cpu_count()` 96, may use 2, and polars and OpenBLAS already use
+2 threads with no limits set: the predicted one-thread-per-core
+problem does not appear on Ceres (nor on Nova or Atlas).
+:::
+
 ### 4.3 Atlas (optional, short)
 
 Only if Ceres showed something odd: Block A inside an `srun -A
@@ -798,28 +830,39 @@ Only if Ceres showed something odd: Block A inside an `srun -A
 
 ---
 
+
+::: {.callout-note}
+## Atlas result (2026-11-30): Blocks A–E done, by Claude
+Rocky 9.6: same values and MD5s as Ceres. System Python 3.9.21 **with**
+pip 21.3.1, no bare `python`. Jobs COMPLETED with AllocCPUS **1** for
+a 1-CPU job (Ceres and Nova gave 2); MaxRSS 283 MB and 205 MB.
+`os.cpu_count()` 48, may use 2; polars and OpenBLAS 2 without limits.
+pixi had to be put on `PATH` by hand over non-interactive SSH (Atlas's
+`~/.bashrc` returns early).
+:::
+
 ## Results table
 
 Fill in, or paste outputs into the chat and I'll fill it in.
 
 | Check | Mac (2026-11-24) | WSL | Nova | Ceres | Plan item |
 |:------|:-----------------|:---:|:----:|:-----:|:----------|
-| `.pixi` before → after (size, files) | 1.1 GB, 12,001 → 1.5 GB, 33,045 | | | | check 1 |
-| `pixi install --locked` / `pixi add` time | 3.8 s / 5.3 s (warm cache) | | | | check 1 |
-| pysam version | 0.24.0 | | | | §8, *Examples and data* |
-| Other `python3` on `PATH` | python.org 3.13.2; Xcode 3.9.6 | | | | §2c, check 3 |
-| Externally managed (PEP 668) | none; pixi Python not marked | | | | §3, check 3 |
-| PEP 668 message | — (no marked Python) | | | | §3 |
-| Block B values match the plan | yes | | | | §4–§8 |
-| `mine.equals(shell)` | `True` | | | | §7, check 8 |
-| Outcome line, `50001`, TSV MD5 `9400ad7b…` | yes | | | | Outcome, check 5 |
-| Three breakages (types, first frame from the script) | yes; full paths; `KeyError` chained | | | | §10, check 6 |
-| GC vs seqkit beyond rounding | 0 | | | | §8, check 7 |
-| Batch job: `COMPLETED`, TSV, MD5, MaxRSS | — | — | | | §11, check 9 |
-| 2-CPU job: `os.cpu_count()` / may use | — | — | | | §11, check 9 |
-| Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | — | | | §11, check 9 |
-| `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | | | | §11 |
-| Python modules (`module spider`) | — | — | | | §3, §11 |
+| `.pixi` before → after (size, files) | 1.1 GB, 12,001 → 1.5 GB, 33,045 | | 815 MB, 13,003 → 1.7 GB, 48,127 | → 2.5 GB, 48,125 files | check 1 |
+| `pixi install --locked` / `pixi add` time | 3.8 s / 5.3 s (warm cache) | | 14.2 s / 18.9 s (warm `/work` cache) | 8 m 7 s (cache shared with two other installs) / 1 m 38 s | check 1 |
+| pysam version | 0.24.0 | | 0.24.0 | 0.24.0 | §8, *Examples and data* |
+| Other `python3` on `PATH` | python.org 3.13.2; Xcode 3.9.6 | | `/usr/bin/python3` 3.9.21 (no Bio, no pip) | `/usr/bin/python3` 3.9.25 (no Bio, **no pip module**) | §2c, check 3 |
+| Externally managed (PEP 668) | none; pixi Python not marked | | none; pixi Python not marked | none | §3, check 3 |
+| PEP 668 message | — (no marked Python) | | — (no marked Python) | — | §3 |
+| Block B values match the plan | yes | | yes (`hello.py` under bash: 127) | yes (incl. `ChainedAssignmentError`) | §4–§8 |
+| `mine.equals(shell)` | `True` | | `True` | `True` | §7, check 8 |
+| Outcome line, `50001`, TSV MD5 `9400ad7b…` | yes | | yes (50000 reads, Q 35.21, GC 40.25 %; `9400ad7b…`) | yes (35.21, 40.25 %; `9400ad7b…`, same on rerun; 189 MB peak) | Outcome, check 5 |
+| Three breakages (types, first frame from the script) | yes; full paths; `KeyError` chained | | yes: `TypeError`, `ValueError '50,000'`, `KeyError`; plus `FileNotFoundError`, `KeyError 'Mean_quality'` | yes (`FileNotFoundError`, `KeyError 'Mean_quality'`, `ImportError … 'SeqIo'`) | §10, check 6 |
+| GC vs seqkit beyond rounding | 0 | | 0 (max diff 0.005, all 50,000) | 0 | §8, check 7 |
+| Batch job: `COMPLETED`, TSV, MD5, MaxRSS | — | — | COMPLETED 0:0, 9 s, AllocCPUS 2; MD5 matches the interactive run | COMPLETED, 50,001 lines, `9400ad7b…`, MaxRSS 310 MB; AllocCPUS 2 (asked 1) | §11, check 9 |
+| 2-CPU job: `os.cpu_count()` / may use | — | — | 96 / 2 | 96 / 2 | §11, check 9 |
+| Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | — | 2 / 2 → 2 / 2 (the job already limits them) | 2 / 2 already, no limits needed | §11, check 9 |
+| `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | | `blas 3.9.0`; threadpool shows `openblas threads=2` | `blas 3.9.0` | §11 |
+| Python modules (`module spider`) | — | — | `python/3.7.17` … `3.13.8` (11); `py-pandas` 1.5.3 … 2.3.3 (all before pandas 3) | `python_3/3.9.18`, 3.11.1, 3.13.7; no `py-pandas` | §3, §11 |
 | VS Code finds `.pixi` by itself? | | | | | §2d, check 4 |
 | Run Python File: command, shortcut | | | | | §2d, check 4 |
 | Cells: Jupyter prompt, kernel picker, `Path.cwd()` | | | | | §2e, check 4 |

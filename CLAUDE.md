@@ -99,6 +99,9 @@ missing (another clone), carry on without it.
   - `PLAN_CHAPTERS_codex_review.md`, `PLAN_CHAPTERS_review_agy.md`: outside
     reviews of the chapter plan. Advisory, not decisions.
   - `chapter_NN.md` (+ `.html`): one plan per chapter. See below.
+  - `book_folder_setup.md`: book-wide plan for the one book folder,
+    the catch-up script, and Before-you-start callouts
+    (`book_folder_setup_checks.md`: its hands-on checks).
 - `_quarto.yml`: the book config, started from the theme's
   `example/_quarto.yml`. Its `chapters:` list mirrors `PLAN_CHAPTERS.md`
   (one `part:` per Part); keep the two in step.
@@ -221,7 +224,23 @@ file beside the source (`embed-resources: true`: no `_files/` folder).
   `~/bioinf-book`, 2026-11-17), also the pixi workspace `name`. Each
   book in the series gets its own `~/bioinf-<topic>` folder, matching its
   repo suffix, so books never share one folder.
-- Per-chapter scratch folders: `~/bioinf-computing-chNN` (two-digit
-  chapter number; renamed from `~/bioinf-chNN`, 2026-11-17), outside the
-  project, for practice and exercises. Same rule: other books use
-  `~/bioinf-<topic>-chNN`.
+- **One book folder** (decided 2026-11-27, replaces the separate
+  `~/bioinf-computing-chNN` scratch folders of 2026-11-17; chapters 1–10
+  not yet updated, plan in `plans/`): everything lives in
+  `~/bioinf-computing/`: the project (`data/`, `src/`, …), practice
+  folders `ch01/` … `chNN/` (two-digit), and `practice/` for practice
+  files several chapters reuse (e.g. Chapter 5's `share/`). The project's
+  `.gitignore` and the rsync to the cluster leave out `ch??/` and
+  `practice/`.
+- Stand-in shared reference folder: `~/bioinf-computing-shared/` (was
+  `~/bioinf-shared/`), outside the book folder on purpose: references
+  live outside any one project.
+- Catch-up script: `bioinf-computing-setup.sh N` builds everything
+  Chapter N needs (check first; create, download, or install only what
+  is missing; never overwrite the reader's files). Chapter 2 explains it;
+  every chapter from 3 on has a "Before you start" callout (Know / Have)
+  ending with the script line.
+- **Every reader-facing name carries `-computing-`** (folders, scripts,
+  env vars, aliases): `bioinf-computing`, `bioinf-computing-shared`,
+  `bioinf-computing-setup.sh`. Never a bare `bioinf-…` name: other books
+  in the series use `bioinf-<topic>-…` on the same machine.

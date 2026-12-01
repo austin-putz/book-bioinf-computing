@@ -1065,6 +1065,31 @@ If you can borrow an M-series Mac (Apple menu → About This Mac says
 "Apple M1/M2/…"), run Part 4 there with `BASE=~`. Record the output and
 `uname -m` (should say `arm64`).
 
+::: {.callout-note}
+## Result, 2026-11-30: done
+
+Run over SSH on a borrowed M1 MacBook (8 GB, macOS 27.2.1), Part 4
+exactly as written, `BASE=~`. `uname -m` → `arm64`; pixi 0.85.0 (the
+installer fetched `pixi-aarch64-apple-darwin.tar.gz` from GitHub);
+`time pixi install` → `real 0m8.761s`; `check` → Python 3.12.16, R
+4.4.3, seqkit v2.14.0; `seqkit stats` → 50,000 reads, 5,050,000 bases.
+Sizes: `.pixi` 1.0 GB, 14,304 files; cache 1.0 GB, 18,477 files.
+
+`du` counts the cache and `.pixi` in full on macOS (1.0 GB each),
+where Linux showed one of them small because its files are hard
+links. On macOS the files have one link each (`stat`): pixi makes
+**APFS clones**, which share disk blocks but look like separate files
+to `du`. Measured: a second environment from the same cache showed
+`1.1G` in `du` but used only **40 MB** more disk (`df`). Chapter 7 §8
+explains the Linux case only; see the note in `chapter_05_06_07_checks.md`
+Part 4.
+
+Also installed the book's real environment (`setup/pixi.toml` +
+`pixi.lock` at commit b95c0da) with `pixi install --locked`: 8 s,
+1.1 GB, same versions as `osx-64`. Apple silicon needs no change in
+Chapter 2.
+:::
+
 ---
 
 ## Still to do (as of 2026-11-16)
@@ -1072,8 +1097,8 @@ If you can borrow an M-series Mac (Apple menu → About This Mac says
 1. ~~SCINet first SSH login (2.1)~~ done 2026-11-16 (no `yes` prompt).
 2. ~~Ceres Working Directory test (2.3)~~ done 2026-11-16: works.
 3. ~~Nova (Part 3)~~ done 2026-11-16 (limits from ISU docs).
-4. **Optional:** Atlas OnDemand app list (is there a VS Code app?);
-   Apple Silicon run (Part 5).
+4. **Optional:** Atlas OnDemand app list (is there a VS Code app?).
+   ~~Apple Silicon run (Part 5)~~ done 2026-11-30.
 
 ## Results
 
@@ -1099,7 +1124,7 @@ table or send them as text files.
 | pixi trial: time, sizes, file counts | WSL | **Done 2026-11-14:** 9.8 s; `.pixi` 1.3 GB / 15,524 files; cache 132 MB / 19,858 files (hard links); check and stats as expected. See 1.7. |
 | pixi trial: time, sizes, file counts | SCINet | **Done 2026-11-14 (Ceres):** first-run time not usable (interrupted); reinstall from cache 57 s (storage-bound); `.pixi` 1.3 GB / 15,524 files; cache 114 MB; 12,408 hard-linked files. See 2.4. |
 | pixi trial: time, sizes, file counts | Nova | **Done 2026-11-16:** reinstall from cache 2.4 s (Ceres 57 s); `.pixi` 813 MB (likely compressed storage) / 15,524 files; 12,408 hard links; first-install time not usable. See Part 3. |
-| pixi trial | Apple Silicon | |
+| pixi trial | Apple Silicon | **Done 2026-11-30 (borrowed M1, over SSH):** `arm64`, pixi 0.85.0; install 8.8 s; check and stats as expected (Python 3.12.16, R 4.4.3, seqkit 2.14.0; 50,000 reads, 5,050,000 bases); `.pixi` 1.0 GB / 14,304 files; cache 1.0 GB / 18,477 files. The real book environment (`setup/pixi.lock`) also installs: 8 s, 1.1 GB. See Part 5. |
 
 ## Questions or surprises
 

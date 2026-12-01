@@ -33,3 +33,10 @@ bcftools = "*"
 
 [environments]
 tools = ["tools"]
+
+# Ignore any R user library (e.g. ~/Library/R/x86_64/4.4/library left by
+# an old CRAN R): it would come first in .libPaths() and its packages
+# could crash the environment's R (plans/chapter_12.md, 2026-12-01).
+# "NULL" is not a real folder, so R leaves the user library out.
+[activation.env]
+R_LIBS_USER = "NULL"

@@ -275,6 +275,27 @@ anything; nothing in the chapter runs Java.
 
 ---
 
+::: {.callout-note}
+## Nova result (2026-11-30): 2.1–2.3 done, by Claude over SSH
+
+Login node, `proj=/work/<group>/<netid>/bioinf-computing`. Values in
+the results table's Nova column.
+
+- **2.2:** `count_lines` built on the Intel Mac
+  (`x86_64-apple-darwin13.4.0-clang`, 8,584 B), copied to Nova:
+  `file` → `Mach-O 64-bit x86_64 executable,
+  flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>`; running it →
+  `cannot execute binary file: Exec format error`, status **126**, as
+  the plan says. (Run non-interactively, bash prefixed `bash: line
+  81:`; an interactive login shows `-bash:`.)
+- **2.3:** no Java on `PATH`. `module spider openjdk` lists 11.0.17,
+  11.0.20.1, 11.0.23, 11.0.31, 17.0.5, 17.0.11 (two builds), 21.0.3,
+  each with a hash suffix; `module spider java` finds nothing.
+- The environment's `cc`/`gcc` are **not** in `.pixi` on Linux (both
+  `/usr/bin`); only `$CC` (`x86_64-conda-linux-gnu-cc`, gcc 16.2.0) is
+  the environment's. On the Macs `cc` is the environment's.
+:::
+
 ## Part 3: Ceres (optional)
 
 Nova is enough for the chapter. Ceres only adds a second cluster's
@@ -291,6 +312,16 @@ proj=/project/<project>/<user>/bioinf-computing
 appears on `scp`; it is harmless (Chapter 9).
 
 ---
+
+::: {.callout-note}
+## Ceres result (2026-11-30): done by Claude over SSH
+Login node, project `/project/<project>/<user>/bioinf-computing`. Ceres
+is now **RHEL 9.8** (9.6 in the Chapter 5–7 checks). Same as Nova in
+every row. `file -L shellcheck` failed (`cannot open ''`): Austin's
+Ceres project environment dates from 2026-11-22, before ShellCheck was
+added, so it needs a `pixi install` from the current lock. No
+`src/01_count_reads.sh` in that project.
+:::
 
 ## Part 4: Apple silicon Mac or a Mac without Xcode (optional)
 
@@ -315,6 +346,31 @@ Only if one is available. Two separate questions:
 
 **Record:** the outputs, labelled by machine.
 
+::: {.callout-note}
+## Apple silicon result (2026-11-30): done, over SSH
+
+Borrowed M1 Mac (8 GB, macOS 27.2.1), book environment installed from
+the commit's `setup/pixi.lock` (pixi 0.85.0, 8 s, 1.1 GB); Block A run
+with `proj=~/bioinf-computing`. Values in the results table. All as
+expected for `tbl-platform-names`' `osx-arm64` row: `uname -sm` →
+`Darwin arm64`; `file` → `Mach-O 64-bit executable arm64`; `CC=arm64-apple-darwin20.0.0-clang`.
+
+Two things to note in §7: the same `count_lines` is **33,576 bytes** on
+arm64 against 8,584 on Intel (arm64 Mach-O files are padded to 16 KB
+pages, so tiny programs are bigger; no book claim depends on the size,
+but don't quote one size for "a Mac"). And `$CC` names
+`darwin20.0.0` on arm64 against `darwin13.4.0` on Intel (the oldest
+macOS each build targets).
+
+Question 2 (a Mac without developer tools) could not be tested:
+`xcode-select -p` → `/Library/Developer/CommandLineTools`. The Mac has
+an old system Java (`/usr/bin/java` → OpenJDK 11.0.9.1, AdoptOpenJDK),
+so Java was on `PATH` here before any environment.
+
+`src/01_count_reads.sh` was not there (only the environment was set
+up), so its two lines failed; that row is unaffected by the chip.
+:::
+
 ---
 
 ## Part 5: mine, no action needed (checks 5 and the links)
@@ -338,22 +394,22 @@ From official pages, before drafting:
 
 Fill in, or paste outputs into the chat and I'll fill it in.
 
-| Check | WSL | Nova | Mac (Intel) | Ceres | Apple silicon | Chapter 11 place |
+| Check | WSL | Nova | Mac (Intel) | Ceres | Apple silicon (M1, 2026-11-30) | Chapter 11 place |
 |:------|:---:|:----:|:-----------:|:-----:|:-------------:|:-----------------|
-| `uname -sm` | | | `Darwin x86_64` | | | §3, `tbl-platform-names` |
-| `file -L seqkit` | | | `Mach-O 64-bit executable x86_64` | | | check, `tbl-file-output` |
-| `file -L python` (link to `python3.12`) | | | `Mach-O 64-bit executable x86_64` | | | check |
-| `file -L R` | | | `POSIX shell script text executable` | | | check |
-| `file src/01_count_reads.sh` | | | `Bourne-Again shell script text executable` | | | check |
-| `$CC` in the environment | | | `x86_64-apple-darwin13.4.0-clang` | | | §7 |
-| plain `cc` / `gcc` in the environment? | | | `cc` yes, `gcc` no | | | §7 |
-| `file count_lines`, size | | | Mach-O x86_64, 8,584 B | | | §7 |
-| libraries (`ldd` / `otool -L`) | | | `libSystem.B.dylib` only | | | §7 |
-| newest glibc needed / system glibc | | | — | | — | §3 |
-| count outside pixi; five-line input | | | 50000; warning, status 1 | | | §7 |
-| second `make` | | | up to date | | | §7, Ch 25 preview |
-| `java` on PATH? | | | | | | §5 |
-| `perl` on PATH? | | | `/usr/bin/perl` 5.34.1 | | | §8 |
-| Mac program run on Nova | — | | — | — | — | §3 main example |
+| `uname -sm` | | `Linux x86_64` | `Darwin x86_64` | `Linux x86_64` | `Darwin arm64` | §3, `tbl-platform-names` |
+| `file -L seqkit` | | `ELF 64-bit LSB pie executable, x86-64` (Go, static) | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check, `tbl-file-output` |
+| `file -L python` (link to `python3.12`) | | ELF 64-bit LSB pie, x86-64, for GNU/Linux 2.6.32 | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check |
+| `file -L R` | | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable` | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable, ASCII text` | check |
+| `file src/01_count_reads.sh` | | `Bourne-Again shell script` | `Bourne-Again shell script text executable` | not there | not run (no Chapter 8 script there) | check |
+| `$CC` in the environment | | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `x86_64-apple-darwin13.4.0-clang` | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `arm64-apple-darwin20.0.0-clang` (clang 23.1.4) | §7 |
+| plain `cc` / `gcc` in the environment? | | no: both `/usr/bin` | `cc` yes, `gcc` no | no: both `/usr/bin` | `cc` yes, `gcc` no (`/usr/bin/gcc`) | §7 |
+| `file count_lines`, size | | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O x86_64, 8,584 B | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O arm64, **33,576 B** | §7 |
+| libraries (`ldd` / `otool -L`) | | libc only | `libSystem.B.dylib` only | libc only | `libSystem.B.dylib` only | §7 |
+| newest glibc needed / system glibc | | `GLIBC_2.2.5` / 2.34 | — | `GLIBC_2.2.5` / 2.34 | — | §3 |
+| count outside pixi; five-line input | | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | §7 |
+| second `make` | | up to date; rebuilds after `touch` | up to date | up to date; rebuilds after `touch` | up to date; rebuilds after `touch` | §7, Ch 25 preview |
+| `java` on PATH? | | no (`module spider openjdk`: 11, 17, 21) | | no | `/usr/bin/java` → system OpenJDK 11.0.9.1 | §5 |
+| `perl` on PATH? | | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | §8 |
+| Mac program run on Nova | — | `cannot execute binary file: Exec format error`, 126 | — | — | — | §3 main example |
 | WSL program run on Nova (optional) | — | | — | — | — | §3, `tbl-platform-errors` |
-| Mac without developer tools: `make` error | — | — | — | — | | §7 "why optional" |
+| Mac without developer tools: `make` error | — | — | — | — | not testable (Command Line Tools installed) | §7 "why optional" |

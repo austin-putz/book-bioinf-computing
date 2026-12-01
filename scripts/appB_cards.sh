@@ -65,7 +65,8 @@ measure() {
          secs=$(awk '/ real / {printf "%.1f", $1}' "$log") ;;
     none) secs="~$((end - start))" ;;
   esac
-  printf '%-22s %7s s %8s MB peak\n' "$label" "$secs" "$mb" | tee -a "$summary"
+  # To the terminal (stderr), since a card may send stdout to a file.
+  printf '%-22s %7s s %8s MB peak\n' "$label" "$secs" "$mb" | tee -a "$summary" >&2
 }
 
 # --- Inputs: pinned sources only -----------------------------------------

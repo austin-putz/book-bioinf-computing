@@ -956,6 +956,35 @@ shopt -q login_shell && echo login || echo "not login"
 **Record:** the output. Expect `/opt/homebrew/opt/coreutils/libexec/gnubin/ls`
 first, then `/bin/ls`, then "login".
 
+::: {.callout-note}
+## Result, 2026-11-30: partly done (no Homebrew on the borrowed Mac)
+
+Over SSH on a borrowed M1 MacBook (macOS 27.2.1). Chapter 1's setup
+could not be done: Homebrew needs `sudo`, and the IT account's
+password is not ours to use, so the `/opt/homebrew/…` path is
+**still unconfirmed**. What stock macOS shows (`bash -lic`):
+`ls is /bin/ls`; `ls --version` → `ls: unrecognized option
+'--version'` (BSD `ls`); `login`; bash `3.2.57`. The account's login
+shell is `/bin/bash` (set by IT; macOS's default is zsh). Homebrew's
+documented prefix on Apple silicon is `/opt/homebrew`, so the chapter
+is very likely right; confirm on any Apple silicon Mac that has
+Homebrew.
+
+**New finding for Chapter 7 §8 (pixi cache and `du`).** On macOS pixi
+does not hard-link: environment files have one link each and are
+**APFS clones** of the cache files, sharing disk blocks. So `du -sh
+~/Library/Caches/rattler ~/bioinf-computing/.pixi` shows **1.1G
+twice**, in either order, while the space is used once: a second
+environment from the same cache grew `df`'s "used" by only 40 MB. The
+chapter's paragraph is right for Linux (it says `~/.cache/rattler on
+Linux`), but a Mac reader who runs the same `du` sees both full.
+**Proposed (not yet changed):** one sentence after the Linux example:
+"On a Mac, pixi uses APFS clones instead: they share space on disk
+too, but `du` counts them in full each time, so the two folders
+together look twice as big as they are." Measured on Apple silicon;
+APFS clones work the same on Intel Macs, but that was not checked.
+:::
+
 ---
 
 ## Part 5: any browser (gnu.org links)

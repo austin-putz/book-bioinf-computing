@@ -1206,6 +1206,18 @@ option); kept here as a record.
    Chapter 12's revised plan says it "does not promise a mirror".
    Chapter 12 keeps packages in its §6. The shared misconception id is
    `float-equals` in both plans.
+10. **`pixi add` does not install at once in the book environment
+    (found 2026-12-01 on WSL).** With the `tools` environment in
+    `pixi.toml`, `pixi add` only updates `pixi.toml` and `pixi.lock`;
+    the next `pixi run` or `pixi install` installs. §3e's throwaway
+    `pixi add` should be followed by `pixi install` (or say the first
+    run installs). Same question in `chapter_12.md`.
+11. **PEP 668 message on Ubuntu 26.04 (found 2026-12-01 on WSL).** The
+    system `python3` (3.14.4) is externally managed but ships without
+    pip, so a reader sees `Command 'pip' not found, but can be
+    installed with: sudo apt install python3-pip`, not the PEP 668
+    message. Show that route, or quote the PEP 668 message from a
+    source (capturing it needs `sudo apt install python3-pip`).
 
 ## Review response (2026-11-24)
 

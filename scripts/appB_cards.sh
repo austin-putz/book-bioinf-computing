@@ -40,6 +40,10 @@ if /usr/bin/time -v true >/dev/null 2>&1; then timekind=gnu
 elif /usr/bin/time -l true >/dev/null 2>&1; then timekind=bsd
 else timekind=none; fi
 
+# The screen, kept as fd 3: cards send their own output (stdout and
+# stderr) to log files, and measure's line must still reach the screen.
+exec 3>&1
+
 # measure <label> <command...>: runs the command in the tools environment,
 # appends "label  seconds  peak-MB" to the summary.
 measure() {
@@ -65,8 +69,8 @@ measure() {
          secs=$(awk '/ real / {printf "%.1f", $1}' "$log") ;;
     none) secs="~$((end - start))" ;;
   esac
-  # To the terminal (stderr), since a card may send stdout to a file.
-  printf '%-22s %7s s %8s MB peak\n' "$label" "$secs" "$mb" | tee -a "$summary" >&2
+  # To the screen (fd 3), since a card may send its output to a file.
+  printf '%-22s %7s s %8s MB peak\n' "$label" "$secs" "$mb" | tee -a "$summary" >&3
 }
 
 # --- Inputs: pinned sources only -----------------------------------------

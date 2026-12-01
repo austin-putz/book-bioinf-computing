@@ -269,6 +269,54 @@ Then the shared block and the two "also record" lines from Part 2.
 Ubuntu 26.04's uutils core tools (Chapter 7 §9) may print different
 messages; the script only needs `find`, `ls`, `du`, `awk`, and `grep`.
 
+::: {.callout-note}
+## WSL result (2026-12-01): done, all cards pass; no system Java needed
+
+Run by Claude over SSH (Ubuntu 26.04.1 LTS under WSL2, kernel
+6.18.58.1-microsoft, x86_64, 16 CPUs seen, run with 2 threads; 7.2 GB
+RAM; pixi 0.84.2). Setup files and script copied from the working
+tree (commit 2530369) into `~/bioinf-computing-checks/appB`; inputs
+from the pinned commits, checksums identical to the Macs. Same tool
+versions as Nova and Ceres (bcftools 1.25); every sanity check
+identical (95,212; 81.79 %; 82.882 %, ISR; 138/138; 3 of 5). Numbers
+in the results table. Another check run (Chapters 11–13) was using
+the same machine at the time (load average 3.3), so timings may be a
+little high.
+
+**Java:** the cleanest test, since WSL has **no system Java**
+(`command -v java` finds nothing). FastQC ran on the environment's own
+`<env>/bin/java` (OpenJDK 23.0.1-internal, `JAVA_HOME <env>/lib/jvm`),
+as on Nova and Ceres. The Java question is settled on every platform.
+
+Other notes:
+
+- **pixi is not on `PATH` in a non-interactive shell** (`ssh <machine>
+  'pixi …'`): Ubuntu's `~/.bashrc` returns early (line 8) and the
+  installer's `PATH` line comes after it (line 119). The block was run
+  with `export PATH="$HOME/.pixi/bin:$PATH"` first. Same as finding 2
+  in `book_folder_setup_checks.md`.
+- **Install:** 24 s, with packages shared with the default
+  environment already cached and the tools-only ones (STAR, Salmon,
+  OpenJDK, …) downloaded during the run. `du` says 2.8 GB, the largest
+  of the five machines.
+- **GNU time** is installed by default (Ubuntu package `time`
+  1.9-0.4), but `/usr/bin/time --version` prints `time (GNU Time)
+  UNKNOWN`. The script's `-v` test still detects it.
+- uutils core tools caused no problems: the script ran unchanged.
+- **Script note:** the screen again showed only three timing lines
+  (`samtools_sort`, `samtools_index`, `bcftools`). The other cards'
+  lines are in the summary, but on screen they went into each card's
+  own log (`logs/fastqc.out` ends with `fastqc  4.2 s  277 MB peak`),
+  because the `> log 2>&1` on a `measure` call also catches its
+  stderr. The 2026-11-30 fix does not reach the screen; the summary
+  file is complete, so nothing is lost. **Fixed 2026-12-01:** the
+  script now saves the screen as fd 3 at the start (`exec 3>&1`) and
+  writes each timing line there, which a card's `> log 2>&1` does not
+  catch (checked with `bash -n` and a small test, not a full rerun).
+
+Folder left in place (2.8 GB): `~/bioinf-computing-checks/appB`.
+:::
+
 Clean up: `rm -rf ~/bioinf-computing-checks/appB`.
 
 ---
@@ -298,16 +346,16 @@ are still unchecked. Open each and record what it says.
 
 Fill in, or paste outputs into the chat and I'll fill it in.
 
-| Check | Intel Mac (osx-64), 2026-11-30 | Apple silicon (osx-arm64, macOS 27.2.1), 2026-11-30 | Nova (Linux, compute node, 2 CPUs), 2026-11-30 | Ceres (Linux, compute node, 2 CPUs), 2026-11-30 | WSL |
+| Check | Intel Mac (osx-64), 2026-11-30 | Apple silicon (osx-arm64, macOS 27.2.1), 2026-11-30 | Nova (Linux, compute node, 2 CPUs), 2026-11-30 | Ceres (Linux, compute node, 2 CPUs), 2026-11-30 | WSL (Ubuntu 26.04.1, x86_64), 2026-12-01 |
 |:------|:--|:--|:--| :-- |:--|
-| `pixi install -e tools --locked` | ok, 21 s (warm cache), 2.3 GB | ok, 20 s (cold cache), 2.2 GB; pixi 0.85.0 | ok, 51 s (warm `/work` cache), 1.9 GB; pixi 0.84.2 | ok, 5 m 52 s (shared cache busy with two other installs), 2.6 GB | |
-| `java` FastQC uses | Homebrew 26.0.2.1 (first on PATH); bare PATH: `/usr/bin/java` → env's 27.0.1.1 | `/usr/bin/java` → env's 27.0.1.1 (system Java 11 present but not used); same with bare PATH | **env's own** `<env>/bin/java`, OpenJDK 23.0.1-internal; no system Java | env's own `bin/java`, OpenJDK 23.0.1-internal; no system Java | |
-| FastQC | 4.5 s, 216 MB | 3.5 s, 215 MB; 2 reports | 6.3 s, 231 MB; 2 reports | 5.7 s, 220 MB | |
-| fastp | 0.9 s, 1,118 MB; 100,000 → 95,212 | 0.3 s, 1,108 MB; 100,000 → 95,212 | 1.3 s, 1,109 MB; 100,000 → 95,212 | 0.9 s, 1,112 MB; 100,000 → 95,212 | |
-| STAR index / align | 0.2 s, 13 MB / 33.4 s, 219 MB; 81.79 % unique | 0.1 s, 15 MB / 19.4 s, 220 MB; 81.79 % unique | 0.2 s, 14 MB / 43.2 s, 272 MB; 81.79 % unique | 0.3 s, 14 MB / 37.0 s, 274 MB; 81.79 % unique | |
-| samtools sort, index | 0.2 s, 37 MB; `.bai` written | 0.1 s, 37 MB; `.bai` written | 0.3 s, 34 MB; `.bai` written | 0.3 s, 36 MB; `.bai` written | |
-| Salmon index / quant | 0.1 s, 17 MB / 0.2 s, 17 MB; 82.9 %, ISR | 0.1 s, 23 MB / 0.1 s, 23 MB; 82.9 %, ISR | 0.6 s, 54 MB / 0.4 s, 63 MB; 82.9 %, ISR | 1.5 s, 45 MB / 0.5 s, 64 MB; 82.9 %, ISR | |
-| minimap2 | 0.4 s, 122 MB; 138/138 mapped | 0.2 s, 128 MB; 138/138 mapped | 0.7 s, 137 MB; 138/138 mapped | 0.6 s, 150 MB; 138/138 mapped | |
-| bcftools | 0.0 s; 3 of 5 kept | 0.0 s, 4 MB; 3 of 5 kept | 0.0 s, 6 MB; 3 of 5 kept (1.25) | 0.1 s, 7 MB; 3 of 5 kept (1.25) | |
-| MultiQC | 5.0 s, 199 MB; report built | 2.0 s, 214 MB; report built | 4.1 s, 201 MB; report built | 11.9 s, 235 MB; report built | |
-| Peak-memory timer | BSD `time -l` | BSD `time -l` | GNU `time` 1.9 (`-v`) | GNU `time` 1.9 | |
+| `pixi install -e tools --locked` | ok, 21 s (warm cache), 2.3 GB | ok, 20 s (cold cache), 2.2 GB; pixi 0.85.0 | ok, 51 s (warm `/work` cache), 1.9 GB; pixi 0.84.2 | ok, 5 m 52 s (shared cache busy with two other installs), 2.6 GB || ok, 24 s (shared packages cached, tools-only ones downloaded), 2.8 GB; pixi 0.84.2 |
+| `java` FastQC uses | Homebrew 26.0.2.1 (first on PATH); bare PATH: `/usr/bin/java` → env's 27.0.1.1 | `/usr/bin/java` → env's 27.0.1.1 (system Java 11 present but not used); same with bare PATH | **env's own** `<env>/bin/java`, OpenJDK 23.0.1-internal; no system Java | env's own `bin/java`, OpenJDK 23.0.1-internal; no system Java || env's own `<env>/bin/java`, OpenJDK 23.0.1-internal; no system Java |
+| FastQC | 4.5 s, 216 MB | 3.5 s, 215 MB; 2 reports | 6.3 s, 231 MB; 2 reports | 5.7 s, 220 MB || 4.2 s, 277 MB; 2 reports |
+| fastp | 0.9 s, 1,118 MB; 100,000 → 95,212 | 0.3 s, 1,108 MB; 100,000 → 95,212 | 1.3 s, 1,109 MB; 100,000 → 95,212 | 0.9 s, 1,112 MB; 100,000 → 95,212 || 1.3 s, 1,109 MB; 100,000 → 95,212 |
+| STAR index / align | 0.2 s, 13 MB / 33.4 s, 219 MB; 81.79 % unique | 0.1 s, 15 MB / 19.4 s, 220 MB; 81.79 % unique | 0.2 s, 14 MB / 43.2 s, 272 MB; 81.79 % unique | 0.3 s, 14 MB / 37.0 s, 274 MB; 81.79 % unique || 0.1 s, 15 MB / 27.0 s, 273 MB; 81.79 % unique |
+| samtools sort, index | 0.2 s, 37 MB; `.bai` written | 0.1 s, 37 MB; `.bai` written | 0.3 s, 34 MB; `.bai` written | 0.3 s, 36 MB; `.bai` written || 0.2 s, 35 MB; `.bai` written |
+| Salmon index / quant | 0.1 s, 17 MB / 0.2 s, 17 MB; 82.9 %, ISR | 0.1 s, 23 MB / 0.1 s, 23 MB; 82.9 %, ISR | 0.6 s, 54 MB / 0.4 s, 63 MB; 82.9 %, ISR | 1.5 s, 45 MB / 0.5 s, 64 MB; 82.9 %, ISR || 0.2 s, 54 MB / 0.2 s, 59 MB; 82.9 %, ISR |
+| minimap2 | 0.4 s, 122 MB; 138/138 mapped | 0.2 s, 128 MB; 138/138 mapped | 0.7 s, 137 MB; 138/138 mapped | 0.6 s, 150 MB; 138/138 mapped || 0.3 s, 124 MB; 138/138 mapped |
+| bcftools | 0.0 s; 3 of 5 kept | 0.0 s, 4 MB; 3 of 5 kept | 0.0 s, 6 MB; 3 of 5 kept (1.25) | 0.1 s, 7 MB; 3 of 5 kept (1.25) || 0.0 s, 10 MB; 3 of 5 kept (1.25) |
+| MultiQC | 5.0 s, 199 MB; report built | 2.0 s, 214 MB; report built | 4.1 s, 201 MB; report built | 11.9 s, 235 MB; report built || 2.6 s, 222 MB; report built |
+| Peak-memory timer | BSD `time -l` | BSD `time -l` | GNU `time` 1.9 (`-v`) | GNU `time` 1.9 || GNU `time` 1.9 (prints `UNKNOWN` for `--version`) |

@@ -1373,6 +1373,21 @@ proposal, two did not (1 and 3).
   loads as 4.0.4. The lock file is unchanged. Still to write: the
   short §6 note (why `.libPaths()` shows one folder, and that
   `install.packages()` goes into the environment).
+- **`pixi add` does not install at once in the book environment (found
+  2026-12-01 on WSL, confirmed on the Intel Mac, pixi 0.84.2).** With
+  two environments in `pixi.toml` (default + Appendix B's `tools`),
+  `pixi add` only updates `pixi.toml` and `pixi.lock`; the packages
+  arrive with the next `pixi run` or `pixi install`. With one
+  environment it installs at once. §6's route ("`pixi add r-<name>`,
+  restart R") works if R is restarted with `pixi run`; probably not
+  in an already-open `pixi shell` (not tested). Options: say "`pixi add`, then
+  `pixi install`" wherever readers add a package (also Chapters 2 and
+  13), or note that the first `pixi run` installs.
+- **One MD5 across chips (found 2026-12-01).** §3.3's table MD5
+  `8608647f…` matches on the Intel Mac, Nova, Ceres, and WSL, but the
+  M1's Block D sums differ in the last digit (`…602` vs `…601`), so
+  arm64 would not match. Do not promise one MD5 for every machine, or
+  round the written values (or compare values, not MD5s).
 
 ## Checks to capture
 

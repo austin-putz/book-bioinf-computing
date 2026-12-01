@@ -978,11 +978,12 @@ twice**, in either order, while the space is used once: a second
 environment from the same cache grew `df`'s "used" by only 40 MB. The
 chapter's paragraph is right for Linux (it says `~/.cache/rattler on
 Linux`), but a Mac reader who runs the same `du` sees both full.
-**Proposed (not yet changed):** one sentence after the Linux example:
+**Applied 2026-12-01** (Chapter 7 §8, after the Linux example):
 "On a Mac, pixi uses APFS clones instead: they share space on disk
 too, but `du` counts them in full each time, so the two folders
 together look twice as big as they are." Measured on Apple silicon;
-APFS clones work the same on Intel Macs, but that was not checked.
+the Intel Mac matches (2026-12-01: `libR.dylib` has 1 link, and
+`.pixi` shows `1.1G` whichever folder `du` lists first).
 :::
 
 ---

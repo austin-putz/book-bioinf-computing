@@ -217,6 +217,29 @@ message that `tbl-platform-errors` can quote from a real capture.
 
 ---
 
+::: {.callout-note}
+## WSL result (2026-12-01): 1.1 and 1.2 done, by Claude over SSH
+
+Ubuntu 26.04.1 (WSL2, x86_64), pixi 0.84.2, `file` 5.46. Austin's
+`~/bioinf-computing` there predates ShellCheck and has no `src/`, so
+Block A ran on a fresh copy of the current `setup/pixi.toml` and
+`pixi.lock` with Chapter 8's `src/01_count_reads.sh`, in
+`~/bioinf-computing-checks/ch11/` (build folder `ch11/build`, not
+`~/bioinf-computing-ch11`). Values in the results table's WSL column.
+
+- Every `file` line has the same wording as Nova's older `file` 5.39.
+- **Ubuntu has no system compiler or `make`** (`command -v cc gcc`
+  prints nothing; no `build-essential`). The environment's `make` and
+  `$CC` are the only ones, so the build works without `sudo apt
+  install`.
+- glibc 2.43 here against 2.34 on Nova; `count_lines` needs only
+  `GLIBC_2.2.5` either way.
+- **1.2:** the WSL-built `count_lines` (copied to Nova through the Mac,
+  as WSL has no Nova login) runs there: `50000`, status 0. So there is
+  no real `GLIBC_… not found` capture for `tbl-platform-errors`.
+- The `uutils` core tools did not change any line here.
+:::
+
 ## Part 2: Nova login node
 
 Needs: a Nova login (ISU VPN off campus). About 10 minutes.
@@ -396,20 +419,20 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 
 | Check | WSL | Nova | Mac (Intel) | Ceres | Apple silicon (M1, 2026-11-30) | Chapter 11 place |
 |:------|:---:|:----:|:-----------:|:-----:|:-------------:|:-----------------|
-| `uname -sm` | | `Linux x86_64` | `Darwin x86_64` | `Linux x86_64` | `Darwin arm64` | §3, `tbl-platform-names` |
-| `file -L seqkit` | | `ELF 64-bit LSB pie executable, x86-64` (Go, static) | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check, `tbl-file-output` |
-| `file -L python` (link to `python3.12`) | | ELF 64-bit LSB pie, x86-64, for GNU/Linux 2.6.32 | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check |
-| `file -L R` | | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable` | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable, ASCII text` | check |
-| `file src/01_count_reads.sh` | | `Bourne-Again shell script` | `Bourne-Again shell script text executable` | not there | not run (no Chapter 8 script there) | check |
-| `$CC` in the environment | | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `x86_64-apple-darwin13.4.0-clang` | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `arm64-apple-darwin20.0.0-clang` (clang 23.1.4) | §7 |
-| plain `cc` / `gcc` in the environment? | | no: both `/usr/bin` | `cc` yes, `gcc` no | no: both `/usr/bin` | `cc` yes, `gcc` no (`/usr/bin/gcc`) | §7 |
-| `file count_lines`, size | | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O x86_64, 8,584 B | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O arm64, **33,576 B** | §7 |
-| libraries (`ldd` / `otool -L`) | | libc only | `libSystem.B.dylib` only | libc only | `libSystem.B.dylib` only | §7 |
-| newest glibc needed / system glibc | | `GLIBC_2.2.5` / 2.34 | — | `GLIBC_2.2.5` / 2.34 | — | §3 |
-| count outside pixi; five-line input | | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | §7 |
-| second `make` | | up to date; rebuilds after `touch` | up to date | up to date; rebuilds after `touch` | up to date; rebuilds after `touch` | §7, Ch 25 preview |
-| `java` on PATH? | | no (`module spider openjdk`: 11, 17, 21) | | no | `/usr/bin/java` → system OpenJDK 11.0.9.1 | §5 |
-| `perl` on PATH? | | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | §8 |
+| `uname -sm` | `Linux x86_64` | `Linux x86_64` | `Darwin x86_64` | `Linux x86_64` | `Darwin arm64` | §3, `tbl-platform-names` |
+| `file -L seqkit` | as Nova (`ELF 64-bit LSB pie executable, x86-64`, Go; `file` says dynamically linked) | `ELF 64-bit LSB pie executable, x86-64` (Go, static) | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check, `tbl-file-output` |
+| `file -L python` (link to `python3.12`) | ELF 64-bit LSB pie, x86-64, for GNU/Linux 2.6.32 | ELF 64-bit LSB pie, x86-64, for GNU/Linux 2.6.32 | `Mach-O 64-bit executable x86_64` | ELF 64-bit LSB pie, x86-64 | `Mach-O 64-bit executable arm64` | check |
+| `file -L R` | `POSIX shell script, ASCII text executable` | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable` | `POSIX shell script, ASCII text executable` | `POSIX shell script text executable, ASCII text` | check |
+| `file src/01_count_reads.sh` | `Bourne-Again shell script, ASCII text executable` | `Bourne-Again shell script` | `Bourne-Again shell script text executable` | not there | not run (no Chapter 8 script there) | check |
+| `$CC` in the environment | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `x86_64-apple-darwin13.4.0-clang` | `x86_64-conda-linux-gnu-cc` (gcc 16.2.0) | `arm64-apple-darwin20.0.0-clang` (clang 23.1.4) | §7 |
+| plain `cc` / `gcc` in the environment? | **neither exists** (no system compiler, no `/usr/bin/make`) | no: both `/usr/bin` | `cc` yes, `gcc` no | no: both `/usr/bin` | `cc` yes, `gcc` no (`/usr/bin/gcc`) | §7 |
+| `file count_lines`, size | ELF pie, GNU/Linux 3.2.0, 22,640 B | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O x86_64, 8,584 B | ELF pie, GNU/Linux 3.2.0, 22,640 B | Mach-O arm64, **33,576 B** | §7 |
+| libraries (`ldd` / `otool -L`) | libc only (`/usr/lib/x86_64-linux-gnu/libc.so.6`) | libc only | `libSystem.B.dylib` only | libc only | `libSystem.B.dylib` only | §7 |
+| newest glibc needed / system glibc | `GLIBC_2.2.5` / **2.43** | `GLIBC_2.2.5` / 2.34 | — | `GLIBC_2.2.5` / 2.34 | — | §3 |
+| count outside pixi; five-line input | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | 50000; warning, status 1 | §7 |
+| second `make` | up to date; rebuilds after `touch` | up to date; rebuilds after `touch` | up to date | up to date; rebuilds after `touch` | up to date; rebuilds after `touch` | §7, Ch 25 preview |
+| `java` on PATH? | no | no (`module spider openjdk`: 11, 17, 21) | | no | `/usr/bin/java` → system OpenJDK 11.0.9.1 | §5 |
+| `perl` on PATH? | `/usr/bin/perl` 5.40.1 | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | `/usr/bin/perl` 5.32.1 | `/usr/bin/perl` 5.34.1 | §8 |
 | Mac program run on Nova | — | `cannot execute binary file: Exec format error`, 126 | — | — | — | §3 main example |
-| WSL program run on Nova (optional) | — | | — | — | — | §3, `tbl-platform-errors` |
+| WSL program run on Nova (optional) | — | runs: 50000, status 0 (`file`: ELF pie, GNU/Linux 3.2.0) | — | — | — | §3, `tbl-platform-errors` |
 | Mac without developer tools: `make` error | — | — | — | — | not testable (Command Line Tools installed) | §7 "why optional" |

@@ -164,6 +164,9 @@ time pixi install --locked 2>&1 | tail -n 2
 du -sh .pixi; find .pixi -type f | wc -l
 h "add the Chapter 13 packages"
 time pixi add pandas matplotlib seaborn biopython pysam ipykernel 2>&1 | tail -n 6
+# with the book's tools environment, pixi add updates pixi.toml and
+# pixi.lock but installs later; install now so "size after" is real
+time pixi install 2>&1 | tail -n 2
 h "size after"
 du -sh .pixi; find .pixi -type f | wc -l
 h "versions"
@@ -691,6 +694,35 @@ Python extension **in WSL** if VS Code offers it. Then Part 1.1 steps
 extension finds `.pixi/envs/default` by itself here, and which folder
 the cells run in.
 
+::: {.callout-note}
+## WSL result (2026-12-01): 2.1 done by Claude over SSH (2.2 VS Code by hand still open)
+
+Ubuntu 26.04.1 (WSL2), pixi 0.84.2, with the current
+`setup/pixi.toml` and `pixi.lock` copied in (Austin's
+`~/bioinf-computing` was not used). Values in the WSL column.
+Versions as on Nova: Python 3.12.16, pandas 3.1.2, numpy 2.5.5,
+matplotlib 3.11.2, seaborn 0.13.2, biopython 1.88, pysam 0.24.0,
+ipykernel 7.4.0.
+
+- **`pixi add` did not install** (Block A's "size after" was still
+  1.3 GB / 13,003 files): with the book's `tools` environment in
+  `pixi.toml`, pixi 0.84.2 only updates the files (Chapter 12 checks,
+  2.3). **Changed in this file:** Block A now runs `pixi install`
+  after `pixi add`, as Chapter 12's does. Size measured in a fresh
+  copy that way.
+- **Ubuntu's Python is marked externally managed**, the only one so
+  far, but it has **no pip**, so there is no PEP 668 message to
+  capture without `sudo apt install python3-pip` (not done). Typing
+  `pip` gives Ubuntu's `Command 'pip' not found, but can be installed
+  with: sudo apt install python3-pip`. No `ensurepip`, no `venv`
+  either. There is no bare `python`.
+- Every Block B and C value matches the Mac and Nova, including the
+  TSV MD5 `9400ad7b…`; uutils `sort`/`uniq` gave the same GTF counts.
+- Thread probe (Block D's, run by hand, no SLURM): 16 cores, polars
+  and OpenBLAS 16 threads, 2 each with the limits set. On Linux the
+  OpenBLAS build is `pthreads` (the Mac's is OpenMP).
+:::
+
 ---
 
 ## Part 3: Nova (ISU)
@@ -847,21 +879,21 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 
 | Check | Mac (2026-11-24) | WSL | Nova | Ceres | Plan item |
 |:------|:-----------------|:---:|:----:|:-----:|:----------|
-| `.pixi` before → after (size, files) | 1.1 GB, 12,001 → 1.5 GB, 33,045 | | 815 MB, 13,003 → 1.7 GB, 48,127 | → 2.5 GB, 48,125 files | check 1 |
-| `pixi install --locked` / `pixi add` time | 3.8 s / 5.3 s (warm cache) | | 14.2 s / 18.9 s (warm `/work` cache) | 8 m 7 s (cache shared with two other installs) / 1 m 38 s | check 1 |
-| pysam version | 0.24.0 | | 0.24.0 | 0.24.0 | §8, *Examples and data* |
-| Other `python3` on `PATH` | python.org 3.13.2; Xcode 3.9.6 | | `/usr/bin/python3` 3.9.21 (no Bio, no pip) | `/usr/bin/python3` 3.9.25 (no Bio, **no pip module**) | §2c, check 3 |
-| Externally managed (PEP 668) | none; pixi Python not marked | | none; pixi Python not marked | none | §3, check 3 |
-| PEP 668 message | — (no marked Python) | | — (no marked Python) | — | §3 |
-| Block B values match the plan | yes | | yes (`hello.py` under bash: 127) | yes (incl. `ChainedAssignmentError`) | §4–§8 |
-| `mine.equals(shell)` | `True` | | `True` | `True` | §7, check 8 |
-| Outcome line, `50001`, TSV MD5 `9400ad7b…` | yes | | yes (50000 reads, Q 35.21, GC 40.25 %; `9400ad7b…`) | yes (35.21, 40.25 %; `9400ad7b…`, same on rerun; 189 MB peak) | Outcome, check 5 |
-| Three breakages (types, first frame from the script) | yes; full paths; `KeyError` chained | | yes: `TypeError`, `ValueError '50,000'`, `KeyError`; plus `FileNotFoundError`, `KeyError 'Mean_quality'` | yes (`FileNotFoundError`, `KeyError 'Mean_quality'`, `ImportError … 'SeqIo'`) | §10, check 6 |
-| GC vs seqkit beyond rounding | 0 | | 0 (max diff 0.005, all 50,000) | 0 | §8, check 7 |
+| `.pixi` before → after (size, files) | 1.1 GB, 12,001 → 1.5 GB, 33,045 | 1.3 GB, 13,003 → 2.6 GB, 48,127 (fresh copy; see note) | 815 MB, 13,003 → 1.7 GB, 48,127 | → 2.5 GB, 48,125 files | check 1 |
+| `pixi install --locked` / `pixi add` time | 3.8 s / 5.3 s (warm cache) | 0.6 s / 1.2 s, then `pixi install` 1.4 s (warm; Block A's own run 17.9 s / 2.2 s, beside another install) | 14.2 s / 18.9 s (warm `/work` cache) | 8 m 7 s (cache shared with two other installs) / 1 m 38 s | check 1 |
+| pysam version | 0.24.0 | 0.24.0 | 0.24.0 | 0.24.0 | §8, *Examples and data* |
+| Other `python3` on `PATH` | python.org 3.13.2; Xcode 3.9.6 | `/usr/bin/python3` **3.14.4** (no Bio, **no pip module**); no `python` | `/usr/bin/python3` 3.9.21 (no Bio, no pip) | `/usr/bin/python3` 3.9.25 (no Bio, **no pip module**) | §2c, check 3 |
+| Externally managed (PEP 668) | none; pixi Python not marked | **yes** (`/usr/lib/python3.14/EXTERNALLY-MANAGED`); pixi Python not marked | none; pixi Python not marked | none | §3, check 3 |
+| PEP 668 message | — (no marked Python) | not captured: no pip to refuse (`pip` → `Command 'pip' not found, but can be installed with: sudo apt install python3-pip`); needs `sudo` | — (no marked Python) | — | §3 |
+| Block B values match the plan | yes | yes (`hello.py` under bash: 127) | yes (`hello.py` under bash: 127) | yes (incl. `ChainedAssignmentError`) | §4–§8 |
+| `mine.equals(shell)` | `True` | `True` | `True` | `True` | §7, check 8 |
+| Outcome line, `50001`, TSV MD5 `9400ad7b…` | yes | yes (35.21, 40.25 %; `9400ad7b…`, same on rerun; 191 MB peak; 3.2 s) | yes (50000 reads, Q 35.21, GC 40.25 %; `9400ad7b…`) | yes (35.21, 40.25 %; `9400ad7b…`, same on rerun; 189 MB peak) | Outcome, check 5 |
+| Three breakages (types, first frame from the script) | yes; full paths; `KeyError` chained | yes (`FileNotFoundError`, chained `KeyError 'Mean_quality'`, `ImportError … 'SeqIo'`); full `/home/<user>/…` paths | yes: `TypeError`, `ValueError '50,000'`, `KeyError`; plus `FileNotFoundError`, `KeyError 'Mean_quality'` | yes (`FileNotFoundError`, `KeyError 'Mean_quality'`, `ImportError … 'SeqIo'`) | §10, check 6 |
+| GC vs seqkit beyond rounding | 0 | 0 (max diff 0.005, all 50,000) | 0 (max diff 0.005, all 50,000) | 0 | §8, check 7 |
 | Batch job: `COMPLETED`, TSV, MD5, MaxRSS | — | — | COMPLETED 0:0, 9 s, AllocCPUS 2; MD5 matches the interactive run | COMPLETED, 50,001 lines, `9400ad7b…`, MaxRSS 310 MB; AllocCPUS 2 (asked 1) | §11, check 9 |
 | 2-CPU job: `os.cpu_count()` / may use | — | — | 96 / 2 | 96 / 2 | §11, check 9 |
-| Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | — | 2 / 2 → 2 / 2 (the job already limits them) | 2 / 2 already, no limits needed | §11, check 9 |
-| `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | | `blas 3.9.0`; threadpool shows `openblas threads=2` | `blas 3.9.0` | §11 |
+| Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | 16 / 16 → 2 / 2 (no job; OpenBLAS `pthreads` build) | 2 / 2 → 2 / 2 (the job already limits them) | 2 / 2 already, no limits needed | §11, check 9 |
+| `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | `blas 3.9.0`; threadpool shows `openblas`, `pthreads` | `blas 3.9.0`; threadpool shows `openblas threads=2` | `blas 3.9.0` | §11 |
 | Python modules (`module spider`) | — | — | `python/3.7.17` … `3.13.8` (11); `py-pandas` 1.5.3 … 2.3.3 (all before pandas 3) | `python_3/3.9.18`, 3.11.1, 3.13.7; no `py-pandas` | §3, §11 |
 | VS Code finds `.pixi` by itself? | | | | | §2d, check 4 |
 | Run Python File: command, shortcut | | | | | §2d, check 4 |

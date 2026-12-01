@@ -220,6 +220,55 @@ ls -ld ~/bc-* 2>&1
 
 Only `~/bc-checks-wsl.txt` should be left. Paste it into the chat.
 
+::: {.callout-note}
+## WSL result, 2026-12-01: 1.1–1.4 done (by Claude, over SSH)
+
+Ubuntu 26.04.1 LTS under WSL2, bash 5.3.9, pixi 0.84.2 (installed in
+Chapter 2). Project files from commit 2530369, not from the reader's
+`~/bioinf-computing`, which was left alone. All test folders sat
+inside `~/bioinf-computing-checks/bc/` (`bc-real`, link
+`bc-linktest`, `bc-rmtest`, link `bc-rmlink`), output in
+`bc-checks-wsl.txt` there. Another check run (Chapters 11–13) was
+using the machine at the same time.
+
+- **1.1 core tools:** uutils **0.8.0** for `ls`, `md5sum`, `readlink`,
+  `ln` (Docker's image had 0.10.0); GNU 9.7 for `rm`, `cp`, as in
+  Docker. `curl`, `git`, `tar`, `rsync` all in `/usr/bin`.
+- **rsync is there by default:** 3.4.1 (protocol 32), installed with
+  the WSL image itself (in the image's first `apt-get` line, not
+  marked manual), with `tmux` and GNU `time`. So the gap is the
+  minimal Docker image, not WSL.
+- **Non-interactive shell does not see pixi:** `~/.bashrc` has the
+  default early return at line 8 and the installer's `PATH` line at
+  line 119. `bash -c 'command -v pixi'` → not found; `bash -ic` →
+  `~/.pixi/bin/pixi`. Plain `ssh <machine> 'pixi …'` also fails.
+  **Confirms finding 2** on a real machine.
+- **1.2:** `pixi install --locked` through the link → `✔ The default
+  environment has been installed.` (0.6 s, packages cached). From
+  `bc-linktest/ch06`: shell `pwd` is the link path; inside `pixi run`
+  the **real path** `…/bc-real/ch06`; seqkit from `bc-real/.pixi`,
+  v2.14.0.
+- **1.3:** `md5sum -c` (uutils) → `a.txt: OK`, GNU format. `rm -r
+  bc-rmlink/` (GNU 9.7) → `Not a directory`, status 1, **contents
+  deleted**, link and empty real folder left. `rm -rf bc-rmlink/` →
+  status 0, contents deleted. Same as the clusters and Docker.
+- **1.4 `/mnt/c`:** the same install in a folder under
+  `/mnt/c/Users/<WindowsUser>/` took **49 s** (vs 0.6 s in the Linux
+  home, same warm cache; pixi cannot hard-link across the two file
+  systems, so it copies 1.3 GB). `pixi run seqkit version` there:
+  0.5 s. Folder deleted afterwards.
+- **Installer:** run with a throwaway `HOME` and `PIXI_HOME` (so the
+  real install and `~/.bashrc` were not touched),
+  `PIXI_VERSION=v0.84.2 PIXI_NO_PATH_UPDATE=1 PIXI_NO_TELEMETRY=1`:
+  pixi 0.84.2 installed, "No path update because PIXI_NO_PATH_UPDATE
+  is set", the copied default `.bashrc` and `.profile` unchanged
+  (same md5), and **no telemetry message** (Docker printed one without
+  `PIXI_NO_TELEMETRY`). The real `~/.bashrc` also unchanged.
+
+Not cleaned up (Austin decides): `~/bioinf-computing-checks/bc/`
+(about 380 MB, mostly `bc-real/.pixi` and the test pixi).
+:::
+
 ---
 
 ## Part 2: Apple silicon Mac (optional, only if you have one)
@@ -253,14 +302,14 @@ setup), pixi 0.85.0, project files from commit b95c0da.
 
 | Check | Mac (Intel) | Mac (M1) | Nova | Ceres | Atlas | WSL | Docker 26.04 |
 |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| pixi install through link | ✓ | ✓ | ✓ | ✓ (slow) | ✓ | | ✓ |
-| pixi run from subfolder | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ |
-| `pwd` inside pixi run = real path | yes | yes | yes | yes | yes | | yes |
+| pixi install through link | ✓ | ✓ | ✓ | ✓ (slow) | ✓ | ✓ | ✓ |
+| pixi run from subfolder | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `pwd` inside pixi run = real path | yes | yes | yes | yes | yes | yes | yes |
 | rsync into link (transfer node) | ✓ (local) | — | ✓ | ✓ | ✓ | — | — |
 | compute node through link | — | — | ✓ | ✓ | ✓ | — | — |
 | `sbatch` detectable | — | — | ✓ | ✓ | ✓ | — | — |
-| `rm -r link/` | whole folder gone | whole folder gone | contents gone | contents gone | contents gone | | contents gone |
-| non-interactive shell sees pixi | — | — | yes | yes | **no** (early return) | | **no** (default `~/.bashrc`) |
-| `md5sum -c` | GNU (book outputs) | ✓ `/sbin/md5sum` | ✓ (Ch 9) | GNU 8.32, not run | GNU 8.32, not run | | ✓ uutils |
-| pixi installer pinned, no `~/.bashrc` edit | — | — | — | — | — | | ✓ |
-| `rsync` installed by default | Apple's old one | `openrsync` (protocol 29, "2.6.9 compatible") | yes | yes | yes | | no (minimal image) |
+| `rm -r link/` | whole folder gone | whole folder gone | contents gone | contents gone | contents gone | contents gone | contents gone |
+| non-interactive shell sees pixi | — | — | yes | yes | **no** (early return) | **no** (default `~/.bashrc`) | **no** (default `~/.bashrc`) |
+| `md5sum -c` | GNU (book outputs) | ✓ `/sbin/md5sum` | ✓ (Ch 9) | GNU 8.32, not run | GNU 8.32, not run | ✓ uutils 0.8.0 | ✓ uutils |
+| pixi installer pinned, no `~/.bashrc` edit | — | — | — | — | — | ✓ (throwaway `HOME`) | ✓ |
+| `rsync` installed by default | Apple's old one | `openrsync` (protocol 29, "2.6.9 compatible") | yes | yes | yes | yes, 3.4.1 (in the WSL image) | no (minimal image) |

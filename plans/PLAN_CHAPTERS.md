@@ -38,6 +38,9 @@ implementation) and platforms (why the environment is reinstalled on
 each machine); adds Go, one read count in three languages, tools vs
 packages vs runtimes, and Java's `-Xmx`; the build from source is a
 captured example with an optional run. Topics in the chapter's order.
+Revised 2026-11-29 (`appendix_b.md`): Appendix B, Common software
+packages, confirmed: landscape tables of tools by task and eight tool
+cards, generated from `tools.yml`; revised after its Codex review.
 
 **Guiding idea:** most readers will work on a Linux HPC cluster (SCINet
 Ceres/Atlas, ISU Nova, and similar), with a laptop for editing, small
@@ -586,6 +589,29 @@ chapters stay site-neutral.
   VS Code Tunnel app, Remote-SSH to compute nodes), ending sessions, moving
   the code-server folder out of `$HOME`
 - Each site's own documentation and support contacts
+
+### B. Common software packages [optional] (confirmed 2026-11-29)
+
+A reference for recognising tools: what each does, its inputs and
+outputs, when to use it, and where the series teaches it. Shared
+topics keep their owners (QC, trimming, alignment, variants →
+Genomics; quantification → Transcriptomics); this appendix links to
+them. Plan: `appendix_b.md`.
+
+- Where tools sit in an analysis: DNA and RNA paths with tools on each
+  step
+- Landscape tables by task (13): read QC, trimming, DNA aligners, RNA
+  aligners, long reads, quantification, alignment QC, file utilities,
+  variant callers, assemblers, similarity search, viewers, R/Python
+  analysis packages
+- Older names in methods sections: what to look for today, task by
+  task
+- Tool cards: FastQC, fastp, MultiQC, STAR, Salmon, samtools on the
+  running dataset; minimap2 on a tiny long-read file; bcftools on a tiny
+  VCF (separate pixi `tools` environment)
+- How to judge a tool you have never seen
+- Tables generated from `tools.yml` by a script into committed
+  Markdown, shared with Chapter 11
 
 ### Candidates
 

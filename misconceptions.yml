@@ -774,3 +774,67 @@
     first? (Correct: search Bioconda; then the site's modules; then a
     container.)
   chapters: [11-language-landscape, 23-environments, 24-containers]
+
+# Appendix B ----------------------------------------------------------------
+
+- id: newest-tool-best
+  claim: "The newest tool, or the one in the latest paper, is the one I should use."
+  reality: >
+    The right tool depends on the data type, the question, and what the
+    rest of the pipeline expects. An established tool in a maintained
+    pipeline is often the safer choice than a new one nobody has checked.
+  probe: >
+    A 2026 preprint has a new aligner said to be twice as fast as STAR.
+    Do you swap it into your RNA-seq analysis? (Correct: not on speed
+    alone; check that it is maintained, packaged, documented, used in a
+    pipeline such as nf-core, and gives the output your next step needs.)
+  chapters: [b-software, 04-getting-help]
+
+- id: fastqc-fail-means-bad
+  claim: "A red FAIL in FastQC means my data are bad."
+  reality: >
+    FastQC's pass/fail thresholds assume a random library. Its own
+    documentation for Per Base Sequence Content says: "Nearly all RNA-Seq
+    libraries will fail this module because of this bias, but this is
+    not a problem which can be fixed by processing, and it doesn't seem
+    to adversely affect the ablity to measure expression" (sic; checked
+    2026-11-30). That does not make every failure harmless; what each
+    module means is taught in the Genomics book.
+  probe: >
+    An RNA-seq file fails only "Per base sequence content", in the first
+    10 or so bases. Throw it away? (Correct: no; FastQC's documentation
+    expects this for RNA-seq. Read the module's help page before judging
+    any other failure.)
+  chapters: [b-software]
+
+- id: no-error-means-right
+  claim: "If the tool finished without an error, the output is right."
+  reality: >
+    A wrong reference, the wrong strandedness, or paired files run as
+    single-end all produce valid-looking files. The summary numbers in
+    the log (percent aligned, percent assigned) give clues, but only
+    against what you expected for the reference you intended; the inputs
+    and settings still need checking.
+  probe: >
+    STAR finished with exit status 0 and wrote a BAM, but its log says
+    12% of reads mapped uniquely. What do you ask first? (Correct: what
+    reference and reads were intended. Reads from the whole yeast genome
+    against chromosome I alone would map at a low rate for good reason;
+    the book's test reads were chosen from chromosome I and map at about
+    82% (Appendix B), so 12% for them points to a wrong reference or
+    wrong inputs.)
+  chapters: [b-software, 26-nf-core]
+
+- id: all-aligners-give-bam
+  claim: "Salmon and STAR do the same job, so they give the same output."
+  reality: >
+    An aligner places each read on a reference and writes alignments
+    (SAM or BAM, depending on options). Salmon run on reads estimates how
+    much of each transcript there is and writes a table, with no genomic
+    alignments.
+  probe: >
+    You want to look at reads on yeast chromosome I in IGV, which needs a
+    coordinate-sorted, indexed genomic BAM. Which gets you there: STAR
+    (writing BAM) then samtools sort and index, or Salmon quant on the
+    reads? (Correct: STAR then samtools.)
+  chapters: [b-software, 31-indexing-genomes]

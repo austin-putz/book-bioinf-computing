@@ -91,4 +91,33 @@ and checked 2026-11-23:
 | `SRR6357076_1.fastq.gz` | GSM2879624 (`RAP1_IAA_30M_REP1`) | 2,268,588 | `e026fe5743035e52b7b40606b4c05fba` | `1ba6b60cd24c8abf1db57dec5a13b23eeb35beece6193af8ce6f9bac4fd4546f` |
 | `SRR6357076_2.fastq.gz` | GSM2879624 (`RAP1_IAA_30M_REP1`) | 2,250,281 | `00377e768cfd005fb8556d17fd2ee239` | `4a04e6de648091eb42d703f67489d87e929544af478ce5e28b0c790f79a82a5d` |
 
+Files added for Appendix B (Salmon card; same source, commit, and
+license; checked 2026-11-30). `transcriptome_match_gtf.fa` holds exactly
+the 124 transcripts of `genes.gtf` (ids compared); the folder's
+`transcriptome.fasta` has one more, `Gfp_transgene_gene`, so the book
+does not use it.
+
+| File | Path at the commit | Last changed | Size (bytes) | MD5 | SHA-256 |
+|:-----|:-------------------|:-------------|-------------:|:----|:--------|
+| `transcriptome_match_gtf.fa` | `reference/` | `d1f5936` (2025-01-21) | 154,846 | `ddc1ca6e1207f2cecc7fd87b8cb861b7` | `1990f17eec8e7d7fd750b6de03426fafcfe9188c529c23f16971482e3910599f` |
+
 Add a row for each further file when a chapter starts using it.
+
+## Arabidopsis chloroplast HiFi reads (Appendix B, minimap2 card)
+
+| Field | Value |
+|:------|:------|
+| What | 138 PacBio HiFi reads (FASTA, no qualities; mean 13.3 kb) from the chloroplast of *Arabidopsis thaliana* specimen ddAraThal4 (Darwin Tree of Life), downsampled by nf-core for module tests, plus the *A. thaliana* chloroplast reference genome |
+| Source (reads) | [nf-core/test-datasets](https://github.com/nf-core/test-datasets), branch `modules`, `data/genomics/eukaryotes/arabidopsis_thaliana/plastid/ddAraThal4.HiFi.reads.fasta`; read from commit `b0a0c57889483a816d42483b412bb919bc3d546d` (`modules` head on 2026-11-30); file last changed in `155793f` (2023-12-21, "Downsample for ddAraThal4 chloroplast dataset") |
+| Source (reference) | NCBI RefSeq [NC_000932.1](https://www.ncbi.nlm.nih.gov/nuccore/NC_000932.1), *Arabidopsis thaliana* chloroplast, complete genome, fetched as FASTA with NCBI E-utilities (`efetch`, `db=nuccore`, `rettype=fasta`) on 2026-11-30 |
+| License | Sub-sampled reads: MIT (license of nf-core/test-datasets); the original reads are public in ENA under the Darwin Tree of Life project (accession to look up). NCBI RefSeq record: NCBI's data-use policy, which places no restrictions on use |
+| Citation | Darwin Tree of Life project for the reads (citation to add once the ENA accession is found); NCBI RefSeq NC_000932.1 |
+
+| File | Size (bytes) | Records | MD5 | SHA-256 |
+|:-----|-------------:|--------:|:----|:--------|
+| `ddAraThal4.HiFi.reads.fasta` (saved as `chloroplast_hifi_reads.fa`) | 1,834,296 | 138 | `d6fb71572bd9ccaee51cf331679e9a79` | `9d7d5778b2d0171d0f608f3ba5bbceccd4fbd6f6f1dff02d0e4ff223c227130e` |
+| `NC_000932.1` FASTA (saved as `chloroplast.fa`) | 156,749 | 1 | `685ece807fb4701156b88034afb7aecb` | `9439e8fd98eb7a98892e6bf3d13ceedc15d2b233b57176f01ca4274f6b692dc5` |
+
+The NCBI FASTA is fetched, not pinned to a commit: if NCBI changes the
+record's formatting, the checksum changes. The sequence version (`.1`)
+fixes the sequence itself.

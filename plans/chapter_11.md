@@ -355,7 +355,8 @@ aids*.
    | seqkit | Go | the package for your platform | its own downloads are statically linked (documented) |
    | ShellCheck | Haskell | the package | you have used it without knowing Haskell |
    | samtools, minimap2 | C | the package (plus htslib's libraries) | |
-   | STAR, Salmon | C++ | the package | |
+   | STAR | C++ | the package | |
+   | Salmon | Rust from 2.0 (2026); C++ up to 1.x | the package | rewritten in another language; 2.x cannot read 1.x indexes (checked 2026-11-30, `appendix_b_tool_facts.md`) |
    | GATK, FastQC | Java | a supported Java | heap set with `-Xmx` (below) |
    | Nextflow | Groovy on the JVM | a supported Java | Chapter 26 |
    | MultiQC | Python | Python and its packages | a package that installs a command |
@@ -506,7 +507,7 @@ alone. Text as real SVG text.
 | Label | Section | Kind | What it shows |
 |:------|:-------:|:-----|:--------------|
 | `fig-launch-routes` | 2 | static | Three lanes, one per way a program is run. **Script:** a text page (`#!/usr/bin/env bash`, a few readable lines) → the interpreter named by the shebang (itself a native program) → runs. **Native executable:** source page (`count_lines.c`) → compiler (once, by whoever packaged it) → a page of bytes labelled "machine code for osx-64" → runs directly on the CPU. **Runtime:** Java/Nextflow → bytecode → JVM (compiles to machine code while running). Under each file, the `file` output that identifies it, and a note under the native lane: "`file` does not say which language this came from". |
-| `fig-language-layers` | 5 | static | The running bulk RNA-seq example left to right: FASTQ (`given`) → QC → quantification → counts → differential expression → plot. Three bands under it: **you drive it with** (bash, Nextflow/nf-core), **the tool is written in** (FastQC Java, Salmon or STAR C++, MultiQC Python; to verify), **you analyse in** (R, DESeq2). No single-cell branch. Caption: the series' division of labour as a teaching convention; single-cell and machine learning in Python are in `tbl-r-vs-python`. |
+| `fig-language-layers` | 5 | static | The running bulk RNA-seq example left to right: FASTQ (`given`) → QC → quantification → counts → differential expression → plot. Three bands under it: **you drive it with** (bash, Nextflow/nf-core), **the tool is written in** (FastQC Java, STAR C++, Salmon Rust from 2.0, MultiQC Python; checked 2026-11-30 in `appendix_b_tool_facts.md`), **you analyse in** (R, DESeq2). No single-cell branch. Caption: the series' division of labour as a teaching convention; single-cell and machine learning in Python are in `tbl-r-vs-python`. |
 | `fig-build-steps` | 7 | stepped (5 steps) | (1) a folder with `count_lines.c` and `Makefile`; (2) `make` reads the rule: target, the file it depends on, the recipe (tab-indented, labelled); (3) the compiler turns source into `count_lines` (machine code for this platform); (4) `zcat … \| ./count_lines` gives 50000 (`good`); (5) `make` again → "up to date", because the program is newer than the source; editing the source makes it rebuild (pointer to Chapter 25). |
 
 Considered and dropped: an install-routes ladder SVG (its columns fit

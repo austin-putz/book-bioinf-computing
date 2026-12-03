@@ -721,7 +721,10 @@ div.csl-indent {
   <li><a href="#sec-book-setup-ssh" id="toc-sec-book-setup-ssh" class="nav-link" data-scroll-target="#sec-book-setup-ssh"><span class="header-section-number">2.4</span> Just enough SSH</a></li>
   <li><a href="#sec-book-setup-remote" id="toc-sec-book-setup-remote" class="nav-link" data-scroll-target="#sec-book-setup-remote"><span class="header-section-number">2.5</span> Editing on a cluster</a></li>
   <li><a href="#sec-book-setup-terminal-editors" id="toc-sec-book-setup-terminal-editors" class="nav-link" data-scroll-target="#sec-book-setup-terminal-editors"><span class="header-section-number">2.6</span> Editing in the terminal: nano and vim</a></li>
-  <li><a href="#sec-book-setup-other" id="toc-sec-book-setup-other" class="nav-link" data-scroll-target="#sec-book-setup-other"><span class="header-section-number">2.7</span> Other editors and tools</a></li>
+  <li><a href="#sec-book-setup-other" id="toc-sec-book-setup-other" class="nav-link" data-scroll-target="#sec-book-setup-other"><span class="header-section-number">2.7</span> Other editors and software tools</a>
+  <ul class="collapse">
+  <li><a href="#other-ways-to-install-software" id="toc-other-ways-to-install-software" class="nav-link" data-scroll-target="#other-ways-to-install-software"><span class="header-section-number">2.7.1</span> Other ways to install software</a></li>
+  </ul></li>
   <li><a href="#sec-book-setup-summary" id="toc-sec-book-setup-summary" class="nav-link" data-scroll-target="#sec-book-setup-summary"><span class="header-section-number">2.8</span> Summary</a></li>
   <li><a href="#sec-book-setup-exercises" id="toc-sec-book-setup-exercises" class="nav-link" data-scroll-target="#sec-book-setup-exercises"><span class="header-section-number">2.9</span> Exercises</a></li>
   <li><a href="#sec-book-setup-reading" id="toc-sec-book-setup-reading" class="nav-link" data-scroll-target="#sec-book-setup-reading"><span class="header-section-number">2.10</span> Further reading</a></li>
@@ -1208,6 +1211,61 @@ Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a 
 </div>
 <p><code>3.12.*</code> accepts any patch release of Python 3.12 (bug fixes), but not 3.13. <code>&gt;=0.11.0,&lt;0.12</code> does the same for a 0.x tool: any 0.11 release, never 0.12, which could break things. <code>*</code> accepts any version. The lockfile still fixes the exact one, so nothing changes until the environment is updated on purpose.</p>
 <p>Semantic Versioning is a promise that projects choose to make, not a rule. Python removes features in minor releases after warning about them (Python 3.12 removed the <code>distutils</code> module). R keeps a separate package library for each minor version (4.4, 4.5), so you reinstall your R packages after a minor update. Some tools use other schemes: STAR’s versions look like <code>2.5.2a</code>, and Ubuntu’s (26.04) are the year and month of the release. A project’s release notes or changelog (on GitHub, its <strong>Releases</strong> page) say what each release changed.</p>
+<p><strong>Why the book pins versions.</strong> A version change can change your results, not only your commands. <a href="#tbl-version-changes" class="quarto-xref">Table&nbsp;<span>2.3</span></a> shows three real changes in RNA-seq tools you will meet in this series.</p>
+<div id="tbl-version-changes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-version-changes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.3: Three real version changes in common RNA-seq tools, from each project’s release notes.
+</figcaption>
+<div aria-describedby="tbl-version-changes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Release</th>
+<th style="text-align: left;">What changed</th>
+<th style="text-align: left;">What you would notice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/alexdobin/STAR">STAR</a> (aligns reads)</td>
+<td style="text-align: left;">2.7.1a (2019), 2.7.4a (2020)</td>
+<td style="text-align: left;">the format of its genome index</td>
+<td style="text-align: left;">the run stops with an error until you rebuild the index</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://combine-lab.github.io/salmon/">Salmon</a> (counts reads per transcript)</td>
+<td style="text-align: left;">0.14 → 1.0.0 (2019)</td>
+<td style="text-align: left;">a new way of indexing; selective alignment on by default</td>
+<td style="text-align: left;">old indexes must be rebuilt, and counts can differ from 0.x runs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://bioconductor.org/packages/DESeq2/">DESeq2</a> (R; finds changed genes)</td>
+<td style="text-align: left;">1.16 (2017)</td>
+<td style="text-align: left;"><code>DESeq()</code> stopped shrinking log fold changes by default (<code>betaPrior = FALSE</code>); shrinking moved to <code>lfcShrink()</code></td>
+<td style="text-align: left;">nothing: the same script on the same data runs and gives different log fold changes</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Only Salmon’s change came with a new major version. STAR’s came in releases whose numbers look small, and DESeq2’s in a minor version. The STAR change is the easy kind: the run fails, so you notice. The DESeq2 change is the dangerous kind: everything runs, and the numbers in your results table are different. If a reviewer reruns your analysis with a newer version, or you rerun it in three years, you cannot tell a real difference from a version difference unless you know exactly which versions made the original.</p>
+<p>So the book pins versions. <code>pixi.lock</code> records the exact version of every package, for every system, and <code>pixi install --locked</code> rebuilds that same environment next year, on a cluster, or on a colleague’s laptop. <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> records those versions beside every result.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pin versions so results can be reproduced. The same data and script can give different results under another version, sometimes with no error. A lockfile records the exact versions, so you, a reviewer, or a colleague can rebuild the environment that produced a result.</p>
+</div>
+</div>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1221,11 +1279,11 @@ Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a 
 <p><strong>Reality.</strong> Patch updates usually are. A major update, or a minor one before 1.0.0, may change options, defaults, or output, so a script that worked can fail, or worse, run and give different results. Read the release notes before such an update, and record the versions you used (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
 </div>
 </div>
-<p>There is more to versions than this. <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> covers writing version ranges, what <code>pixi update</code> changes, and reading release notes before a major update. That chapter is still being written; check back for it.</p>
+<p>There is more to versions than this. <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> covers writing version ranges, what <code>pixi update</code> changes, pinning packages you install from GitHub, and reading release notes before a major update. That chapter is still being written; check back for it.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> A script you wrote uses a tool at version 1.20.0. (a) Which update is most likely to break it: 1.20.0 → 1.20.1, 1.20.0 → 1.21.0, or 1.20.0 → 2.0.0? (b) Another tool goes from 0.4.2 to 0.5.0. Is that a small change? (c) Why does <code>pixi.toml</code> say <code>shellcheck = "&gt;=0.11.0,&lt;0.12"</code> and not <code>"&gt;=0.11.0"</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1234,7 +1292,7 @@ Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>2.0.0, a major update: it may contain incompatible changes. The patch update fixes bugs only; the minor update adds features and keeps the old ones. (b) Not necessarily. Before 1.0.0, a minor update can break things, so check the release notes. (c) ShellCheck is a 0.x tool, so 0.12 could change its behaviour. <code>&lt;0.12</code> allows bug-fix releases of 0.11 but not the next minor version.</li>
@@ -1268,7 +1326,7 @@ Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a 
 <div class="check">
 <p><strong>Check yourself.</strong> (a) In a fresh terminal in <code>~/bioinf-computing</code>, <code>seqkit stats …</code> says <code>command not found</code>, but <code>pixi run seqkit stats …</code> works. You have not installed seqkit any other way. Why? (b) Which file says exactly which version of each package you have: <code>pixi.toml</code> or <code>pixi.lock</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1277,7 +1335,7 @@ Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>Installing the environment does not put its tools in every terminal. <code>pixi run</code> runs one command with the environment; <code>pixi shell</code> starts a shell with it. (b) <code>pixi.lock</code>. <code>pixi.toml</code> says what the project needs, often as a range such as <code>3.12.*</code>.</li>
@@ -1455,11 +1513,11 @@ Figure&nbsp;2.3: The VS Code window, simplified. The explorer lists the folder�
 </section>
 <section id="extensions" class="level3" data-number="2.3.2">
 <h3 data-number="2.3.2" class="anchored" data-anchor-id="extensions"><span class="header-section-number">2.3.2</span> Extensions</h3>
-<p><strong>Extensions</strong> add features to VS Code. Install the ones in <a href="#tbl-vscode-extensions" class="quarto-xref">Table&nbsp;<span>2.3</span></a> from the Extensions view (<kbd title="Ctrl-Shift-X" aria-hidden="true">Ctrl-Shift-X</kbd><span class="visually-hidden">Ctrl-Shift-X</span>, or <kbd title="Cmd-Shift-X" aria-hidden="true">Cmd-Shift-X</kbd><span class="visually-hidden">Cmd-Shift-X</span> on a Mac) by searching for their names. Only the first two matter in this chapter; setting up Python and R inside VS Code waits for <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>, where you first write code in them.</p>
+<p><strong>Extensions</strong> add features to VS Code. Install the ones in <a href="#tbl-vscode-extensions" class="quarto-xref">Table&nbsp;<span>2.4</span></a> from the Extensions view (<kbd title="Ctrl-Shift-X" aria-hidden="true">Ctrl-Shift-X</kbd><span class="visually-hidden">Ctrl-Shift-X</span>, or <kbd title="Cmd-Shift-X" aria-hidden="true">Cmd-Shift-X</kbd><span class="visually-hidden">Cmd-Shift-X</span> on a Mac) by searching for their names. Only the first two matter in this chapter; setting up Python and R inside VS Code waits for <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>, where you first write code in them.</p>
 <div id="tbl-vscode-extensions" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vscode-extensions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.3: VS Code extensions this book uses. “Runs where” matters when VS Code is connected to another machine (<a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>).
+Table&nbsp;2.4: VS Code extensions this book uses. “Runs where” matters when VS Code is connected to another machine (<a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>).
 </figcaption>
 <div aria-describedby="tbl-vscode-extensions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1523,7 +1581,7 @@ Table&nbsp;2.3: VS Code extensions this book uses. “Runs where” matters when
 <div class="check">
 <p><strong>Check yourself.</strong> Where in VS Code can you see whether you are working on your own computer, in WSL, or on a remote machine?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1532,7 +1590,7 @@ Table&nbsp;2.3: VS Code extensions this book uses. “Runs where” matters when
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In the desktop app, the left end of the status bar (<code>WSL: Ubuntu</code>, <code>SSH: &lt;host&gt;</code>, or nothing for your own computer). In any terminal, including VS Code in a browser, <code>hostname</code> answers it.</p>
 </div>
@@ -1623,7 +1681,7 @@ Figure&nbsp;2.4: What SSH does. <code>ssh</code> opens an encrypted connection f
 </figcaption>
 </figure>
 </div>
-<p><strong>Log in, look, log out.</strong> From your laptop’s terminal, with your cluster user name and its login host (Nova’s is shown, with <code>&lt;netid&gt;</code> to replace by your own; others are in <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a>):</p>
+<p><strong>Log in, look, log out.</strong> From your laptop’s terminal, with your cluster user name and its login host (Nova’s is shown, with <code>&lt;netid&gt;</code> to replace by your own; others are in <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.5</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -1668,11 +1726,11 @@ Last login: Mon Nov 16 17:55:22 2026 from &lt;address&gt;</code></pre>
 logout
 Connection to nova.its.iastate.edu closed.</code></pre>
 <p><code>hostname</code> names the login node, not your laptop: the commands ran on the cluster. <code>exit</code> brings you back to your laptop. The prompt on many clusters looks like <code>[you@nova-login-2 ~]$</code> rather than Ubuntu’s <code>you@laptop:~$</code>; both mean “ready for a command”.</p>
-<p>Sites differ in what happens before the prompt (<a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a>).</p>
+<p>Sites differ in what happens before the prompt (<a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.5</span></a>).</p>
 <div id="tbl-ssh-sites" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ssh-sites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this book. Steps checked 2026-11-16; your site’s own pages are the authority (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
+Table&nbsp;2.5: Logging in with SSH at the two sites used as examples in this book. Steps checked 2026-11-16; your site’s own pages are the authority (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
 </figcaption>
 <div aria-describedby="tbl-ssh-sites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1725,7 +1783,7 @@ Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this bo
 </figure>
 </div>
 <p>On SCINet, <code>step</code> also supplies your user name, so <code>ssh ceres.scinet.usda.gov</code> is enough; the first time, it opens your browser to sign in. New SCINet accounts start in a <code>sandbox</code> project (jobs up to 2 hours) until a PI adds them to a real one.</p>
-<p><strong>Login node or transfer node?</strong> The login node is for logging in, editing, and submitting jobs. Clusters also have a <strong>data transfer node (DTN)</strong>: a machine set aside for moving files in and out, with the same storage as the login node, so files you copy to it appear in your <code>/work</code> or <code>/project</code> folder. <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a> lists the DTN names; <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> teaches the transfer commands.</p>
+<p><strong>Login node or transfer node?</strong> The login node is for logging in, editing, and submitting jobs. Clusters also have a <strong>data transfer node (DTN)</strong>: a machine set aside for moving files in and out, with the same storage as the login node, so files you copy to it appear in your <code>/work</code> or <code>/project</code> folder. <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.5</span></a> lists the DTN names; <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> teaches the transfer commands.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1761,7 +1819,7 @@ Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this bo
 <div class="check">
 <p><strong>Check yourself.</strong> After <code>ssh</code> you type <code>hostname</code> and see a login-node name. Which computer runs your next command?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1770,7 +1828,7 @@ Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this bo
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s login node, until you type <code>exit</code>.</p>
 </div>
@@ -1781,12 +1839,12 @@ Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this bo
 <section id="sec-book-setup-remote" class="level2" data-number="2.5">
 <h2 data-number="2.5" class="anchored" data-anchor-id="sec-book-setup-remote"><span class="header-section-number">2.5</span> Editing on a cluster</h2>
 <p>Editing over SSH in a terminal works (<a href="#sec-book-setup-terminal-editors" class="quarto-xref"><span>Section 2.6</span></a>), but you can do better: VS Code can edit files on the cluster while its window stays on your laptop or in your browser. How you connect depends on your site.</p>
-<p><strong>First, check your site’s route.</strong> Connecting VS Code to a machine starts a program there, the <strong>VS Code server</strong>, and it is heavy enough that many sites ban it from login nodes. Both sites in this book do: Nova moved VS Code off its login nodes in May 2026 because “VSCode processes often rend login nodes unusable” (<a href="https://research.it.iastate.edu/using-vs-code-cluster">ISU</a>), and SCINet runs it on compute nodes only (<a href="https://scinet.usda.gov/guides/ide/vscode">SCINet</a>). Look up your site’s route in <a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a> before you connect. <a href="#tbl-where-to-edit" class="quarto-xref">Table&nbsp;<span>2.5</span></a> compares the routes.</p>
+<p><strong>First, check your site’s route.</strong> Connecting VS Code to a machine starts a program there, the <strong>VS Code server</strong>, and it is heavy enough that many sites ban it from login nodes. Both sites in this book do: Nova moved VS Code off its login nodes in May 2026 because “VSCode processes often rend login nodes unusable” (<a href="https://research.it.iastate.edu/using-vs-code-cluster">ISU</a>), and SCINet runs it on compute nodes only (<a href="https://scinet.usda.gov/guides/ide/vscode">SCINet</a>). Look up your site’s route in <a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a> before you connect. <a href="#tbl-where-to-edit" class="quarto-xref">Table&nbsp;<span>2.6</span></a> compares the routes.</p>
 <div class="wide-table">
 <div id="tbl-where-to-edit" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-where-to-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.5: Ways to edit files on a cluster. Most sites support only some of them; your site’s documentation says which (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
+Table&nbsp;2.6: Ways to edit files on a cluster. Most sites support only some of them; your site’s documentation says which (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
 </figcaption>
 <div aria-describedby="tbl-where-to-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1965,7 +2023,7 @@ Figure&nbsp;2.5: Where things run when VS Code edits on a cluster. Top: desktop 
 <div class="check">
 <p><strong>Check yourself.</strong> In a VS Code window connected to a cluster you open a terminal and run <code>ls</code>. Whose files do you see, and is your laptop’s <code>~/bioinf-computing</code> there?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1974,7 +2032,7 @@ Figure&nbsp;2.5: Where things run when VS Code edits on a cluster. Top: desktop 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s files. Your laptop’s <code>~/bioinf-computing</code> is not there: nothing is copied over, so you make the folder (and install the environment) on the cluster if you need it.</p>
 </div>
@@ -2089,11 +2147,11 @@ Figure&nbsp;2.6: vim’s two modes for beginners. <code>i</code> (type at the cu
 <p>Press <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>, type <code>:q!</code>, and press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>. If a tool such as <code>git commit</code> opened vim and you want it to stop, type <code>:cq</code> instead.</p>
 </div>
 </div>
-<p><a href="#tbl-nano-vim" class="quarto-xref">Table&nbsp;<span>2.6</span></a> collects the keys.</p>
+<p><a href="#tbl-nano-vim" class="quarto-xref">Table&nbsp;<span>2.7</span></a> collects the keys.</p>
 <div id="tbl-nano-vim" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nano-vim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.6: nano and vim side by side. In nano, <code>^O</code> means <kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span>.
+Table&nbsp;2.7: nano and vim side by side. In nano, <code>^O</code> means <kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span>.
 </figcaption>
 <div aria-describedby="tbl-nano-vim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2163,7 +2221,7 @@ Table&nbsp;2.6: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 <div class="check">
 <p><strong>Check yourself.</strong> A command opened vim and your terminal fills with <code>~</code> lines. How do you leave without saving?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2172,7 +2230,7 @@ Table&nbsp;2.6: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Press <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>, type <code>:q!</code>, press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>. (<code>:cq</code> if you want the tool that opened vim to stop.)</p>
 </div>
@@ -2181,13 +2239,13 @@ Table&nbsp;2.6: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 </div>
 </section>
 <section id="sec-book-setup-other" class="level2" data-number="2.7">
-<h2 data-number="2.7" class="anchored" data-anchor-id="sec-book-setup-other"><span class="header-section-number">2.7</span> Other editors and tools</h2>
-<p>You will hear about other editors and tools (<a href="#tbl-editors" class="quarto-xref">Table&nbsp;<span>2.7</span></a>). None is needed for this book: VS Code also edits Quarto documents and runs Jupyter notebooks, and any editor plus a terminal runs R and Python. You do not need RStudio for R or Jupyter for Python.</p>
+<h2 data-number="2.7" class="anchored" data-anchor-id="sec-book-setup-other"><span class="header-section-number">2.7</span> Other editors and software tools</h2>
+<p>You will hear about other editors and tools (<a href="#tbl-editors" class="quarto-xref">Table&nbsp;<span>2.8</span></a>). None is needed for this book: VS Code also edits Quarto documents and runs Jupyter notebooks, and any editor plus a terminal runs R and Python. You do not need RStudio for R or Jupyter for Python.</p>
 <div class="wide-table">
 <div id="tbl-editors" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-editors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.7: Other editors and tools you may meet. For reference only.
+Table&nbsp;2.8: Other editors and tools you may meet. For reference only.
 </figcaption>
 <div aria-describedby="tbl-editors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2248,13 +2306,209 @@ Table&nbsp;2.7: Other editors and tools you may meet. For reference only.
 </figure>
 </div>
 </div>
+<section id="other-ways-to-install-software" class="level3" data-number="2.7.1">
+<h3 data-number="2.7.1" class="anchored" data-anchor-id="other-ways-to-install-software"><span class="header-section-number">2.7.1</span> Other ways to install software</h3>
+<p>pixi is not the only tool that installs software for a project, and you will meet the others in lab code, tutorials, and papers. They differ in two ways: <strong>what they can install</strong> (<a href="#fig-software-tools" class="quarto-xref">Figure&nbsp;<span>2.7</span></a>), and whether they write a <strong>lockfile</strong> that records exact versions (<a href="#sec-book-setup-versions" class="quarto-xref"><span>Section 2.2.2</span></a>).</p>
+<div id="fig-software-tools" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-software-tools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 450" role="img" aria-labelledby="software-tools-title">
+  <title id="software-tools-title">What each way of installing software can install, and whether it writes a lockfile. Columns: Python packages, R packages, command-line tools such as seqkit and STAR, and the operating system's files. Tools for one language: pip with venv and uv install Python packages only (lockfiles: pip none, uv writes uv.lock); renv and rv install R packages only (renv.lock, rv.lock). Tools for any software: conda and mamba install Python packages, R packages, and command-line tools, with no lockfile by default; pixi, used in this book, covers the same three and writes pixi.lock. From the site or an image: modules cover the same three but only what the cluster's admins installed, with no lockfile; a container covers all four columns, including the operating system's files, and the image itself is the fixed record.</title>
+  <!-- Column guides -->
+  <g class="stroke-line" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="200" y1="72" x2="200" y2="440"></line>
+    <line x1="295" y1="72" x2="295" y2="440"></line>
+    <line x1="390" y1="72" x2="390" y2="440"></line>
+    <line x1="485" y1="72" x2="485" y2="440"></line>
+    <line x1="580" y1="72" x2="580" y2="440"></line>
+  </g>
+  <!-- Column headings -->
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="247" y="34">Python</text>
+    <text x="342" y="34">R</text>
+    <text x="437" y="34">command-</text>
+    <text x="532" y="34">operating</text>
+    <text x="652" y="34">lockfile</text>
+  </g>
+  <g font-size="12" text-anchor="middle" class="fill-muted">
+    <text x="247" y="52">packages</text>
+    <text x="342" y="52">packages</text>
+    <text x="437" y="52">line tools</text>
+    <text x="532" y="52">system files</text>
+    <text x="652" y="52">by default</text>
+  </g>
+  <!-- Group: one language -->
+  <text x="20" y="96" font-size="12" font-weight="700" class="fill-muted">One language</text>
+  <g font-size="13" class="mono">
+    <text x="30" y="127">pip + venv</text>
+    <text x="30" y="159">uv</text>
+    <text x="30" y="191">renv</text>
+    <text x="30" y="223">rv</text>
+  </g>
+  <g class="fill-muted-soft stroke-muted" stroke-width="1.25">
+    <rect x="206" y="110" width="83" height="24" rx="5"></rect>
+    <rect x="206" y="142" width="83" height="24" rx="5"></rect>
+    <rect x="301" y="174" width="83" height="24" rx="5"></rect>
+    <rect x="301" y="206" width="83" height="24" rx="5"></rect>
+  </g>
+  <g font-size="12" text-anchor="middle">
+    <text x="652" y="127" class="fill-muted">no</text>
+    <text x="652" y="159" class="mono">uv.lock</text>
+    <text x="652" y="191" class="mono">renv.lock</text>
+    <text x="652" y="223" class="mono">rv.lock</text>
+  </g>
+  <!-- Group: any software -->
+  <line x1="20" y1="244" x2="700" y2="244" class="stroke-line"></line>
+  <text x="20" y="266" font-size="12" font-weight="700" class="fill-muted">Any software</text>
+  <text x="30" y="297" font-size="13" class="mono">conda, mamba</text>
+  <text x="30" y="329" font-size="13" font-weight="700" class="mono">pixi</text>
+  <text x="70" y="329" font-size="12" class="fill-muted">(this book)</text>
+  <rect x="206" y="280" width="273" height="24" rx="5" class="fill-muted-soft stroke-muted" stroke-width="1.25"></rect>
+  <rect x="206" y="312" width="273" height="24" rx="5" class="fill-muted-soft stroke-ink" stroke-width="2.5"></rect>
+  <g font-size="12" text-anchor="middle">
+    <text x="652" y="297" class="fill-muted">not by default</text>
+    <text x="652" y="329" font-weight="700" class="mono">pixi.lock</text>
+  </g>
+  <!-- Group: from the site or an image -->
+  <line x1="20" y1="350" x2="700" y2="350" class="stroke-line"></line>
+  <text x="20" y="372" font-size="12" font-weight="700" class="fill-muted">From the site or an image</text>
+  <g font-size="13">
+    <text x="30" y="403" class="mono">module load</text>
+    <text x="30" y="435">container</text>
+  </g>
+  <rect x="206" y="386" width="273" height="24" rx="5" fill="none" class="stroke-muted" stroke-width="1.5" stroke-dasharray="6 4"></rect>
+  <text x="342" y="402" font-size="12" text-anchor="middle" class="fill-muted">only what the admins installed</text>
+  <rect x="206" y="418" width="368" height="24" rx="5" class="fill-muted-soft stroke-muted" stroke-width="1.25"></rect>
+  <g font-size="12" text-anchor="middle">
+    <text x="652" y="403" class="fill-muted">no</text>
+    <text x="652" y="435" class="fill-muted">the image itself</text>
+  </g>
+</svg>
+
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-software-tools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.7: What each tool can install, and whether it writes a lockfile without extra steps. Language tools stay inside one language; conda and pixi install Python, R, and command-line tools alike; modules and containers come from your site or from an image.
+</figcaption>
+</figure>
+</div>
+<p><strong>Tools for one language.</strong> <a href="https://pip.pypa.io">pip</a> installs Python packages from <a href="https://pypi.org">PyPI</a>, the Python Package Index, into an environment made by <code>venv</code>. <a href="https://docs.astral.sh/uv/">uv</a> does both, faster, can install Python itself, and writes a lockfile. For R, <code>install.packages()</code> installs from <a href="https://cran.r-project.org">CRAN</a> and <code>BiocManager::install()</code> from <a href="https://bioconductor.org">Bioconductor</a>; <a href="https://rstudio.github.io/renv/">renv</a> and <a href="https://a2-ai.github.io/rv-docs/">rv</a> give a project its own R library and a lockfile. None of these can install seqkit or STAR, which are not Python or R packages.</p>
+<p><strong>Tools for any software.</strong> <a href="https://docs.conda.io">conda</a>, and its faster versions <a href="https://mamba.readthedocs.io">mamba and micromamba</a>, install Python, R, and command-line tools alike. Conda is written in Python and grew up around it, so many people think it is only for Python; it is not, and Bioconda’s tools are conda packages. pixi installs the same conda-forge and Bioconda packages and adds two things conda does not do by default: one environment per project folder, and a lockfile for every system. It can also install PyPI packages. One tool for all three kinds of software, with the exact versions written down, is why this book uses pixi.</p>
+<p><strong>Software from your site or an image.</strong> On a cluster, the admins install software that you switch on with <code>module load</code> (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>); you get what they installed, in the versions they chose. A container packs a tool with everything under it, down to the operating system’s files, into one image (<a href="24-containers.html" class="quarto-xref"><span>Chapter 24</span></a>). On a Mac, Homebrew (<a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>) installs system tools such as bash, not software for one project.</p>
+<div class="wide-table">
+<div id="tbl-software-tools" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-software-tools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.9: Ways to install software you will meet. For reference only.
+</figcaption>
+<div aria-describedby="tbl-software-tools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Installs</th>
+<th style="text-align: left;">From</th>
+<th style="text-align: left;">Project files</th>
+<th style="text-align: left;">Use it for</th>
+<th style="text-align: left;">In this book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://pixi.prefix.dev">pixi</a></td>
+<td style="text-align: left;">Python, R, command-line tools</td>
+<td style="text-align: left;">conda-forge, Bioconda, PyPI</td>
+<td style="text-align: left;"><code>pixi.toml</code>, <code>pixi.lock</code></td>
+<td style="text-align: left;">one project’s software, every language</td>
+<td style="text-align: left;">throughout</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://docs.conda.io">conda</a>, <a href="https://mamba.readthedocs.io">mamba</a></td>
+<td style="text-align: left;">Python, R, command-line tools</td>
+<td style="text-align: left;">conda-forge, Bioconda</td>
+<td style="text-align: left;"><code>environment.yml</code>; no lockfile by default</td>
+<td style="text-align: left;">the same, in older lab setups and tutorials</td>
+<td style="text-align: left;"><a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://pip.pypa.io">pip</a> + <code>venv</code></td>
+<td style="text-align: left;">Python packages</td>
+<td style="text-align: left;">PyPI</td>
+<td style="text-align: left;"><code>requirements.txt</code></td>
+<td style="text-align: left;">Python-only projects</td>
+<td style="text-align: left;"><a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://docs.astral.sh/uv/">uv</a></td>
+<td style="text-align: left;">Python packages, and Python itself</td>
+<td style="text-align: left;">PyPI</td>
+<td style="text-align: left;"><code>pyproject.toml</code>, <code>uv.lock</code></td>
+<td style="text-align: left;">Python-only projects, fast</td>
+<td style="text-align: left;"><a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>, <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>install.packages()</code>, <code>BiocManager</code></td>
+<td style="text-align: left;">R packages</td>
+<td style="text-align: left;">CRAN, Bioconductor</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">quick installs in R</td>
+<td style="text-align: left;"><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://rstudio.github.io/renv/">renv</a></td>
+<td style="text-align: left;">R packages</td>
+<td style="text-align: left;">CRAN, Bioconductor, GitHub</td>
+<td style="text-align: left;"><code>renv.lock</code></td>
+<td style="text-align: left;">R-only projects</td>
+<td style="text-align: left;"><a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://a2-ai.github.io/rv-docs/">rv</a></td>
+<td style="text-align: left;">R packages</td>
+<td style="text-align: left;">CRAN and other R repositories</td>
+<td style="text-align: left;"><code>rproject.toml</code>, <code>rv.lock</code></td>
+<td style="text-align: left;">R-only projects; newer, fast</td>
+<td style="text-align: left;"><a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://lmod.readthedocs.io">Lmod</a> modules</td>
+<td style="text-align: left;">whatever the site installed</td>
+<td style="text-align: left;">your cluster’s admins</td>
+<td style="text-align: left;">none; load a named version</td>
+<td style="text-align: left;">software your site provides</td>
+<td style="text-align: left;"><a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Containers (<a href="https://apptainer.org">Apptainer</a>, <a href="https://www.docker.com">Docker</a>)</td>
+<td style="text-align: left;">a tool plus the system under it</td>
+<td style="text-align: left;">an image</td>
+<td style="text-align: left;">a definition file; the image</td>
+<td style="text-align: left;">pipelines; tools that are hard to install</td>
+<td style="text-align: left;"><a href="24-containers.html" class="quarto-xref"><span>Chapter 24</span></a>, <a href="26-nf-core.html" class="quarto-xref"><span>Chapter 26</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://brew.sh">Homebrew</a></td>
+<td style="text-align: left;">system tools on a Mac</td>
+<td style="text-align: left;">Homebrew</td>
+<td style="text-align: left;">none</td>
+<td style="text-align: left;">bash, GNU tools, nano</td>
+<td style="text-align: left;"><a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<p>The tools can be mixed, and mixing is a common source of trouble: a <code>pip install</code> inside a conda environment, or a module loaded beside <code>pixi run</code>, can put two copies of a tool on your <code>PATH</code>, and the one you get is not always the one you think (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>). <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> compares these tools in depth; that chapter is still being written.</p>
+</section>
 </section>
 <section id="sec-book-setup-summary" class="level2" data-number="2.8">
 <h2 data-number="2.8" class="anchored" data-anchor-id="sec-book-setup-summary"><span class="header-section-number">2.8</span> Summary</h2>
 <ul>
 <li>pixi installs the book environment into <code>~/bioinf-computing/.pixi/</code> from two files: <code>pixi.toml</code> (what the project needs) and <code>pixi.lock</code> (the exact packages). <code>pixi install --locked</code> installs it; on a cluster, install in project storage, with the cache there too, from a compute session.</li>
 <li>Tools in the environment run with <code>pixi run</code> (or inside <code>pixi shell</code>), not on their own. <code>pixi run seqkit stats</code> counted 50,000 reads, as you did by hand in Chapter 1.</li>
-<li>A version number is major.minor.patch: under Semantic Versioning a patch fixes bugs, a minor update adds features, and a major update may break your commands. Before 1.0.0 (pixi is 0.x) a minor update may break them too; read the release notes before such updates.</li>
+<li>A version number is major.minor.patch: under Semantic Versioning a patch fixes bugs, a minor update adds features, and a major update may break your commands. Before 1.0.0 (pixi is 0.x) a minor update may break them too; read the release notes before such updates. A new version can change results with no error (DESeq2 1.16), so the book pins versions: <code>pixi.lock</code> rebuilds the same environment later.</li>
+<li>Other tools install software too: pip, uv, renv, and rv for one language; conda for any software; modules and containers from your site or an image. pixi covers Python, R, and command-line tools, with a lockfile.</li>
 <li>VS Code is the book’s editor: explorer, editor, terminal, status bar. <code>hostname</code> in its terminal tells you which machine you are on.</li>
 <li><code>ssh</code> logs you in to a cluster’s login node; the first time, check the fingerprint where your site publishes it and type <code>yes</code>; <code>exit</code> leaves. File transfers go to the site’s data transfer node, not the login node. VS Code reaches a cluster by your site’s route (on SCINet and Nova, Open OnDemand, on a compute node): the window is local, the files and terminal are on the cluster, and <strong>Cancel</strong> ends the session.</li>
 <li>nano edits a file (<kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span> saves, <kbd title="Ctrl-X" aria-hidden="true">Ctrl-X</kbd><span class="visually-hidden">Ctrl-X</span> quits); in vim, <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span> then <code>:q!</code> gets you out.</li>
@@ -2265,7 +2519,7 @@ Table&nbsp;2.7: Other editors and tools you may meet. For reference only.
 <div class="check">
 <p><strong>Exercise 1. What did you install?</strong> Run <code>pixi list</code> in <code>~/bioinf-computing</code> and find the versions of Python, R, and seqkit. Do they match what <code>pixi run check</code> printed? Then open <code>pixi.lock</code> in VS Code, search for <code>seqkit</code> (<kbd title="Ctrl-F" aria-hidden="true">Ctrl-F</kbd><span class="visually-hidden">Ctrl-F</span>, or <kbd title="Cmd-F" aria-hidden="true">Cmd-F</kbd><span class="visually-hidden">Cmd-F</span> on a Mac), and find where the same version is recorded.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2274,7 +2528,7 @@ Table&nbsp;2.7: Other editors and tools you may meet. For reference only.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <pre class="console"><code>Name     Version  Build                 Size       Kind   Source
 ...
@@ -2299,25 +2553,6 @@ seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda
 </div>
 <p>Do the two files have the same <code>num_seqs</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_*.fastq.gz</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -2328,6 +2563,25 @@ seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_*.fastq.gz</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>For example:</p>
 <pre class="console"><code>Project folder for Computing for Bioinformatics.
@@ -2340,7 +2594,7 @@ Book environment installed with pixi (Chapter 2).</code></pre>
 <div class="check">
 <p><strong>Exercise 4. Where did you land?</strong> (Cluster readers.) Open a folder on your cluster by your site’s supported route (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>), open a terminal there, and run <code>hostname</code> and <code>pwd</code>. Write down where you landed, then end the session with <strong>Cancel</strong> on its card (closing the tab is not enough). No cluster yet? Answer from the captured session in <a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2349,7 +2603,7 @@ Book environment installed with pixi (Chapter 2).</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>hostname</code> names a compute node (such as <code>nova18-69</code> or <code>ceres20-compute-2</code>), not a login node and not your laptop; <code>pwd</code> is the working directory you set on the form, in project storage. After <strong>Cancel</strong>, the card says <em>Completed</em>.</p>
 </div>

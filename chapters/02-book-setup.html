@@ -710,7 +710,8 @@ div.csl-indent {
   <li><a href="#sec-book-setup-pixi" id="toc-sec-book-setup-pixi" class="nav-link" data-scroll-target="#sec-book-setup-pixi"><span class="header-section-number">2.2</span> Installing pixi and the book environment</a>
   <ul class="collapse">
   <li><a href="#what-you-just-installed" id="toc-what-you-just-installed" class="nav-link" data-scroll-target="#what-you-just-installed"><span class="header-section-number">2.2.1</span> What you just installed</a></li>
-  <li><a href="#on-a-cluster" id="toc-on-a-cluster" class="nav-link" data-scroll-target="#on-a-cluster"><span class="header-section-number">2.2.2</span> On a cluster</a></li>
+  <li><a href="#sec-book-setup-versions" id="toc-sec-book-setup-versions" class="nav-link" data-scroll-target="#sec-book-setup-versions"><span class="header-section-number">2.2.2</span> Reading a version number</a></li>
+  <li><a href="#on-a-cluster" id="toc-on-a-cluster" class="nav-link" data-scroll-target="#on-a-cluster"><span class="header-section-number">2.2.3</span> On a cluster</a></li>
   </ul></li>
   <li><a href="#sec-book-setup-vscode" id="toc-sec-book-setup-vscode" class="nav-link" data-scroll-target="#sec-book-setup-vscode"><span class="header-section-number">2.3</span> VS Code: a home for your work</a>
   <ul class="collapse">
@@ -763,7 +764,7 @@ div.csl-indent {
 <div class="callout-body-container callout-body">
 <p>By the end of this chapter you should be able to:</p>
 <ol type="1">
-<li>Install pixi and the book environment from its manifest and lockfile.</li>
+<li>Install pixi and the book environment from its manifest and lockfile, and say what each part of a version number such as 2.14.0 promises.</li>
 <li>Run a tool with <code>pixi run</code>, and explain why the same command typed on its own is not found.</li>
 <li>Open a project folder in VS Code, use its built-in terminal, and tell which computer it is running on.</li>
 <li>Open a folder on a remote machine with your site’s supported method, and say where your files and commands live once connected.</li>
@@ -1061,8 +1062,190 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 </figure>
 </div>
 </section>
-<section id="on-a-cluster" class="level3" data-number="2.2.2">
-<h3 data-number="2.2.2" class="anchored" data-anchor-id="on-a-cluster"><span class="header-section-number">2.2.2</span> On a cluster</h3>
+<section id="sec-book-setup-versions" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="sec-book-setup-versions"><span class="header-section-number">2.2.2</span> Reading a version number</h3>
+<p>You have now seen four version numbers: pixi 0.84.2, Python 3.12.16, R 4.4.3, and seqkit 2.14.0. Each has three parts separated by dots. Take seqkit’s apart: <code>2</code> is the <strong>major</strong> version, <code>14</code> the <strong>minor</strong> version, and <code>0</code> the <strong>patch</strong> version.</p>
+<p>Many projects follow <a href="https://semver.org">Semantic Versioning</a>, where each part is a promise about what changed since the last release (<a href="#fig-version-number" class="quarto-xref">Figure&nbsp;<span>2.2</span></a>, <a href="#tbl-semver" class="quarto-xref">Table&nbsp;<span>2.2</span></a>). When a part goes up, the parts to its right go back to 0.</p>
+<div id="fig-version-number" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-version-number-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 360" role="img" aria-labelledby="version-number-title">
+  <title id="version-number-title">Reading a version number, part by part. Top: seqkit 2.14.0. The first part, 2, is the major version: it goes up for incompatible changes, so commands may break. The second part, 14, is the minor version: it goes up for new features, and old commands still work. The third part, 0, is the patch version: it goes up for bug fixes only, and nothing else changes. Bottom: pixi 0.84.2. A major version of 0 means early development, with no stability promise yet; by convention a minor bump, such as 0.84 to 0.85, may break things.</title>
+  <!-- Panel: a version from 1.0.0 on -->
+  <rect x="10" y="10" width="700" height="225" rx="10" class="fill-surface stroke-line"></rect>
+  <text x="26" y="86" font-size="14" font-weight="700" class="mono">seqkit</text>
+  <!-- Part names -->
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="200" y="40">major</text>
+    <text x="380" y="40">minor</text>
+    <text x="560" y="40">patch</text>
+  </g>
+  <!-- The three parts -->
+  <g class="fill-surface stroke-ink" stroke-width="1.5">
+    <rect x="170" y="52" width="60" height="54" rx="6"></rect>
+    <rect x="340" y="52" width="80" height="54" rx="6"></rect>
+    <rect x="530" y="52" width="60" height="54" rx="6"></rect>
+  </g>
+  <g font-size="28" font-weight="700" text-anchor="middle" class="mono">
+    <text x="200" y="89">2</text>
+    <text x="290" y="89" class="fill-muted">.</text>
+    <text x="380" y="89">14</text>
+    <text x="470" y="89" class="fill-muted">.</text>
+    <text x="560" y="89">0</text>
+  </g>
+  <!-- What each part promises -->
+  <g class="stroke-muted" stroke-width="1.5">
+    <line x1="200" y1="106" x2="200" y2="146"></line>
+    <line x1="380" y1="106" x2="380" y2="146"></line>
+    <line x1="560" y1="106" x2="560" y2="146"></line>
+  </g>
+  <g class="fill-muted-soft stroke-line">
+    <rect x="115" y="146" width="170" height="68" rx="6"></rect>
+    <rect x="295" y="146" width="170" height="68" rx="6"></rect>
+    <rect x="475" y="146" width="170" height="68" rx="6"></rect>
+  </g>
+  <g font-size="13" font-weight="700" text-anchor="middle">
+    <text x="200" y="174">incompatible changes</text>
+    <text x="380" y="174">new features</text>
+    <text x="560" y="174">bug fixes only</text>
+  </g>
+  <g font-size="13" text-anchor="middle" class="fill-muted">
+    <text x="200" y="196">commands may break</text>
+    <text x="380" y="196">old commands still work</text>
+    <text x="560" y="196">nothing else changes</text>
+  </g>
+  <!-- Panel: before 1.0.0 -->
+  <rect x="10" y="250" width="700" height="100" rx="10" fill="none" class="stroke-line"></rect>
+  <text x="26" y="294" font-size="14" font-weight="700" class="mono">pixi</text>
+  <text x="26" y="314" font-size="12" class="fill-muted">before 1.0.0</text>
+  <rect x="120" y="272" width="40" height="44" rx="5" class="fill-muted-soft stroke-ink" stroke-width="2"></rect>
+  <g class="fill-surface stroke-line">
+    <rect x="180" y="272" width="54" height="44" rx="5"></rect>
+    <rect x="254" y="272" width="40" height="44" rx="5"></rect>
+  </g>
+  <g font-size="22" font-weight="700" text-anchor="middle" class="mono">
+    <text x="140" y="301">0</text>
+    <text x="170" y="301" class="fill-muted">.</text>
+    <text x="207" y="301">84</text>
+    <text x="244" y="301" class="fill-muted">.</text>
+    <text x="274" y="301">2</text>
+  </g>
+  <g font-size="13">
+    <text x="320" y="282" font-weight="700">Major version 0: early development.</text>
+    <text x="320" y="304">No stability promise yet; by convention a</text>
+    <text x="320" y="326">minor bump (<tspan class="mono">0.84</tspan> → <tspan class="mono">0.85</tspan>) may break things.</text>
+  </g>
+</svg>
+
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-version-number-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Two version numbers taken apart. From 1.0.0 on, the part that goes up says what kind of change a release makes. A major version of 0 means the project makes no promise yet.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-semver" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-semver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.2: What each kind of update means under Semantic Versioning, for a tool your scripts use.
+</figcaption>
+<div aria-describedby="tbl-semver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 17%">
+<col style="width: 19%">
+<col style="width: 30%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Update</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">What changed</th>
+<th style="text-align: left;">Your commands</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Patch</td>
+<td style="text-align: left;">2.14.0 → 2.14.1</td>
+<td style="text-align: left;">bug fixes only</td>
+<td style="text-align: left;">still work; update freely</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Minor</td>
+<td style="text-align: left;">2.14.1 → 2.15.0</td>
+<td style="text-align: left;">new features; old ones kept</td>
+<td style="text-align: left;">still work; new options appear</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Major</td>
+<td style="text-align: left;">2.15.0 → 3.0.0</td>
+<td style="text-align: left;">incompatible changes</td>
+<td style="text-align: left;">may stop working; read the release notes first</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Minor, before 1.0.0</td>
+<td style="text-align: left;">0.84.2 → 0.85.0</td>
+<td style="text-align: left;">anything</td>
+<td style="text-align: left;">may stop working, as for a major update</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A famous major update is Python 2 to 3: <code>print "hello"</code> worked in Python 2 and is an error in Python 3, which wants <code>print("hello")</code>. Python 2 scripts had to be rewritten.</p>
+<p><strong>Before 1.0.0.</strong> A major version of 0 means the project is still in early development and has not promised stability: anything may change in any release. By convention a minor update (0.84 → 0.85) is treated as one that can break things. That does not make a 0.x tool unusable. pixi is one, and so is ShellCheck, which you meet in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>; both are widely used. It means you should expect changes between releases, which is one reason this book names the pixi version it was tested with.</p>
+<p>Now the manifest lines from <a href="#sec-book-setup-pixi" class="quarto-xref"><span>Section 2.2</span></a> make sense. These are from the book’s <code>pixi.toml</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pixi.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="pixi.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">python</span> <span class="op">=</span> <span class="st">"3.12.*"</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="dt">r-base</span> <span class="op">=</span> <span class="st">"4.4.*"</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="dt">seqkit</span> <span class="op">=</span> <span class="st">"*"</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="dt">shellcheck</span> <span class="op">=</span> <span class="st">"&gt;=0.11.0,&lt;0.12"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>3.12.*</code> accepts any patch release of Python 3.12 (bug fixes), but not 3.13. <code>&gt;=0.11.0,&lt;0.12</code> does the same for a 0.x tool: any 0.11 release, never 0.12, which could break things. <code>*</code> accepts any version. The lockfile still fixes the exact one, so nothing changes until the environment is updated on purpose.</p>
+<p>Semantic Versioning is a promise that projects choose to make, not a rule. Python removes features in minor releases after warning about them (Python 3.12 removed the <code>distutils</code> module). R keeps a separate package library for each minor version (4.4, 4.5), so you reinstall your R packages after a minor update. Some tools use other schemes: STAR’s versions look like <code>2.5.2a</code>, and Ubuntu’s (26.04) are the year and month of the release. A project’s release notes or changelog (on GitHub, its <strong>Releases</strong> page) say what each release changed.</p>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “A newer version is always safe to update to”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> Patch updates usually are. A major update, or a minor one before 1.0.0, may change options, defaults, or output, so a script that worked can fail, or worse, run and give different results. Read the release notes before such an update, and record the versions you used (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>).</p>
+</div>
+</div>
+<p>There is more to versions than this. <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> covers writing version ranges, what <code>pixi update</code> changes, and reading release notes before a major update. That chapter is still being written; check back for it.</p>
+<div class="check">
+<p><strong>Check yourself.</strong> A script you wrote uses a tool at version 1.20.0. (a) Which update is most likely to break it: 1.20.0 → 1.20.1, 1.20.0 → 1.21.0, or 1.20.0 → 2.0.0? (b) Another tool goes from 0.4.2 to 0.5.0. Is that a small change? (c) Why does <code>pixi.toml</code> say <code>shellcheck = "&gt;=0.11.0,&lt;0.12"</code> and not <code>"&gt;=0.11.0"</code>?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="a">
+<li>2.0.0, a major update: it may contain incompatible changes. The patch update fixes bugs only; the minor update adds features and keeps the old ones. (b) Not necessarily. Before 1.0.0, a minor update can break things, so check the release notes. (c) ShellCheck is a 0.x tool, so 0.12 could change its behaviour. <code>&lt;0.12</code> allows bug-fix releases of 0.11 but not the next minor version.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="on-a-cluster" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="on-a-cluster"><span class="header-section-number">2.2.3</span> On a cluster</h3>
 <p>Each cluster has its own storage, so install the environment on the cluster where you will use it; your laptop’s copy is not shared. (SCINet’s Ceres and Atlas do not share project storage either.) Three rules:</p>
 <ul>
 <li><strong>Install in project storage</strong>: <code>/project/&lt;your-project&gt;/</code> on SCINet, <code>/work/&lt;your-group&gt;/</code> on Nova. Not in your home folder, which is small (30 GB on SCINet, 10 GB on Nova), and not in scratch space that is purged (<code>/90daydata</code> on SCINet, <code>/ptmp</code> on Nova).</li>
@@ -1085,7 +1268,7 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="check">
 <p><strong>Check yourself.</strong> (a) In a fresh terminal in <code>~/bioinf-computing</code>, <code>seqkit stats …</code> says <code>command not found</code>, but <code>pixi run seqkit stats …</code> works. You have not installed seqkit any other way. Why? (b) Which file says exactly which version of each package you have: <code>pixi.toml</code> or <code>pixi.lock</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1094,7 +1277,7 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>Installing the environment does not put its tools in every terminal. <code>pixi run</code> runs one command with the environment; <code>pixi shell</code> starts a shell with it. (b) <code>pixi.lock</code>. <code>pixi.toml</code> says what the project needs, often as a range such as <code>3.12.*</code>.</li>
@@ -1117,14 +1300,14 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install <span class="at">--cask</span> visual-studio-code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install <span class="at">--cask</span> visual-studio-code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(or download it from <a href="https://code.visualstudio.com/download">code.visualstudio.com</a>). Open VS Code once, open the Command Palette (<kbd title="Cmd-Shift-P" aria-hidden="true">Cmd-Shift-P</kbd><span class="visually-hidden">Cmd-Shift-P</span>), type <code>shell command</code>, and run <strong>Shell Command: Install ‘code’ command in PATH</strong> (newer releases call it <em>Install ‘code’ and optionally ‘copilot’ commands in PATH</em>). Close and reopen the terminal, then check:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>/usr/local/bin/code</code></pre>
 </div>
@@ -1135,7 +1318,7 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>/mnt/c/Users/&lt;your-windows-name&gt;/AppData/Local/Programs/Microsoft VS Code/bin/code</code></pre>
 <p>Ubuntu finds the Windows program because WSL adds the Windows <code>PATH</code> to its own. If <code>which code</code> prints nothing, close every terminal, run <code>wsl --shutdown</code> in PowerShell, and open Ubuntu again; if it is still missing, rerun the VS Code installer with <em>Add to PATH</em> ticked. Windows user names can contain spaces, so <code>/mnt/c/Users/…</code> paths can too: one more reason to keep your work in the Linux home folder.</p>
@@ -1146,7 +1329,7 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>/usr/bin/code</code></pre>
 </div>
@@ -1157,8 +1340,8 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>.</code> means “this folder”. (<em>File → Open Folder…</em> does the same from inside VS Code.) On Windows the window opens connected to Ubuntu. If VS Code asks whether you trust the authors of the files in this folder, say yes: you made it.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -1179,8 +1362,8 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$BASH_VERSION</span><span class="st">"</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$BASH_VERSION</span><span class="st">"</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>5.3.15(1)-release
 sed (GNU sed) 4.10</code></pre>
@@ -1190,14 +1373,14 @@ sed (GNU sed) 4.10</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>settings.json (VS Code, laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="settings.json (VS Code, laptop)"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="st">"terminal.integrated.profiles.osx"</span><span class="er">:</span> <span class="fu">{</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"bash (Homebrew)"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"path"</span><span class="fu">:</span> <span class="st">"/opt/homebrew/bin/bash"</span><span class="fu">,</span> <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"-l"</span><span class="ot">]</span> <span class="fu">}</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="st">"terminal.integrated.defaultProfile.osx"</span><span class="er">:</span> <span class="st">"bash (Homebrew)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="settings.json (VS Code, laptop)"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="st">"terminal.integrated.profiles.osx"</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"bash (Homebrew)"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"path"</span><span class="fu">:</span> <span class="st">"/opt/homebrew/bin/bash"</span><span class="fu">,</span> <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"-l"</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="st">"terminal.integrated.defaultProfile.osx"</span><span class="er">:</span> <span class="st">"bash (Homebrew)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="the-parts-of-the-window" class="level3" data-number="2.3.1">
 <h3 data-number="2.3.1" class="anchored" data-anchor-id="the-parts-of-the-window"><span class="header-section-number">2.3.1</span> The parts of the window</h3>
-<p><a href="#fig-vscode-window" class="quarto-xref">Figure&nbsp;<span>2.2</span></a> names the four areas you will use.</p>
+<p><a href="#fig-vscode-window" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> names the four areas you will use.</p>
 <div id="fig-vscode-window" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-vscode-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1264,7 +1447,7 @@ sed (GNU sed) 4.10</code></pre>
 
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vscode-window-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.2: The VS Code window, simplified. The explorer lists the folder’s files, the editor shows the open file, the terminal panel runs bash, and the left end of the status bar shows where VS Code is connected. In the desktop app it reads <code>WSL: Ubuntu</code> or <code>SSH: &lt;host&gt;</code>; VS Code in a browser shows only an icon there, so the check that always works is <code>hostname</code> in the terminal.
+Figure&nbsp;2.3: The VS Code window, simplified. The explorer lists the folder’s files, the editor shows the open file, the terminal panel runs bash, and the left end of the status bar shows where VS Code is connected. In the desktop app it reads <code>WSL: Ubuntu</code> or <code>SSH: &lt;host&gt;</code>; VS Code in a browser shows only an icon there, so the check that always works is <code>hostname</code> in the terminal.
 </figcaption>
 </figure>
 </div>
@@ -1272,11 +1455,11 @@ Figure&nbsp;2.2: The VS Code window, simplified. The explorer lists the folder�
 </section>
 <section id="extensions" class="level3" data-number="2.3.2">
 <h3 data-number="2.3.2" class="anchored" data-anchor-id="extensions"><span class="header-section-number">2.3.2</span> Extensions</h3>
-<p><strong>Extensions</strong> add features to VS Code. Install the ones in <a href="#tbl-vscode-extensions" class="quarto-xref">Table&nbsp;<span>2.2</span></a> from the Extensions view (<kbd title="Ctrl-Shift-X" aria-hidden="true">Ctrl-Shift-X</kbd><span class="visually-hidden">Ctrl-Shift-X</span>, or <kbd title="Cmd-Shift-X" aria-hidden="true">Cmd-Shift-X</kbd><span class="visually-hidden">Cmd-Shift-X</span> on a Mac) by searching for their names. Only the first two matter in this chapter; setting up Python and R inside VS Code waits for <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>, where you first write code in them.</p>
+<p><strong>Extensions</strong> add features to VS Code. Install the ones in <a href="#tbl-vscode-extensions" class="quarto-xref">Table&nbsp;<span>2.3</span></a> from the Extensions view (<kbd title="Ctrl-Shift-X" aria-hidden="true">Ctrl-Shift-X</kbd><span class="visually-hidden">Ctrl-Shift-X</span>, or <kbd title="Cmd-Shift-X" aria-hidden="true">Cmd-Shift-X</kbd><span class="visually-hidden">Cmd-Shift-X</span> on a Mac) by searching for their names. Only the first two matter in this chapter; setting up Python and R inside VS Code waits for <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>, where you first write code in them.</p>
 <div id="tbl-vscode-extensions" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vscode-extensions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.2: VS Code extensions this book uses. “Runs where” matters when VS Code is connected to another machine (<a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>).
+Table&nbsp;2.3: VS Code extensions this book uses. “Runs where” matters when VS Code is connected to another machine (<a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>).
 </figcaption>
 <div aria-describedby="tbl-vscode-extensions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1340,7 +1523,7 @@ Table&nbsp;2.2: VS Code extensions this book uses. “Runs where” matters when
 <div class="check">
 <p><strong>Check yourself.</strong> Where in VS Code can you see whether you are working on your own computer, in WSL, or on a remote machine?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1349,7 +1532,7 @@ Table&nbsp;2.2: VS Code extensions this book uses. “Runs where” matters when
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In the desktop app, the left end of the status bar (<code>WSL: Ubuntu</code>, <code>SSH: &lt;host&gt;</code>, or nothing for your own computer). In any terminal, including VS Code in a browser, <code>hostname</code> answers it.</p>
 </div>
@@ -1362,7 +1545,7 @@ Table&nbsp;2.2: VS Code extensions this book uses. “Runs where” matters when
 <h2 data-number="2.4" class="anchored" data-anchor-id="sec-book-setup-ssh"><span class="header-section-number">2.4</span> Just enough SSH</h2>
 <p>This section and the next are for readers with a cluster account. No account yet? Read the captured sessions, then go on to <a href="#sec-book-setup-terminal-editors" class="quarto-xref"><span>Section 2.6</span></a>. <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> covers SSH properly; here you need only enough to log in and look around.</p>
 <p><strong>SSH</strong> (secure shell) logs you in to another computer: you type commands on your laptop, and they run on the other machine. On SCINet you can skip this section for now: SCINet recommends its browser portal, Open OnDemand, for most work, so you can go straight to <a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>.</p>
-<p><a href="#fig-ssh-basics" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> shows the idea before you try it. Your laptop keeps the keyboard and the screen; every command you type is sent through an encrypted connection, runs on the cluster, and only its output comes back.</p>
+<p><a href="#fig-ssh-basics" class="quarto-xref">Figure&nbsp;<span>2.4</span></a> shows the idea before you try it. Your laptop keeps the keyboard and the screen; every command you type is sent through an encrypted connection, runs on the cluster, and only its output comes back.</p>
 <div id="fig-ssh-basics" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ssh-basics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1436,16 +1619,16 @@ Table&nbsp;2.2: VS Code extensions this book uses. “Runs where” matters when
 
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ssh-basics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.3: What SSH does. <code>ssh</code> opens an encrypted connection from your laptop to the cluster’s login node; both sides prove who they are; then each command travels to the login node, runs there, and sends its output back to your screen. <code>exit</code> closes the connection.
+Figure&nbsp;2.4: What SSH does. <code>ssh</code> opens an encrypted connection from your laptop to the cluster’s login node; both sides prove who they are; then each command travels to the login node, runs there, and sends its output back to your screen. <code>exit</code> closes the connection.
 </figcaption>
 </figure>
 </div>
-<p><strong>Log in, look, log out.</strong> From your laptop’s terminal, with your cluster user name and its login host (Nova’s is shown, with <code>&lt;netid&gt;</code> to replace by your own; others are in <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.3</span></a>):</p>
+<p><strong>Log in, look, log out.</strong> From your laptop’s terminal, with your cluster user name and its login host (Nova’s is shown, with <code>&lt;netid&gt;</code> to replace by your own; others are in <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Here is a real first login to Nova (password and code removed; the banner is shortened):</p>
 <pre class="console"><code>The authenticity of host 'nova.its.iastate.edu (129.186.90.9)' can't be established.
@@ -1476,20 +1659,20 @@ Last login: Mon Nov 16 17:55:22 2026 from &lt;address&gt;</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$SHELL</span><span class="st">"</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$SHELL</span><span class="st">"</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>nova-login-2
 /bin/bash
 logout
 Connection to nova.its.iastate.edu closed.</code></pre>
 <p><code>hostname</code> names the login node, not your laptop: the commands ran on the cluster. <code>exit</code> brings you back to your laptop. The prompt on many clusters looks like <code>[you@nova-login-2 ~]$</code> rather than Ubuntu’s <code>you@laptop:~$</code>; both mean “ready for a command”.</p>
-<p>Sites differ in what happens before the prompt (<a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.3</span></a>).</p>
+<p>Sites differ in what happens before the prompt (<a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a>).</p>
 <div id="tbl-ssh-sites" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ssh-sites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.3: Logging in with SSH at the two sites used as examples in this book. Steps checked 2026-11-16; your site’s own pages are the authority (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
+Table&nbsp;2.4: Logging in with SSH at the two sites used as examples in this book. Steps checked 2026-11-16; your site’s own pages are the authority (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
 </figcaption>
 <div aria-describedby="tbl-ssh-sites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1542,7 +1725,7 @@ Table&nbsp;2.3: Logging in with SSH at the two sites used as examples in this bo
 </figure>
 </div>
 <p>On SCINet, <code>step</code> also supplies your user name, so <code>ssh ceres.scinet.usda.gov</code> is enough; the first time, it opens your browser to sign in. New SCINet accounts start in a <code>sandbox</code> project (jobs up to 2 hours) until a PI adds them to a real one.</p>
-<p><strong>Login node or transfer node?</strong> The login node is for logging in, editing, and submitting jobs. Clusters also have a <strong>data transfer node (DTN)</strong>: a machine set aside for moving files in and out, with the same storage as the login node, so files you copy to it appear in your <code>/work</code> or <code>/project</code> folder. <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.3</span></a> lists the DTN names; <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> teaches the transfer commands.</p>
+<p><strong>Login node or transfer node?</strong> The login node is for logging in, editing, and submitting jobs. Clusters also have a <strong>data transfer node (DTN)</strong>: a machine set aside for moving files in and out, with the same storage as the login node, so files you copy to it appear in your <code>/work</code> or <code>/project</code> folder. <a href="#tbl-ssh-sites" class="quarto-xref">Table&nbsp;<span>2.4</span></a> lists the DTN names; <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> teaches the transfer commands.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1561,24 +1744,24 @@ Table&nbsp;2.3: Logging in with SSH at the two sites used as examples in this bo
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.ssh <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> 700 ~/.ssh</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> ~/.ssh/config</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.ssh <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> 700 ~/.ssh</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> ~/.ssh/config</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Add an entry like this (Nova shown; use your site’s host and your user name), then save:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    HostName nova.its.iastate.edu</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    HostName nova.its.iastate.edu</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Now <code>ssh nova</code> does the same as the long command. SCINet’s <code>step</code> setup has already written its own entries, so SCINet readers can skip this. SSH keys, which let you log in without typing a password, wait for <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
 <p>On Windows, this file lives in Ubuntu and is used by the Ubuntu terminal’s <code>ssh</code>. VS Code’s Remote-SSH uses Windows’ own SSH and its own config file, <code>C:\Users\&lt;you&gt;\.ssh\config</code> (<a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>).</p>
 <div class="check">
 <p><strong>Check yourself.</strong> After <code>ssh</code> you type <code>hostname</code> and see a login-node name. Which computer runs your next command?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1587,7 +1770,7 @@ Table&nbsp;2.3: Logging in with SSH at the two sites used as examples in this bo
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s login node, until you type <code>exit</code>.</p>
 </div>
@@ -1598,12 +1781,12 @@ Table&nbsp;2.3: Logging in with SSH at the two sites used as examples in this bo
 <section id="sec-book-setup-remote" class="level2" data-number="2.5">
 <h2 data-number="2.5" class="anchored" data-anchor-id="sec-book-setup-remote"><span class="header-section-number">2.5</span> Editing on a cluster</h2>
 <p>Editing over SSH in a terminal works (<a href="#sec-book-setup-terminal-editors" class="quarto-xref"><span>Section 2.6</span></a>), but you can do better: VS Code can edit files on the cluster while its window stays on your laptop or in your browser. How you connect depends on your site.</p>
-<p><strong>First, check your site’s route.</strong> Connecting VS Code to a machine starts a program there, the <strong>VS Code server</strong>, and it is heavy enough that many sites ban it from login nodes. Both sites in this book do: Nova moved VS Code off its login nodes in May 2026 because “VSCode processes often rend login nodes unusable” (<a href="https://research.it.iastate.edu/using-vs-code-cluster">ISU</a>), and SCINet runs it on compute nodes only (<a href="https://scinet.usda.gov/guides/ide/vscode">SCINet</a>). Look up your site’s route in <a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a> before you connect. <a href="#tbl-where-to-edit" class="quarto-xref">Table&nbsp;<span>2.4</span></a> compares the routes.</p>
+<p><strong>First, check your site’s route.</strong> Connecting VS Code to a machine starts a program there, the <strong>VS Code server</strong>, and it is heavy enough that many sites ban it from login nodes. Both sites in this book do: Nova moved VS Code off its login nodes in May 2026 because “VSCode processes often rend login nodes unusable” (<a href="https://research.it.iastate.edu/using-vs-code-cluster">ISU</a>), and SCINet runs it on compute nodes only (<a href="https://scinet.usda.gov/guides/ide/vscode">SCINet</a>). Look up your site’s route in <a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a> before you connect. <a href="#tbl-where-to-edit" class="quarto-xref">Table&nbsp;<span>2.5</span></a> compares the routes.</p>
 <div class="wide-table">
 <div id="tbl-where-to-edit" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-where-to-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.4: Ways to edit files on a cluster. Most sites support only some of them; your site’s documentation says which (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
+Table&nbsp;2.5: Ways to edit files on a cluster. Most sites support only some of them; your site’s documentation says which (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>).
 </figcaption>
 <div aria-describedby="tbl-where-to-edit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1675,8 +1858,8 @@ Table&nbsp;2.4: Ways to edit files on a cluster. Most sites support only some of
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>nova18-69
 /work/&lt;your-group&gt;/&lt;netid&gt;</code></pre>
@@ -1697,7 +1880,7 @@ Table&nbsp;2.4: Ways to edit files on a cluster. Most sites support only some of
 </div>
 </div>
 <p><strong>Other routes.</strong> On sites that allow Remote-SSH, the steps are similar in desktop VS Code: click the remote button at the left end of the status bar, choose <em>Connect to Host…</em>, pick your host, open a folder, open a terminal, and run <code>hostname</code>. On Windows, add hosts with <em>Remote-SSH: Add New SSH Host…</em> and choose the first file it offers, <code>C:\Users\&lt;you&gt;\.ssh\config</code>; Remote-SSH reads only Windows’ config files, even from a WSL window. For the VS Code tunnel route and Nova’s Remote-SSH to a compute node, follow <a href="https://research.it.iastate.edu/using-vs-code-cluster">ISU’s</a> or <a href="https://scinet.usda.gov/guides/ide/vscode">SCINet’s</a> VS Code guide; <a href="../appendices/a-cluster-sites.html#sec-cluster-sites-vscode" class="quarto-xref"><span>Section A.7</span></a> compares the routes each site supports.</p>
-<p><strong>Now the idea</strong> (<a href="#fig-remote-ssh" class="quarto-xref">Figure&nbsp;<span>2.4</span></a>). Whichever route you use, the window you look at is on your laptop. The files, the terminal, and the programs you run are on the cluster, run by the VS Code server.</p>
+<p><strong>Now the idea</strong> (<a href="#fig-remote-ssh" class="quarto-xref">Figure&nbsp;<span>2.5</span></a>). Whichever route you use, the window you look at is on your laptop. The files, the terminal, and the programs you run are on the cluster, run by the VS Code server.</p>
 <div id="fig-remote-ssh" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-remote-ssh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1760,7 +1943,7 @@ Table&nbsp;2.4: Ways to edit files on a cluster. Most sites support only some of
 
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-remote-ssh-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop VS Code connects over SSH or a tunnel. Bottom: a browser connects to Open OnDemand, which starts VS Code as a job. Either way the window is on your laptop, and the VS Code server, your files, and the terminal are on a compute node. Many sites, including Nova and SCINet, do not allow the server on login nodes.
+Figure&nbsp;2.5: Where things run when VS Code edits on a cluster. Top: desktop VS Code connects over SSH or a tunnel. Bottom: a browser connects to Open OnDemand, which starts VS Code as a job. Either way the window is on your laptop, and the VS Code server, your files, and the terminal are on a compute node. Many sites, including Nova and SCINet, do not allow the server on login nodes.
 </figcaption>
 </figure>
 </div>
@@ -1782,7 +1965,7 @@ Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop 
 <div class="check">
 <p><strong>Check yourself.</strong> In a VS Code window connected to a cluster you open a terminal and run <code>ls</code>. Whose files do you see, and is your laptop’s <code>~/bioinf-computing</code> there?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1791,7 +1974,7 @@ Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s files. Your laptop’s <code>~/bioinf-computing</code> is not there: nothing is copied over, so you make the folder (and install the environment) on the cluster if you need it.</p>
 </div>
@@ -1808,8 +1991,8 @@ Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop 
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nano</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The file opens with a help bar at the bottom, where <code>^</code> means <kbd title="Ctrl" aria-hidden="true">Ctrl</kbd><span class="visually-hidden">Ctrl</span>. Type a line, such as <code>First note.</code> Then:</p>
 <ol type="1">
@@ -1821,16 +2004,16 @@ Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop 
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>First note.</code></pre>
 <p>The cluster’s nano may be older (5.6 on Nova and Atlas), but these keys are the same.</p>
-<p><strong>vim.</strong> vim has <strong>modes</strong> (<a href="#fig-vim-modes" class="quarto-xref">Figure&nbsp;<span>2.5</span></a>). It starts in <em>Normal</em> mode, where keys are commands, not text; that is why typing into a fresh vim seems to do strange things. Open the same file:</p>
+<p><strong>vim.</strong> vim has <strong>modes</strong> (<a href="#fig-vim-modes" class="quarto-xref">Figure&nbsp;<span>2.6</span></a>). It starts in <em>Normal</em> mode, where keys are commands, not text; that is why typing into a fresh vim seems to do strange things. Open the same file:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> notes.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ol type="1">
 <li>Press <code>G</code> (capital G: go to the last line), then <code>o</code> to open a new line below it and enter <em>Insert</em> mode (<code>-- INSERT --</code> appears at the bottom). Type a second line. (<code>i</code> also enters Insert mode, but types at the cursor, on the line you are on.)</li>
@@ -1881,7 +2064,7 @@ Figure&nbsp;2.4: Where things run when VS Code edits on a cluster. Top: desktop 
 
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-vim-modes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2.5: vim’s two modes for beginners. <code>i</code> (type at the cursor) or <code>o</code> (type on a new line below) enters Insert mode, where keys type text; <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span> returns to Normal mode, where <code>:</code> commands save and quit. <code>:cq</code> quits with an error, which tells the program that opened vim to stop.
+Figure&nbsp;2.6: vim’s two modes for beginners. <code>i</code> (type at the cursor) or <code>o</code> (type on a new line below) enters Insert mode, where keys type text; <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span> returns to Normal mode, where <code>:</code> commands save and quit. <code>:cq</code> quits with an error, which tells the program that opened vim to stop.
 </figcaption>
 </figure>
 </div>
@@ -1890,7 +2073,7 @@ Figure&nbsp;2.5: vim’s two modes for beginners. <code>i</code> (type at the cu
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EDITOR</span><span class="op">=</span>nano</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">EDITOR</span><span class="op">=</span>nano</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This lasts only for the current terminal; <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a> shows how to make it permanent (and git has its own setting, which can override it).</p>
 <div class="callout callout-style-default callout-tip callout-titled">
@@ -1906,11 +2089,11 @@ Figure&nbsp;2.5: vim’s two modes for beginners. <code>i</code> (type at the cu
 <p>Press <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>, type <code>:q!</code>, and press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>. If a tool such as <code>git commit</code> opened vim and you want it to stop, type <code>:cq</code> instead.</p>
 </div>
 </div>
-<p><a href="#tbl-nano-vim" class="quarto-xref">Table&nbsp;<span>2.5</span></a> collects the keys.</p>
+<p><a href="#tbl-nano-vim" class="quarto-xref">Table&nbsp;<span>2.6</span></a> collects the keys.</p>
 <div id="tbl-nano-vim" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nano-vim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.5: nano and vim side by side. In nano, <code>^O</code> means <kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span>.
+Table&nbsp;2.6: nano and vim side by side. In nano, <code>^O</code> means <kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span>.
 </figcaption>
 <div aria-describedby="tbl-nano-vim-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1980,7 +2163,7 @@ Table&nbsp;2.5: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 <div class="check">
 <p><strong>Check yourself.</strong> A command opened vim and your terminal fills with <code>~</code> lines. How do you leave without saving?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1989,7 +2172,7 @@ Table&nbsp;2.5: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Press <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>, type <code>:q!</code>, press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>. (<code>:cq</code> if you want the tool that opened vim to stop.)</p>
 </div>
@@ -1999,12 +2182,12 @@ Table&nbsp;2.5: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 </section>
 <section id="sec-book-setup-other" class="level2" data-number="2.7">
 <h2 data-number="2.7" class="anchored" data-anchor-id="sec-book-setup-other"><span class="header-section-number">2.7</span> Other editors and tools</h2>
-<p>You will hear about other editors and tools (<a href="#tbl-editors" class="quarto-xref">Table&nbsp;<span>2.6</span></a>). None is needed for this book: VS Code also edits Quarto documents and runs Jupyter notebooks, and any editor plus a terminal runs R and Python. You do not need RStudio for R or Jupyter for Python.</p>
+<p>You will hear about other editors and tools (<a href="#tbl-editors" class="quarto-xref">Table&nbsp;<span>2.7</span></a>). None is needed for this book: VS Code also edits Quarto documents and runs Jupyter notebooks, and any editor plus a terminal runs R and Python. You do not need RStudio for R or Jupyter for Python.</p>
 <div class="wide-table">
 <div id="tbl-editors" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-editors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;2.6: Other editors and tools you may meet. For reference only.
+Table&nbsp;2.7: Other editors and tools you may meet. For reference only.
 </figcaption>
 <div aria-describedby="tbl-editors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2071,6 +2254,7 @@ Table&nbsp;2.6: Other editors and tools you may meet. For reference only.
 <ul>
 <li>pixi installs the book environment into <code>~/bioinf-computing/.pixi/</code> from two files: <code>pixi.toml</code> (what the project needs) and <code>pixi.lock</code> (the exact packages). <code>pixi install --locked</code> installs it; on a cluster, install in project storage, with the cache there too, from a compute session.</li>
 <li>Tools in the environment run with <code>pixi run</code> (or inside <code>pixi shell</code>), not on their own. <code>pixi run seqkit stats</code> counted 50,000 reads, as you did by hand in Chapter 1.</li>
+<li>A version number is major.minor.patch: under Semantic Versioning a patch fixes bugs, a minor update adds features, and a major update may break your commands. Before 1.0.0 (pixi is 0.x) a minor update may break them too; read the release notes before such updates.</li>
 <li>VS Code is the book’s editor: explorer, editor, terminal, status bar. <code>hostname</code> in its terminal tells you which machine you are on.</li>
 <li><code>ssh</code> logs you in to a cluster’s login node; the first time, check the fingerprint where your site publishes it and type <code>yes</code>; <code>exit</code> leaves. File transfers go to the site’s data transfer node, not the login node. VS Code reaches a cluster by your site’s route (on SCINet and Nova, Open OnDemand, on a compute node): the window is local, the files and terminal are on the cluster, and <strong>Cancel</strong> ends the session.</li>
 <li>nano edits a file (<kbd title="Ctrl-O" aria-hidden="true">Ctrl-O</kbd><span class="visually-hidden">Ctrl-O</span> saves, <kbd title="Ctrl-X" aria-hidden="true">Ctrl-X</kbd><span class="visually-hidden">Ctrl-X</span> quits); in vim, <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span> then <code>:q!</code> gets you out.</li>
@@ -2080,59 +2264,6 @@ Table&nbsp;2.6: Other editors and tools you may meet. For reference only.
 <h2 data-number="2.9" class="anchored" data-anchor-id="sec-book-setup-exercises"><span class="header-section-number">2.9</span> Exercises</h2>
 <div class="check">
 <p><strong>Exercise 1. What did you install?</strong> Run <code>pixi list</code> in <code>~/bioinf-computing</code> and find the versions of Python, R, and seqkit. Do they match what <code>pixi run check</code> printed? Then open <code>pixi.lock</code> in VS Code, search for <code>seqkit</code> (<kbd title="Ctrl-F" aria-hidden="true">Ctrl-F</kbd><span class="visually-hidden">Ctrl-F</span>, or <kbd title="Cmd-F" aria-hidden="true">Cmd-F</kbd><span class="visually-hidden">Cmd-F</span> on a Mac), and find where the same version is recorded.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<pre class="console"><code>Name     Version  Build                 Size       Kind   Source
-...
-python   3.12.16  h6907cb8_0_cpython    11.42 MiB  conda  https://conda.anaconda.org/conda-forge
-r-base   4.4.3    hfad4568_12           25.52 MiB  conda  https://conda.anaconda.org/conda-forge
-seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda.org/bioconda</code></pre>
-<p>(Builds and sizes differ between systems.) The versions match the check. In <code>pixi.lock</code>, seqkit appears once for each system; the Linux line is</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>- conda: https://conda.anaconda.org/bioconda/linux-64/seqkit-2.14.0-hb192632_0.conda</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The version is part of the package’s address.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 2. Read 2.</strong> Run <code>pixi run seqkit stats</code> on the read-2 file from Chapter 1’s exercise (change <code>_1</code> to <code>_2</code>). If you skipped that exercise, or deleted <code>~/bioinf-computing-ch01</code>, download the file first:</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>Terminal (laptop)</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch01</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fL</span> <span class="at">-o</span> ~/bioinf-computing-ch01/SRR6357070_2.fastq.gz https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Do the two files have the same <code>num_seqs</code>?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_*.fastq.gz</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2145,16 +2276,28 @@ seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda
 </div>
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>For example:</p>
-<pre class="console"><code>Project folder for Computing for Bioinformatics.
-Book environment installed with pixi (Chapter 2).</code></pre>
-<p>If the second line is missing, you probably left vim with <code>:q!</code> or typed it in Normal mode (forgot <code>o</code>). If your text landed at the start of the first line, you pressed <code>i</code> instead of <code>G</code> and <code>o</code>.</p>
+<pre class="console"><code>Name     Version  Build                 Size       Kind   Source
+...
+python   3.12.16  h6907cb8_0_cpython    11.42 MiB  conda  https://conda.anaconda.org/conda-forge
+r-base   4.4.3    hfad4568_12           25.52 MiB  conda  https://conda.anaconda.org/conda-forge
+seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda.org/bioconda</code></pre>
+<p>(Builds and sizes differ between systems.) The versions match the check. In <code>pixi.lock</code>, seqkit appears once for each system; the Linux line is</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>- conda: https://conda.anaconda.org/bioconda/linux-64/seqkit-2.14.0-hb192632_0.conda</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The version is part of the package’s address.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 4. Where did you land?</strong> (Cluster readers.) Open a folder on your cluster by your site’s supported route (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>), open a terminal there, and run <code>hostname</code> and <code>pwd</code>. Write down where you landed, then end the session with <strong>Cancel</strong> on its card (closing the tab is not enough). No cluster yet? Answer from the captured session in <a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>.</p>
+<p><strong>Exercise 2. Read 2.</strong> Run <code>pixi run seqkit stats</code> on the read-2 file from Chapter 1’s exercise (change <code>_1</code> to <code>_2</code>). If you skipped that exercise, or deleted <code>~/bioinf-computing-ch01</code>, download the file first:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch01</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fL</span> <span class="at">-o</span> ~/bioinf-computing-ch01/SRR6357070_2.fastq.gz https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Do the two files have the same <code>num_seqs</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2166,6 +2309,47 @@ Book environment installed with pixi (Chapter 2).</code></pre>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_*.fastq.gz</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For example:</p>
+<pre class="console"><code>Project folder for Computing for Bioinformatics.
+Book environment installed with pixi (Chapter 2).</code></pre>
+<p>If the second line is missing, you probably left vim with <code>:q!</code> or typed it in Normal mode (forgot <code>o</code>). If your text landed at the start of the first line, you pressed <code>i</code> instead of <code>G</code> and <code>o</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 4. Where did you land?</strong> (Cluster readers.) Open a folder on your cluster by your site’s supported route (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>), open a terminal there, and run <code>hostname</code> and <code>pwd</code>. Write down where you landed, then end the session with <strong>Cancel</strong> on its card (closing the tab is not enough). No cluster yet? Answer from the captured session in <a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>hostname</code> names a compute node (such as <code>nova18-69</code> or <code>ceres20-compute-2</code>), not a login node and not your laptop; <code>pwd</code> is the working directory you set on the form, in project storage. After <strong>Cancel</strong>, the card says <em>Completed</em>.</p>
 </div>

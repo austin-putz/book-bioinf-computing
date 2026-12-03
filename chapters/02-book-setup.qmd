@@ -322,6 +322,41 @@ STAR's versions look like `2.5.2a`, and Ubuntu's (26.04) are the year
 and month of the release. A project's release notes or changelog
 (on GitHub, its **Releases** page) say what each release changed.
 
+**Why the book pins versions.** A version change can change your
+results, not only your commands. @tbl-version-changes shows three real
+changes in RNA-seq tools you will meet in this series.
+
+: Three real version changes in common RNA-seq tools, from each project's release notes. {#tbl-version-changes}
+
+| Tool | Release | What changed | What you would notice |
+|:-----|:--------|:-------------|:----------------------|
+| [STAR](https://github.com/alexdobin/STAR) (aligns reads) | 2.7.1a (2019), 2.7.4a (2020) | the format of its genome index | the run stops with an error until you rebuild the index |
+| [Salmon](https://combine-lab.github.io/salmon/) (counts reads per transcript) | 0.14 → 1.0.0 (2019) | a new way of indexing; selective alignment on by default | old indexes must be rebuilt, and counts can differ from 0.x runs |
+| [DESeq2](https://bioconductor.org/packages/DESeq2/) (R; finds changed genes) | 1.16 (2017) | `DESeq()` stopped shrinking log fold changes by default (`betaPrior = FALSE`); shrinking moved to `lfcShrink()` | nothing: the same script on the same data runs and gives different log fold changes |
+
+Only Salmon's change came with a new major version. STAR's came in
+releases whose numbers look small, and DESeq2's in a minor version. The
+STAR change is the easy kind: the run fails, so you notice. The DESeq2
+change is the dangerous kind: everything runs, and the numbers in your
+results table are different. If a reviewer reruns your analysis with a
+newer version, or you rerun it in three years, you cannot tell a real
+difference from a version difference unless you know exactly which
+versions made the original.
+
+So the book pins versions. `pixi.lock` records the exact version of
+every package, for every system, and `pixi install --locked` rebuilds
+that same environment next year, on a cluster, or on a colleague's
+laptop. @sec-organizing-projects records those versions beside every
+result.
+
+::: {.callout-important}
+## Key idea
+Pin versions so results can be reproduced. The same data and script can
+give different results under another version, sometimes with no error.
+A lockfile records the exact versions, so you, a reviewer, or a
+colleague can rebuild the environment that produced a result.
+:::
+
 ::: {.callout-caution .misconception}
 ## Misconception: "A newer version is always safe to update to"
 **Reality.** Patch updates usually are. A major update, or a minor one
@@ -332,8 +367,8 @@ release notes before such an update, and record the versions you used
 :::
 
 There is more to versions than this. @sec-environments covers writing
-version ranges, what `pixi update` changes, and reading release notes
-before a major update. That chapter is still being written; check back
+version ranges, what `pixi update` changes, pinning packages you install
+from GitHub, and reading release notes before a major update. That chapter is still being written; check back
 for it.
 
 ::: {.check}
@@ -1017,7 +1052,7 @@ want the tool that opened vim to stop.)
 :::
 :::
 
-## Other editors and tools {#sec-book-setup-other}
+## Other editors and software tools {#sec-book-setup-other}
 
 You will hear about other editors and tools (@tbl-editors). None is
 needed for this book: VS Code also edits Quarto documents and runs Jupyter
@@ -1038,6 +1073,77 @@ need RStudio for R or Jupyter for Python.
 | [nano](https://www.nano-editor.org), [vim](https://www.vim.org) | Editors inside the terminal | any server | @sec-book-setup-terminal-editors |
 :::
 
+### Other ways to install software
+
+pixi is not the only tool that installs software for a project, and you
+will meet the others in lab code, tutorials, and papers. They differ in
+two ways: **what they can install** (@fig-software-tools), and whether
+they write a **lockfile** that records exact versions
+(@sec-book-setup-versions).
+
+::: {#fig-software-tools}
+{{< svg ../figures/software-tools.svg >}}
+
+What each tool can install, and whether it writes a lockfile without
+extra steps. Language tools stay inside one language; conda and pixi
+install Python, R, and command-line tools alike; modules and containers
+come from your site or from an image.
+:::
+
+**Tools for one language.** [pip](https://pip.pypa.io) installs Python
+packages from [PyPI](https://pypi.org), the Python Package Index, into
+an environment made by `venv`. [uv](https://docs.astral.sh/uv/) does
+both, faster, can install Python itself, and writes a lockfile. For R,
+`install.packages()` installs from [CRAN](https://cran.r-project.org)
+and `BiocManager::install()` from [Bioconductor](https://bioconductor.org);
+[renv](https://rstudio.github.io/renv/) and
+[rv](https://a2-ai.github.io/rv-docs/) give a project its own R
+library and a lockfile. None of these can install seqkit or STAR, which
+are not Python or R packages.
+
+**Tools for any software.** [conda](https://docs.conda.io), and its
+faster versions [mamba and micromamba](https://mamba.readthedocs.io),
+install Python, R, and command-line tools alike. Conda is written in
+Python and grew up around it, so many people think it is only for
+Python; it is not, and Bioconda's tools are conda packages. pixi
+installs the same conda-forge and Bioconda packages and adds two things
+conda does not do by default: one environment per project folder, and a
+lockfile for every system. It can also install PyPI packages. One tool
+for all three kinds of software, with the exact versions written down,
+is why this book uses pixi.
+
+**Software from your site or an image.** On a cluster, the admins
+install software that you switch on with `module load`
+(@sec-hpc-slurm); you get what they installed, in the versions they
+chose. A container packs a tool with everything under it, down to the
+operating system's files, into one image (@sec-containers). On a Mac,
+Homebrew (@sec-orientation) installs system tools such as bash, not
+software for one project.
+
+::: {.wide-table}
+: Ways to install software you will meet. For reference only. {#tbl-software-tools}
+
+| Tool | Installs | From | Project files | Use it for | In this book |
+|:-----|:---------|:-----|:--------------|:-----------|:-------------|
+| [pixi](https://pixi.prefix.dev) | Python, R, command-line tools | conda-forge, Bioconda, PyPI | `pixi.toml`, `pixi.lock` | one project's software, every language | throughout |
+| [conda](https://docs.conda.io), [mamba](https://mamba.readthedocs.io) | Python, R, command-line tools | conda-forge, Bioconda | `environment.yml`; no lockfile by default | the same, in older lab setups and tutorials | @sec-environments |
+| [pip](https://pip.pypa.io) + `venv` | Python packages | PyPI | `requirements.txt` | Python-only projects | @sec-python-essentials |
+| [uv](https://docs.astral.sh/uv/) | Python packages, and Python itself | PyPI | `pyproject.toml`, `uv.lock` | Python-only projects, fast | @sec-python-essentials, @sec-environments |
+| `install.packages()`, `BiocManager` | R packages | CRAN, Bioconductor | none | quick installs in R | @sec-r-essentials |
+| [renv](https://rstudio.github.io/renv/) | R packages | CRAN, Bioconductor, GitHub | `renv.lock` | R-only projects | @sec-environments |
+| [rv](https://a2-ai.github.io/rv-docs/) | R packages | CRAN and other R repositories | `rproject.toml`, `rv.lock` | R-only projects; newer, fast | @sec-environments |
+| [Lmod](https://lmod.readthedocs.io) modules | whatever the site installed | your cluster's admins | none; load a named version | software your site provides | @sec-hpc-slurm |
+| Containers ([Apptainer](https://apptainer.org), [Docker](https://www.docker.com)) | a tool plus the system under it | an image | a definition file; the image | pipelines; tools that are hard to install | @sec-containers, @sec-nf-core |
+| [Homebrew](https://brew.sh) | system tools on a Mac | Homebrew | none | bash, GNU tools, nano | @sec-orientation |
+:::
+
+The tools can be mixed, and mixing is a common source of trouble: a
+`pip install` inside a conda environment, or a module loaded beside
+`pixi run`, can put two copies of a tool on your `PATH`, and the one you
+get is not always the one you think (@sec-linux-system-path).
+@sec-environments compares these tools in depth; that chapter is still
+being written.
+
 ## Summary {#sec-book-setup-summary}
 
 - pixi installs the book environment into `~/bioinf-computing/.pixi/` from two
@@ -1050,7 +1156,13 @@ need RStudio for R or Jupyter for Python.
 - A version number is major.minor.patch: under Semantic Versioning a
   patch fixes bugs, a minor update adds features, and a major update may
   break your commands. Before 1.0.0 (pixi is 0.x) a minor update may
-  break them too; read the release notes before such updates.
+  break them too; read the release notes before such updates. A new
+  version can change results with no error (DESeq2 1.16), so the book
+  pins versions: `pixi.lock` rebuilds the same environment later.
+- Other tools install software too: pip, uv, renv, and rv for one
+  language; conda for any software; modules and containers from your
+  site or an image. pixi covers Python, R, and command-line tools, with
+  a lockfile.
 - VS Code is the book's editor: explorer, editor, terminal, status bar.
   `hostname` in its terminal tells you which machine you are on.
 - `ssh` logs you in to a cluster's login node; the first time, check

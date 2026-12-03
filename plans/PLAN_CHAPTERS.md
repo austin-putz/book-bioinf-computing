@@ -132,7 +132,8 @@ Short: get readers to a first successful command quickly.
 - Install pixi and the book environment; run a first example
 - Reading a version number: major.minor.patch (Semantic Versioning),
   what before 1.0.0 means, and why `pixi.toml` pins `3.12.*` and
-  `<0.12`; depth in Chapter 23
+  `<0.12`; real changes (STAR, Salmon, DESeq2) and why the book pins
+  versions; depth in Chapter 23
 - VS Code as the primary editor; reaching a cluster by the site's route
   (Remote-SSH, tunnel, or Open OnDemand)
 - Just enough SSH to connect to a cluster (full treatment in Chapter 9)
@@ -140,6 +141,9 @@ Short: get readers to a first successful command quickly.
   back to Open OnDemand or a compute-node session
 - nano and vim basics for editing on a server
 - Reference table: RStudio / Positron, Jupyter, Quarto, Open OnDemand
+- Other ways to install software (reference): pip/venv, uv, renv, rv,
+  conda/mamba, modules, containers, Homebrew; what each installs and
+  whether it writes a lockfile; why the book uses pixi
 
 ### 3. Organizing projects and data [core]
 
@@ -429,6 +433,12 @@ linking to the Proteomics & Metabolomics book.
   what `pixi update` changes, reading release notes and changelogs
   before a major update, deprecation warnings, and projects that do not
   follow Semantic Versioning (Python, R, date-based versions)
+- Why pin: reproducing results across years and machines (builds on
+  Chapter 2's STAR, Salmon, and DESeq2 examples)
+- Installing from GitHub: pin a tag or, better, a commit
+  (`remotes::install_github("user/repo@<commit>")`,
+  `pip install git+https://github.com/user/repo@<commit>`); lockfiles
+  record it (renv, uv, pixi)
 - Recording versions, parameters, and random seeds (provenance)
 - HPC pitfall: package caches default to `$HOME` and fill its quota; move
   them to project storage

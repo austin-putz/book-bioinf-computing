@@ -367,7 +367,10 @@ Chapter 10's local data), §11.
    (project environments from conda channels and PyPI, with a
    lockfile), `module load python` (selects the site's Python; installs
    nothing). Columns: role · installs from · non-Python tools? ·
-   lockfile? · where you meet it · in this book. Three mistakes, each
+   lockfile? · where you meet it · in this book. Builds on Chapter 2's
+   `tbl-software-tools` (all languages) and adds the Python detail; one
+   line: a `pip install git+https://…` names a tag or commit (`@<commit>`),
+   depth in Chapter 23 (added 2026-12-03). Three mistakes, each
    with what readers see:
    - `pip install` into a system or Homebrew Python: refused with
      `error: externally-managed-environment` (PEP 668) on Ubuntu (WSL)

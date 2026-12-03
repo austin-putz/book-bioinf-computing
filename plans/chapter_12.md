@@ -609,7 +609,9 @@ aids*.
      `tbl-package-sources`): CRAN and Bioconductor are the upstream
      repositories; conda-forge (`r-ggplot2`) and bioconda
      (`bioconductor-deseq2`) package the same software for pixi and
-     conda. The book's route: add the package to the environment with
+     conda. A package installed from GitHub should name a tag or
+     commit (`user/repo@<commit>`), never the moving default branch;
+     depth in Chapter 23 (added 2026-12-03). The book's route: add the package to the environment with
      pixi (`pixi add r-<name>`, recorded in `pixi.lock`), restart R,
      then `library()`; readers see this route in the text, not as a
      required step, so their lock stays the book's (*Decisions*
@@ -1348,7 +1350,10 @@ proposal, two did not (1 and 3).
   route uses.
 - Whether Open OnDemand's RStudio on Ceres, Atlas, and Nova can use the
   project's pixi R; if not, Appendix A says so and the chapter keeps
-  RStudio to the comparison row.
+  RStudio to the comparison row. **Checked 2026-12-01–03: no.** All
+  three offer only site R builds (Nova 4.5.1/4.4.1/4.2.2; Ceres
+  4.5.3/4.4.2/4.3.1; Atlas 4.4.3/4.5.1), with a personal library in
+  home; pixi works only from RStudio's Terminal.
 - `count_samples.tsv` columns: how to show the two merged labels
   (`WT_REP1`: SRR6357070 + 071; `RAP1_UNINDUCED_REP2`: SRR6357074 +
   075) and the counted layout (paired for three labels, single-end for
@@ -1388,6 +1393,22 @@ proposal, two did not (1 and 3).
   M1's Block D sums differ in the last digit (`…602` vs `…601`), so
   arm64 would not match. Do not promise one MD5 for every machine, or
   round the written values (or compare values, not MD5s).
+- **VS Code R extension now needs `sess` and `later` (found 2026-12-03
+  on Atlas).** The current REditorSupport release asks to install a
+  bundled `sess` package to attach its session watcher. sess imports
+  `later`, which the book environment lacks; R then tries to build
+  `later`/`Rcpp` from CRAN source and fails (no compiler in the
+  environment), and the extension refuses to send code. Adding
+  `r-later` (conda-forge) and installing sess by hand still left the R
+  terminal hanging at startup on Atlas; only `"r.sessionWatcher":
+  false` made Cmd-Enter work, at the cost of the plot viewer (plots go
+  to `Rplots.pdf`). Nova on 2026-12-01 did not ask for sess. To
+  decide: add `r-later` to `setup/pixi.toml` anyway; retest on a laptop
+  (Remote-SSH or local), where the session watcher may work once
+  `later` is there; and whether §2's settings need
+  `r.sessionWatcher`. Ceres's code-server is too old for any current
+  R extension (only 2.8.5 by hand). Details: `chapter_12_checks.md`
+  4.2.1 and 4.3.1.
 
 ## Checks to capture
 

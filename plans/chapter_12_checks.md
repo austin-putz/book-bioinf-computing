@@ -113,7 +113,7 @@ time pixi install --locked 2>&1 | tail -n 2
 du -sh .pixi; find .pixi -type f | wc -l
 h "add the Chapter 12 packages"
 time pixi add r-ggplot2 r-dplyr r-readr r-tibble r-tidyr r-rmarkdown r-knitr \
-  r-languageserver r-httpgd r-reprex quarto 2>&1 | tail -n 14
+  r-languageserver r-httpgd r-reprex r-later quarto 2>&1 | tail -n 14
 # With two environments in pixi.toml (the book's default + tools),
 # pixi add updates pixi.toml and pixi.lock but installs later;
 # install now so "size after" measures the real environment
@@ -783,6 +783,66 @@ Two short checks for the plan's open questions.
    run Rscript -e 'R.home()'` (does pixi work from inside RStudio's
    terminal?). End both sessions with **Delete** in OnDemand.
 
+::: {.callout-note}
+## Result 3.4.1: VS Code Server on Nova OnDemand (2026-12-01, by hand)
+App **VS Code Server** (code-server 4.97, so extensions come from Open
+VSX; there is also a **VS Code Tunnel** app). Form: Account (`abg`),
+Slurm Partition, hours, tasks per node (1 → the card showed **2
+cores**), memory (4G), extra Slurm arguments, **Extra Modules to Load
+on Start**, Working Directory, code-server version. The form warns
+that extensions fill `~/.local/share/code-server` and suggests linking
+it to `/work`. Folder opened with File → Open Folder; workspace trust
+prompt answered Yes.
+
+- R extension (REditorSupport) 3.5.20261201 installed from Open VSX in
+  seconds (R Syntax came with it).
+- With the Linux settings (`${workspaceFolder}` form): `R.home()` =
+  `<check folder>/.pixi/envs/default/lib/R`, R 4.4.3,
+  `languageserver` found in `.pixi`, `commandArgs()` =
+  `…/bin/exec/R --no-save --no-restore`. Status bar `R 4.4.3: <pid>`.
+- **Cmd-Enter** sends one line and moves down. The plot opened in an
+  **"R Plot" tab inside VS Code** (httpgd, through the session's
+  forwarded ports). `read_tsv()` printed the usual column spec
+  (17 rows, 7 columns).
+- Hover help works for `read_tsv` and `ggplot`; inlay hints (`data =`,
+  `mapping =`) appear. Output → R Language Server: started, library
+  path only the `.pixi` one, no errors.
+- `c(1, 2` + Enter → `+`: **Esc does nothing, Ctrl-C** returns to `>`.
+  `q()` quits without asking to save.
+- After a reload (browser Cmd-R does the same as Reload Window) the
+  settings still work. **With `settings.json` renamed away, no R is
+  found:** "Could not find R path. Please check r.rterm and r.rpath
+  setting", "Cannot find R for creating R terminal. Change setting
+  r.rterm.linux …", "Cannot find R to use for help, package
+  installation etc." (no R on the session's `PATH`; modules only). So
+  on Nova the settings file is required. Settings restored afterwards.
+:::
+
+::: {.callout-note}
+## Result 3.4.2: RStudio Server on Nova OnDemand (2026-12-01, by hand)
+Apps **RStudio Server** and **RStudio Server - Classic**. Form
+(RStudio Server): Account (`abg`), Partition/Queue (`interactive`),
+**R Version** (drop-down: **4.5.1, 4.4.1, 4.2.2**; none is the book's
+4.4.3), cores, hours, memory, job name, optional Slurm arguments. No
+module field and no way to give another R.
+
+- Console: `R.home()` =
+  `/opt/rit/el9/20250815/app/linux-rhel9-x86_64_v3/gcc-11.4.1/r-4.5.1-…/rlib/R`,
+  `R version 4.5.1 (2025-06-13)`. `.libPaths()`: first
+  `~/.ondemand/<netid>/rstudio-beta/libs/4.5.1` (in **home**, so
+  `install.packages()` fills the 10 GB home quota), then the site
+  library.
+- Terminal tab: `which pixi` → `~/.pixi/bin/pixi` (the terminal reads
+  `~/.bashrc`). In the check folder, `pixi run Rscript -e 'R.home();
+  R.version.string'` printed `WARNING: ignoring environment value of
+  R_HOME` (RStudio sets `R_HOME` for its own R), then the `.pixi` R
+  and `R version 4.4.3`. The prompt came back after one Enter (not
+  redrawn after a multi-line paste).
+- So RStudio on Nova cannot use the book's R in its console; the pixi
+  R is reachable only from its Terminal. Supports keeping RStudio to
+  the comparison row (plan Open question).
+:::
+
 ---
 
 ## Part 4: SCINet (Ceres; Atlas short)
@@ -816,11 +876,66 @@ everything inside `.pixi`, `R_LIBS_USER` would be
   likelier one to exist; its form's R choices are what I need).
 
 ::: {.callout-note}
-## Ceres result (2026-11-30): modules and job done (OnDemand by hand still open)
+## Ceres result (2026-11-30): modules and job done (OnDemand: 4.2.1–4.2.2 below)
 Modules `r/3.4.4` … `r/4.5.3` (no hash suffixes, unlike Nova). The
 job route: COMPLETED 0:0 in 10 s, AllocCPUS 2 for
 `--cpus-per-task=1`, MaxRSS 317 MB, and the same `library_sizes.tsv`
 MD5 as the Mac and Nova.
+:::
+
+::: {.callout-note}
+## Result 4.2.1: VS Code on Ceres OnDemand (2026-12-01, by hand)
+App **VS Code** (there is also **VS Code Tunnel**). Form: Account,
+Queue, QOS, cores (**at least 2**: 1 is refused), memory, hours,
+optional Slurm arguments, Working Directory, **Codeserver Version
+4.17 / 4.8 / 3.10**. The newest, 4.17, reports VS Code **1.82.2**
+(Nova's 4.97 is far newer). The page warns that OnDemand data in
+`~/ondemand` counts against the home quota.
+
+- **The current R extension does not install:** "Can't install
+  'reditorsupport.r-syntax' extension because it is not compatible
+  with the current version of code-server (version 1.82.2)." On Open
+  VSX every R extension from 2.8.6 on needs `r-syntax`, and the 3.x
+  versions need VS Code 1.94 to 1.110. The Install arrow offers only
+  Release / Pre-Release, not "Install Another Version". **2.8.5**
+  (April 2025; needs VS Code 1.75; no `r-syntax`) worked, from a
+  `.vsix` downloaded from Open VSX (Extensions → ⋯ → Install from
+  VSIX…). It then offers "Update to v2.8.8", which must be declined.
+- With the Linux settings: `R.home()` = `<check folder>/.pixi/envs/default/lib/R`,
+  R 4.4.3, `languageserver` in `.pixi`, `commandArgs()` = `…/bin/exec/R
+  --no-save --no-restore`; status bar `R 4.4.3: <pid>` once code runs.
+- Cmd-Enter sends line by line; the plot opens in an **R Plot** panel
+  (httpgd). Hover help (`read_tsv`, `ggplot`, `geom_point`) and inlay
+  hints (`data =`, `mapping =`) work. R Language Server output:
+  started, library path only the `.pixi` one, no errors.
+- With `settings.json` renamed away: the same three errors as Nova
+  ("Could not find R path…", "Cannot find R for creating R
+  terminal…", "Cannot find R to use for help…"). Settings restored
+  afterwards.
+- So on Ceres the R route works only with an old extension installed
+  by hand. For the chapter: a short Ceres note, or send SCINet readers
+  to the VS Code Tunnel app (current VS Code; not tested yet).
+:::
+
+::: {.callout-note}
+## Result 4.2.2: RStudio Server on Ceres OnDemand (2026-12-03, by hand)
+Apps **RStudio Server** and **RStudio Server - Classic**. Form
+(RStudio Server): Account, Queue, QOS, **R Version 4.5.3 / 4.4.2 /
+4.3.1** (none is the book's 4.4.3), hours, cores, memory, optional
+Slurm arguments, **Additional modules** (space-separated), email
+checkbox.
+
+- Console: `R.home()` = `/software/el9/apps/r/4.5.3/lib64/R`, then
+  `Warning message: Character set is not UTF-8; please change your
+  locale` (not seen on Nova), `R version 4.5.3 (2026-03-11)`.
+  `.libPaths()`: first `~/R/RStudio-beta-x86_64-pc-linux-gnu-library/4.5`
+  (home), then the site library.
+- Terminal tab: `LANG=C.utf8`; `pixi` found. In the check folder,
+  `pixi run Rscript -e 'R.home()'` → `WARNING: ignoring environment
+  value of R_HOME`, then the `.pixi` R. (`pixi run R --version | head
+  -1` kept only that warning line.)
+- Same conclusion as Nova: the console cannot use the book's R; the
+  pixi R is reachable only from the Terminal.
 :::
 
 ### 4.3 Atlas (optional, short)
@@ -838,6 +953,62 @@ Rocky 9.6, pixi 0.84.2: install 24 s, 1.3 GB / 13,001 files; add 53 s
 SSH (`bash -lc`) pixi was not found, because Atlas's `~/.bashrc`
 returns early for non-interactive shells (as the book-folder checks
 found); `PATH` and `PIXI_CACHE_DIR` had to be exported by hand.
+:::
+
+::: {.callout-note}
+## Result 4.3.1: VS Code and RStudio on Atlas OnDemand (2026-12-03, by hand)
+Apps: Atlas Desktop, ANSYS Workbench, Envi, NV5 IDL, Octave, QGIS,
+labelme, **JupyterLab Server**, **RStudio Server**, **VSCode**.
+Claude copied `.vscode/settings.json`, `try.R` and `countFile.tsv` from
+Ceres into Atlas's `ch12-checks` (which had only Block A's `.pixi`).
+
+- **VSCode form:** Partition (atlas, bigmem, gpu-v100, gpu-a100-mig7,
+  gpu-a100, gpu-l40s, development), Account, QoS (debug, normal),
+  hours, nodes, tasks, Additional Slurm Parameters (memory goes here:
+  `--mem`), email checkbox, Working Directory. **No version field:**
+  Help → About shows **code-server 4.105.1, VS Code 1.105.1**, the
+  newest of the three clusters; it shows VS Code's built-in Chat
+  panel.
+- The R extension installed at once (the installed folder is
+  `reditorsupport.r-3.4.0-universal`; the page showed the latest
+  3.5.20261203). Its R terminal: `.pixi` R 4.4.3, languageserver in
+  `.pixi`.
+- **New: the extension needs its `sess` package.** Prompt: "vscode-R
+  needs bundled sess to attach the session watcher. Install it in a
+  vscode-R-managed library?" Install bundled sess → it builds `later`
+  and `Rcpp` from CRAN source and fails: `x86_64-conda-linux-gnu-c++:
+  command not found` (the environment has no compiler), "vscode-R
+  could not start the session watcher: Could not install bundled
+  sess". The managed library is in home:
+  `~/.local/share/code-server/User/globalStorage/reditorsupport.r/sess/…`.
+  Cmd-Enter then refuses: "R session did not attach, so code was not
+  sent. Finish sess setup in the R terminal and retry, or disable
+  r.sessionWatcher and reload VS Code before retrying."
+- sess itself needs no compiling (Imports: processx, later, jsonlite);
+  only `later` is missing from the environment. `pixi add r-later`
+  (11 s, conda-forge binary; `later` 1.4.8, `Rcpp` 1.1.2) and
+  `R CMD INSTALL` of the bundled sess into the managed library
+  (by Claude) succeeded, **but a new R terminal then hung after R's
+  banner** (session startup file stuck at `pending`; no prompt or
+  notification). Ctrl-C: "vscode-R session watcher startup was
+  interrupted", then `>`; code still refused.
+- **`"r.sessionWatcher": false`** in `.vscode/settings.json` (Claude;
+  old file kept as `settings.json.bak`) + reload: the R terminal
+  starts and Cmd-Enter sends code. But plots go to **`Rplots.pdf`**
+  (no viewer without the watcher). `httpgd::hgd()` prints
+  `http://127.0.0.1:41003/live?token=…`; Cmd-click goes to a wrong
+  proxied port (404); the hand-made address
+  `…/rnode/<node>/<port>/proxy/41003/live?token=…` opens httpgd's page
+  but it says "Connection lost. Reconnect" (websocket through the
+  proxy).
+- **RStudio Server form:** R Version **4.4.3 / 4.5.1** (blank by
+  default), Partition, Account, QoS, hours, nodes, tasks, Additional
+  Slurm Parameters, two email checkboxes. Not launched.
+- So the newest R extension does not work with the book's environment
+  as it stands; Nova (2026-12-01, same extension line) did not ask for
+  sess. See the open question in `chapter_12.md`.
+- Cleaned up afterwards by Claude: test files, `.vscode`, `r-later`
+  (`pixi remove`), the R extensions and their `sess` library.
 :::
 
 ## Results table
@@ -860,10 +1031,10 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 | Plain `Rscript` reads `./.Rprofile`; `--vanilla` does not | yes (`min_count is 99`; `--vanilla` stops, status 1) | yes ("min_count is 99"; `--vanilla` stops) | yes (`min_count is 99`; `--vanilla` stops, status 1) | | | §8 |
 | `reprex` on a file writes `small_reprex.md` without a clipboard | yes, status 0 | yes, status 0 (`CLIPR_ALLOW` note) | yes, status 0 (`CLIPR_ALLOW` note) | | | §8 |
 | Report: renders; table + plot embedded; follows `min_count`; fails without `_quarto.yml` | yes (1.25 MB, 1 PNG); 10 → 1, genes 13 → 16; fails without `_quarto.yml` | yes: 1 PNG embedded; 10 → 1, genes 13 → 16; fails without `_quarto.yml` | yes (1.22 MB, 1 PNG); 10 → 1, genes 13 → 16; fails without `_quarto.yml` (`vroom:::check_path`) | yes (1.22 MB HTML); follows `min_count`; fails without `_quarto.yml` (readr path error, `Execution halted`) | yes; follows `min_count`; fails without `_quarto.yml` (`vroom:::check_path`) | §9, Decision 4 |
-| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | — | | (OnDemand) | (OnDemand) | §2 |
-| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | — | | | | §1, §2 |
-| VS Code with no settings finds which R | | — | | | | §2 |
+| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | — | | **yes** (OnDemand VS Code Server 4.97): `R.home()` in `.pixi`, languageserver too | **yes, after a workaround** (OnDemand code-server **4.17** = VS Code 1.82.2): the current R extension will not install (needs 1.101); **2.8.5 from a `.vsix`** works: `R.home()` in `.pixi`, languageserver too | §2 |
+| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | — | | yes; **Ctrl-C** (Esc does nothing); httpgd "R Plot" tab in VS Code | `--no-save --no-restore` yes; "R Plot" panel (httpgd); Esc/Ctrl-C not checked | §1, §2 |
+| VS Code with no settings finds which R | | — | | **none**: "Could not find R path" (no R on `PATH`) | **none**: the same three "Cannot find R" errors as Nova | §2 |
 | `detectCores()` vs `SLURM_CPUS_PER_TASK` in a 2-CPU job | 16 (no job) | 8 (no SLURM) | 16 (no SLURM) | **96** vs `"2"`; batch job: 72 vs `1` | 96 vs `"2"`; batch job 96 vs `1` | §10 |
 | R module names (`module spider r`) | — | — | — | `r/4.1.3` … `r/4.5.1`, e.g. `r/4.4.3-py311-xspgsan` | `r/3.4.4`, 4.2.2, 4.2.3, 4.3.0, 4.3.1, 4.4.1, 4.5.3 | §1 |
 | Job: `COMPLETED 0:0`; MD5 matches the laptop | — | — | no SLURM; the script run by hand: MD5 `8608647f…` (matches) | COMPLETED 0:0, 7 s, **AllocCPUS 2** (asked 1), MaxRSS 263 MB; MD5 `8608647f…` = Intel Mac's (matches) | COMPLETED 0:0, 10 s, **AllocCPUS 2** (asked 1), MaxRSS 317 MB; MD5 `8608647f…` (matches Mac and Nova) | §10, Outcome |
-| OnDemand RStudio: R choices; can it use the pixi R? pixi from its terminal? | — | — | — | | | Open question |
+| OnDemand RStudio: R choices; can it use the pixi R? pixi from its terminal? | — | — | — | R Version 4.5.1 / 4.4.1 / 4.2.2 only (site R under `/opt/rit/…`); no way to pick the pixi R; first library `~/.ondemand/<netid>/rstudio-beta/libs/4.5.1` (home); **pixi works in its Terminal** (`pixi run` → `.pixi` R 4.4.3, warning `ignoring environment value of R_HOME`) | R Version **4.5.3 / 4.4.2 / 4.3.1** only (`/software/el9/apps/r/…`); first library `~/R/RStudio-beta-…/4.5` (home); console warns `Character set is not UTF-8` (Terminal has `LANG=C.utf8`); **pixi works in its Terminal** (`.pixi` R, same `R_HOME` warning) | Open question |

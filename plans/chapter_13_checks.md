@@ -813,6 +813,72 @@ unset ACCOUNT
 
 End both sessions with **Delete** in OnDemand.
 
+::: {.callout-note}
+## Result 3.4.1: VS Code Server on Nova OnDemand (2026-12-01, by hand)
+Same session as Chapter 12's 3.4.1 (code-server 4.97, 2 cores). Folder
+`/work/<group>/<netid>/bioinf-computing-checks/ch13-checks`; `check.py`
+and `src/cells.py` written in beforehand over SSH.
+
+- Python (ms-python) and Jupyter (ms-toolsai) are on Open VSX and
+  installed in seconds.
+- **The pixi Python is found with no settings:** status bar
+  `3.12.16 ('default': Pixi)` as soon as a `.py` file opens; Select
+  Interpreter lists `./.pixi/envs/default/bin/python` first, marked
+  Recommended, above Nova's system Python 3.9.21 (`/bin/python`,
+  `/usr/bin/python`, "Global"). (Unlike R in Chapter 12, which finds
+  no R at all without `.vscode/settings.json`.)
+- ▷ / Run Python File: the extension first types `pixi shell
+  --manifest-path <folder>/pixi.toml` into the terminal, then cancels
+  it by itself (`^C`, red mark), then runs
+  `<folder>/.pixi/envs/default/bin/python <folder>/check.py`. Output:
+  the `.pixi` Python and the project folder. `src/05_read_quality.py`
+  runs the same way (50,000 reads; 35.21; GC 40.25 %).
+- Cells: Run Cell opened the Interactive window with kernel
+  `default (Python 3.12.16)` and asked nothing. `Path.cwd()` was
+  `…/ch13-checks/src`, so cell 2 failed with `FileNotFoundError: [Errno
+  2] No such file or directory: 'results/read_counts.tsv'`. The plot
+  cell showed the figure inline.
+- `jupyter.notebookFileRoot`: default `${fileDirname}`; set to
+  `${workspaceFolder}` (User settings). **Restart (and Clear All) kept
+  `src/`**; only after closing the Interactive tab and running a cell
+  again (new Interactive window) did `Path.cwd()` become the project
+  folder and cell 2 give `(2, 8)`. The setting was put back
+  afterwards.
+- `pixi run python src/cells.py` in the terminal runs it as a plain
+  script (the `.pixi` Python, the project folder).
+- Browser keys: F1 or `>` in the top bar opens the Command Palette;
+  browser reload (Cmd-R) does what Reload Window does.
+:::
+
+::: {.callout-note}
+## Result 3.4.2: Jupyter on Nova OnDemand (2026-12-01, by hand)
+Apps **Jupyter** and **Jupyter - Lightweight**. Form (Jupyter):
+Account, Partition/Queue (`interactive`), hours, memory, tasks per
+node, GRES (GPU), job name, email checkbox, **Notebook vs Lab** (Lab
+recommended), **Working Directory** (default `$HOME`; set to the check
+folder), optional Slurm arguments. **No Python version, module, or
+conda environment field.** The Launcher also has an "HPC Tools →
+Slurm Queue Manager" tile.
+
+- Kernels offered: **Python 3 (ipykernel)**, whose `sys.executable`
+  is the JupyterHub's own `/shared/hpc/jupyterhub/2.0.2/bin/python3.1…`
+  (Python 3.10): `import pandas` → `ModuleNotFoundError: No module
+  named 'pandas'`. **default-env** (site kernel,
+  `/shared/hpc/jupyter-env/default-env`, Python 3.8 from 2022, no
+  pandas either): clicking it gave `Error: Invalid response: 401
+  Unauthorized`.
+- **The optional kernel step works.** `pixi run python -m ipykernel
+  install --user --name ch13-checks --display-name "ch13-checks
+  (pixi)"` (run by Claude on the login node over SSH) wrote
+  `~/.local/share/jupyter/kernels/ch13-checks`; after a page reload the
+  tile appeared, and in it `sys.executable` =
+  `<check folder>/.pixi/envs/default/bin/python`, pandas `3.1.2`.
+  Kernel removed afterwards with `pixi run jupyter kernelspec remove -y
+  ch13-checks`.
+- So on Nova the book's Python reaches JupyterLab only through a
+  registered kernel; neither built-in kernel can import pandas.
+:::
+
 ---
 
 ## Part 4: SCINet (Ceres; Atlas short)
@@ -846,13 +912,75 @@ shared the cache at the same moment.
   VS Code; their forms' Python choices are what I need).
 
 ::: {.callout-note}
-## Ceres result (2026-11-30): modules and Blocks D–E done (OnDemand by hand still open)
+## Ceres result (2026-11-30): modules and Blocks D–E done (OnDemand: 4.2.1–4.2.2 below)
 `module spider python` → **`python_3/3.9.18, 3.11.1, 3.13.7`** (the
 module is named `python_3`); `py-pandas` → `Unable to find`. Jobs
 COMPLETED; AllocCPUS 2 for a 1-CPU request; inside a 2-CPU job
 `os.cpu_count()` 96, may use 2, and polars and OpenBLAS already use
 2 threads with no limits set: the predicted one-thread-per-core
 problem does not appear on Ceres (nor on Nova or Atlas).
+:::
+
+::: {.callout-note}
+## Result 4.2.1: VS Code on Ceres OnDemand (2026-12-01, by hand)
+Same session as Chapter 12's 4.2.1 (code-server **4.17**, which
+reports VS Code 1.82.2; 2 cores). Folder
+`/project/<project>/<user>/bioinf-computing-checks/ch13-checks`.
+
+- Searching and installing **Python** (ms-python) and **Jupyter**
+  (ms-toolsai) worked with no errors: code-server picked the newest
+  versions that fit, **Python 2024.2.1** (Python Debugger came with
+  it) and **Jupyter 2023.7.100** (Aug 2023). Unlike R, no `.vsix`
+  file was needed.
+- **The pixi Python is not found by itself.** Status bar `3.9.25
+  64-bit`; Select Interpreter lists only the system Python
+  (`/bin/python` "Recommended", `/usr/bin/python` "Global").
+  **Enter interpreter path…** → `./.pixi/envs/default/bin/python` gave
+  `3.12.16 64-bit`. (Choosing it did not create a `.vscode` folder.)
+- ▷ Run Python File: the old extension treats `.pixi` as a conda
+  environment. It typed `source activate` (`bash: activate: No such
+  file or directory`) and `conda activate <folder>/.pixi/envs/default`
+  (`bash: conda: command not found`), each marked red, then ran
+  `<folder>/.pixi/envs/default/bin/python <folder>/check.py`, which
+  printed the `.pixi` Python and the project folder. Harmless, but a
+  reader would see two errors.
+- Cells: Interactive window with kernel `default (Python 3.12.16)`, no
+  prompts; `Path.cwd()` = `…/ch13-checks/src`, so cell 2 failed with
+  `FileNotFoundError: … 'results/read_counts.tsv'`; the plot showed
+  inline.
+- `jupyter.notebookFileRoot` = `${workspaceFolder}`, written by Claude
+  into a new `ch13-checks/.vscode/settings.json` over SSH: closing the
+  Interactive tab and Restart/Clear All still gave the error; after a
+  **browser reload** (Cmd-R), cell 2 gave `(2, 8)`. A file made from
+  outside the editor is probably read only on reload; setting it in
+  the Settings UI, as on Nova, may not need that.
+- Settings in code-server: ☰ → File → Preferences → Settings, or the
+  gear at the bottom left (Cmd-, goes to the browser).
+:::
+
+::: {.callout-note}
+## Result 4.2.2: Jupyter on Ceres OnDemand (2026-12-03, by hand)
+Apps **Jupyter** and **Jupyter - Beta**. Form (Jupyter): Account,
+Queue, QOS, hours, cores, memory, optional Slurm arguments, **Notebook
+vs Lab** (Lab recommended), **Working Directory** (default `$HOME`,
+with a Select Path button), email checkbox. **No Python, module, or
+conda field.**
+
+- Kernels offered: **Python 3 (ipykernel)**, whose `sys.executable` is
+  `/software/el9/apps/jupyterlab/4.0.4/bin/python3` (3.9.25): `import
+  pandas` → `ModuleNotFoundError: No module named 'pandas'`; and
+  **qiime2-2023.2** (site-wide; nothing in
+  `~/.local/share/jupyter/kernels`).
+- **The optional kernel step works**, run by Austin in JupyterLab's
+  own Terminal: `pixi run python -m ipykernel install --user --name
+  ch13-checks --display-name "ch13-checks (pixi)"` → `Installed
+  kernelspec ch13-checks in /home/<user>/.local/share/jupyter/kernels/ch13-checks`.
+  In that kernel: `<check folder>/.pixi/envs/default/bin/python
+  3.12.16`, pandas `3.1.2`, `Path.cwd()` = the Working Directory.
+- Kernel and the three `Untitled*.ipynb` test notebooks removed
+  afterwards by Claude.
+- Same as Nova: the book's Python reaches JupyterLab only through a
+  registered kernel.
 :::
 
 ### 4.3 Atlas (optional, short)
@@ -895,9 +1023,9 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 | Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | 16 / 16 → 2 / 2 (no job; OpenBLAS `pthreads` build) | 2 / 2 → 2 / 2 (the job already limits them) | 2 / 2 already, no limits needed | §11, check 9 |
 | `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | `blas 3.9.0`; threadpool shows `openblas`, `pthreads` | `blas 3.9.0`; threadpool shows `openblas threads=2` | `blas 3.9.0` | §11 |
 | Python modules (`module spider`) | — | — | `python/3.7.17` … `3.13.8` (11); `py-pandas` 1.5.3 … 2.3.3 (all before pandas 3) | `python_3/3.9.18`, 3.11.1, 3.13.7; no `py-pandas` | §3, §11 |
-| VS Code finds `.pixi` by itself? | | | | | §2d, check 4 |
-| Run Python File: command, shortcut | | | | | §2d, check 4 |
-| Cells: Jupyter prompt, kernel picker, `Path.cwd()` | | | | | §2e, check 4 |
-| `jupyter.notebookFileRoot` fix works? | | | | | §2e, check 4 |
-| OnDemand VS Code: extensions available? | — | — | | | §2d |
-| OnDemand JupyterLab: Python, pixi kernel? | — | — | | | §2e |
+| VS Code finds `.pixi` by itself? | | | **yes**: status bar `3.12.16 ('default': Pixi)` before any choice; picker lists it first, "Recommended" (also system 3.9.21 `/bin/python`, `/usr/bin/python`, "Global") | **no**: status bar `3.9.25 64-bit` (`/bin/python`, "Recommended"; also `/usr/bin/python`, "Global"); `.pixi` not listed. **Enter interpreter path…** `./.pixi/envs/default/bin/python` → `3.12.16 64-bit` (Python extension 2024.2.1, the newest for code-server 4.17) | §2d, check 4 |
+| Run Python File: command, shortcut | | | ▷ types `pixi shell --manifest-path …/pixi.toml`, which is cancelled by itself (`^C`, red mark), then `<check folder>/.pixi/envs/default/bin/python <full path to file>`; cwd = project, so `src/05_read_quality.py` works (50,000 reads, 35.21, 40.25 %); shortcut not checked | ▷ first types `source activate` (`No such file or directory`) and `conda activate <folder>/.pixi/envs/default` (`conda: command not found`), both red marks, then `<check folder>/.pixi/envs/default/bin/python <full path>`: `.pixi` Python, cwd = project | §2d, check 4 |
+| Cells: Jupyter prompt, kernel picker, `Path.cwd()` | | | no prompts; kernel `default (Python 3.12.16)` chosen by itself; `Path.cwd()` = **`…/src`** → `FileNotFoundError` on `results/read_counts.tsv`; plot shows inline | no prompts; kernel `default (Python 3.12.16)`; `Path.cwd()` = **`…/src`** → `FileNotFoundError`; plot shows inline (Jupyter 2023.7.100) | §2e, check 4 |
+| `jupyter.notebookFileRoot` fix works? | | | default `${fileDirname}`; `${workspaceFolder}` works **only in a new Interactive window** (Restart alone kept `src/`); then `(2, 8)` | yes: `${workspaceFolder}` in `.vscode/settings.json` (written over SSH); needed a **browser reload** plus a new Interactive window; then `(2, 8)` | §2e, check 4 |
+| OnDemand VS Code: extensions available? | — | — | yes: Python (ms-python) and Jupyter (ms-toolsai) from Open VSX, first hits, installed quickly (code-server 4.97) | yes, but old: code-server **4.17** (VS Code 1.82.2) picked Python **2024.2.1** (+ Python Debugger) and Jupyter **2023.7.100** by itself; no errors | §2d |
+| OnDemand JupyterLab: Python, pixi kernel? | — | — | no Python/module/conda field; kernels "Python 3 (ipykernel)" (site Python 3.10, **no pandas**) and "default-env" (site Python 3.8, no pandas; start fails `401 Unauthorized`); **`ipykernel install --user` kernel works**: `.pixi` Python, pandas 3.1.2 | only Notebook vs Lab and Working Directory; kernels "Python 3 (ipykernel)" (JupyterLab 4.0.4's own Python 3.9.25, **no pandas**) and site-wide "qiime2-2023.2"; **`ipykernel install --user` kernel works**: `.pixi` Python 3.12.16, pandas 3.1.2, cwd = Working Directory | §2e |

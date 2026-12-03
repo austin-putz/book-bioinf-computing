@@ -1293,7 +1293,10 @@ proposal, two did not (1 and 3).
    the two extras). To add to `setup/pixi.toml`: `r-ggplot2`, `r-dplyr`,
    `r-readr`, `r-tibble`, `r-tidyr` (for §10's `pivot_longer()`;
    *to check* whether dplyr already pulls it in), `r-rmarkdown`,
-   `r-knitr`, `r-languageserver`, `r-httpgd`, `r-reprex`, `quarto`. Each
+   `r-knitr`, `r-languageserver`, `r-httpgd`, `r-reprex`, `quarto`, and
+   `r-later` (added 2026-12-03: the VS Code R extension's `sess`
+   package needs it, and without it R tries to compile it; see Open
+   questions). Each
    is published for the three platforms (*checked* 2026-11-24 on
    anaconda.org), which does not prove the combined R-4.4 manifest
    solves. Before release: solve on all three platforms, smoke-test
@@ -1402,8 +1405,9 @@ proposal, two did not (1 and 3).
   `r-later` (conda-forge) and installing sess by hand still left the R
   terminal hanging at startup on Atlas; only `"r.sessionWatcher":
   false` made Cmd-Enter work, at the cost of the plot viewer (plots go
-  to `Rplots.pdf`). Nova on 2026-12-01 did not ask for sess. To
-  decide: add `r-later` to `setup/pixi.toml` anyway; retest on a laptop
+  to `Rplots.pdf`). Nova on 2026-12-01 did not ask for sess.
+  **Decided 2026-12-03:** `r-later` joins Decision 1's list. Still to
+  do: retest on a laptop
   (Remote-SSH or local), where the session watcher may work once
   `later` is there; and whether §2's settings need
   `r.sessionWatcher`. Ceres's code-server is too old for any current

@@ -130,6 +130,9 @@ Short: get readers to a first successful command quickly.
 ### 2. Book setup and editors [core]
 
 - Install pixi and the book environment; run a first example
+- Reading a version number: major.minor.patch (Semantic Versioning),
+  what before 1.0.0 means, and why `pixi.toml` pins `3.12.*` and
+  `<0.12`; depth in Chapter 23
 - VS Code as the primary editor; reaching a cluster by the site's route
   (Remote-SSH, tunnel, or Open OnDemand)
 - Just enough SSH to connect to a cluster (full treatment in Chapter 9)
@@ -421,6 +424,11 @@ linking to the Proteomics & Metabolomics book.
 - uv and `pyproject.toml`
 - renv / rv for R
 - Lockfiles
+- Version numbers in depth (builds on Chapter 2's major.minor.patch):
+  version constraints in `pixi.toml` (`*`, `3.12.*`, `>=0.11.0,<0.12`),
+  what `pixi update` changes, reading release notes and changelogs
+  before a major update, deprecation warnings, and projects that do not
+  follow Semantic Versioning (Python, R, date-based versions)
 - Recording versions, parameters, and random seeds (provenance)
 - HPC pitfall: package caches default to `$HOME` and fill its quota; move
   them to project storage
@@ -456,7 +464,7 @@ optional.
 - Running on SLURM
 - Logs, the work directory, and `-resume` after a failure
 - Reading the outputs (MultiQC)
-- Choosing pipeline versions; recording and citing them
+- Choosing pipeline versions (releases use Semantic Versioning, Chapter 2; pin one with `-r`); recording and citing them
 
 ### 27. Writing Nextflow [optional]
 

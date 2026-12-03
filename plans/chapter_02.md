@@ -304,6 +304,7 @@ neutral (`ink`, `line`, `muted`).
 | Label | Section | Kind | What it shows |
 |:------|:-------:|:-----|:--------------|
 | `fig-pixi-parts` | 2 | stepped (4 steps) | The book folder: (1) `pixi.toml` (what the project needs) and the supplied `pixi.lock` (exact packages per platform) arrive together; (2) `pixi install --locked` downloads this platform's packages from the channels into a shared cache; (3) they are installed into `.pixi/envs/default/`; (4) `pixi run seqkit …` runs with the environment, while bare `seqkit` in the same terminal is not found. One sentence per step. |
+| `fig-version-number` | 2 | static | Two version numbers taken apart: seqkit `2.14.0` with major / minor / patch labelled and what each promises (incompatible changes, new features, bug fixes only); pixi `0.84.2` with the 0 marked "early development, no promise yet". Neutral colours only. Added 2026-12-03. |
 | `fig-vscode-window` | 3 | static | Schematic (not a screenshot) of the VS Code window with four labelled areas: explorer, editor, terminal panel, status bar. The status bar's left end reads `WSL: Ubuntu` or `SSH: <host>` (desktop app); the caption notes that browser VS Code shows only an icon there, so `hostname` is the universal check. |
 | `fig-remote-ssh` | 5 | static | Laptop (VS Code window, UI extensions, local files) → SSH → generic remote host running the VS Code server (remote files, terminal, language extensions), with local and remote files labelled separately. Two remote targets: a login node and an allocated compute node, the second marked as the route many sites require. **Add the route both tested sites use:** a browser → Open OnDemand → VS Code server on a compute node, so the figure shows desktop Remote-SSH and browser OnDemand side by side (both: window local, files and terminal remote). Reuses the shapes from `fig-cluster-anatomy` (Chapter 1). |
 | `fig-vim-modes` | 6 | static | Two boxes, Normal and Insert, with the keys on the arrows (`i` in, `Esc` out) and the exits from Normal (`:wq`, `:q!`, and `:cq` labelled "abort the tool that opened vim"). |
@@ -322,6 +323,7 @@ Pipe tables, caption above, `tbl-` label, cited by label.
 | Label | Section | Columns |
 |:------|:-------:|:--------|
 | `tbl-pixi-commands` | 2 | Command · what it does · when you use it (`pixi install --locked`, `pixi run`, `pixi shell` / `exit`, `pixi list`, `pixi task list`, `pixi add` marked "changes the manifest and lockfile; not needed yet") |
+| `tbl-semver` | 2 | Update (patch · minor · major · minor before 1.0.0) · example · what changed · your commands. Added 2026-12-03. |
 | `tbl-vscode-extensions` | 3 | Extension · publisher · what it adds · runs where (local / remote) · needed from (Remote-SSH, WSL now; Python, R, Quarto configured in Chapters 12–13) |
 | `tbl-where-to-edit` | 5 | Option (Open OnDemand VS Code Server · VS Code tunnel to a compute node · Remote-SSH to a compute session · Remote-SSH to a login node, where allowed · nano/vim over SSH) · what you need (e.g., VPN, Microsoft/GitHub account, SSH config) · good for · limits (incl. "end the session when done" where resources are allocated; login-node VS Code blocked at Nova and SCINet) |
 | `tbl-nano-vim` | 6 | Action · nano · vim (open, start typing, save, quit, quit without saving, abort the calling tool, search) |
@@ -509,6 +511,10 @@ is in brackets.
 - `closing-tab-ends-session`: "Closing the browser tab ends my OnDemand
   session." The job keeps its node until Cancel or the time limit
   (checked on Nova). [pitfall, §5; exercise 4] Added 2026-11-16.
+- `newer-always-safe`: "A newer version is always safe to update to."
+  Patch updates usually are; a major update, or a minor one before
+  1.0.0, may change options, defaults, or output. [callout, §2;
+  self-check; again Chapter 23] Added 2026-12-03.
 
 ## Links to other chapters and books
 
@@ -885,6 +891,25 @@ Chapter written from this plan. Choices made while writing:
   cite SeqKit2 (Shen, Sipos & Zhao 2024, *iMeta*, doi:10.1002/imt2.191,
   verified with scite, BibTeX from the DOI as `shen2024seqkit2`). Added
   beside `shen2016seqkit` at first use and in Further reading.
+
+## Decisions (2026-12-03, version numbers)
+
+- No chapter taught what a version number means, though Chapters 3–4
+  ask readers to record and check versions. Austin asked for it
+  (he met pre-1.0 versions first with Julia).
+- **Chapter 2 is the main home, kept short:** new subsection
+  "Reading a version number" (`sec-book-setup-versions`) in §2, after
+  `tbl-pixi-commands`. Example first (seqkit 2.14.0, pixi 0.84.2),
+  then `fig-version-number` and `tbl-semver`, before 1.0.0, the
+  manifest lines (`3.12.*`, `>=0.11.0,<0.12`), schemes that differ
+  (Python, R, STAR, Ubuntu), misconception `newer-always-safe`, a
+  pointer to Chapter 23 (marked as still being written), and a
+  self-check. Learning goal 1 and the summary mention it.
+- **Depth in Chapter 23** (topic added to `PLAN_CHAPTERS.md` and the
+  stub): constraints, `pixi update`, release notes, deprecation.
+- One-line mentions: Chapter 4 "Why the version matters" (release
+  notes, link back); Chapter 26 stub (nf-core releases use Semantic
+  Versioning; `-r`).
 
 ## Open questions
 

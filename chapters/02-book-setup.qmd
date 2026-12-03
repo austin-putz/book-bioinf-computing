@@ -7,7 +7,8 @@
 
 By the end of this chapter you should be able to:
 
-1. Install pixi and the book environment from its manifest and lockfile.
+1. Install pixi and the book environment from its manifest and lockfile,
+   and say what each part of a version number such as 2.14.0 promises.
 2. Run a tool with `pixi run`, and explain why the same command typed on
    its own is not found.
 3. Open a project folder in VS Code, use its built-in terminal, and tell
@@ -253,6 +254,105 @@ need administrator rights (`sudo`) to install them.
 | `pixi list` | Lists the installed packages and versions | to see what you have |
 | `pixi task list` | Lists the tasks in `pixi.toml` | to see what `pixi run <task>` can run |
 | `pixi add <package>` | Adds a package; **changes `pixi.toml` and `pixi.lock`** | not needed yet (@sec-environments) |
+
+### Reading a version number {#sec-book-setup-versions}
+
+You have now seen four version numbers: pixi {{< var pixi-version >}},
+Python 3.12.16, R 4.4.3, and seqkit 2.14.0. Each has three parts
+separated by dots. Take seqkit's apart: `2` is the **major** version,
+`14` the **minor** version, and `0` the **patch** version.
+
+Many projects follow [Semantic Versioning](https://semver.org), where
+each part is a promise about what changed since the last release
+(@fig-version-number, @tbl-semver). When a part goes up, the parts to
+its right go back to 0.
+
+::: {#fig-version-number}
+{{< svg ../figures/version-number.svg >}}
+
+Two version numbers taken apart. From 1.0.0 on, the part that goes up
+says what kind of change a release makes. A major version of 0 means
+the project makes no promise yet.
+:::
+
+: What each kind of update means under Semantic Versioning, for a tool your scripts use. {#tbl-semver}
+
+| Update | Example | What changed | Your commands |
+|:-------|:--------|:-------------|:--------------|
+| Patch | 2.14.0 → 2.14.1 | bug fixes only | still work; update freely |
+| Minor | 2.14.1 → 2.15.0 | new features; old ones kept | still work; new options appear |
+| Major | 2.15.0 → 3.0.0 | incompatible changes | may stop working; read the release notes first |
+| Minor, before 1.0.0 | 0.84.2 → 0.85.0 | anything | may stop working, as for a major update |
+
+A famous major update is Python 2 to 3: `print "hello"` worked in
+Python 2 and is an error in Python 3, which wants `print("hello")`.
+Python 2 scripts had to be rewritten.
+
+**Before 1.0.0.** A major version of 0 means the project is still in
+early development and has not promised stability: anything may change
+in any release. By convention a minor update (0.84 → 0.85) is treated as
+one that can break things. That does not make a 0.x tool unusable.
+pixi is one, and so is ShellCheck, which you meet in @sec-shell-scripts;
+both are widely used. It means you should expect changes between
+releases, which is one reason this book names the pixi version it was
+tested with.
+
+Now the manifest lines from @sec-book-setup-pixi make sense. These are
+from the book's `pixi.toml`:
+
+```{.toml filename="pixi.toml"}
+python = "3.12.*"
+r-base = "4.4.*"
+seqkit = "*"
+shellcheck = ">=0.11.0,<0.12"
+```
+
+`3.12.*` accepts any patch release of Python 3.12 (bug fixes), but not
+3.13. `>=0.11.0,<0.12` does the same for a 0.x tool: any 0.11 release,
+never 0.12, which could break things. `*` accepts any version. The
+lockfile still fixes the exact one, so nothing changes until the
+environment is updated on purpose.
+
+Semantic Versioning is a promise that projects choose to make, not a
+rule. Python removes features in minor releases after warning about
+them (Python 3.12 removed the `distutils` module). R keeps a separate
+package library for each minor version (4.4, 4.5), so you reinstall
+your R packages after a minor update. Some tools use other schemes:
+STAR's versions look like `2.5.2a`, and Ubuntu's (26.04) are the year
+and month of the release. A project's release notes or changelog
+(on GitHub, its **Releases** page) say what each release changed.
+
+::: {.callout-caution .misconception}
+## Misconception: "A newer version is always safe to update to"
+**Reality.** Patch updates usually are. A major update, or a minor one
+before 1.0.0, may change options, defaults, or output, so a script that
+worked can fail, or worse, run and give different results. Read the
+release notes before such an update, and record the versions you used
+(@sec-organizing-projects).
+:::
+
+There is more to versions than this. @sec-environments covers writing
+version ranges, what `pixi update` changes, and reading release notes
+before a major update. That chapter is still being written; check back
+for it.
+
+::: {.check}
+**Check yourself.** A script you wrote uses a tool at version 1.20.0.
+(a) Which update is most likely to break it: 1.20.0 → 1.20.1,
+1.20.0 → 1.21.0, or 1.20.0 → 2.0.0? (b) Another tool goes from 0.4.2 to
+0.5.0. Is that a small change? (c) Why does `pixi.toml` say
+`shellcheck = ">=0.11.0,<0.12"` and not `">=0.11.0"`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+(a) 2.0.0, a major update: it may contain incompatible changes. The
+patch update fixes bugs only; the minor update adds features and keeps
+the old ones. (b) Not necessarily. Before 1.0.0, a minor update can
+break things, so check the release notes. (c) ShellCheck is a 0.x tool,
+so 0.12 could change its behaviour. `<0.12` allows bug-fix releases of
+0.11 but not the next minor version.
+:::
+:::
 
 ### On a cluster
 
@@ -947,6 +1047,10 @@ need RStudio for R or Jupyter for Python.
 - Tools in the environment run with `pixi run` (or inside `pixi shell`),
   not on their own. `pixi run seqkit stats` counted 50,000 reads, as you
   did by hand in Chapter 1.
+- A version number is major.minor.patch: under Semantic Versioning a
+  patch fixes bugs, a minor update adds features, and a major update may
+  break your commands. Before 1.0.0 (pixi is 0.x) a minor update may
+  break them too; read the release notes before such updates.
 - VS Code is the book's editor: explorer, editor, terminal, status bar.
   `hostname` in its terminal tells you which machine you are on.
 - `ssh` logs you in to a cluster's login node; the first time, check

@@ -168,7 +168,7 @@ look up.
 
   | | Ceres | Atlas | Nova |
   |:--|:--|:--|:--|
-  | OS | RHEL 9.6 | Rocky Linux 9.6 | AlmaLinux 9.6 |
+  | OS | RHEL 9.8 (9.6 until 2026-11) | Rocky Linux 9.6 | AlmaLinux 9.6 |
   | umask (site-wide) | `0027` | `0027` | `0002` |
   | primary group | personal (`<user>`) | personal | `domain users` |
   | group folder | `drwxrws--T.` `root`:`proj-<project>` | `drwxrws---` (no sticky, no SELinux label) | `drwxrws--T.` `root`:`its-hpc-nova-<group>` |

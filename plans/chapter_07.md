@@ -1298,3 +1298,54 @@ name truncation; a Nova-vs-Ceres quota table (`tbl-cluster-quotas`:
 Ceres do" read `~/.bashrc` for remote commands. Chapter 5: Ceres
 added to the cluster capture and the `less`-opens-`.gz` list.
 Appendix A: Ceres shared-folder and quota bullets.
+
+## Linux distributions section added (2026-12-03)
+
+Austin asked whether the book covers distributions and `apt` vs `yum`.
+It did only in a Chapter 1 callout and stray `apt` lines. Decided (Austin,
+2026-12-03): a main section in Chapter 7 and a larger Chapter 1 callout;
+history "more than a few sentences, not pages"; main distributions only,
+with a way out for readers whose distribution or cluster is not listed.
+
+- New section `sec-linux-system-distros`, after GNU/BSD and before line
+  endings: `cat /etc/os-release` first (no captured output yet; see
+  Part 6 of `chapter_05_06_07_checks.md`), kernel + GNU, the three
+  families and independents, `el9`, `fig-linux-distros` (family tree,
+  bold outlines for the book's systems), `tbl-distros` (family, install
+  command, package files, where you meet it, home page links; no user
+  shares, because no reliable source exists: Steam's survey counts
+  gamers, Stack Overflow's developers), when the difference matters
+  (own laptop, containers, cloud, old tutorials), "Not in the table?",
+  misconception `linux-is-linux`, a self-check. New learning goal 6,
+  summary bullet, commands-table row, two Further-reading entries
+  (`debian2026history`, `gnu2025overview`).
+- Facts checked on official pages, 2026-12-03: Debian 1993 (Murdock);
+  Ubuntu 4.10 October 2004, Canonical, based on Debian; Mint based on
+  Ubuntu; Fedora Core 1 November 2003, sponsored by Red Hat; CentOS
+  Linux 8 EOL 2021-12-31, 7 EOL 2024-06-30; CentOS Stream "tracks just
+  ahead of RHEL"; Rocky 8.4 GA June 2021, founded by CentOS's founder;
+  AlmaLinux 8.3 March 2021, binary compatible with RHEL; openSUSE
+  zypper + RPM; Arch pacman; Alpine apk, container ≤ 8 MB; Debian apt +
+  .deb; GNU announced September 1983; Linux 1991 (GNU history page).
+  `yum` as a link to dnf: confirmed by the checks below, so the text now
+  says `yum` "is just another name for `dnf` (a link to it)".
+  Left out as unverified: Amazon Linux "based on Fedora" (AWS says it
+  is independent of Fedora), TOP500 "all 500 run Linux".
+- **Checks run 2026-12-03** (Part 6 of `chapter_05_06_07_checks.md`):
+  WSL Ubuntu 26.04.1 (`ID_LIKE=debian`, no `yum`, apt 3.2.0); its
+  output is now shown in the chapter. Docker images: Ubuntu 24.04
+  (`ID_LIKE=debian`), Debian 13 (no `ID_LIKE`), Fedora 43 (no
+  `ID_LIKE`; `yum -> dnf5`), Rocky 9.9 and AlmaLinux 9.9
+  (`ID_LIKE="rhel centos fedora"`; `yum -> dnf-3`, dnf 4.14.0), RHEL
+  UBI 9.9 (`ID_LIKE="fedora"`; `yum -> dnf-3`), openSUSE Leap 15.6
+  (`ID_LIKE="suse opensuse"`), Arch and Alpine (no `ID_LIKE`). Text
+  changed: exact `ID_LIKE` values, "no `ID_LIKE` = heads its own
+  family" (in the opening and in "Not in the table?"). Clusters run the
+  same day: Nova has **no `yum`** (Ceres and Atlas link it to dnf-3), so
+  the `yum` sentence now says most systems keep it and some (Nova) do
+  not; Nova's os-release shown; Ceres is RHEL 9.8, fixed in Chapter 7
+  and Appendix A; `el9` tied to `PLATFORM_ID`.
+- Also: Chapter 1 callout now a two-family table (`tbl-distro-families`);
+  Chapter 2's `.deb`/`.rpm`; Chapter 9's `dnf` line; Appendix A note
+  under the OS row; Chapters 24 and 38 plan lines.
+

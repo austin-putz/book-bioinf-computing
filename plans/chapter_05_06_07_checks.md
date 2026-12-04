@@ -1031,6 +1031,49 @@ new key. `Bourne-Shell-Builtins` opens. **Part 5 complete.**
 
 ---
 
+## Part 6: Linux distributions (added 2026-12-03)
+
+Chapter 7's new section *Linux distributions* (`sec-linux-system-distros`)
+describes `/etc/os-release` without showing captured output, and says
+that `yum` still works on Red Hat-family systems. Neither was captured:
+the VPN was off, the WSL machine was unreachable, and Docker Desktop
+would not start. Run this on **WSL, Nova, Atlas, and Ceres** (login
+node is fine; nothing is changed):
+
+```bash
+cat /etc/os-release
+ls -l "$(command -v yum)" "$(command -v dnf)" 2>&1
+yum --version 2>&1 | head -n 2
+```
+
+What the chapter claims, to confirm or correct:
+
+- `ID_LIKE` is `debian` on Ubuntu, and includes `rhel` and `fedora` on
+  Rocky Linux and AlmaLinux (and RHEL has `ID_LIKE="fedora"`).
+- On the three clusters, `yum` exists and runs dnf (a link to
+  `dnf-3`, or a dnf version banner).
+
+Once captured, the chapter can show one real `cat /etc/os-release`
+output (WSL) beside one cluster's.
+
+**Results so far (2026-12-03):**
+
+- **WSL done.** Ubuntu 26.04.1 LTS, `ID_LIKE=debian`, no `yum` or
+  `dnf`, apt 3.2.0. Output now in the chapter.
+- **Docker (same claims, official images):** Rocky 9.9 and AlmaLinux
+  9.9 `ID_LIKE="rhel centos fedora"`; RHEL UBI 9.9 `ID_LIKE="fedora"`;
+  on all three `yum -> dnf-3` (dnf 4.14.0). Fedora 43 `yum -> dnf5`,
+  no `ID_LIKE`. Debian 13, Arch, Alpine: no `ID_LIKE`. openSUSE Leap
+  15.6 `ID_LIKE="suse opensuse"`. Chapter wording updated to match.
+- **Clusters (2026-12-03, run by Claude over SSH):** Nova AlmaLinux
+  9.6, `ID_LIKE="rhel centos fedora"`, `PLATFORM_ID="platform:el9"`,
+  **no `yum`** (`package yum is not installed`; only `dnf -> dnf-3`,
+  dnf 4.14.0). Atlas Rocky 9.6, same `ID_LIKE`, `yum -> dnf-3`, dnf
+  4.14.0. Ceres **RHEL 9.8**, `ID_LIKE="fedora"`, `yum -> dnf-3`, dnf
+  4.14.0. Chapter changed: Nova output shown; `yum` "on most current
+  systems … some leave it out (Nova)"; Ceres 9.8 in Chapter 7 and
+  Appendix A; `el9` paragraph uses `PLATFORM_ID`.
+
 ## Done in Docker while writing this file (no action needed)
 
 I ran Block B and Chapter 5's setup block in the Ubuntu 24.04 container

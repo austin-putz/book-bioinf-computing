@@ -576,3 +576,12 @@ row (Codex suggested dropping it), because `PLAN_CHAPTERS.md` lists it.
 - Austin to read the draft. The example outputs in the macOS tabs
   (16 CPUs, 68 GB, `df` line) come from Austin's Mac; replace them if you
   would rather show a more typical laptop.
+
+## Distributions callout expanded (2026-12-03)
+
+The *Background: Linux distributions* callout is now a two-row table
+(`tbl-distro-families`: Debian and Red Hat families, `apt` vs `dnf`,
+where you meet each) with a pointer to Chapter 7's new section
+`sec-linux-system-distros` for other distributions. Decided with
+Austin; details in `chapter_07.md`.
+

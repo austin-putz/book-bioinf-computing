@@ -20,6 +20,8 @@ By the end of this chapter you should be able to:
    and `du`.
 5. Recognise when a command depends on GNU (Linux) or BSD (macOS)
    tools, and detect and fix Windows (CRLF) line endings.
+6. Find which Linux distribution a machine runs, name its family, and
+   say which package manager it uses.
 :::
 
 ## What this chapter does {#sec-linux-system-intro}
@@ -39,7 +41,7 @@ first is about **who may do what and how commands are found**:
 permissions, making a script run, `PATH`, environment variables, and
 the startup files that set them. The second is about **the running
 system**: processes, disk space, the differences between Linux and
-macOS tools, and Windows line endings.
+macOS tools, Linux distributions, and Windows line endings.
 
 Commands run on your laptop. Everything that changes files happens in a
 scratch folder, `~/bioinf-computing-ch07`; in the project,
@@ -1507,6 +1509,206 @@ BSD only.
 :::
 :::
 
+## Linux distributions {#sec-linux-system-distros}
+
+Every Linux system has a small file that says what it is. Run this on
+your laptop (in the Ubuntu terminal on Windows) and, if you have an
+account, on your cluster:
+
+```{.bash filename="Terminal (laptop, then cluster)"}
+cat /etc/os-release
+```
+
+On Ubuntu 26.04 under WSL the file starts like this (a few lines of web
+addresses follow):
+
+```{.console}
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="26.04"
+VERSION="26.04.1 LTS (Resolute Raccoon)"
+VERSION_CODENAME=resolute
+ID=ubuntu
+ID_LIKE=debian
+```
+
+(A Mac has no such file, because macOS is not Linux; `sw_vers` prints
+its version.) Look for three kinds of line. `NAME` and `VERSION` give
+the **distribution** and its release, such as Ubuntu 26.04 or Rocky
+Linux 9.6. `ID` is the same name as one short word (`ubuntu`, `rocky`).
+`ID_LIKE` names the distributions it is built on: `debian` on Ubuntu,
+`"rhel centos fedora"` on Rocky Linux and AlmaLinux, and `"fedora"` on
+RHEL. A distribution that heads its own family, such as Debian or
+Fedora, has no `ID_LIKE` line. On Nova the same file starts:
+
+```{.console}
+NAME="AlmaLinux"
+VERSION="9.6 (Sage Margay)"
+ID="almalinux"
+ID_LIKE="rhel centos fedora"
+VERSION_ID="9.6"
+PLATFORM_ID="platform:el9"
+PRETTY_NAME="AlmaLinux 9.6 (Sage Margay)"
+```
+
+The three clusters in this book run Red Hat Enterprise Linux 9.8
+(Ceres), Rocky Linux 9.6 (Atlas), and AlmaLinux 9.6 (Nova) (when
+checked in December 2026; @sec-cluster-sites): three names, one family.
+This section explains what that means.
+
+### What a distribution is
+
+Strictly, Linux is only the **kernel**: the core program that runs the
+hardware and starts every other program. Linus Torvalds wrote it in
+1991. Most of the commands around it came from the **GNU** project,
+which Richard Stallman announced in 1983 to build a free system like
+Unix: bash, and the GNU tools of @sec-linux-system-gnu-bsd
+[@gnu2025overview]. A **distribution** puts the kernel, the GNU tools,
+and thousands of other programs together, tested to work with each
+other, with an installer and a **package manager**: the program that
+installs, updates, and removes the distribution's software. There are
+hundreds of distributions, but nearly all you will meet belong to three
+families (@fig-linux-distros).
+
+::: {#fig-linux-distros}
+{{< svg ../figures/linux-distros.svg >}}
+
+The main Linux distribution families. All share the Linux kernel and
+the GNU tools; each family has its own package manager and package
+format. In the Red Hat family, new work moves from Fedora to CentOS
+Stream to RHEL, and Rocky Linux and AlmaLinux rebuild RHEL for free.
+Bold outlines mark the systems the book's examples run on.
+:::
+
+### The three families
+
+**The Debian family.** [Debian](https://www.debian.org), started in
+1993 by Ian Murdock, is made by volunteers [@debian2026history]. Its
+software comes in `.deb` packages, installed with `apt`.
+[Ubuntu](https://ubuntu.com), first released in October 2004 by the
+company Canonical, is built on Debian; its version numbers are the year
+and month of the release (24.04, 26.04). It is what WSL installs and
+what most instructions for Linux laptops assume. [Linux
+Mint](https://linuxmint.com) is built on Ubuntu, so Ubuntu's
+instructions usually work on it.
+
+**The Red Hat family.** [Red Hat Enterprise
+Linux](https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux)
+(RHEL) is sold by the company Red Hat, with long support, which is what
+companies and many clusters want. New work appears first in
+[Fedora](https://fedoraproject.org), a community distribution sponsored
+by Red Hat since 2003, then in [CentOS
+Stream](https://www.centos.org/centos-stream/), which tracks just ahead
+of the next RHEL, and then in RHEL itself. Others build free versions
+that aim to work exactly like RHEL. For years the free one was **CentOS
+Linux**, and many clusters ran it; it has ended (version 8 at the end of
+2021, version 7 in June 2024). [Rocky Linux](https://rockylinux.org),
+started by CentOS's original founder, and
+[AlmaLinux](https://almalinux.org) both released their first stable
+versions in 2021 and took its place. The whole family uses `.rpm`
+packages, installed with `dnf`. Older systems and tutorials use `yum`,
+dnf's predecessor. On most current systems `yum` is just another name
+for `dnf` (a link to it), as on Ceres and Atlas, so old `yum` commands
+still work; some leave it out (Nova has only `dnf`), so type `dnf`.
+
+Because RHEL, Rocky Linux, and AlmaLinux are built from the same
+sources, their version numbers line up: Rocky Linux 9.6 and AlmaLinux
+9.6 match RHEL 9.6, and every 9.x release is one generation, written
+`el9` ("Enterprise Linux 9"), as in `PLATFORM_ID` above and in Nova's
+module paths in @sec-hpc-slurm. Ceres's RHEL 9.8 and the 9.6 on Atlas
+and Nova are all `el9`, so software built for one runs on the others.
+
+**The SUSE family.** [openSUSE](https://www.opensuse.org) (community)
+and SUSE Linux Enterprise (commercial) also use `.rpm` packages but
+install them with `zypper`. You may meet them on some clusters and
+company servers.
+
+**Independent distributions.** A few belong to no family. [Arch
+Linux](https://archlinux.org) has its own package manager, `pacman`.
+[Alpine](https://alpinelinux.org) uses `apk` and is tiny (a container
+needs no more than 8 MB), so you meet it inside containers
+(@sec-containers).
+
+@tbl-distros sums them up. No reliable count of users per distribution
+exists, so the table says where you are likely to meet each one
+instead.
+
+::: {.wide-table}
+: The Linux distributions you are most likely to meet. The install command needs administrator rights (`sudo`), so it works on your own machine, not on a cluster. {#tbl-distros}
+
+| Distribution | Family | Install a package | Package files | Where you will meet it |
+|:-------------|:-------|:------------------|:--------------|:-----------------------|
+| [Ubuntu](https://ubuntu.com) | Debian | `sudo apt install tmux` | `.deb` | laptops, WSL, cloud servers |
+| [Debian](https://www.debian.org) | Debian | `sudo apt install tmux` | `.deb` | servers, containers |
+| [Linux Mint](https://linuxmint.com) | Debian (via Ubuntu) | `sudo apt install tmux` | `.deb` | laptops |
+| [Fedora](https://fedoraproject.org) | Red Hat | `sudo dnf install tmux` | `.rpm` | laptops; new features first |
+| [RHEL](https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux) | Red Hat | `sudo dnf install tmux` | `.rpm` | clusters (Ceres), companies |
+| [Rocky Linux](https://rockylinux.org), [AlmaLinux](https://almalinux.org) | Red Hat (free RHEL rebuilds) | `sudo dnf install tmux` | `.rpm` | clusters (Atlas, Nova) |
+| CentOS Linux | Red Hat (ended 2024) | `sudo yum install tmux` | `.rpm` | old clusters and tutorials |
+| [openSUSE](https://www.opensuse.org), SUSE Linux Enterprise | SUSE | `sudo zypper install tmux` | `.rpm` | some clusters and servers |
+| [Arch Linux](https://archlinux.org) | independent | `sudo pacman -S tmux` | its own | laptops |
+| [Alpine](https://alpinelinux.org) | independent | `apk add tmux` | its own | containers |
+:::
+
+### What changes between distributions
+
+The kernel, bash, and the GNU tools are the same on all of these, so the
+commands in this book work on any of them (Ubuntu 26.04's uutils
+messages aside, @sec-linux-system-gnu-bsd). What changes is mainly **how
+system software is installed**: the package manager, and sometimes a
+package's name.
+
+On a cluster this rarely matters, because you cannot use `sudo` there
+(@sec-linux-system-permissions); your software comes from pixi, modules,
+or containers (@sec-book-setup-other). It does matter in four places:
+
+- **Your own Linux laptop.** The book shows Ubuntu's install commands
+  (`sudo apt install …`). On Fedora use `dnf`, on openSUSE `zypper`, on
+  Arch `pacman` (@tbl-distros).
+- **Containers** (@sec-containers). A container recipe starts from one
+  distribution's image and installs with its package manager, so you
+  will read `apt-get install` in one recipe and `dnf install` in
+  another.
+- **Cloud servers** (@sec-cloud). There you are the administrator and
+  choose the distribution, so you install system software with its
+  package manager.
+- **Old tutorials.** Instructions for CentOS 7 and `yum` still fill the
+  web. On a Red Hat-family system read `yum` as `dnf`, and expect the
+  versions they mention to be older than yours.
+
+**Not in the table?** Look at `ID_LIKE` in `/etc/os-release`: it names
+the family, and that family's instructions are the ones to follow (no
+`ID_LIKE` line means the distribution heads its own family, and `ID`
+names it). If
+your cluster is not one of the book's three, its documentation (or the
+same file) names its distribution; whatever it is, the commands in this
+book work the same way there.
+
+::: {.callout-caution .misconception}
+## Misconception: "Linux is Linux, so install instructions work on every distribution"
+**Reality.** The commands you work with (`ls`, `grep`, bash) are the
+same everywhere. The commands that install system software are not:
+`apt` on Ubuntu and Debian, `dnf` on Fedora, RHEL, Rocky Linux, and
+AlmaLinux, `zypper` on openSUSE. Check `/etc/os-release` first.
+:::
+
+::: {.check}
+**Check yourself.** (a) A tutorial says `sudo apt install samtools`.
+You try it on Nova (AlmaLinux). What goes wrong, and what does this book
+do instead? (b) A labmate runs Linux Mint and asks whose instructions to
+follow. What do you tell them?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+(a) Two things: AlmaLinux is in the Red Hat family, so it has no `apt`
+(`command not found`), and you have no `sudo` on a cluster anyway. Use
+the book environment (Bioconda has samtools, @sec-book-setup) or the
+site's module (`module load samtools/<version>`, @sec-hpc-slurm).
+(b) Linux Mint is built on Ubuntu, so Ubuntu's instructions, with
+`apt`.
+:::
+:::
+
 ## Line endings: LF and CRLF {#sec-linux-system-line-endings}
 
 The practice folder from @sec-shell-basics has the same table twice:
@@ -1743,6 +1945,11 @@ samples_lf.csv` (prints `0`), then use the new file.
   to end, `kill -9` forces it, {{< kbd Ctrl-Z >}} only pauses it. `df`
   shows how full a disk is, `du` what is in folders; on a cluster your
   limit is a quota. GNU and BSD tools share names but not options.
+- Linux distributions share the kernel and the GNU tools but differ in
+  how they install software: the Debian family (Ubuntu, Mint) uses
+  `apt`, the Red Hat family (Fedora, RHEL, Rocky Linux, AlmaLinux) uses
+  `dnf`, formerly `yum`. `cat /etc/os-release` says which you have; on
+  a cluster you install with pixi or modules instead.
   Windows line endings leave a `\r` on the last field: find it with
   `cat -A` or `grep -c $'\r'`, remove it with `sed 's/\r$//'`.
 
@@ -1761,6 +1968,7 @@ samples_lf.csv` (prints `0`), then use the new file.
 | Processes | `cmd &`, `jobs`, `fg`, `bg`, `ps`, `ps -u "$USER"`, `top`, `kill %1`, `kill PID`, `kill -9 PID` |
 | Disk | `df -h folder`, `du -sh * .[!.]* \| sort -h` |
 | Which tools | `type -a ls`, `ls --version` |
+| Which distribution | `cat /etc/os-release` (Mac: `sw_vers`) |
 | Line endings | `cat -A f`, `grep -c $'\r' f`, `sed 's/\r$//' in > out` |
 
 ## Exercises {#sec-linux-system-exercises}
@@ -2004,3 +2212,10 @@ and environments go on project storage on a cluster (@sec-book-setup).
   `signal(7)` for the full list of signals, `environ(7)` for
   environment variables, and `execve(2)` for how the kernel reads a
   shebang line --- for the curious.
+- @debian2026history, [*A Brief History of
+  Debian*](https://www.debian.org/doc/manuals/project-history/) --- how
+  one of the oldest distributions began and is run, and where Ubuntu
+  came from.
+- @gnu2025overview, [*Overview of the GNU
+  System*](https://www.gnu.org/gnu/gnu-history.html) --- why GNU was
+  started and how it met the Linux kernel; short.

@@ -120,7 +120,8 @@ Short: get readers to a first successful command quickly.
 
 - CPU, cores vs threads; RAM vs disk; I/O as the usual bottleneck
 - Typical data sizes (FASTQ, BAM, VCF, count matrix)
-- macOS, Windows, Linux; Linux distributions briefly
+- macOS, Windows, Linux; Linux distributions briefly (callout table:
+  Debian and Red Hat families, `apt` vs `dnf`; full section in Chapter 7)
 - Laptop vs HPC cluster vs cloud: what runs where
 - Windows: WSL2; macOS: Terminal, Homebrew
 - Getting an account on SCINet / a university cluster
@@ -206,6 +207,10 @@ Short: get readers to a first successful command quickly.
 - Processes: `ps`, `top`; interrupting (Ctrl-C) and `kill`
 - Disk usage: `df`, `du`
 - GNU (Linux) vs BSD (macOS) tools
+- Linux distributions: `/etc/os-release`; kernel + GNU; the Debian,
+  Red Hat, and SUSE families and independents (history in brief,
+  CentOS → Rocky/Alma, `el9`); package managers (`apt`, `dnf`/`yum`,
+  `zypper`, `pacman`, `apk`); when the difference matters
 - Line endings (LF vs CRLF)
 
 ### 8. Shell scripts [core]
@@ -451,6 +456,9 @@ linking to the Proteomics & Metabolomics book.
 - BioContainers and Seqera Containers
 - Image caches on HPC (`APPTAINER_CACHEDIR`, Nextflow's image cache) on
   project or scratch storage, not `$HOME`
+- Reading a container recipe: its base image (Ubuntu, Debian, Alpine,
+  Rocky) and that distribution's package manager (`apt-get`, `apk`,
+  `dnf`; Chapter 7)
 - When to use containers vs environments
 
 ---
@@ -586,6 +594,8 @@ derivations.
 - What cloud computing is
 - Costs and egress; avoiding surprise bills
 - Running pipelines in the cloud (AWS Batch, Seqera Platform, Terra)
+- A cloud server: you are the administrator; choose its distribution and
+  install system software with its package manager (Chapter 7)
 
 ---
 

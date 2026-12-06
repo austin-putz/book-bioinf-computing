@@ -1043,9 +1043,9 @@ Common sources (abbreviated in tables):
 | Language | Java; README: "Java 17 is needed to run or build GATK" | https://github.com/broadinstitute/gatk/blob/master/README.md#requirements |
 | License | Apache License 2.0 ("Copyright 2021 Broad Institute, Inc. Licensed under the Apache License, Version 2.0") | https://github.com/broadinstitute/gatk/blob/master/LICENSE.TXT |
 | Maintenance | Active; last release 2026-08-18, repo pushed 2026-11-29 | [GH-rel]; https://api.github.com/repos/broadinstitute/gatk |
-| Docs | https://gatk.broadinstitute.org (tool page https://gatk.broadinstitute.org/hc/en-us/articles/360037225632-HaplotypeCaller; **could not load**, Cloudflare) | README |
+| Docs | https://gatk.broadinstitute.org (tool page https://gatk.broadinstitute.org/hc/en-us/articles/360037225632-HaplotypeCaller; Cloudflare blocks scripts; **read in a browser 2026-12-06**: "4.7.0.0 - Current", same one-line description, `-Xmx4g` in every example; `appendix_b_checks.md` Part 4) | README; browser |
 | Repo | https://github.com/broadinstitute/gatk | — |
-| Paper / citation | README defers to https://gatk.broadinstitute.org/hc/en-us/articles/360035530852-How-should-I-cite-GATK-in-my-own-publications — **UNVERIFIED (403)**; no DOI in README | README line "If you use GATK in your research, please see this article…" |
+| Paper / citation | "How should I cite GATK" (read in a browser 2026-12-06): cite the book Van der Auwera & O'Connor 2020, *Genomics in the Cloud* (O'Reilly, no DOI) for work using GATK; Poplin et al. 2017, bioRxiv, **10.1101/201178** for HaplotypeCaller / joint calling (scite: verified); older McKenna 2010 10.1101/gr.107524.110, DePristo 2011 10.1038/ng.806 | https://gatk.broadinstitute.org/hc/en-us/articles/360035530852-How-should-I-cite-GATK-in-my-own-publications |
 | Install | Bioconda `gatk4` (newest there **4.6.2.0**, uploaded 2025-09-29: lags GitHub's 4.7.0.0); official Docker `broadinstitute/gatk` | [AC] bioconda/gatk4; release notes 4.7.0.0 |
 | osx-arm64 | `noarch` only (Java) | [AC] |
 
@@ -1214,9 +1214,9 @@ Sources: README (above); https://github.com/google/deepvariant/blob/r1.10/docs/d
 | Language | C++ (part of the NCBI C++ Toolkit source tree) — inferred from source tarball layout, not stated | ncbi-blast-2.17.0+-src.tar.gz |
 | License | **Public domain** ("United States Government Work… cannot be copyrighted… freely available to the public for use"; "Please cite the author") | `scripts/projects/blast/LICENSE` inside https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/ncbi-blast-2.17.0+-src.tar.gz |
 | Maintenance | Active (NCBI); last release 2025-07 | FTP |
-| Docs | BLAST+ Command Line Applications User Manual https://www.ncbi.nlm.nih.gov/books/NBK279690/ (**could not load**, reCAPTCHA); release notes https://www.ncbi.nlm.nih.gov/books/NBK131777 (named in FTP ChangeLog) | FTP `LATEST/ChangeLog` |
+| Docs | BLAST+ Command Line Applications User Manual https://www.ncbi.nlm.nih.gov/books/NBK279690/ (reCAPTCHA for scripts; **read in a browser 2026-12-06**: newest version mentioned 2.17.0; "Cite this Page" cites the manual itself, NCBI 2008–); release notes https://www.ncbi.nlm.nih.gov/books/NBK131777 (named in FTP ChangeLog) | FTP `LATEST/ChangeLog` |
 | Repo | No public source repo; source on FTP. Official Docker docs: https://github.com/ncbi/blast_plus_docs | — |
-| Paper | Camacho C. et al. "BLAST+: architecture and applications." BMC Bioinformatics 10:421 (page lists year 2008; journal year is 2009). DOI not printed on page (PubMed link); 10.1186/1471-2105-10-421 **UNVERIFIED** (memory) | https://blast.ncbi.nlm.nih.gov/doc/blast-help/references.html |
+| Paper | Camacho C. et al. "BLAST+: architecture and applications." BMC Bioinformatics 10:421 (page lists year 2008; journal year is 2009). DOI not printed on page (PubMed link); 10.1186/1471-2105-10-421 (verified with scite 2026-12-06) | https://blast.ncbi.nlm.nih.gov/doc/blast-help/references.html |
 | Install | Bioconda `blast` 2.17.0 (uploaded 2026-08-22); NCBI tarballs incl. `aarch64-macosx`, `aarch64-linux`, x64-linux | [AC]; FTP |
 | osx-arm64 | Yes (Bioconda 2.17.0; NCBI also ships `ncbi-blast-2.17.0+-aarch64-macosx.tar.gz` and `.dmg`). Bioconda 2.17.0 has **no linux-aarch64** build (2.16.0 did). | [AC]; FTP |
 

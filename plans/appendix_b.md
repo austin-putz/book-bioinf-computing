@@ -524,10 +524,10 @@ Status 2026-11-30. Evidence for every "done" in
 | 6 | STAR `--genomeSAindexNbases` | **done:** 7 for chromosome I |
 | 7 | STAR memory for a mammal | **done:** README "at least 16GB of RAM, ideally 32GB"; default `limitGenomeGenerateRAM` 31 GB "enough for human or mouse genome" |
 | 8 | Long-read fixture | **done:** *Arabidopsis* chloroplast HiFi reads + NC_000932.1 |
-| 9 | Pixi solve and card runs | solve **done** (3 platforms); cards **done on osx-64, osx-arm64, and linux-64 (Nova)** (same results); WSL optional: `appendix_b_checks.md` |
+| 9 | Pixi solve and card runs | solve **done** (3 platforms); cards **done on osx-64, osx-arm64, and linux-64 (Nova)** (same results); and WSL (2026-12-01) |
 | 10 | FastQC RNA-seq sentence | **done** (quoted above) |
-| 11 | Pages that refused automated access | GATK docs, NCBI BLAST+ manual: `appendix_b_checks.md` |
-| 12 | Darwin Tree of Life ENA accession for the chloroplast reads | to do |
+| 11 | Pages that refused automated access | **done** (2026-12-06, in a browser): GATK 4.7.0.0, `-Xmx4g` in the examples; GATK asks to cite Van der Auwera & O'Connor 2020 (book) and, for HaplotypeCaller, Poplin et al. 2017 (10.1101/201178); BLAST+ manual documents 2.17.0, cites itself. `appendix_b_checks.md` Part 4 |
+| 12 | Darwin Tree of Life ENA accession for the chloroplast reads | **done:** PacBio run ERR8705874, study PRJEB50917, sample SAMEA7522149 (now in `data/README.md`) |
 
 ## Austin's notes
 

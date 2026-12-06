@@ -340,6 +340,52 @@ are still unchecked. Open each and record what it says.
    the study (PRJEB…) and the PacBio run accession(s), so
    `data/README.md` can cite the Darwin Tree of Life data properly.
 
+::: {.callout-note}
+## Part 4 result (2026-12-06): done; Austin in the browser, ENA details by Claude
+1. **HaplotypeCaller page** (breadcrumb "GATK / Tool Index / 4.7.0.0 -
+   Current", updated 2026-08-20): one line "Call germline SNPs and
+   indels via local re-assembly of haplotypes"; category Short Variant
+   Discovery. Memory: no separate guidance, only the usage examples,
+   all `gatk --java-options "-Xmx4g" HaplotypeCaller …` (matches the
+   README). "How HaplotypeCaller works" gives four steps: active
+   regions → De Bruijn-like graph per region, haplotypes realigned
+   with Smith-Waterman → PairHMM read likelihoods → genotype by
+   Bayes' rule. Not for somatic calling (use Mutect2).
+2. **"How should I cite GATK in my own publications?"** (updated
+   2024-07-08): **cite the book** Van der Auwera GA & O'Connor BD
+   (2020), *Genomics in the Cloud: Using Docker, GATK, and WDL in
+   Terra*, O'Reilly (no DOI) "for work using GATK"; **Poplin et al.
+   2017**, bioRxiv 201178, doi 10.1101/201178, "detailed description
+   of HaplotypeCaller; best reference for germline joint calling";
+   also McKenna 2010 (10.1101/gr.107524.110), DePristo 2011
+   (10.1038/ng.806), Van der Auwera 2013 (10.1002/0471250953.bi1110s43;
+   the page says prefer the 2020 book). DOIs checked with scite
+   (2026-12-06), all verified. Suggestion for the card: Poplin 2017 +
+   the 2020 book.
+3. **BLAST+ manual** (NBK279690; Austin saved the PDF): "Cite this
+   Page" gives the manual itself: *BLAST® Command Line Applications
+   User Manual [Internet]. Bethesda (MD): National Center for
+   Biotechnology Information (US); 2008–.* No paper requested. No
+   explicit "current version" line; the newest version it mentions is
+   **2.17.0** (makeblastdb compressed FASTA input; zstd/bzip2/zlib),
+   none newer. Introduction last updated 2021-01-07, Installation
+   2024-05-16. Camacho et al. 2009 (10.1186/1471-2105-10-421) verified
+   with scite.
+4. **ENA:** searching `ddAraThal4` finds only the assembly projects
+   (**PRJEB51511** / ERP136142, primary; PRJEB51512 alternate
+   haplotype; assembly GCA_933208065, "ddAraThal4.1"). The reads are in
+   the sister data project **PRJEB50917** (ERP135516, "Arabidopsis
+   thaliana, genomic and transcriptomic data"), under the umbrella
+   PRJEB50931. **One PacBio run: ERR8705874** (Sequel IIe, WGS,
+   14.1 Gb, public 2022-02-22), sample **SAMEA7522149** (tolid
+   ddAraThal4, specimen KDTOL10116, Royal Botanic Gardens Kew, project
+   DTOL; "sample same as" SAMEA7522056, the assembly's sample). The
+   other runs are Illumina WGS, Hi-C and RNA-seq. nf-core's 138
+   chloroplast reads must come from ERR8705874 (the only HiFi run), but
+   nf-core's commit does not name it. Data under the Darwin Tree of
+   Life Open Data Release Policy.
+:::
+
 ---
 
 ## Results table

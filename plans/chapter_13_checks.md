@@ -661,6 +661,40 @@ is the pixi kernel offered without extra steps?
 
 ---
 
+::: {.callout-note}
+## Result 1.1–1.3: VS Code on the Intel Mac (2026-12-04, by hand)
+Check folder rebuilt with Blocks A–C (2026-12-03, by Claude): `.pixi`
+1.1 GB → 1.6 GB; Python 3.12.16, pandas 3.1.2; GC vs seqkit 0 reads
+beyond rounding. VS Code 1.143.1, Python 2026.10.0, Python
+Environments 1.46.0, Pylance; Jupyter installed during 1.2.
+
+- **Restricted Mode first:** the trust prompt was missed, so the
+  folder opened in Restricted Mode: Python, Python Debugger and
+  Python Environments greyed out, "Python: …" commands missing ("no
+  matching commands"). Trusting the folder (banner → Manage → Trust)
+  fixed it. Chapter 2 should say to answer the trust prompt "Yes".
+- **Interpreter:** not found by itself (status bar `Python 3.13.2`,
+  `/usr/local/bin/python3`, "Recommended"). The Python Environments
+  extension does see `.pixi` (it offers "Install the Pixi extension"),
+  but neither picker lists it. "Enter interpreter path…" with the
+  relative path did nothing; the **absolute** path worked. Choosing
+  it wrote `"python-envs.defaultEnvManager": "ms-python.python:system"`
+  to `.vscode/settings.json`. Open question: recommend the Pixi
+  extension instead (not tested).
+- **Run Python File (▷):** plain `…/.pixi/envs/default/bin/python
+  …/check.py`, cwd the project folder; no shortcut assigned.
+- **Cells:** no Run Cell links at all until Jupyter was installed;
+  then the Interactive Window used 3.12.16 with no prompts; `src/` as
+  cwd; `notebookFileRoot` needed a **window reload**, as on Ceres
+  (Nova: a new Interactive window). Plot inline.
+- **Notebook:** asks for a kernel (Python Environments… → pixi
+  3.12.16 first, "Recommended" because chosen before); prints the
+  `.pixi` Python.
+- **Writing note (Austin):** "Cmd-," was read as "Cmd-" plus a
+  sentence comma. Write shortcuts so the key is unmistakable, e.g.
+  **Cmd + ,** (comma).
+:::
+
 ## Part 2: WSL (Ubuntu 26.04)
 
 Needs: the Windows PC with `~/bioinf-computing` from Chapter 2. About
@@ -695,7 +729,34 @@ extension finds `.pixi/envs/default` by itself here, and which folder
 the cells run in.
 
 ::: {.callout-note}
-## WSL result (2026-12-01): 2.1 done by Claude over SSH (2.2 VS Code by hand still open)
+## Result 2.2.1: VS Code through WSL (2026-12-05, by hand)
+`cd ~/bioinf-computing-checks/ch13-checks && code .` from Ubuntu;
+`check.py` and `src/cells.py` written beforehand over SSH. Python
+2026.10.0, Python Environments 1.46.0, Pylance 2026.4.1, Jupyter
+2025.9.1, all installed into WSL with the plain **Install** button.
+
+- Same pattern as the Intel Mac: the extension picks the system
+  Python (here Ubuntu's **3.14.4**) and does not list `.pixi`; the
+  absolute path through "Enter interpreter path…" works. The Pixi
+  extension popup appeared again (declined, still untested).
+- ▷ runs the plain `.pixi` python path, cwd the project folder;
+  the chapter script works.
+- Cells: Jupyter extension needed first; cells run in `src/`;
+  `notebookFileRoot` = `${workspaceFolder}` + Reload Window fixes it.
+  Settings shows a third tab, **Remote [WSL: Ubuntu]**, between User
+  and Workspace; Workspace was used.
+- Notebook: the kernel picker has two levels (Select Kernel →
+  Python Environments… → list); Austin first saw only the top level
+  and thought nothing was offered. Worth one sentence in the chapter.
+- The R extension (installed for Chapter 12) showed "R Language
+  Server client: couldn't create connection to server" in this
+  folder (no R settings here); see Chapter 12's Result 2.2.1. Fixed
+  for this check folder with `r.rterm.linux`/`r.rpath.linux` and
+  `"r.lsp.enabled": false` in `.vscode/settings.json`.
+:::
+
+::: {.callout-note}
+## WSL result (2026-12-01): 2.1 done by Claude over SSH (2.2: Result 2.2.1, 2026-12-05)
 
 Ubuntu 26.04.1 (WSL2), pixi 0.84.2, with the current
 `setup/pixi.toml` and `pixi.lock` copied in (Austin's
@@ -1023,9 +1084,9 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 | Polars / OpenBLAS threads, no limits → limits | 16 / 16 → 2 / 2 (laptop, no job) | 16 / 16 → 2 / 2 (no job; OpenBLAS `pthreads` build) | 2 / 2 → 2 / 2 (the job already limits them) | 2 / 2 already, no limits needed | §11, check 9 |
 | `numpy.show_config()` BLAS | `blas 3.9.0` (does not say OpenBLAS) | `blas 3.9.0`; threadpool shows `openblas`, `pthreads` | `blas 3.9.0`; threadpool shows `openblas threads=2` | `blas 3.9.0` | §11 |
 | Python modules (`module spider`) | — | — | `python/3.7.17` … `3.13.8` (11); `py-pandas` 1.5.3 … 2.3.3 (all before pandas 3) | `python_3/3.9.18`, 3.11.1, 3.13.7; no `py-pandas` | §3, §11 |
-| VS Code finds `.pixi` by itself? | | | **yes**: status bar `3.12.16 ('default': Pixi)` before any choice; picker lists it first, "Recommended" (also system 3.9.21 `/bin/python`, `/usr/bin/python`, "Global") | **no**: status bar `3.9.25 64-bit` (`/bin/python`, "Recommended"; also `/usr/bin/python`, "Global"); `.pixi` not listed. **Enter interpreter path…** `./.pixi/envs/default/bin/python` → `3.12.16 64-bit` (Python extension 2024.2.1, the newest for code-server 4.17) | §2d, check 4 |
-| Run Python File: command, shortcut | | | ▷ types `pixi shell --manifest-path …/pixi.toml`, which is cancelled by itself (`^C`, red mark), then `<check folder>/.pixi/envs/default/bin/python <full path to file>`; cwd = project, so `src/05_read_quality.py` works (50,000 reads, 35.21, 40.25 %); shortcut not checked | ▷ first types `source activate` (`No such file or directory`) and `conda activate <folder>/.pixi/envs/default` (`conda: command not found`), both red marks, then `<check folder>/.pixi/envs/default/bin/python <full path>`: `.pixi` Python, cwd = project | §2d, check 4 |
-| Cells: Jupyter prompt, kernel picker, `Path.cwd()` | | | no prompts; kernel `default (Python 3.12.16)` chosen by itself; `Path.cwd()` = **`…/src`** → `FileNotFoundError` on `results/read_counts.tsv`; plot shows inline | no prompts; kernel `default (Python 3.12.16)`; `Path.cwd()` = **`…/src`** → `FileNotFoundError`; plot shows inline (Jupyter 2023.7.100) | §2e, check 4 |
-| `jupyter.notebookFileRoot` fix works? | | | default `${fileDirname}`; `${workspaceFolder}` works **only in a new Interactive window** (Restart alone kept `src/`); then `(2, 8)` | yes: `${workspaceFolder}` in `.vscode/settings.json` (written over SSH); needed a **browser reload** plus a new Interactive window; then `(2, 8)` | §2e, check 4 |
+| VS Code finds `.pixi` by itself? | **no** (2026-12-04; VS Code 1.143.1, Python 2026.10.0 with Python Environments 1.46.0): status bar `Python 3.13.2` (`/usr/local/bin`, "Recommended"); picker lists 3.13.2, uv 3.12.10, 3.10.0, two Apple 3.9.6, four conda bases, **not** `.pixi`; **Enter interpreter path needs the full path** (`.pixi/envs/default/bin/python` did nothing); then 3.12.16 | **no** (2026-12-05; Python 2026.10.0, Python Environments 1.46.0, installed with a plain **Install** into WSL): status bar `Python 3.14.4` (`/usr/bin/python3`); picker lists only that; offers "Install the Pixi extension" (declined); **absolute path** via Enter interpreter path → `Python 3.12.16` | **yes**: status bar `3.12.16 ('default': Pixi)` before any choice; picker lists it first, "Recommended" (also system 3.9.21 `/bin/python`, `/usr/bin/python`, "Global") | **no**: status bar `3.9.25 64-bit` (`/bin/python`, "Recommended"; also `/usr/bin/python`, "Global"); `.pixi` not listed. **Enter interpreter path…** `./.pixi/envs/default/bin/python` → `3.12.16 64-bit` (Python extension 2024.2.1, the newest for code-server 4.17) | §2d, check 4 |
+| Run Python File: command, shortcut | ▷ types only `<check folder>/.pixi/envs/default/bin/python <full path to file>` (no activate lines, no errors); cwd = project; `src/05_read_quality.py` works (35.21, 40.25 %); **no shortcut** for any of the three Run Python File commands | as Mac: ▷ types only `<check folder>/.pixi/envs/default/bin/python <full path>`; no activate line; cwd = project; `src/05_read_quality.py` works (50000 reads, 35.21, 40.25 %) | ▷ types `pixi shell --manifest-path …/pixi.toml`, which is cancelled by itself (`^C`, red mark), then `<check folder>/.pixi/envs/default/bin/python <full path to file>`; cwd = project, so `src/05_read_quality.py` works (50,000 reads, 35.21, 40.25 %); shortcut not checked | ▷ first types `source activate` (`No such file or directory`) and `conda activate <folder>/.pixi/envs/default` (`conda: command not found`), both red marks, then `<check folder>/.pixi/envs/default/bin/python <full path>`: `.pixi` Python, cwd = project | §2d, check 4 |
+| Cells: Jupyter prompt, kernel picker, `Path.cwd()` | **no Run Cell** until the Jupyter extension is installed (VS Code then offers it for `cells.py`); then no kernel prompt (uses the chosen 3.12.16); `Path.cwd()` = **`…/src`** → `FileNotFoundError`; plot inline; notebook asks for a kernel: pixi 3.12.16 listed first, starred "Recommended" (after choosing it once) | as Mac: **no Run Cell** until Jupyter (2025.9.1) is installed ("install the recommended 'Jupyter' extension … for cells.py"); no kernel prompt (3.12.16); `Path.cwd()` = **`…/src`** → `FileNotFoundError`; plot inline. Notebook: Select Kernel → **Python Environments…** → pixi 3.12.16 listed first (no star), then `/usr/bin/python3` 3.14.4; prints the `.pixi` Python | no prompts; kernel `default (Python 3.12.16)` chosen by itself; `Path.cwd()` = **`…/src`** → `FileNotFoundError` on `results/read_counts.tsv`; plot shows inline | no prompts; kernel `default (Python 3.12.16)`; `Path.cwd()` = **`…/src`** → `FileNotFoundError`; plot shows inline (Jupyter 2023.7.100) | §2e, check 4 |
+| `jupyter.notebookFileRoot` fix works? | default `${fileDirname}`; `${workspaceFolder}` (Workspace tab) works **only after Reload Window** (kernel Restart kept `src/`); then `(2, 8)`; `pixi run python src/cells.py` runs as a plain script | yes: default `${fileDirname}`; Settings has **User / Remote [WSL: Ubuntu] / Workspace** tabs; `${workspaceFolder}` in Workspace + **Reload Window** → `(2, 8)` | default `${fileDirname}`; `${workspaceFolder}` works **only in a new Interactive window** (Restart alone kept `src/`); then `(2, 8)` | yes: `${workspaceFolder}` in `.vscode/settings.json` (written over SSH); needed a **browser reload** plus a new Interactive window; then `(2, 8)` | §2e, check 4 |
 | OnDemand VS Code: extensions available? | — | — | yes: Python (ms-python) and Jupyter (ms-toolsai) from Open VSX, first hits, installed quickly (code-server 4.97) | yes, but old: code-server **4.17** (VS Code 1.82.2) picked Python **2024.2.1** (+ Python Debugger) and Jupyter **2023.7.100** by itself; no errors | §2d |
 | OnDemand JupyterLab: Python, pixi kernel? | — | — | no Python/module/conda field; kernels "Python 3 (ipykernel)" (site Python 3.10, **no pandas**) and "default-env" (site Python 3.8, no pandas; start fails `401 Unauthorized`); **`ipykernel install --user` kernel works**: `.pixi` Python, pandas 3.1.2 | only Notebook vs Lab and Working Directory; kernels "Python 3 (ipykernel)" (JupyterLab 4.0.4's own Python 3.9.25, **no pandas**) and site-wide "qiime2-2023.2"; **`ipykernel install --user` kernel works**: `.pixi` Python 3.12.16, pandas 3.1.2, cwd = Working Directory | §2e |

@@ -559,6 +559,65 @@ now shows only `.pixi/envs/default/lib/R/library` and ggplot2 is
 3.3's laptop MD5 is `8608647f…`, the same as Nova's job.
 :::
 
+::: {.callout-note}
+## Result 1.5.1: VS Code on the Intel Mac (2026-12-03–04, by hand)
+VS Code 1.143.1, R extension (REditorSupport) **3.4.0**, folder
+`ch12-checks` with `r-later` added (Decision 1) and the §2 settings
+(`r.rterm.mac`, `r.rpath.mac` with `${workspaceFolder}`,
+`r.plot.useHttpgd`).
+
+- **sess installs** on the first R terminal ("Install bundled sess" →
+  `* DONE (sess)`, `[sess] Connected to VS Code`): with `later` in the
+  environment no compiler is needed (on Atlas it failed without
+  `later`). It goes to the extension's own library
+  (`~/Library/Application Support/Code/User/globalStorage/reditorsupport.r/sess/…`),
+  not `.pixi`.
+- **Then R segfaulted** (`*** caught segfault ***`, in `dyn.load`)
+  when sess ran `requireNamespace("httpgd")`; the R Language Server
+  log showed the same crash in `requireNamespace("languageserver")`.
+  **Cause (reproduced from the terminal):** VS Code starts
+  `.pixi/envs/default/bin/R` directly, not through `pixi run`, so the
+  `[activation.env] R_LIBS_USER = "NULL"` line never applies. R then
+  puts `~/Library/R/x86_64/4.4/library` (left from an old CRAN R,
+  holding `systemfonts`, `cpp11`, `AsioHeaders`) **before** `.pixi`,
+  and the CRAN-built `systemfonts` crashes conda's R. Same clash as
+  the `rlang` crash in Block B, but `pixi.toml` cannot fix it here.
+- **Fix that worked:** a project `.Renviron` with one line,
+  `R_LIBS_USER=NULL`. R reads `.Renviron` from the folder it starts
+  in, so both the R terminal and the language server then had only
+  the `.pixi` library; no segfault, sess connected, status bar
+  `R 4.4.3: <pid>`. (Tested also with `env -i … Rscript` in a scratch
+  folder: one library path, `library(httpgd)` fine.)
+- With the fix: Cmd-Enter sends each line; ggplot2 plot in an
+  **"R Plot" tab beside the script**; hover help on `geom_point`
+  works; Language Server log clean; `c(1, 2` → `+`, **Esc does
+  nothing, Ctrl-C** returns `>`; `q()` quits without asking (`--no-save`).
+- After quit and reopen, the log showed **two** language servers: one
+  for the folder (`.pixi` only) and, 6 s earlier, one using CRAN R 4.5
+  (`/Library/Frameworks/…`); probably the extension's server for files
+  outside the folder. No user-level `r.*` settings.
+- **No settings** (`settings.json` renamed away): the R terminal is
+  CRAN R 4.5.3; "R Language Server … exited with code 10" and
+  "R package {languageserver} is required … install it?"; a **new
+  sess prompt** (for R 4.5) and the terminal stays **blank until it is
+  answered** (looked like a hang); after "Not now": `Bundled sess was
+  not installed`, `>`, and `library(ggplot2)` → `there is no package
+  called 'ggplot2'`. (`.libPaths()` showed only the framework library,
+  because the `.Renviron` was still there.)
+- **Also seen:** opening a new folder without answering the trust
+  prompt leaves VS Code in **Restricted Mode** (the Python extensions
+  greyed out; see Chapter 13's checks). The Python Environments
+  extension offers "Install the Pixi extension" when it sees `.pixi`.
+
+**For the plan** (`chapter_12.md` open questions): readers who ever
+installed packages into a CRAN R of the same minor version will hit
+the segfault. Options: (a) a `.Renviron` with `R_LIBS_USER=NULL` in
+the project, made in Chapter 2 or §2 beside `.vscode/settings.json`;
+(b) a terminal profile or wrapper that runs R through `pixi run`; (c)
+tell readers to empty or rename the old user library. (a) worked here
+and needs no extension settings.
+:::
+
 ### 1.6 Apple silicon (borrowed M1), 2026-11-30: Blocks A–D done over SSH
 
 ::: {.callout-note}
@@ -622,13 +681,56 @@ names, in the folder's `.vscode/settings.json`:
 install itself on the WSL side ("Install in WSL: Ubuntu"), and where
 does the httpgd plot open (a VS Code tab, a Windows browser)?
 
+::: {.callout-note}
+## Result 2.2.1: VS Code through WSL (2026-12-05, by hand)
+Windows VS Code (updated itself during the check), opened with
+`cd ~/bioinf-computing-checks/ch12-checks && code .` from Ubuntu;
+folder with `r-later` added and the Linux settings above.
+
+- **Opening:** no trust prompt (folder trusted from an earlier
+  session); the remote box at the bottom left reads **WSL: Ubuntu**
+  in **blue** (not green, as older screenshots show).
+- **Extension:** the R extension showed a plain **Install** (no
+  "Install in WSL: Ubuntu"), but it went to the WSL side ("Extension
+  is enabled on WSL: Ubuntu"; `~/.vscode-server/extensions/`
+  `reditorsupport.r-3.4.0` plus `r-syntax-0.1.5`).
+- **sess:** installed quickly on the first R terminal, `[sess]
+  Connected to VS Code`; no segfault. `.libPaths()` only `.pixi`:
+  WSL has no `~/R/…` user library, so the Mac's `.Renviron` problem
+  does not appear here (it would for a reader who once installed
+  packages into Ubuntu's own R).
+- **Running code:** Ctrl + Enter sends each line; ggplot2 plot in an
+  "R Plot" tab beside the script; VS Code forwards ports for it
+  (Ports 1 → 2). Hover help works. `c(1, 2` → `+`: **Esc does
+  nothing, Ctrl + C** returns `>`. `q()` quits without asking.
+- **New: ▷ (top right of the editor) is "R: Run Source"**, which
+  types `source("…/try.R", encoding = "UTF-8")`. `read_tsv()`'s
+  message shows, but **no plot**: inside `source()` the ggplot is not
+  printed. **Ctrl + Shift + Enter** (Run Source with Echo,
+  `echo = TRUE`) draws it. The chapter should say so (or use
+  `print()` around plots in scripts).
+- **Reopen:** after closing VS Code, `code .` updated the VS Code
+  server in WSL first (expected after a Windows update), then
+  reopened; new R terminal started quickly, no sess prompt.
+- **No settings:** language server error "couldn't create connection
+  to server. TypeError: The argument 'file' cannot be empty"; R
+  terminal cannot start; `R: (not attached)`.
+- **Also seen (in Chapter 13's folder):** extensions installed in WSL
+  run in **every** WSL folder, so opening a folder with no R settings
+  repeats that error. With `r.rpath.linux` set but no
+  `languageserver` in the environment it becomes "exited … code 10".
+  In the book this does not arise (one project, `languageserver` in
+  the environment); in other folders, `"r.lsp.enabled": false`
+  silences it.
+:::
+
 ### 2.3 WSL, 2026-12-01: Blocks A–D run by Claude
 
 ::: {.callout-note}
 ## Result: all four blocks run on Ubuntu 26.04 (WSL2)
 pixi 0.84.2, with the current `setup/pixi.toml` (with `R_LIBS_USER =
 "NULL"`) and `pixi.lock` copied in; Austin's `~/bioinf-computing` was
-not used. VS Code (2.2) not done. Values in the WSL column.
+not used. VS Code (2.2): Result 2.2.1 above. Values in the WSL column.
 
 - **`pixi add` did not install, even with pixi 0.84.2.** File times
   show the packages arrived with the next `pixi install`. A side test
@@ -1031,9 +1133,9 @@ Fill in, or paste outputs into the chat and I'll fill it in.
 | Plain `Rscript` reads `./.Rprofile`; `--vanilla` does not | yes (`min_count is 99`; `--vanilla` stops, status 1) | yes ("min_count is 99"; `--vanilla` stops) | yes (`min_count is 99`; `--vanilla` stops, status 1) | | | §8 |
 | `reprex` on a file writes `small_reprex.md` without a clipboard | yes, status 0 | yes, status 0 (`CLIPR_ALLOW` note) | yes, status 0 (`CLIPR_ALLOW` note) | | | §8 |
 | Report: renders; table + plot embedded; follows `min_count`; fails without `_quarto.yml` | yes (1.25 MB, 1 PNG); 10 → 1, genes 13 → 16; fails without `_quarto.yml` | yes: 1 PNG embedded; 10 → 1, genes 13 → 16; fails without `_quarto.yml` | yes (1.22 MB, 1 PNG); 10 → 1, genes 13 → 16; fails without `_quarto.yml` (`vroom:::check_path`) | yes (1.22 MB HTML); follows `min_count`; fails without `_quarto.yml` (readr path error, `Execution halted`) | yes; follows `min_count`; fails without `_quarto.yml` (`vroom:::check_path`) | §9, Decision 4 |
-| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | | — | | **yes** (OnDemand VS Code Server 4.97): `R.home()` in `.pixi`, languageserver too | **yes, after a workaround** (OnDemand code-server **4.17** = VS Code 1.82.2): the current R extension will not install (needs 1.101); **2.8.5 from a `.vsix`** works: `R.home()` in `.pixi`, languageserver too | §2 |
-| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | | — | | yes; **Ctrl-C** (Esc does nothing); httpgd "R Plot" tab in VS Code | `--no-save --no-restore` yes; "R Plot" panel (httpgd); Esc/Ctrl-C not checked | §1, §2 |
-| VS Code with no settings finds which R | | — | | **none**: "Could not find R path" (no R on `PATH`) | **none**: the same three "Cannot find R" errors as Nova | §2 |
+| VS Code: `r.rterm`/`r.rpath` with `${workspaceFolder}` work? | **yes, once `.Renviron` keeps the old user library out** (VS Code 1.143.1, R extension 3.4.0): `R.home()` and languageserver in `.pixi`; status bar `R 4.4.3: <pid>`. Before that, sess and languageserver **segfaulted** loading CRAN-built `systemfonts` from `~/Library/R/x86_64/4.4/library` (VS Code starts R without pixi's activation, so `R_LIBS_USER = "NULL"` never applies; Result 1.5.1) | — | **yes, with no extra steps** (R extension 3.4.0, opened with `code .` from Ubuntu): the plain **Install** button put it in WSL ("Extension is enabled on WSL: Ubuntu"); sess installed at once; `.libPaths()` only `.pixi` (no user library on WSL, so no `.Renviron` needed); `R.home()` and languageserver in `.pixi`; status bar `R 4.4.3: <pid>` | **yes** (OnDemand VS Code Server 4.97): `R.home()` in `.pixi`, languageserver too | **yes, after a workaround** (OnDemand code-server **4.17** = VS Code 1.82.2): the current R extension will not install (needs 1.101); **2.8.5 from a `.vsix`** works: `R.home()` in `.pixi`, languageserver too | §2 |
+| VS Code: `--no-save --no-restore`; Esc or Ctrl-C cancels `+`; plot viewer | yes (`q()` does not ask); **Ctrl-C** (Esc does nothing); "R Plot" tab beside the script (httpgd); hover help works | — | yes (`q()` does not ask); **Ctrl-C** (Esc does nothing); "R Plot" tab beside the script; hover help works. **▷ (Run Source) draws no plot** (`source()` without echo); **Ctrl + Shift + Enter** (`echo = TRUE`) does | yes; **Ctrl-C** (Esc does nothing); httpgd "R Plot" tab in VS Code | `--no-save --no-restore` yes; "R Plot" panel (httpgd); Esc/Ctrl-C not checked | §1, §2 |
+| VS Code with no settings finds which R | **CRAN R 4.5.3** (`/Library/Frameworks/R.framework`): no `languageserver` ("exited … code 10", offers to install it), a new sess prompt holds R's startup until answered, then `there is no package called 'ggplot2'` | — | **none** (no R outside pixi): "R Language Server client: couldn't create connection to server. TypeError: The argument 'file' cannot be empty"; R terminal fails; status bar `R: (not attached)` | **none**: "Could not find R path" (no R on `PATH`) | **none**: the same three "Cannot find R" errors as Nova | §2 |
 | `detectCores()` vs `SLURM_CPUS_PER_TASK` in a 2-CPU job | 16 (no job) | 8 (no SLURM) | 16 (no SLURM) | **96** vs `"2"`; batch job: 72 vs `1` | 96 vs `"2"`; batch job 96 vs `1` | §10 |
 | R module names (`module spider r`) | — | — | — | `r/4.1.3` … `r/4.5.1`, e.g. `r/4.4.3-py311-xspgsan` | `r/3.4.4`, 4.2.2, 4.2.3, 4.3.0, 4.3.1, 4.4.1, 4.5.3 | §1 |
 | Job: `COMPLETED 0:0`; MD5 matches the laptop | — | — | no SLURM; the script run by hand: MD5 `8608647f…` (matches) | COMPLETED 0:0, 7 s, **AllocCPUS 2** (asked 1), MaxRSS 263 MB; MD5 `8608647f…` = Intel Mac's (matches) | COMPLETED 0:0, 10 s, **AllocCPUS 2** (asked 1), MaxRSS 317 MB; MD5 `8608647f…` (matches Mac and Nova) | §10, Outcome |

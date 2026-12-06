@@ -1181,6 +1181,40 @@ checks 3 and 5–8 were run there on 2026-11-24.
 All nine were answered on 2026-11-24 (Austin, each the recommended
 option); kept here as a record.
 
+**New, from the Intel Mac VS Code check (2026-12-04,
+`chapter_13_checks.md` Result 1.1–1.3), not yet answered:**
+
+- **Pointing VS Code at the pixi Python.** Python 2026.10.0 with
+  Python Environments 1.46.0 did not list `.pixi` and picked
+  `/usr/local/bin/python3` 3.13.2 as "Recommended"; "Enter interpreter
+  path…" worked only with the absolute path. (Nova's OnDemand VS Code
+  found it by itself, labelled "Pixi"; Ceres did not.) Options: teach
+  the absolute path; set `python.defaultInterpreterPath` to
+  `${workspaceFolder}/.pixi/envs/default/bin/python` in
+  `.vscode/settings.json` (not tested); or recommend the Pixi
+  extension the Python Environments extension now suggests (not
+  tested).
+- **The Jupyter extension is required for `# %%` cells.** Without it
+  there are no Run Cell links. Is it in Chapter 2's extension table?
+- **`jupyter.notebookFileRoot`** needs a Reload Window (Mac, Ceres) or
+  a new Interactive window (Nova); a kernel Restart is not enough. Say
+  so in §2's cell section.
+- **For Chapter 2's VS Code section:** answer the folder trust prompt
+  "Yes" (otherwise Restricted Mode silently disables the Python
+  extension); write shortcuts so the key is unmistakable, e.g.
+  **Cmd + ,** (comma), not "Cmd-," (Austin misread it); Cmd-K in a
+  focused terminal clears it instead of starting a chord. Run Python
+  File has no default shortcut: point to the ▷ button.
+- **WSL (2026-12-05, `chapter_13_checks.md` Result 2.2.1)** repeats
+  the Mac: the extension picks Ubuntu's `/usr/bin/python3` 3.14.4 and
+  lists nothing else; the absolute path works; cells run in `src/`
+  until `notebookFileRoot` + Reload Window. Extensions installed with
+  the plain **Install** button go to WSL. Settings has a third tab,
+  **Remote [WSL: Ubuntu]**: say which tab to use (Workspace). The
+  notebook kernel picker has two levels (Select Kernel → **Python
+  Environments…** → list); say so, Austin thought nothing was offered.
+  On Windows write shortcuts as **Ctrl + Shift + P** etc.
+
 1. **Script number.** *Decided:* `src/05_read_quality.py`, after
    Chapter 12's `04`; an analysis script, not a `run_all.sh` step.
 2. **R/Python tabs.** *Decided:* separate chapters, a small

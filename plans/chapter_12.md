@@ -1413,6 +1413,44 @@ proposal, two did not (1 and 3).
   `r.sessionWatcher`. Ceres's code-server is too old for any current
   R extension (only 2.8.5 by hand). Details: `chapter_12_checks.md`
   4.2.1 and 4.3.1.
+  **Laptop retest 2026-12-03 (Intel Mac, VS Code 1.143.1, extension
+  3.4.0):** with `r-later` present, sess installs with no compiler and
+  connects, and the session watcher works (plots in an "R Plot" tab).
+  So `r.sessionWatcher` is not needed locally. But first R
+  **segfaulted**: VS Code starts the `.pixi` R directly, without
+  pixi's activation, so `R_LIBS_USER = "NULL"` from `pixi.toml` never
+  applies, the old CRAN user library (`~/Library/R/x86_64/4.4/library`)
+  comes first, and its `systemfonts` crashes conda's R (both sess's
+  `requireNamespace("httpgd")` and the language server). A project
+  `.Renviron` containing `R_LIBS_USER=NULL` fixed both.
+- **Project `.Renviron` for VS Code (found 2026-12-03).** Should
+  Chapter 2 (or §2 here) add a one-line `.Renviron`
+  (`R_LIBS_USER=NULL`) to the project beside `.vscode/settings.json`?
+  It covers every R started in the folder, with or without `pixi run`.
+  Costs: one more file to explain, and R then skips the reader's own
+  `~/.Renviron` in that folder. Alternatives: run R through `pixi run`
+  from a terminal profile (the language server would still start R
+  directly), or tell readers with an old CRAN library to rename it.
+  Does the same happen on Linux/WSL with `~/R/…-library/4.4`? Check
+  on WSL (§2.2) and on Nova OnDemand (Nova's VS Code worked, but its
+  user library may have been empty).
+  **WSL checked 2026-12-05** (`chapter_12_checks.md` Result 2.2.1):
+  no user library there, so no problem; VS Code worked with only
+  `.vscode/settings.json`. The crash needs an old library from a
+  non-pixi R, which Ubuntu readers have only if they once installed
+  R and packages with `apt`/CRAN. Nova still unchecked.
+- **▷ in VS Code runs `source()` without echo (found 2026-12-05,
+  WSL).** The R extension's ▷ button types `source("…/try.R")`, so a
+  ggplot at the end of a script is never drawn (no error).
+  **Ctrl + Shift + Enter** (Run Source with Echo) draws it. Say this
+  in §2 where readers first run a script in VS Code, and/or wrap
+  plots in `print()` in the chapter's scripts. (Check whether the
+  same holds on the Mac; very likely, same extension.)
+- **The R extension runs in every WSL folder.** Opening a folder with
+  no R settings (e.g. a Python-only folder) gives "R Language Server
+  client: couldn't create connection to server". Not a problem
+  inside the book's one project; mention only if readers ask, or in
+  troubleshooting.
 
 ## Checks to capture
 

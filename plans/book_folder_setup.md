@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed in discussion 2026-11-27 · not started"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · not started"
 date: 2026-11-27
 ---
 
@@ -78,11 +78,12 @@ Recorded in `CLAUDE.md` (book) and `../CLAUDE.md` (series naming rule).
 | Ch 2 | `mkdir -p ~/bioinf-computing` already exists from Ch 1; pixi files go into it. New section "Skipping ahead" (below). Cluster install uses the link. |
 | Ch 3 | `tree` output now shows `ch01/ … practice/`. Add one sentence: chapter folders are a book convenience; a real project has none. Moving the FASTQs becomes `mv ch01/*.fastq.gz data/raw/`. `bioinf-shared` → `bioinf-computing-shared`. |
 | Ch 5 | `share/` becomes `~/bioinf-computing/practice/share/`. Home listing (`bioinf-computing bioinf-computing-ch01 …`) becomes a listing of the book folder. |
-| Ch 6 | Bonus: pixi finds `pixi.toml` in parent folders, so `pixi run` works from inside `ch06/`; the "stay in the project folder" workaround may go (verify first). |
+| Ch 6 | Bonus: pixi finds `pixi.toml` in parent folders, so `pixi run` works from inside `ch06/` (verified 2026-11-27, Order of work step 1); the "stay in the project folder" workaround goes. |
 | Ch 7, 8 | Read `practice/share/`, no longer another chapter's scratch folder. |
-| Ch 8 | `git init` on the project: `.gitignore` gets `ch[0-9][0-9]/` and `practice/`. |
+| Ch 8 | `git init` on the project: `.gitignore` gets `/ch[0-9][0-9]/` and `/practice/` (anchored, as in Ch 9's rsync; decided 2026-12-07). |
 | Ch 9 | rsync to the cluster also leaves out `/ch[0-9][0-9]/` and `/practice/` (anchored at the project root with a leading `/`, so only the top-level folders match), beside the existing `.pixi`, `results`, `logs`. Keep the teaching example for a **fresh** destination; add a short path for **updating an existing cluster copy** (e.g. one the script made): dry run first, and leave the cluster's `.git/` alone (`--exclude /.git/`) so two repositories never mix; leave out `data/ref` when the cluster already has its own valid link. Cluster side becomes `~/bioinf-computing` via the link; the `/work/<group>/<netid>/…` paths shrink to the one place the link is made. Shared references → `bioinf-computing-shared`. |
 | Ch 10 | `../bioinf-computing-ch10` → `ch10/` inside the book folder (same storage, so the reason it sat beside the project goes away). Paths become `~/bioinf-computing`. New pitfall callout: the link points at work storage. Staging job reads `results/read_counts.tsv`: in the *Have* list, and the script makes it. "More data for the array" downloads three runs on the **laptop** and rsyncs them: label it a two-machine step and add a cluster-only route (the same `curl` loop run in the cluster project) for readers who work only there. Ch 10 also revises `src/01_count_reads.sh`, `reads.tsv`, `samples.tsv`, `checksums.md5`: a `ch10/` snapshot. |
+| App B | Written after this plan (2026-12-06), already in the new layout: practice files in `practice/appB/`, tools from the optional `tools` environment. Its setup step 2 tells readers to add `practice/` to `.gitignore` and `--exclude /practice/` to rsync themselves; once Ch 8 and 9 carry those lines, shrink step 2 to one sentence pointing at them. No Before-you-start callout (an optional appendix; its setup block is self-contained). Convention for any later appendix: `practice/appX/`. |
 | All | Path text in captured outputs (`/home/you/bioinf-computing-ch04/…` → `/home/you/bioinf-computing/ch04/…`): mechanical. `ls`, `tree`, `du` outputs whose shape changes: re-capture. |
 
 Old-path counts (2026-11-27, `bioinf-computing-chNN`, `bioinf-shared`,
@@ -280,7 +281,8 @@ setup/
 ├── pixi.toml  pixi.lock               (exist)
 ├── bioinf-computing-setup.sh
 ├── README.md                          what is here, how to test
-├── practice/                          Ch 5's share/ contents (or the block that makes them)
+├── manifest.tsv                       every downloaded file: path, URL, MD5, chapter it first appears in
+├── practice/                          the Ch 5 block that makes share/ (run by the script)
 └── snapshots/
     ├── ch03/  src/01_count_reads.sh, data/meta/…, data/raw/checksums.md5, README.md
     ├── ch08/  src/01_count_reads.sh (revised), 02_gtf_summary.sh, 03_transcript_biotypes.sh, run_all.sh, .gitignore, …
@@ -289,8 +291,10 @@ setup/
 
 Store a file only at the chapter where it is added or changed (the
 `ch10/` set is for catch-up to Chapter 11 on). Big data is never
-stored: downloaded from `testdata-url` and checked against the
-checksums in `data/README.md`.
+stored: downloaded from `testdata-url` and checked against
+`setup/manifest.tsv`, a file the script can read (`data/README.md` is
+for people). A test checks that every MD5 in the manifest matches the
+one in `data/README.md`, so the two cannot drift.
 
 - **One source of truth per file.** Each snapshot file is the canonical
   copy; the chapter's code block with the same `filename=` is checked
@@ -313,8 +317,8 @@ A workflow job, matrix N = 3 … 10:
 
 1. Fresh Ubuntu container: run `bioinf-computing-setup.sh N`; expect
    no `✗` (advisories `○` for SSH and the like are fine).
-2. Run the commands that **use** each prerequisite (a short list per
-   chapter in `tests/`), even when they sit deep in the chapter (e.g.
+2. Run the commands that **use** each prerequisite (one script per
+   chapter, `tests/catchup/chNN.sh`), even when they sit deep in the chapter (e.g.
    Ch 10's staging job reads `results/read_counts.tsv`); expect
    success.
 3. Run the script a second time: no change to the project or startup
@@ -380,8 +384,8 @@ From Chapter 4 on, "FASTQs" means in `data/raw/` (already moved out of
 
 ## Chapter 2: new section "Skipping ahead" {#sec-book-setup-skipping}
 
-Placed after the pixi install (it needs `~/bioinf-computing`), or at the
-end before the Summary; decide when drafting. Contents:
+Placed at the end of the chapter, before the Summary (decided
+2026-12-07). Contents:
 
 1. The book folder layout (figure: small SVG tree, project vs chapter
    folders vs `practice/`, `bioinf-computing-shared` outside).
@@ -441,36 +445,86 @@ end before the Summary; decide when drafting. Contents:
    Part 1 is a recommended confirmation on a real machine, not
    blocking.
 
-Austin's own machines and cluster accounts have the old layout; migrate
-them after step 1 (notes in `_private/`, not here).
+   Checked on the Mac 2026-12-07 (rsync 3.5.0, git): the **anchored**
+   patterns `/ch[0-9][0-9]/` and `/practice/` leave out only the
+   top-level folders, in rsync `--exclude` and in `.gitignore` alike;
+   `data/ch02/` and `src/practice/` are still copied and tracked.
+   (Step 1 above tested the unanchored form.)
+
+2. **Theme: the Before-you-start callout** in `book-bioinf-theme`
+   (CSS, STYLE-GUIDE §3 row, `example/callouts.qmd` demo), copied into
+   the book. **Done 2026-12-07**: `.callout.before-start`, a neutral
+   gray edge and header (`$bioinf-muted`), checked light and dark.
+3. **`setup/` contents**: `manifest.tsv` (with its test against
+   `data/README.md`), the snapshots `ch03/`, `ch08/`, `ch10/` taken
+   from the chapters' current code blocks, Chapter 5's practice block,
+   and the snapshot-vs-chapter diff test.
+4. **The script and its tests**: `setup/bioinf-computing-setup.sh`,
+   `tests/catchup/chNN.sh`, the CI workflow (Ubuntu matrix N = 3 … 10,
+   the state tests, the macOS bash 3.2 runner).
+5. **Chapters 1–10 in the new layout, in order**: paths, captured
+   outputs (re-captured where the shape changes), Ch 8's `.gitignore`
+   and Ch 9's rsync lines, Ch 10's pitfall and cluster-only route.
+   Then shrink Appendix B's setup step 2.
+6. **Chapter 2's "Skipping ahead" section** (with its layout figure and
+   the misconception), then the Before-you-start callouts in Ch 3–10,
+   and their script lines checked against `tests/catchup/`.
+7. **Plans for Chapters 11–13**: old paths updated before drafting.
+8. **Hand checks**: one real cluster run of the script (transfer and
+   job paths, `book_folder_setup_checks.md` round 2); WSL if wanted.
+9. **Austin's own machines and cluster accounts** move to the new
+   layout (notes in `_private/`, not here).
+10. **Book `CLAUDE.md`**: drop "chapters 1–10 not yet updated".
+    Tagging a release and pointing `setup-url` at it waits until the
+    book is announced (see *Files in `setup/`*).
+
+## Decided after the review (Austin, 2026-12-07)
+
+The former open questions, each settled on its lean:
+
+1. **Marked block at the end of `~/.bashrc`** (where pixi's installer
+   and Chapter 2 put lines). Non-interactive shells miss it on Ubuntu
+   or after an early `return` (checked 2026-11-27), so the script and
+   book commands call pixi by full path or from an interactive shell,
+   and the script warns when it finds an early `return` above the
+   block.
+2. **Telemetry off in the script's pixi install.** Checked 2026-12-07
+   (pixi 0.84.2 binary; pixi.prefix.dev/latest/reference/telemetry/):
+   pixi's only telemetry is one ping after `install.sh` and after
+   `pixi self-update` (event, pixi version, OS, CPU architecture; the
+   server sees the IP), sent to `installation-ping.prefix.dev`;
+   normal use sends nothing. `PIXI_NO_TELEMETRY=1` (or `DO_NOT_TRACK=1`)
+   stops it. The script sets it when it runs the installer; Chapter 2
+   says so in one sentence and shows where to put it in the install
+   command for readers who want the same.
+3. **On a cluster without `--dir`: stop with `✗`**, explain what
+   storage to look for, and print the command with `--dir`. Never
+   prompt (scripts that prompt break in jobs).
+4. **"Skipping ahead" goes at the end of Chapter 2, before the
+   Summary**, so the setup flow is not interrupted; Before-you-start
+   callouts link to it.
+5. **`practice/` stores the Chapter 5 block, not the files**: the
+   script runs the block, so the text and the script cannot differ
+   (the snapshot-vs-chapter diff test covers the block).
+6. **Git in the script for N ≥ 9**: if the project is not a repo,
+   `git init` and one commit of the named snapshot files (never
+   `git add -A`), message "Catch-up to Chapter N". If
+   `user.name`/`user.email` are unset: `○` advisory pointing to
+   Chapter 8 (the chapter can start; the commit-hash step waits).
+   Chapter 10 needs the commit hash and Chapter 9 copies `.git/`, which
+   is why the commit is not left to the reader.
+7. **Per-chapter test lists: `tests/catchup/chNN.sh`**, one bash
+   script per chapter that runs the commands using the prerequisites
+   and fails on the first error (shellcheck-clean).
+
+8. **`.gitignore` lines anchored**, `/ch[0-9][0-9]/` and `/practice/`,
+   the same patterns as Chapter 9's rsync, so readers see one pattern
+   twice (git would otherwise match at any depth). Appendix B's step 2
+   says `/practice/` too.
 
 ## Open questions
 
-- Where the marked block goes. Appended at the end of `~/.bashrc`
-  (as pixi's installer and Chapter 2 do), non-interactive shells never
-  see it on Ubuntu or with an early `return` (checked 2026-11-27). Top
-  of `~/.bashrc` fixes that but edits more of the reader's file.
-  Lean: end of file, the script and book commands call pixi by full
-  path or from an interactive shell, and the script warns when it
-  finds an early return above the block.
-- pixi installer telemetry: set `PIXI_NO_TELEMETRY=1` in the script
-  (lean: yes, say so in Chapter 2).
-- On a cluster without `--dir`: stop with `✗` (current plan) or ask
-  interactively when run in a terminal? (Lean: stop; scripts that
-  prompt break in jobs.)
-- "Skipping ahead" section placement in Chapter 2.
-- `practice/` contents: store files, or store the Ch 5 block that makes
-  them? (Lean: the block, so the text and the script cannot differ.)
-- Git in the script for N ≥ 9. Codex suggests keeping the first commit
-  a reader command unless a later chapter needs history. One does:
-  Chapter 10 asks readers to note "the script's git commit" in
-  `NOTEBOOK.md`, and Chapter 9 copies `.git/` to the cluster. So lean:
-  if the project is not a repo, `git init` and one commit of named
-  files (the snapshot list, never `git add -A`), message "Catch-up to
-  Chapter N". If `user.name`/`user.email` are unset: `○` advisory
-  pointing to Chapter 8 (the chapter can start; the commit-hash step
-  waits).
-- Name of the per-chapter test list in `tests/`.
+None at present.
 
 ## Review notes
 

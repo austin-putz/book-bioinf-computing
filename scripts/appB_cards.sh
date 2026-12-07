@@ -104,18 +104,20 @@ gzip -dc genes.gtf.gz > genes.gtf
 
 # Tiny VCF: a stand-in made for the book (not real variants), on yeast
 # chromosome I. To be replaced by Chapter 17's fixture once it exists.
-cat > tiny.vcf <<'EOF'
-##fileformat=VCFv4.2
-##contig=<ID=I,length=230218>
-##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">
-##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
-#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	sampleA
-I	1200	.	A	G	50	PASS	DP=31	GT	0/1
-I	5400	.	C	T	12	PASS	DP=6	GT	0/1
-I	20150	.	G	GA	45	PASS	DP=28	GT	1/1
-I	88001	.	T	C	60	PASS	DP=40	GT	0/1
-I	150300	.	AT	A	8	PASS	DP=4	GT	0/1
-EOF
+# Written with printf (the same commands as the appendix's setup block):
+# pasted tabs are less reliable than \t.
+printf '%s\n' \
+  '##fileformat=VCFv4.2' \
+  '##contig=<ID=I,length=230218>' \
+  '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">' \
+  '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">' > tiny.vcf
+printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n' >> tiny.vcf
+printf 'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n' \
+  1200 A G 50 31 0/1 \
+  5400 C T 12 6 0/1 \
+  20150 G GA 45 28 1/1 \
+  88001 T C 60 40 0/1 \
+  150300 AT A 8 4 0/1 >> tiny.vcf
 cd "$out"
 
 head1 "input checksums (md5)"
@@ -149,7 +151,7 @@ mkdir -p star_index
 measure star_index STAR --runMode genomeGenerate --runThreadN "$threads" \
   --genomeDir star_index --genomeFastaFiles inputs/genome.fa \
   --sjdbGTFfile inputs/genes.gtf --genomeSAindexNbases 7 \
-  --outFileNamePrefix logs/star_index_ > logs/star_index.out 2>&1
+  --outFileNamePrefix star_index/ > logs/star_index.out 2>&1
 measure salmon_index salmon index -t inputs/transcriptome.fa -i salmon_index \
   -p "$threads" > logs/salmon_index.out 2>&1
 

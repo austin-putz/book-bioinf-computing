@@ -139,7 +139,10 @@ missing (another clone), carry on without it.
   by chapter (e.g., `ch01_file_sizes.R` measures Chapter 1's file sizes).
   Code, so MIT. The chapter names the script beside the result.
 - `figures/`: hand-drawn SVGs, named after their figure label without
-  `fig-` (e.g., `fastq-record.svg` for `fig-fastq-record`).
+  `fig-` (e.g., `fastq-record.svg` for `fig-fastq-record`). Screenshots
+  of open-source tools on the book's data are PNGs, same naming
+  (`multiqc-general-stats.png`), light mode, cropped so no personal
+  paths show.
 - `references.qmd` + `references.bib`: References page.
 - `reporting.qmd`: "Report an Issue" page, a top-level sidebar entry
   shown as **Report an issue!** (bold, set by `text:` in `_quarto.yml`)

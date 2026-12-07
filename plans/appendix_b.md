@@ -376,6 +376,44 @@ several tables describes each use correctly. Proposed format:
   390 px frame: desktop reads well; on a phone the five columns are
   narrow and rows tall (a minimum table width was mocked as the
   alternative, for Austin to choose).
+- **Theme 14d02b9 (Austin, 2026-12-06):** minimum table width chosen
+  for the phone view: a `.wide-table` is at least 40rem and scrolls
+  sideways (Appendix A's tables too).
+- **Step 3 (2026-12-06): the eight cards** in *Tool cards*
+  (`sec-software-cards`), one heading each (`sec-software-card-<tool>`).
+  - **Setup block** (`sec-software-cards-setup`): `pixi install -e
+    tools` (pixi's message for an older `pixi.toml`, quoted:
+    `unknown environment 'tools'`; `pixi run -e tools` checked to work
+    from a subfolder), the inputs into `practice/appB/inputs` (new
+    `_variables.yml` entry `testdata-modules-url`, the `modules` commit
+    `b0a0c57`), the tiny VCF written with `printf` (byte-identical to
+    the old heredoc; pasted tabs are less safe), the STAR and Salmon
+    indexes, and the "what these examples can show" paragraph.
+  - **Order changed:** MultiQC is **last** (it collects FastQC, fastp,
+    STAR, samtools' flagstat, and Salmon), and samtools follows STAR.
+  - **Numbers** from a fresh run of `scripts/appB_cards.sh` (run2,
+    2026-12-06, Intel Mac), after two script changes (VCF by `printf`;
+    STAR's index log inside `star_index/`). Same results as run1;
+    times differ (STAR 32 s vs 47 s in run1 and the theme mock).
+  - **Found while writing:** `samtools flagstat` on STAR's BAM says
+    100 % mapped because STAR writes no unmapped reads by default
+    (`outSAMunmapped None` in `source/parametersDefault`): now a common
+    mistake on the samtools card. minimap2's 52 secondary alignments
+    all fall in the chloroplast's inverted repeat (two copies of
+    26,264 bp, 84,171–110,434 and 128,215–154,478, found by aligning
+    NC_000932.1 to itself with `minimap2 -x asm5`; the GenBank record
+    does not annotate it); 12 of the 18 supplementary ones start in the
+    first ten bases or at the repeat edge (circular genome written as a
+    line).
+  - **MultiQC screenshot** `figures/multiqc-general-stats.png`
+    (`fig-multiqc-general-stats`), light mode, cropped to General
+    Statistics so no folder paths (with the user name) show; column
+    owners checked in `multiqc_general_stats.txt`.
+  - **Pandoc trap:** a definition starting `@sec-x.` became a numbered
+    example, and `(@sec-x)` elsewhere then showed "(2)". No field may
+    start with a cross-reference.
+  - SeqKit's sanity check uses `-T --quiet | cut -f 1,4` so the output
+    fits the card.
 - Later: Chapter 11's tools not in the appendix (ShellCheck, Nextflow,
   sourmash) get records when Chapter 11 is written; the facts line
   switches from a DOI link to a `[@key]` citation once the

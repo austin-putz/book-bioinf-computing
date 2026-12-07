@@ -3,8 +3,9 @@
 ::: {.callout-important icon=false}
 ## Under construction
 
-This appendix is being written. The tables of tools by task are in
-place; the other sections below are still the plan.
+This appendix is being written. The tables of tools by task and the
+tool cards are in place; the sections listed at the end are still the
+plan.
 :::
 
 **Optional.** Reference for later: look up a tool when you meet its name
@@ -69,12 +70,889 @@ tool with several uses has a row in each table it belongs to.
 
 {{< include _tools/analysis-packages.md >}}
 
+## Tool cards {#sec-software-cards}
+
+One card for each of eight tools you are likely to run first. Every
+card has the same fields in the same order: what the tool does, when
+to use it (and what to use instead), what goes in and comes out, one
+typical command with its real output, a quick check that it worked,
+the time and memory it took, where to look first, common mistakes,
+facts about the tool, and where the series teaches it.
+
+All commands and outputs are real. They were run in this order on one
+machine (an Intel Mac, macOS 15.7, x86_64, 2 threads, 2026-12-06) by
+`scripts/appB_cards.sh`, which also records the timings. Times and
+memory are the tool's own (without pixi's few seconds of start-up),
+with peak memory as the operating system measured it. Yours will
+differ.
+
+### Before the cards: one setup {#sec-software-cards-setup}
+
+Do this once, then run the cards in order: some cards use what an
+earlier one made (STAR's BAM goes to samtools; MultiQC collects
+everything).
+
+**1. The `tools` environment.** The cards use an optional second
+environment in the book's `pixi.toml`, so Chapter 2's install stays
+small. Install it from the project folder:
+
+::: {.compute-note}
+About 2.3 GB on disk (Intel Mac); 21 seconds when pixi already had the
+packages in its cache, longer the first time.
+:::
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi install -e tools
+```
+
+If pixi says `unknown environment 'tools'`, your `pixi.toml` is older
+than this appendix: download `pixi.toml` and `pixi.lock` again
+(@sec-book-setup-pixi), then add back any packages you added yourself.
+After that, `pixi run -e tools …` works from any folder inside
+`~/bioinf-computing`.
+
+**2. A practice folder and the input files.** Inside `practice/`, so
+the project's `.gitignore` and the copy to the cluster leave it out
+(@sec-organizing-projects). The yeast files are the book's running
+dataset; the chloroplast files are a separate long-read example for the
+minimap2 card (sources and licences in the book's `data/README.md`).
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ~/bioinf-computing/practice/appB/inputs
+cd ~/bioinf-computing/practice/appB/inputs
+curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_1.fastq.gz
+curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
+curl -fLO {{< var testdata-url >}}/reference/genome.fa.gz
+curl -fLO {{< var testdata-url >}}/reference/genes.gtf.gz
+curl -fL -o transcriptome.fa {{< var testdata-url >}}/reference/transcriptome_match_gtf.fa
+curl -fL -o chloroplast_hifi_reads.fa {{< var testdata-modules-url >}}/data/genomics/eukaryotes/arabidopsis_thaliana/plastid/ddAraThal4.HiFi.reads.fasta
+curl -fL -o chloroplast.fa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_000932.1&rettype=fasta&retmode=text"
+gzip -dc genome.fa.gz > genome.fa
+gzip -dc genes.gtf.gz > genes.gtf
+```
+
+`transcriptome.fa` holds exactly the 124 transcripts in `genes.gtf`
+(the folder's other transcript file adds a GFP transgene).
+
+**3. A tiny VCF for the bcftools card.** Five made-up records on yeast
+chromosome I, written for the book: a stand-in, not real variants.
+`printf` repeats its pattern for each group of six values, and `\t`
+writes the tabs a VCF needs.
+
+```{.bash filename="Terminal (laptop)"}
+printf '%s\n' \
+  '##fileformat=VCFv4.2' \
+  '##contig=<ID=I,length=230218>' \
+  '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">' \
+  '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">' > tiny.vcf
+printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n' >> tiny.vcf
+printf 'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n' \
+  1200 A G 50 31 0/1 \
+  5400 C T 12 6 0/1 \
+  20150 G GA 45 28 1/1 \
+  88001 T C 60 40 0/1 \
+  150300 AT A 8 4 0/1 >> tiny.vcf
+cd ..
+```
+
+**4. The two indexes.** STAR and Salmon each need an index of the
+reference before they can align or quantify. Building them here keeps
+each card to one command.
+
+::: {.compute-note}
+STAR index 0.2 s, 13 MB; Salmon index 0.2 s, 16 MB (2 threads).
+:::
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p star_index
+pixi run -e tools STAR --runMode genomeGenerate --runThreadN 2 \
+  --genomeDir star_index \
+  --genomeFastaFiles inputs/genome.fa \
+  --sjdbGTFfile inputs/genes.gtf \
+  --genomeSAindexNbases 7 \
+  --outFileNamePrefix star_index/
+pixi run -e tools salmon index -t inputs/transcriptome.fa -i salmon_index -p 2
+```
+
+`--sjdbGTFfile` gives STAR the annotated splice junctions.
+`--genomeSAindexNbases 7`: STAR's manual says small genomes need a
+smaller value than the default 14, "min(14, log2(GenomeLength)/2 - 1)";
+chromosome I has 230,218 bases, which gives 7.9, so 7 (the whole yeast
+genome would give about 10). Each card below runs in
+`~/bioinf-computing/practice/appB`.
+
+**What these examples can and cannot show.** The reference is yeast
+chromosome I only, yet STAR maps 82 % of the reads uniquely and Salmon
+83 %: the test reads were chosen to come mostly from chromosome I.
+Reads from a whole genome against chromosome I alone would map far
+less. A rate means something only against the reads and reference you
+intended.
+
+### FastQC {#sec-software-card-fastqc}
+
+::: {#tbl-card-fastqc}
+::: {.tool-card}
+What it does
+:   Checks raw reads (quality along the read, base composition,
+    duplication, adapters) and writes an HTML report that marks each
+    check pass, warn, or fail.
+
+Use it when / not when
+:   The first look at any FASTQ file, DNA or RNA, and again after
+    trimming. It does not change the reads: to trim, use fastp
+    (next card) or Cutadapt. For many samples, run it on each, then
+    MultiQC (last card).
+
+Inputs
+:   FASTQ, gzipped or not (@sec-fasta-fastq); also BAM or SAM.
+
+Outputs
+:   Per input file: `SRR6357070_1_fastqc.html` (**open this first**)
+    and `SRR6357070_1_fastqc.zip` (the numbers behind the report, with
+    `summary.txt`).
+
+Typical command
+:   ::: {.compute-note}
+    5 s, 220 MB peak memory, 2 threads.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p fastqc
+    pixi run -e tools fastqc \
+      --threads 2 \
+      --outdir fastqc \
+      inputs/SRR6357070_1.fastq.gz \
+      inputs/SRR6357070_2.fastq.gz
+    ```
+
+    ```{.console}
+    Started analysis of SRR6357070_1.fastq.gz
+    Approx 5% complete for SRR6357070_1.fastq.gz
+    …
+    Approx 95% complete for SRR6357070_2.fastq.gz
+    Analysis complete for SRR6357070_2.fastq.gz
+    ```
+
+Sanity check
+:   Two reports, one per file:
+
+    ```{.bash filename="Terminal (laptop)"}
+    ls fastqc/*_fastqc.html
+    ```
+
+    ```{.console}
+    fastqc/SRR6357070_1_fastqc.html
+    fastqc/SRR6357070_2_fastqc.html
+    ```
+
+Resources
+:   4.6 s, 220 MB, 2 threads, on 50,000 read pairs.
+
+What to look at
+:   *Basic Statistics* (50,000 reads of 101 bases), then *Per base
+    sequence quality* and *Adapter Content*. The one-line verdicts are
+    in `summary.txt` inside the zip (file-name column left off):
+
+    ```{.bash filename="Terminal (laptop)"}
+    unzip -p fastqc/SRR6357070_1_fastqc.zip \
+      SRR6357070_1_fastqc/summary.txt | cut -f 1-2
+    ```
+
+    ```{.console}
+    PASS	Basic Statistics
+    PASS	Per base sequence quality
+    PASS	Per sequence quality scores
+    FAIL	Per base sequence content
+    WARN	Per sequence GC content
+    PASS	Per base N content
+    PASS	Sequence Length Distribution
+    FAIL	Sequence Duplication Levels
+    WARN	Overrepresented sequences
+    PASS	Adapter Content
+    ```
+
+Common mistakes
+:   Reading a red FAIL as "bad data": nearly every RNA-seq file fails
+    *Per base sequence content*, as FastQC's own help page says. Running
+    it only after trimming, so there is nothing to compare with.
+
+{{< include _tools/facts-fastqc.md >}}
+
+Taught in
+:   What each check means: the Genomics book (planned). Its report in
+    an nf-core run: @sec-nf-core.
+:::
+
+FastQC: a quality report for each FASTQ file.
+:::
+
+### fastp {#sec-software-card-fastp}
+
+::: {#tbl-card-fastp}
+::: {.tool-card}
+What it does
+:   Trims adapters and low-quality bases, drops reads that fail its
+    filters, and writes a report on the reads before and after, as HTML
+    and as JSON.
+
+Use it when / not when
+:   Short reads that need trimming, when one fast step with its own
+    report suits you. To remove a known adapter or primer with full
+    control over the match: Cutadapt. A report only, no trimming:
+    FastQC.
+
+Inputs
+:   The same paired FASTQ files as FastQC (@sec-fasta-fastq).
+
+Outputs
+:   `SRR6357070.fastp.html` (**open this first**),
+    `SRR6357070.fastp.json` (the same numbers, which MultiQC reads),
+    `SRR6357070_1.trimmed.fastq.gz` and `SRR6357070_2.trimmed.fastq.gz`
+    (2.3 MB each).
+
+Typical command
+:   ::: {.compute-note}
+    1 s, 1.1 GB peak memory, 2 threads.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p fastp
+    pixi run -e tools fastp --thread 2 \
+      -i inputs/SRR6357070_1.fastq.gz \
+      -I inputs/SRR6357070_2.fastq.gz \
+      -o fastp/SRR6357070_1.trimmed.fastq.gz \
+      -O fastp/SRR6357070_2.trimmed.fastq.gz \
+      --json fastp/SRR6357070.fastp.json \
+      --html fastp/SRR6357070.fastp.html
+    ```
+
+    `-i`/`-I` are read 1 and read 2 in; `-o`/`-O` the trimmed files out.
+    fastp prints its numbers for each read before and after filtering,
+    then a summary (end of the output shown):
+
+    ```{.console}
+    Filtering result:
+    reads passed filter: 95212
+    reads failed due to low quality: 4656
+    reads failed due to too many N: 132
+    reads failed due to too short: 0
+    reads failed due to adapter dimer: 0
+    reads with adapter trimmed: 8878
+    bases trimmed due to adapters: 123084
+
+    Duplication rate: 8.614%
+    ```
+
+Sanity check
+:   The two trimmed files hold the same number of reads (pairs stay
+    together), fewer than the 50,000 that went in. SeqKit, from the book
+    environment (@sec-book-setup), counts them. `-T` writes a table
+    with tabs, `--quiet` drops the progress line, and `cut -f 1,4` keeps
+    the file name and read count:
+
+    ```{.bash filename="Terminal (laptop)"}
+    pixi run -e tools seqkit stats -T --quiet \
+      fastp/*.trimmed.fastq.gz | cut -f 1,4
+    ```
+
+    ```{.console}
+    file	num_seqs
+    fastp/SRR6357070_1.trimmed.fastq.gz	47606
+    fastp/SRR6357070_2.trimmed.fastq.gz	47606
+    ```
+
+Resources
+:   1.0 s, 1,119 MB, 2 threads, on 50,000 read pairs: the most memory
+    of the eight cards, on a small file.
+
+What to look at
+:   The *Filtering result* lines: how many reads passed, and why the
+    others failed. The HTML report shows the before-and-after numbers
+    with plots.
+
+Common mistakes
+:   Giving only `-i` and `-o`: fastp then treats the data as single-end
+    and read 2 is left out. Reading 95,212 as pairs: fastp counts the
+    reads in both files, so 47,606 pairs.
+
+{{< include _tools/facts-fastp.md >}}
+
+Taught in
+:   The Genomics book (planned).
+:::
+
+fastp: trimming and filtering, with a report before and after.
+:::
+
+### STAR {#sec-software-card-star}
+
+::: {#tbl-card-star}
+::: {.tool-card}
+What it does
+:   Aligns RNA-seq reads to a genome, splitting a read across an intron
+    where it spans a splice junction. Writes the alignments (BAM) and a
+    summary log.
+
+Use it when / not when
+:   Short RNA-seq reads, a genome and its annotation, and you need
+    alignments on the genome (to view in IGV, or to count reads per
+    gene). Only need counts per gene or transcript: Salmon. DNA reads:
+    BWA-MEM or Bowtie2. Long reads: minimap2.
+
+Inputs
+:   The paired FASTQ files (@sec-fasta-fastq) and the STAR index from
+    the setup, built from the genome FASTA and its GTF
+    (@sec-intervals-variants, @sec-reference-data).
+
+Outputs
+:   `SRR6357070_Log.final.out` (**open this first**),
+    `SRR6357070_Aligned.out.bam` (5.2 MB, not sorted),
+    `SRR6357070_SJ.out.tab` (splice junctions), `SRR6357070_Log.out`,
+    `SRR6357070_Log.progress.out`. The BAM goes to the samtools card.
+
+Typical command
+:   ::: {.compute-note}
+    32 s, 219 MB peak memory, 2 threads.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p star
+    pixi run -e tools STAR \
+      --runThreadN 2 \
+      --genomeDir star_index \
+      --readFilesIn \
+        inputs/SRR6357070_1.fastq.gz \
+        inputs/SRR6357070_2.fastq.gz \
+      --readFilesCommand gzip -dc \
+      --outSAMtype BAM Unsorted \
+      --outFileNamePrefix star/SRR6357070_
+    ```
+
+    `--readFilesCommand gzip -dc` lets STAR read gzipped files;
+    `--outSAMtype BAM Unsorted` writes BAM instead of SAM, in read
+    order. STAR prints only start and finish times; the summary is in
+    `Log.final.out` (part of it, leading spaces removed):
+
+    ```{.console}
+    Number of input reads |	50000
+    Average input read length |	202
+    UNIQUE READS:
+    Uniquely mapped reads number |	40895
+    Uniquely mapped reads % |	81.79%
+    …
+    % of reads mapped to multiple loci |	1.93%
+    % of reads unmapped: too short |	8.04%
+    % of reads unmapped: other |	8.23%
+    ```
+
+Sanity check
+:   ```{.bash filename="Terminal (laptop)"}
+    grep "Uniquely mapped reads %" \
+      star/SRR6357070_Log.final.out
+    ```
+
+    A percentage, not an error: here 81.79 %.
+
+Resources
+:   Index (setup): 0.2 s, 13 MB. Alignment: 32 s, 219 MB. 2 threads,
+    50,000 read pairs, yeast chromosome I. A mammalian genome needs "at
+    least 16GB of RAM, ideally 32GB" (STAR's README).
+
+What to look at
+:   In `Log.final.out`: *Uniquely mapped reads %*, *% of reads mapped
+    to multiple loci*, and the two *unmapped* lines. STAR counts a pair
+    as one read here (50,000 input reads, average length 202 = 2 × 101).
+
+Common mistakes
+:   An index and a GTF from different genome builds
+    (@sec-reference-data). `--runThreadN` larger than the CPUs the job
+    asked for (@sec-hpc-slurm). Leaving `--genomeSAindexNbases` at 14
+    for a small genome: the manual says to scale it down (setup).
+
+{{< include _tools/facts-star.md >}}
+
+Taught in
+:   The Transcriptomics book (planned); its place in
+    nf-core/rnaseq: @sec-nf-core.
+:::
+
+STAR: spliced alignment of RNA-seq reads to a genome.
+:::
+
+### samtools {#sec-software-card-samtools}
+
+::: {#tbl-card-samtools}
+::: {.tool-card}
+What it does
+:   Reads and writes alignment files (SAM, BAM, CRAM). Here it sorts
+    STAR's BAM by position, indexes it, and counts its records by flag.
+
+Use it when / not when
+:   Any work on a BAM or CRAM file: sorting, indexing, viewing a region,
+    converting, quick counts. Overlaps with genes or other intervals:
+    bedtools. Variant files: bcftools.
+
+Inputs
+:   `star/SRR6357070_Aligned.out.bam` from the STAR card, in read order
+    (@sec-sam-bam-cram).
+
+Outputs
+:   `star/SRR6357070.sorted.bam` (2.9 MB: sorted, it compresses better
+    than the 5.2 MB unsorted file), its index
+    `star/SRR6357070.sorted.bam.bai`, and the counts, saved as
+    `star/SRR6357070.flagstat.txt` (**open this first**).
+
+Typical command
+:   ::: {.compute-note}
+    Under a second, 38 MB peak memory.
+    :::
+
+    Three steps, in this order (an index needs a sorted file):
+
+    ```{.bash filename="Terminal (laptop)"}
+    pixi run -e tools samtools sort -@ 2 \
+      -o star/SRR6357070.sorted.bam \
+      star/SRR6357070_Aligned.out.bam
+    pixi run -e tools samtools index \
+      star/SRR6357070.sorted.bam
+    pixi run -e tools samtools flagstat \
+      star/SRR6357070.sorted.bam > star/SRR6357070.flagstat.txt
+    ```
+
+    `-@ 2` gives `sort` two extra threads. `flagstat` prints its counts;
+    `>` saves them (first lines and one more shown):
+
+    ```{.console}
+    86950 + 0 in total (QC-passed reads + QC-failed reads)
+    83718 + 0 primary
+    3232 + 0 secondary
+    0 + 0 supplementary
+    0 + 0 duplicates
+    0 + 0 primary duplicates
+    86950 + 0 mapped (100.00% : N/A)
+    83718 + 0 primary mapped (100.00% : N/A)
+    …
+    83718 + 0 properly paired (100.00% : N/A)
+    ```
+
+Sanity check
+:   The sorted BAM and its index, side by side:
+
+    ```{.bash filename="Terminal (laptop)"}
+    ls star/SRR6357070.sorted.bam*
+    ```
+
+    ```{.console}
+    star/SRR6357070.sorted.bam
+    star/SRR6357070.sorted.bam.bai
+    ```
+
+Resources
+:   Sort 0.2 s, 38 MB; index 0.0 s, 1 MB (2 threads for `sort`).
+
+What to look at
+:   *primary mapped*: 83,718 reads, which is 41,859 pairs: STAR's
+    40,895 uniquely mapped plus 964 multi-mapped (STAR's log counts a
+    pair as one read).
+
+Common mistakes
+:   Indexing before sorting: `samtools index` needs a
+    coordinate-sorted file. Reading "100.00 % mapped" as "every read
+    mapped": STAR leaves unmapped reads out of the BAM by default
+    (`--outSAMunmapped None`), so count them in its `Log.final.out`.
+    Reading "86950 in total" as reads: it counts records, including
+    3,232 secondary alignments of multi-mapped reads.
+
+{{< include _tools/facts-samtools.md >}}
+
+Taught in
+:   SAM, BAM, and the samtools basics: @sec-sam-bam-cram.
+:::
+
+samtools: sorting, indexing, and counting a BAM file.
+:::
+
+### Salmon {#sec-software-card-salmon}
+
+::: {#tbl-card-salmon}
+::: {.tool-card}
+What it does
+:   Estimates how many reads come from each transcript, by selective
+    alignment to the transcript sequences, and writes one table per
+    sample. No genome BAM.
+
+Use it when / not when
+:   Counts per transcript or gene (for differential expression) when you
+    do not need to see reads on the genome. Need a BAM for IGV or
+    genome-level checks: STAR. nf-core/rnaseq does both: STAR aligns,
+    then Salmon quantifies from STAR's alignments (@sec-nf-core).
+
+Inputs
+:   The paired FASTQ files and the Salmon index from the setup, built
+    from `transcriptome.fa` (the 124 transcripts of `genes.gtf`).
+
+Outputs
+:   In `salmon/SRR6357070/`: `quant.sf` (**open this first**),
+    `lib_format_counts.json` (library type), `cmd_info.json` (the
+    command), `aux_info/` (with `meta_info.json`, holding the mapping
+    rate), `libParams/`, `logs/`.
+
+Typical command
+:   ::: {.compute-note}
+    Under a second, 17 MB peak memory, 2 threads.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p salmon
+    pixi run -e tools salmon quant \
+      -i salmon_index \
+      -l A \
+      -1 inputs/SRR6357070_1.fastq.gz \
+      -2 inputs/SRR6357070_2.fastq.gz \
+      -p 2 \
+      -o salmon/SRR6357070
+    ```
+
+    `-l A` asks Salmon to detect the library type itself. Salmon 2
+    logs about 30 lines; a few of them (time stamps removed):
+
+    ```{.console}
+    salmon_quant: mapping reads (selective-alignment mode, 2 threads)
+    …
+    salmon_align::rad: library format under `-l A`: ISR (baked in RAD header)
+    …
+    salmon: 50000 fragments from intermediate RAD, 41441 quantified (82.88%); 107 equivalence classes
+    ```
+
+Sanity check
+:   One row per transcript, plus the header:
+
+    ```{.bash filename="Terminal (laptop)"}
+    wc -l salmon/SRR6357070/quant.sf
+    ```
+
+    ```{.console}
+    125 salmon/SRR6357070/quant.sf
+    ```
+
+Resources
+:   Index (setup): 0.2 s, 16 MB. Quantification: 0.2 s, 17 MB.
+    2 threads, 50,000 read pairs, 124 transcripts.
+
+What to look at
+:   The columns of `quant.sf`: *NumReads* (estimated reads) and *TPM*
+    (transcripts per million).
+
+    ```{.bash filename="Terminal (laptop)"}
+    head -n 4 salmon/SRR6357070/quant.sf
+    ```
+
+    ```{.console}
+    Name	Length	EffectiveLength	TPM	NumReads
+    YAL069W	315	155.486	0.000000	0.000
+    YAL068W-A	255	103.852	0.000000	0.000
+    YAL068C	363	199.979	421.048542	2.000
+    ```
+
+    Then the mapping rate (82.88 %, last log line) and the library type
+    `ISR` (inward, stranded, read 1 from the reverse strand) in
+    `lib_format_counts.json`.
+
+Common mistakes
+:   Using an index built by Salmon 1.x: Salmon 2 (2026) cannot read it;
+    rebuild it. A transcript FASTA that does not match the annotation
+    used later (here `transcriptome_match_gtf.fa`, not the folder's
+    other file with an extra GFP transgene).
+
+{{< include _tools/facts-salmon.md >}}
+
+Taught in
+:   The Transcriptomics book (planned); in nf-core/rnaseq: the
+    pipeline's chapter, @sec-nf-core; the idea behind its estimates,
+    in @sec-probabilistic-methods.
+:::
+
+Salmon: transcript abundances from reads, without a genome BAM.
+:::
+
+### minimap2 {#sec-software-card-minimap2}
+
+::: {#tbl-card-minimap2}
+::: {.tool-card}
+What it does
+:   Aligns long reads (also short reads or whole assemblies) to a
+    reference; a preset (`-x`) sets it up for the kind of read. Here:
+    138 PacBio HiFi reads from the *Arabidopsis* chloroplast against its
+    reference.
+
+Use it when / not when
+:   Long DNA reads: `map-hifi` (PacBio HiFi), `map-ont` (Nanopore);
+    long RNA reads: `splice`. Short DNA reads: BWA-MEM and Bowtie2 are
+    the common choices (minimap2's `sr` preset also works). Short
+    RNA-seq reads: STAR or HISAT2.
+
+Inputs
+:   `inputs/chloroplast.fa` (reference NC_000932.1, 154,478 bases) and
+    `inputs/chloroplast_hifi_reads.fa` (FASTA, no qualities): a separate
+    example, not yeast.
+
+Outputs
+:   `minimap2/chloroplast.sam` (2.0 MB; SAM because of `-a`, otherwise
+    PAF). To sort and index it, see the samtools card.
+
+Typical command
+:   ::: {.compute-note}
+    Under a second, 122 MB peak memory, 2 threads.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p minimap2
+    pixi run -e tools minimap2 -ax map-hifi -t 2 \
+      -o minimap2/chloroplast.sam \
+      inputs/chloroplast.fa \
+      inputs/chloroplast_hifi_reads.fa
+    ```
+
+    Reference first, then reads. minimap2 reports as it goes (last
+    lines):
+
+    ```{.console}
+    [M::worker_pipeline::0.541*1.85] mapped 138 sequences
+    [M::main] Version: 2.31-r1302
+    [M::main] CMD: minimap2 -ax map-hifi -t 2 -o minimap2/chloroplast.sam inputs/chloroplast.fa inputs/chloroplast_hifi_reads.fa
+    [M::main] Real time: 0.544 sec; CPU: 1.003 sec; Peak RSS: 0.119 GB
+    ```
+
+Sanity check
+:   `samtools flagstat` reads SAM too (first lines):
+
+    ```{.bash filename="Terminal (laptop)"}
+    pixi run -e tools samtools flagstat \
+      minimap2/chloroplast.sam
+    ```
+
+    ```{.console}
+    208 + 0 in total (QC-passed reads + QC-failed reads)
+    138 + 0 primary
+    52 + 0 secondary
+    18 + 0 supplementary
+    0 + 0 duplicates
+    0 + 0 primary duplicates
+    208 + 0 mapped (100.00% : N/A)
+    138 + 0 primary mapped (100.00% : N/A)
+    ```
+
+Resources
+:   0.4 s, 122 MB, 2 threads, 138 reads (mean 13.3 kb).
+
+What to look at
+:   *primary mapped*: all 138 reads. The 52 *secondary* alignments lie
+    in two copies of one 26,264-base stretch, in opposite orientation
+    (bases 84,171–110,434 and 128,215–154,478, found by aligning the
+    reference to itself): a read from there fits both copies. Twelve of
+    the 18 *supplementary* (split) alignments start within the first
+    ten bases or at the edge of the repeat: the genome is circular, but
+    the reference writes it out as a line from one point, so a read
+    across that point splits in two.
+
+Common mistakes
+:   Leaving out `-a`: the output is PAF, not SAM. A preset for another
+    kind of read (`map-ont` for HiFi reads). Counting 208 records as
+    208 reads.
+
+{{< include _tools/facts-minimap2.md >}}
+
+Taught in
+:   The idea behind it (minimizers): @sec-indexing-genomes; long-read
+    analysis: the Genomics book (planned).
+:::
+
+minimap2: long reads aligned to a reference.
+:::
+
+### bcftools {#sec-software-card-bcftools}
+
+::: {#tbl-card-bcftools}
+::: {.tool-card}
+What it does
+:   Works on VCF and BCF files: views, filters, merges, normalizes,
+    and (with `mpileup` and `call`) calls variants. Here it keeps the
+    records of the tiny VCF that pass a quality and a depth filter.
+
+Use it when / not when
+:   Any VCF or BCF task on the command line. Overlaps of variants with
+    genes: bedtools. Variants in your own Python code: pysam.
+
+Inputs
+:   `inputs/tiny.vcf` from the setup: five made-up records on yeast
+    chromosome I (@sec-intervals-variants).
+
+Outputs
+:   `bcftools/tiny.filtered.vcf` (559 bytes).
+
+Typical command
+:   ::: {.compute-note}
+    Instant, 2 MB peak memory.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    mkdir -p bcftools
+    pixi run -e tools bcftools view \
+      -i 'QUAL>=20 && INFO/DP>=10' \
+      -o bcftools/tiny.filtered.vcf \
+      inputs/tiny.vcf
+    ```
+
+    `-i` keeps the records for which the expression is true: quality
+    at least 20 and read depth (the `DP` in the INFO column) at least
+    10. It prints nothing.
+
+Sanity check
+:   Count the records (lines not starting with `#`):
+
+    ```{.bash filename="Terminal (laptop)"}
+    grep -vc '^#' bcftools/tiny.filtered.vcf
+    ```
+
+    ```{.console}
+    3
+    ```
+
+Resources
+:   Instant, 2 MB.
+
+What to look at
+:   The records that are left (header lines `##` left off):
+
+    ```{.bash filename="Terminal (laptop)"}
+    grep -v '^##' bcftools/tiny.filtered.vcf
+    ```
+
+    ```{.console}
+    #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	sampleA
+    I	1200	.	A	G	50	PASS	DP=31	GT	0/1
+    I	20150	.	G	GA	45	PASS	DP=28	GT	1/1
+    I	88001	.	T	C	60	PASS	DP=40	GT	0/1
+    ```
+
+    Positions 5400 (QUAL 12, DP 6) and 150300 (QUAL 8, DP 4) are gone.
+    bcftools also adds `##bcftools_viewCommand` to the header: the file
+    records how it was made.
+
+Common mistakes
+:   Leaving out the quotes around the expression: the shell then reads
+    `>` and `&&` itself (@sec-shell-basics). Asking for a region
+    (`-r`) from a plain VCF: that needs a bgzipped, indexed file
+    (@sec-intervals-variants).
+
+{{< include _tools/facts-bcftools.md >}}
+
+Taught in
+:   VCF and its tools: @sec-intervals-variants; calling variants: the
+    Genomics book (planned).
+:::
+
+bcftools: filtering a VCF file.
+:::
+
+### MultiQC {#sec-software-card-multiqc}
+
+::: {#tbl-card-multiqc}
+::: {.tool-card}
+What it does
+:   Searches folders for the logs and reports of tools it supports and
+    gathers them, for every sample, into one HTML report.
+
+Use it when / not when
+:   Several samples or several tools: one report instead of many. One
+    file and one tool: that tool's own report is enough. Results from
+    your own scripts: MultiQC's "Custom Content" ([docs][mqc-docs]).
+
+Inputs
+:   The folders the cards above wrote: `fastqc/`, `fastp/`, `star/`
+    (STAR's logs and samtools' flagstat file), `salmon/`.
+
+Outputs
+:   `multiqc/multiqc_report.html` (**open this first**, 2.6 MB) and
+    `multiqc/multiqc_data/` (the same numbers as text and JSON files).
+
+Typical command
+:   ::: {.compute-note}
+    3 s, 193 MB peak memory.
+    :::
+
+    ```{.bash filename="Terminal (laptop)"}
+    pixi run -e tools multiqc --force --outdir multiqc \
+      fastqc fastp star salmon
+    ```
+
+    `--force` replaces a report from an earlier run. MultiQC lists what
+    it found (the folder lines, with full paths, left off):
+
+    ```{.console}
+    /// MultiQC 🔍 v1.35
+    …
+          samtools | Found 1 flagstat reports
+            salmon | Found 1 meta reports
+            salmon | Found 1 fragment length distributions
+            salmon | Found 1 library format counts reports
+              star | Found 1 reports
+             fastp | Found 1 reports
+            fastqc | Found 2 reports
+     write_results | Data        : multiqc/multiqc_data
+     write_results | Report      : multiqc/multiqc_report.html
+           multiqc | MultiQC complete
+    ```
+
+Sanity check
+:   One *Found* line for each tool you expected (five here), and the
+    report:
+
+    ```{.bash filename="Terminal (laptop)"}
+    ls multiqc
+    ```
+
+    ```{.console}
+    multiqc_data
+    multiqc_report.html
+    ```
+
+Resources
+:   3.4 s, 193 MB.
+
+What to look at
+:   *General Statistics* at the top (@fig-multiqc-general-stats): one
+    row per sample, a few key numbers from each tool. Then one section
+    per tool, in the menu on the left.
+
+Common mistakes
+:   A folder not given, or a file it does not recognise, is left out
+    without an error: check the *Found* lines. Outputs left over from an
+    earlier run in the same folders are collected too.
+
+{{< include _tools/facts-multiqc.md >}}
+
+Taught in
+:   The report of every nf-core run: @sec-nf-core.
+:::
+
+MultiQC: one report from many tools and samples.
+:::
+
+![General Statistics at the top of the MultiQC report from the cards
+above (MultiQC 1.35). Columns come from different tools: 82.9 % is
+Salmon's mapping rate, 83.7 % and 81.8 % are STAR's mapped and
+uniquely mapped reads, 8.6 % is fastp's duplication rate. FastQC
+reports each FASTQ file as its own sample (`_1`, `_2`); its columns
+are among the 15 of 30 hidden by default (*Configure
+columns*).](../figures/multiqc-general-stats.png){#fig-multiqc-general-stats}
+
+[mqc-docs]: https://docs.seqera.io/multiqc
+
 ## Still to come
 
 - Where tools sit in an analysis: the DNA and RNA paths, with the
   common tools on each step
 - Older names in methods sections: what to look for today
-- Tool cards for FastQC, fastp, MultiQC, STAR, Salmon, samtools,
-  minimap2, and bcftools, run on the book's yeast data and two small
-  extra files (long reads, a VCF)
 - How to judge a tool you have never seen

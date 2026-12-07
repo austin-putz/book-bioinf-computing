@@ -364,6 +364,18 @@ several tables describes each use correctly. Proposed format:
 - `Makefile`: `tools-tables`, `check`, `book`.
 - Every docs and repo link loaded on 2026-12-06 (GATK's page blocks
   scripts; read in a browser the same day).
+- **Step 2 (2026-12-06):** the 13 tables are in
+  `appendices/b-software.qmd` under *Tools by task*
+  (`sec-software-tasks`), one heading per table
+  (`sec-software-<table>`), so the page's contents list doubles as the
+  task list. Each generated table sits in `.wide-table` with its
+  caption first (as Appendix A) and fixed column widths
+  (`tbl-colwidths="[17,25,22,24,12]"`: without them each table sized
+  its columns differently). The bracket after a tool name is left out
+  when it only repeats a one-word name. Checked at 1400 px and in a
+  390 px frame: desktop reads well; on a phone the five columns are
+  narrow and rows tall (a minimum table width was mocked as the
+  alternative, for Austin to choose).
 - Later: Chapter 11's tools not in the appendix (ShellCheck, Nextflow,
   sourmash) get records when Chapter 11 is written; the facts line
   switches from a DOI link to a `[@key]` citation once the

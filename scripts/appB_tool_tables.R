@@ -59,7 +59,12 @@ taught_in_text <- function(values) {
 
 tool_cell <- function(tool, use) {
   cell <- sprintf("[%s](%s)", tool$name, tool$docs)
-  if (!is.null(use$detail)) cell <- paste0(cell, " (", use$detail, ")")
+  # The bracket shows the command or preset; left out when it would only
+  # repeat the name ("samtools (`samtools`)").
+  # One-word names only: `gatk HaplotypeCaller` shows the command form.
+  repeats <- !grepl(" ", tool$name) &&
+    identical(tolower(use$detail), tolower(paste0("`", tool$name, "`")))
+  if (!is.null(use$detail) && !repeats) cell <- paste0(cell, " (", use$detail, ")")
   cell
 }
 
@@ -90,8 +95,16 @@ write_table <- function(table) {
     df, format = "pipe", row.names = FALSE, align = "l",
     col.names = c("Tool", "What it does", "Input → output", "Use it when", "Taught in")
   )
-  text <- c(header, "", body, "",
-            sprintf(": %s {#tbl-tools-%s}", table$caption, table$id))
+  # Column widths (percent), set on the caption with tbl-colwidths:
+  # otherwise the browser sizes columns by their content, and each table
+  # comes out different.
+  widths <- c(17, 25, 22, 24, 12)
+  # Caption first, then the table, inside .wide-table (scrolls sideways on
+  # a narrow screen), as in Appendix A.
+  text <- c(header, "", "::: {.wide-table}",
+            sprintf(': %s {#tbl-tools-%s tbl-colwidths="[%s]"}', table$caption, table$id,
+                    paste(widths, collapse = ",")), "",
+            body, ":::")
   writeLines(text, file.path(out, paste0(table$id, ".md")))
 }
 

@@ -147,7 +147,7 @@ tools:
         taught_in: [genomics]
       - table: trimming
         detail: "`fastp`"
-        does: "Trims adapters and low-quality bases and filters reads in one pass."
+        does: "Trims adapters (and low-quality read ends, if asked) and filters out low-quality reads in one pass."
         input: "FASTQ (single or paired)"
         output: "trimmed FASTQ + HTML and JSON report"
         use_when: "QC and trimming in one step with its own report; the alternative trimmer in nf-core/rnaseq (`--trimmer fastp`)."
@@ -615,7 +615,7 @@ tools:
     uses:
       - table: alignment-qc
         detail: "`samtools flagstat`, `stats`"
-        does: "Counts reads by flag (mapped, paired, duplicate) and gives alignment statistics."
+        does: "Counts alignment records by flag (mapped, paired, duplicate, secondary, supplementary) and gives alignment statistics."
         input: "BAM, SAM, or CRAM"
         output: "text summary"
         use_when: "A quick check of any BAM; in the book's `tools` environment."
@@ -624,7 +624,7 @@ tools:
         detail: "`samtools`"
         does: "Views, sorts, indexes, filters, and converts alignment files."
         input: "SAM, BAM, or CRAM"
-        output: "SAM, BAM, or CRAM; index (`.bai`, `.csi`); statistics"
+        output: "SAM, BAM, or CRAM; index (`.bai` or `.csi` for BAM, `.crai` for CRAM); statistics"
         use_when: "Anything you do to a BAM file: almost every BAM passes through it."
         taught_in: [sec-sam-bam-cram]
         order: 1
@@ -752,7 +752,7 @@ tools:
         detail: "`bedtools intersect`, `merge`, …"
         does: "Compares genomic intervals: overlaps, merges, counts, complements."
         input: "BED, GFF/GTF, VCF, or BAM"
-        output: "BED or text (FASTA with `getfasta`)"
+        output: "BED, BAM (for BAM input), or text (FASTA with `getfasta`)"
         use_when: "Questions about where things are, such as which reads or variants fall in which genes."
         taught_in: [sec-intervals-variants]
         order: 3

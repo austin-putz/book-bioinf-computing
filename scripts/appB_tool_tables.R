@@ -14,7 +14,9 @@
 #   facts-<tool>.md   the Facts field of each tool card (tools with a
 #                     package in the `tools` environment), as a definition-
 #                     list item: language; licence; version from pixi.lock;
-#                     docs; paper. Include it at the left margin of the card:
+#                     docs; paper, cited from references.bib by its DOI
+#                     (the entry must exist). Include it at the left margin
+#                     of the card:
 #                       {{< include _tools/facts-star.md >}}
 #
 # Needs R packages yaml and knitr. Code: MIT (LICENSE-CODE).
@@ -46,6 +48,17 @@ lock_versions <- function(lock, env) {
     setNames(version, name)
   })
 }
+
+# --- Citation keys from references.bib, by DOI (lower case) -------------------
+read_bib_keys <- function(path) {
+  text <- paste(readLines(path, encoding = "UTF-8"), collapse = "\n")
+  entries <- strsplit(text, "\n@", fixed = TRUE)[[1]]
+  keys <- sub("^@?[A-Za-z]+\\{([^,]+),.*$", "\\1", entries)
+  has_doi <- grepl("\n\\s*doi\\s*=\\s*\\{", entries, ignore.case = TRUE)
+  dois <- sub(".*\n\\s*doi\\s*=\\s*\\{([^}]+)\\}.*", "\\1", entries[has_doi], ignore.case = TRUE)
+  setNames(keys[has_doi], tolower(dois))
+}
+bib_keys <- read_bib_keys("references.bib")
 
 # --- Cells ------------------------------------------------------------------
 taught_in_text <- function(values) {
@@ -122,8 +135,11 @@ write_facts <- function(tool, versions) {
                                            collapse = ", "))
   }
   version <- paste0(version, ")")
+  # The tool's first paper, cited from references.bib (found by its DOI).
   paper <- if (length(tool$doi)) {
-    sprintf("doi [%s](https://doi.org/%s)", tool$doi[[1]], tool$doi[[1]])
+    key <- bib_keys[tolower(tool$doi[[1]])]
+    if (is.na(key)) stop("No references.bib entry with doi ", tool$doi[[1]], " (", tool$id, ").")
+    sprintf("paper [@%s]", key)
   } else "no paper"
   line <- paste(c(tool$facts$language, tool$facts$license, version,
                   sprintf("[docs](%s)", tool$docs), paper), collapse = "; ")

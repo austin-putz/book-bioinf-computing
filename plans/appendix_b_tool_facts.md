@@ -531,7 +531,7 @@ https://github.com/fg-labs/bwa-mem3, not checked further.)
 |---|---|---|
 | What it does | "A fast and sensitive alignment program for mapping next-generation sequencing reads (both DNA and RNA) to a population of human genomes as well as to a single reference genome" (graph FM index). | https://daehwankimlab.github.io/hisat2/ |
 | Input → output | `hisat2-build genome.fa genome` → `.ht2` index files (`.ht2l` for large); FASTQ/FASTA reads → **SAM** | https://github.com/DaehwanKimLab/hisat2/blob/master/README.md |
-| RAM | README: "requires a 64-bit computer running either Linux or Mac OS X and at least 8 GB of RAM"; "memory footprint … 6.7 GB" (human + SNPs index) | README |
+| RAM | README: "requires a 64-bit computer running either Linux or Mac OS X and at least 8 GB of RAM"; "memory footprint … 6.7 GB" (human + SNPs index) | Index building, MANUAL.markdown (checked 2026-12-06): "If you use --snp, --ss, and/or --exon, hisat2-build will need about 200GB RAM for the human genome size as index building involves a graph construction. Otherwise, you will be able to build an index on your desktop with 8GB RAM." | README; MANUAL.markdown |
 | Current release | **v2.2.3**, 2026-07-31 (ARM build support). Previous **v2.2.2**, 2026-01-27 ("Contains various updates across these years. Mainly motivated by the --temp-directory option need to be used by nf-core."). Before that v2.2.1, 2020-07-24. | https://github.com/DaehwanKimLab/hisat2/releases |
 | Language | C++ | GitHub languages API |
 | License | GPL-3.0 (`LICENSE`) | https://github.com/DaehwanKimLab/hisat2/blob/master/LICENSE |

@@ -125,6 +125,8 @@ missing (another clone), carry on without it.
   `appendices/_tools/` (committed; never edit those by hand);
   `tests/check-tools.R` (`make check`) checks it against `pixi.lock`.
   Versions are never typed in it: they come from `pixi.lock`.
+  Card papers are cited from `references.bib`, found by DOI (add the
+  entry first, scite-verified).
 - `data/README.md`: every third-party dataset (source, version/commit,
   accession, license, citation, checksums), per series rule. Add a row
   whenever a chapter starts using a new file. Readers download test data

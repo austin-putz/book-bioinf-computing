@@ -1,15 +1,47 @@
 # Common software packages {#sec-software}
 
-::: {.callout-important icon=false}
-## Under construction
-
-This appendix is being written. The tables of tools by task and the
-tool cards are in place; the sections listed at the end are still the
-plan.
-:::
-
 **Optional.** Reference for later: look up a tool when you meet its name
 in a methods section, a pipeline log, or a later book.
+
+## How to use this appendix {#sec-software-how}
+
+For every tool, the appendix answers three questions: what does it do,
+what goes in and what comes out, and when would you use it rather than
+the tools next to it. Find the task, then the tool:
+
+- **Reads:** [read quality control](#sec-software-read-qc),
+  [trimming](#sec-software-trimming).
+- **Alignment:** [DNA aligners](#sec-software-dna-aligners),
+  [RNA aligners](#sec-software-rna-aligners),
+  [long reads](#sec-software-long-read).
+- **After alignment:** [quantification](#sec-software-quantification),
+  [alignment quality control](#sec-software-alignment-qc),
+  [variant callers](#sec-software-variant-callers).
+- **Other jobs:** [assemblers](#sec-software-assemblers),
+  [similarity search](#sec-software-similarity-search),
+  [file utilities](#sec-software-file-utilities).
+- **Looking at results:** [reports and viewers](#sec-software-reports-viewers),
+  [R and Python packages](#sec-software-analysis-packages).
+
+**Looking for one tool?** Search this page for its name (**Ctrl + F**,
+or **Cmd + F** on a Mac). The tables also list the commands people type,
+so a search for `bwa mem`, `featureCounts`, or `blastn` finds the right
+row even when the paper names the package (BWA, Subread, BLAST+).
+
+The [tool cards](#sec-software-cards) then show eight of these tools at
+work on small test data, one command each: six on the book's yeast
+reads, minimap2 on chloroplast reads, and bcftools on a tiny
+hand-written VCF.
+
+::: {.callout-note}
+## Background: where you meet tool names
+
+Mostly in a paper's methods section (@sec-getting-help-methods shows
+how to read one) and in a pipeline's log. What tools are written in,
+and why that matters when you install or run them, is in
+@sec-language-landscape. Every command-line tool in the tables has a
+Bioconda package, which is how pixi installs it (@sec-environments).
+:::
 
 ## Where tools sit in an analysis {#sec-software-where}
 
@@ -24,16 +56,23 @@ examples: real analyses add, drop, or reorder steps.
 Three example routes from reads to results. Files are named by type;
 references enter at the step that needs them; QC reports branch off
 to the side, because the reads do not pass through them. Dashed steps
-are used only when the data or the pipeline call for them. Both RNA
-routes end in a count matrix of genes by samples; route B never makes a
-genome BAM.
+are used only when the data or the pipeline call for them. DNA
+aligners write SAM; samtools sorts it by position into a BAM and
+indexes it, which duplicate marking and variant callers need. Both RNA
+routes end in genes × samples: route A counts the reads assigned to
+each gene; route B estimates reads per transcript, then tximport sums
+them to genes with a transcript-to-gene table (it also gives
+abundances and lengths). Route B never makes a genome BAM.
 :::
 
 The tables below follow the same steps. The pipeline you run in
 @sec-nf-core (nf-core/rnaseq) is one specific arrangement of them, with
-its own defaults at its pinned release: it aligns with STAR and then
-quantifies with Salmon from STAR's alignments, so it uses parts of both
-RNA routes.
+its own defaults at each release. In release 3.28.0 (checked
+2026-11-30) STAR maps the reads to the genome and also projects the
+alignments onto the transcripts, writing a second BAM in transcript
+coordinates; Salmon quantifies from that transcriptome BAM, not from the
+genome BAM or the reads. So the pipeline uses parts of both RNA
+routes.
 
 ## Tools by task {#sec-software-tasks}
 
@@ -93,6 +132,31 @@ tool with several uses has a row in each table it belongs to.
 ### R and Python packages {#sec-software-analysis-packages}
 
 {{< include _tools/analysis-packages.md >}}
+
+## Older names in methods sections {#sec-software-older}
+
+Papers from the early 2010s often name tools that are not in the
+tables. @tbl-tools-older names tools for **the same task** today. It
+says a tool was replaced only where the older tool's own page says so;
+age alone, or a newer tool, is not evidence. (How to read a methods
+section: @sec-getting-help-methods.)
+
+::: {.wide-table}
+: Older tool names and what to look for today {#tbl-tools-older tbl-colwidths="[18,30,24,28]"}
+
+| Older name | What it did | What to look for today | Source |
+|:-----------|:------------|:-----------------------|:-------|
+| [TopHat, TopHat2](https://ccb.jhu.edu/software/tophat/index.shtml) | Spliced alignment of RNA-seq reads to a genome, using Bowtie | HISAT2 or STAR ([RNA aligners](#sec-software-rna-aligners)) | Its own page: "largely superseded by HISAT2" (last release there: 2.1.1, 2016) |
+| [Cufflinks](https://cole-trapnell-lab.github.io/cufflinks/) | Assembled transcripts from RNA-seq alignments and estimated their abundance | [StringTie](https://ccb.jhu.edu/software/stringtie/) for assembly; the [quantification](#sec-software-quantification) tools for abundance | The book's suggestion: the page names no successor (last release 2.2.1, 2014) |
+| Cuffdiff (part of Cufflinks) | Tested genes and transcripts for differential expression | Count-based packages: DESeq2, edgeR ([R and Python packages](#sec-software-analysis-packages)) | The book's suggestion, as for Cufflinks |
+:::
+
+Not every old name belongs here. Bowtie (version 1) has had no release
+since 1.3.1 (2021), but its pages carry no notice that it is retired,
+and it was built for very short reads (around 35 bases), a job it
+still does. BWA-MEM is current
+too, although its README says it "will be replaced by minibwa for short
+reads" ([DNA aligners](#sec-software-dna-aligners)).
 
 ## Tool cards {#sec-software-cards}
 
@@ -321,14 +385,30 @@ Taught in
 FastQC: a quality report for each FASTQ file.
 :::
 
+::: {.callout-caution .misconception}
+## Misconception: "A red FAIL in FastQC means my data are bad."
+
+**Reality.** FastQC's pass and fail thresholds assume a random
+library. The yeast file above fails *Per base sequence content*, and
+FastQC's own [help page for that
+module](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/3%20Analysis%20Modules/4%20Per%20Base%20Sequence%20Content.html)
+says: "Nearly all RNA-Seq libraries will fail this module because of
+this bias, but this is not a problem which can be fixed by processing,
+and it doesn't seem to adversely affect the ablity [sic] to measure
+expression." That does not make every FAIL harmless; what each module
+means is taught in the Genomics book (planned).
+:::
+
 ### fastp {#sec-software-card-fastp}
 
 ::: {#tbl-card-fastp}
 ::: {.tool-card}
 What it does
-:   Trims adapters and low-quality bases, drops reads that fail its
-    filters, and writes a report on the reads before and after, as HTML
-    and as JSON.
+:   Trims adapters, drops whole reads that fail its quality, N, and
+    length filters, and writes a report on the reads before and after,
+    as HTML and as JSON. It can also cut low-quality bases from the
+    ends of reads (`--cut_front`, `--cut_tail`, `--cut_right`), but
+    that is off by default and the command below does not use it.
 
 Use it when / not when
 :   Short reads that need trimming, when one fast step with its own
@@ -464,8 +544,8 @@ Typical command
     ```
 
     `--readFilesCommand gzip -dc` lets STAR read gzipped files;
-    `--outSAMtype BAM Unsorted` writes BAM instead of SAM, in read
-    order. STAR prints only start and finish times; the summary is in
+    `--outSAMtype BAM Unsorted` writes BAM instead of SAM, unsorted
+    (the two mates of a pair next to each other). STAR prints only start and finish times; the summary is in
     `Log.final.out` (part of it, leading spaces removed):
 
     ```{.console}
@@ -514,6 +594,19 @@ Taught in
 STAR: spliced alignment of RNA-seq reads to a genome.
 :::
 
+::: {.callout-caution .misconception}
+## Misconception: "If the tool finished without an error, the output is right."
+
+**Reality.** A wrong reference, the wrong strandedness, or paired files
+run as single-end all give valid-looking files and a clean exit. The
+summary numbers in the log are the first clue, but only against what
+you expected for the reads and reference you intended: 82 % uniquely
+mapped is high here because the test reads were chosen from chromosome
+I. Then check the inputs and settings themselves. The samtools card
+shows one more trap: `flagstat` reports 100 % mapped because STAR left
+the unmapped reads out of the BAM.
+:::
+
 ### samtools {#sec-software-card-samtools}
 
 ::: {#tbl-card-samtools}
@@ -528,7 +621,7 @@ Use it when / not when
     bedtools. Variant files: bcftools.
 
 Inputs
-:   `star/SRR6357070_Aligned.out.bam` from the STAR card, in read order
+:   `star/SRR6357070_Aligned.out.bam` from the STAR card, unsorted
     (@sec-sam-bam-cram).
 
 Outputs
@@ -619,8 +712,10 @@ What it does
 Use it when / not when
 :   Counts per transcript or gene (for differential expression) when you
     do not need to see reads on the genome. Need a BAM for IGV or
-    genome-level checks: STAR. nf-core/rnaseq does both: STAR aligns,
-    then Salmon quantifies from STAR's alignments (@sec-nf-core).
+    genome-level checks: STAR. nf-core/rnaseq (3.28.0) does both:
+    STAR also writes a BAM in transcript coordinates, and Salmon
+    quantifies from that instead of from the reads, as this card does
+    (@sec-nf-core).
 
 Inputs
 :   The paired FASTQ files and the Salmon index from the setup, built
@@ -675,7 +770,8 @@ Resources
     2 threads, 50,000 read pairs, 124 transcripts.
 
 What to look at
-:   The columns of `quant.sf`: *NumReads* (estimated reads) and *TPM*
+:   The columns of `quant.sf`: *NumReads* (estimated reads; for paired
+    data like these, read pairs) and *TPM*
     (transcripts per million).
 
     ```{.bash filename="Terminal (laptop)"}
@@ -708,6 +804,17 @@ Taught in
 :::
 
 Salmon: transcript abundances from reads, without a genome BAM.
+:::
+
+::: {.callout-caution .misconception}
+## Misconception: "Salmon and STAR do the same job, so they give the same output."
+
+**Reality.** STAR places each read on the genome and writes alignments
+(here a BAM, which samtools sorted and indexed). Salmon, run on the
+reads, estimates how many reads come from each transcript and writes a
+table, `quant.sf`, with no genome alignments. To look at reads on
+chromosome I in IGV you need STAR's BAM; for counts per gene, either
+route can get you there (@fig-tools-on-pipeline).
 :::
 
 ### minimap2 {#sec-software-card-minimap2}
@@ -752,10 +859,10 @@ Typical command
     lines):
 
     ```{.console}
-    [M::worker_pipeline::0.541*1.85] mapped 138 sequences
+    [M::worker_pipeline::0.345*1.94] mapped 138 sequences
     [M::main] Version: 2.31-r1302
     [M::main] CMD: minimap2 -ax map-hifi -t 2 -o minimap2/chloroplast.sam inputs/chloroplast.fa inputs/chloroplast_hifi_reads.fa
-    [M::main] Real time: 0.544 sec; CPU: 1.003 sec; Peak RSS: 0.119 GB
+    [M::main] Real time: 0.347 sec; CPU: 0.671 sec; Peak RSS: 0.119 GB
     ```
 
 Sanity check
@@ -975,16 +1082,124 @@ MultiQC: one report from many tools and samples.
 :::
 
 ![General Statistics at the top of the MultiQC report from the cards
-above (MultiQC 1.35). Columns come from different tools: 82.9 % is
-Salmon's mapping rate, 83.7 % and 81.8 % are STAR's mapped and
-uniquely mapped reads, 8.6 % is fastp's duplication rate. FastQC
-reports each FASTQ file as its own sample (`_1`, `_2`); its columns
-are among the 15 of 30 hidden by default (*Configure
-columns*).](../figures/multiqc-general-stats.png){#fig-multiqc-general-stats}
+above (MultiQC 1.35): the first 9 of the 15 columns the report shows.
+Columns come from different tools, and the counts are in different
+units. *Reads mapped* (0.1 M) is samtools' 86,950 mapped alignment
+records, secondary ones included; *% Aligned* (82.9 %) and *M Aligned*
+(0.0 M: 41,441 read pairs, rounded) are Salmon's; *Aligned* (83.7 %)
+and *Uniq aligned* (81.8 %) are STAR's percentages of read pairs;
+*% Duplication* (8.6 %) and *Reads After Filtering* (0.1 M: 95,212
+single reads) are fastp's. FastQC reports each FASTQ file as its own
+sample (`_1`, `_2`); its columns are further right, out of the
+picture.](../figures/multiqc-general-stats.png){#fig-multiqc-general-stats}
 
 [mqc-docs]: https://docs.seqera.io/multiqc
 
-## Still to come
+## How to judge a tool you have never seen {#sec-software-judge}
 
-- Older names in methods sections: what to look for today
-- How to judge a tool you have never seen
+You will meet tools that are in no table here. Ask four questions, in
+this order:
+
+1. **Fit.** Does it read the files you have and write what your next
+   step needs? Is it made for your kind of data (short or long reads,
+   DNA or RNA) and your question?
+2. **Documentation.** Does it document its version, its inputs and
+   outputs, and how much memory it needs? Best of all is a small
+   example with an expected result you can rerun, as on the cards
+   above. (Reading tool documentation: @sec-getting-help-docs.)
+3. **Terms.** Does its license let you use it for your work, and does it
+   give a paper (DOI) or say how to cite it?
+4. **Signals, not rules.** A Bioconda package or BioContainers image, a
+   module in an nf-core pipeline, recent releases, and issues that get
+   answered are signs that someone looks after the tool. They are not
+   proof either way: a quiet release history can mean a tool is
+   finished, and some reliable tools are not on Bioconda.
+
+::: {.callout-tip}
+## Find a tested command
+
+Search [nf-core modules](https://nf-co.re/modules) for the tool's name.
+If a module exists, its page and its `main.nf` show a command that the
+nf-core community tests, the container it runs in, and the files it
+expects and writes.
+:::
+
+::: {.callout-caution .misconception}
+## Misconception: "The newest tool, or the one in the latest paper, is the one I should use."
+
+**Reality.** The right tool depends on your data, your question, and
+what the rest of the pipeline expects. An established tool in a
+maintained pipeline is often a safer choice than a new one nobody else
+has checked yet. A new tool can still be the right one: put it through
+the four questions above first.
+:::
+
+## Check yourself {#sec-software-check}
+
+::: {.check}
+**Check yourself.** Here is a methods paragraph written for this
+appendix. It describes a separate analysis of the book's yeast reads,
+not the cards: here the trimmed reads go on to STAR and Salmon, where
+the cards used the raw files.
+
+> Read quality was assessed with FastQC, and adapters and low-quality
+> bases were trimmed with fastp. Trimmed reads were aligned to
+> *S. cerevisiae* chromosome I with STAR, and the alignments were
+> sorted and indexed with samtools. Transcript abundances were
+> estimated from the trimmed reads with Salmon. MultiQC summarised the
+> reports.
+
+1. For each tool named, write its task, its input → output, and where
+   the series teaches it, using the tables.
+2. Name one handoff: a file one tool writes that another tool reads.
+3. Your next project aligns RNA-seq reads to a mammalian genome, and
+   memory on your cluster is tight. Using the *Use it when* column,
+   what could you use instead of STAR, and what would you check before
+   you ask for the job's memory?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+
+1. From the tables:
+
+   | Tool | Task | Input → output | Taught in |
+   |:-----|:-----|:---------------|:----------|
+   | FastQC | read quality control | FASTQ → HTML report + zip of the numbers | Genomics (planned); its report in nf-core: @sec-nf-core |
+   | fastp | trimming (and read QC) | FASTQ → trimmed FASTQ + HTML and JSON report | Genomics (planned) |
+   | STAR | RNA aligner | FASTQ + STAR index → BAM, `Log.final.out` | Transcriptomics (planned); @sec-nf-core |
+   | samtools | file utilities (and alignment QC) | BAM → sorted BAM + index (`.bai`) | @sec-sam-bam-cram |
+   | Salmon | quantification | FASTQ + Salmon index → `quant.sf` per sample | Transcriptomics (planned); @sec-nf-core |
+   | MultiQC | reports | a folder of tool outputs → `multiqc_report.html` | @sec-nf-core |
+
+2. Any of: fastp's trimmed FASTQ → STAR and Salmon; STAR's BAM →
+   samtools; the reports and logs of FastQC, fastp, STAR, samtools,
+   and Salmon → MultiQC.
+3. HISAT2, which nf-core/rnaseq suggests "if you have memory
+   limitations": its README asks for at least 8 GB, where STAR's says
+   a mammalian genome needs at least 16 GB, ideally 32 GB. These are
+   minimums, not what a job will use. Check whether a prebuilt index
+   for your genome exists (HISAT2's manual says building one with
+   splice sites or SNPs needs about 200 GB for a human-sized genome),
+   then measure a test run with your threads before
+   you set the memory for the full job (@sec-hpc-slurm). If you need
+   counts but no genome BAM, Salmon (or kallisto) quantifies from the
+   reads instead; then you cannot look at reads on the genome in IGV.
+:::
+:::
+
+## Further reading {#sec-software-reading}
+
+- [Bioconda](https://bioconda.github.io/) [@gruning2018bioconda]: the
+  package catalogue behind nearly every tool here. Search a tool to see
+  its versions and the platforms it is built for.
+- [BioContainers](https://biocontainers.pro/)
+  [@daveigaleprevost2017biocontainers]: a container image for every
+  Bioconda package, which is how pipelines such as nf-core run tools on
+  a cluster (@sec-containers).
+- [nf-core modules](https://nf-co.re/modules): a living catalogue of
+  tools, each with a tested command, a container, and its inputs and
+  outputs listed.
+- @conesa2016survey: a survey of best practices for RNA-seq analysis,
+  step by step, with the choices at each step (alignment or
+  quantification, counting, normalisation). Some of its tool lists have
+  dated since 2016; its questions have not.

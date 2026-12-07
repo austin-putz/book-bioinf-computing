@@ -436,10 +436,32 @@ several tables describes each use correctly. Proposed format:
   - Drafted with small Python helpers in the scratchpad (box widths
     from text length); the SVGs are the content, edited directly
     from now on.
+- **Step 5 (2026-12-06): the text sections.** Page order now: How to
+  use (`sec-software-how`: task list grouped Reads / Alignment / After
+  alignment / Other jobs / Looking at results, search hint, background
+  callout), Where tools sit, Tools by task, Older names
+  (`sec-software-older`, `tbl-tools-older`: TopHat/TopHat2, Cufflinks,
+  Cuffdiff; Bowtie 1 and BWA-MEM explained in a paragraph), Tool cards,
+  How to judge (`sec-software-judge`: four questions, tip "Find a
+  tested command" on nf-core modules, misconception
+  `newest-tool-best`), Check yourself (`sec-software-check`: the
+  methods paragraph, three tasks, answers), Further reading
+  (`sec-software-reading`).
+  - Misconception callouts after the FastQC (`fastqc-fail-means-bad`),
+    STAR (`no-error-means-right`, which also serves as §5's pitfall), and
+    Salmon (`all-aligners-give-bam`) cards. Both FastQC sentences are
+    on the module's help page (facts file §2).
+  - `references.bib`: 8 entries verified with scite and fetched from
+    the DOIs (`chen2025fastp`, `dobin2012star` (Crossref year 2012),
+    `li2018minimap2`, `patro2017salmon`, `danecek2021twelve`,
+    `ewels2016multiqc`, `daveigaleprevost2017biocontainers`,
+    `conesa2016survey`); Bioconda was already there.
+  - Facts lines now cite `[@key]`: the generator finds the key by DOI
+    in `references.bib` and stops if the entry is missing.
+  - Under-construction box removed: the appendix is written. Still to
+    add later: Chapter 11's records.
 - Later: Chapter 11's tools not in the appendix (ShellCheck, Nextflow,
-  sourmash) get records when Chapter 11 is written; the facts line
-  switches from a DOI link to a `[@key]` citation once the
-  `references.bib` entries exist (step 5).
+  sourmash) get records when Chapter 11 is written.
 
 ## Visuals and teaching aids
 
@@ -683,6 +705,25 @@ Austin's choice (decisions 6–7).
 | 9 | Task list, search hint, aliases; 3–7 rows as typical | Accepted | §1, §3 |
 | 10 | Self-check as lookup and choice on an author-written paragraph | Accepted | *Outcome and check* |
 | 11 | Checklist: fit and I/O first; signals not rules | Accepted | §6 |
+
+## Review response (Codex, 2026-12-06: the written appendix)
+
+Review in `reviews/appendix_b_codex_review.md`. Each point checked
+against the files, run logs, and docs before changing.
+
+| # | Finding | Response |
+|:-:|:--------|:---------|
+| 1 | FastQC may not find Java on macOS | **Not changed.** Settled in `appendix_b_checks.md`: on both Macs `/usr/bin/java` (Apple's stub, always present) follows the `JAVA_HOME` pixi sets and runs the environment's Java 27; rechecked 2026-12-06 with `PATH=/usr/bin:/bin`. On Linux the conda `openjdk` puts `java` in `bin/`. The failure needs `/usr/bin` off `PATH`. |
+| 2 | Figure B.1 skips SAM → sorted BAM, and tx2gene | Accepted: DNA route now align → (SAM) → sort, index (samtools) → BAM; route B has a "transcript → gene" reference at tximport and ends in "gene counts, estimated"; caption and SVG title updated. |
+| 3 | MultiQC caption: units, hidden columns | Accepted; my caption was wrong: FastQC's columns are *shown* (`multiqc_data.json` headers), just right of the crop. Caption now gives each count with its unit (86,950 alignment records; 41,441 read pairs; 95,212 reads). |
+| 4 | samtools/bedtools cells | Accepted: flagstat counts alignment records; `.crai` added; bedtools can write BAM. |
+| 5 | fastp: filtering vs quality trimming | Accepted: the card says what the command does; `--cut_*` modes named as off by default. Trimming row reworded. |
+| 6 | Self-check treats 8 GB as a limit | Accepted: question now "memory is tight"; answer gives the minimums, the index-building figure (HISAT2 manual: about 200 GB with `--snp`/`--ss`/`--exon`, quote in the facts file), and "measure a test run". |
+| 7 | nf-core: which BAM Salmon reads; version | Accepted: section 2 and the Salmon card name the transcriptome BAM and release 3.28.0. |
+| — | Small corrections | All accepted: Figure B.2 (`wc -l` described, NumReads = read pairs); STAR "unsorted, mates together" (two places); minimap2 log lines now from run2, matching its 0.4 s; the intro says which cards use non-yeast data; the self-check says it is a separate example. |
+
+Figure B.1 was regenerated with the scratchpad helper (still present);
+edit the SVG directly if it is gone.
 
 ## Open questions
 

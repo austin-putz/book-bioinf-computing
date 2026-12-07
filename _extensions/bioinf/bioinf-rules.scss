@@ -149,6 +149,56 @@ pre.console {
   padding: 0.5rem 0.75rem;
 }
 
+// --- Tool cards (Computing book Appendix B; chosen 2026-12-06) ----------
+// A card is a definition list inside ::: {.tool-card}: one field name (dt)
+// and its content (dd) per row, a thin rule between rows. Same order of
+// fields on every card. Code blocks and console output sit inside a dd at
+// full width, so they stay readable on a phone. example/cards.qmd.
+
+.tool-card {
+  margin: 1rem 0 1.5rem;
+  // Inside a labelled float (#tbl-…) Quarto centres the content.
+  text-align: left;
+  border-top: 2px solid $bioinf-muted;
+  border-bottom: 2px solid $bioinf-muted;
+
+  dl { margin: 0; }
+
+  dt {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px solid rgba($bioinf-muted, 0.35);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: $bioinf-muted;
+  }
+
+  dt:first-child { border-top: none; }
+
+  dd {
+    margin: 0.15rem 0 0.55rem;
+    > :last-child { margin-bottom: 0; }
+  }
+
+  // Wide screens: field names in a left column, content on the right.
+  @media (min-width: 768px) {
+    dl {
+      display: grid;
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      column-gap: 1rem;
+    }
+    dt { padding-bottom: 0.55rem; }
+    dd {
+      margin: 0;
+      padding: 0.55rem 0;
+      border-top: 1px solid rgba($bioinf-muted, 0.35);
+    }
+    dt:first-child + dd { border-top: none; }
+  }
+}
+
 // --- Diagrams (inline SVG) ------------------------------------------------
 // Hand-drawn SVGs are pasted into the page by the svg shortcode (svg.lua),
 // which marks the root <svg class="diagram">. They never contain colour

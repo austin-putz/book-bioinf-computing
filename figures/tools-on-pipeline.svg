@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 668" role="img" aria-labelledby="tools-on-pipeline-title">
-  <title id="tools-on-pipeline-title">Three example routes from sequencing reads to results, with common tools for each step; real pipelines vary. Blue boxes are our data, orange boxes are references we bring, green boxes are quality-check reports, grey badges are tools, and dashed steps are used only when the data or pipeline call for them. DNA example: FASTQ reads, optionally trimmed (fastp, Cutadapt), are aligned to a genome index (BWA-MEM, Bowtie2), which writes SAM; samtools sorts it by coordinate into a BAM file and indexes it; duplicates may be marked (Picard, samtools); variants are called against the genome FASTA (bcftools, GATK), giving a VCF file. FastQC reports on the reads and samtools flagstat on the BAM. RNA examples: FASTQ reads, optionally trimmed, take one of two routes. Route A, through the genome: spliced alignment to a genome index (STAR, HISAT2) gives a BAM; counting reads per gene with an annotation GTF (featureCounts, HTSeq) gives one table of counts per sample, and the tables are combined into a count matrix of all samples. Route B, quantify from the reads: the reads and a transcriptome index go to Salmon or kallisto, which write a quantification table per sample with no genome BAM; tximport sums the transcript estimates to genes, using a transcript-to-gene table, giving estimated gene counts for all samples. Quality checks: MultiQC gathers the reports and logs of supported tools (FastQC, fastp, STAR, samtools, featureCounts, Salmon) into one HTML report.</title>
+  <title id="tools-on-pipeline-title">Three example routes from sequencing reads to results, with common tools for each step; real pipelines vary. Blue boxes are our data, orange boxes are references we bring, green boxes are quality-check reports, grey badges are tools, and dashed steps are used only when the data or pipeline call for them. DNA example: FASTQ reads, optionally trimmed (fastp, Cutadapt), are aligned to a genome index (BWA-MEM, Bowtie2), which writes SAM; samtools sorts it by coordinate into a BAM file; duplicates may be marked (Picard), which writes a new BAM; samtools indexes the final BAM; variants are called against the genome FASTA (bcftools, GATK), giving a VCF file. FastQC reports on the reads and samtools flagstat on the BAM. RNA examples: FASTQ reads, optionally trimmed, take one of two routes. Route A, through the genome: spliced alignment to a genome index (STAR, HISAT2) gives a BAM; counting reads per gene with an annotation GTF (featureCounts, HTSeq) gives one table of counts per sample, and the tables are combined into a count matrix of all samples. Route B, quantify from the reads: the reads and a transcriptome index go to Salmon or kallisto, which write a quantification table per sample with no genome BAM; tximport sums the transcript estimates to genes, using a transcript-to-gene table, giving estimated gene counts for all samples. Quality checks: MultiQC gathers the reports and logs of supported tools (FastQC, fastp, STAR, samtools, featureCounts, Salmon) into one HTML report.</title>
   <defs>
     <marker id="tools-on-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" class="fill-muted"/>
@@ -14,61 +14,64 @@
 
   <!-- DNA example -->
   <text x="10" y="20" font-size="13" font-weight="700">DNA example: reads → variants</text>
-  <rect x="148" y="34" width="100" height="24" rx="5" class="fill-ref-soft stroke-ref" stroke-width="1.25"/>
-  <text x="198" y="50" font-size="12" text-anchor="middle">genome index</text>
-  <line x1="198" y1="59" x2="198" y2="72" class="stroke-ref" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-ref)"/>
-  <rect x="554" y="34" width="104" height="24" rx="5" class="fill-ref-soft stroke-ref" stroke-width="1.25"/>
-  <text x="606" y="50" font-size="12" text-anchor="middle">genome FASTA</text>
-  <line x1="606" y1="59" x2="606" y2="72" class="stroke-ref" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-ref)"/>
+  <rect x="140" y="34" width="100" height="24" rx="5" class="fill-ref-soft stroke-ref" stroke-width="1.25"/>
+  <text x="190" y="50" font-size="12" text-anchor="middle">genome index</text>
+  <line x1="190" y1="59" x2="190" y2="72" class="stroke-ref" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-ref)"/>
+  <rect x="552" y="34" width="104" height="24" rx="5" class="fill-ref-soft stroke-ref" stroke-width="1.25"/>
+  <text x="604" y="50" font-size="12" text-anchor="middle">genome FASTA</text>
+  <line x1="604" y1="59" x2="604" y2="72" class="stroke-ref" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-ref)"/>
   <rect x="10" y="74" width="56" height="34" rx="6" class="fill-given-soft stroke-given" stroke-width="1.5"/>
   <text x="38" y="96" font-size="13" font-weight="700" text-anchor="middle">FASTQ</text>
   <rect x="80" y="74" width="60" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25" stroke-dasharray="5 4"/>
   <text x="110" y="96" font-size="13" text-anchor="middle">trim</text>
-  <rect x="156" y="74" width="84" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
-  <text x="198" y="96" font-size="13" text-anchor="middle">align</text>
-  <rect x="256" y="74" width="92" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
-  <text x="302" y="96" font-size="13" text-anchor="middle">sort, index</text>
-  <rect x="364" y="74" width="56" height="34" rx="6" class="fill-given-soft stroke-given" stroke-width="1.5"/>
-  <text x="392" y="96" font-size="13" font-weight="700" text-anchor="middle">BAM</text>
-  <rect x="436" y="74" width="108" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25" stroke-dasharray="5 4"/>
-  <text x="490" y="96" font-size="13" text-anchor="middle">mark duplicates</text>
-  <rect x="560" y="74" width="92" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
-  <text x="606" y="96" font-size="13" text-anchor="middle">call variants</text>
-  <rect x="668" y="74" width="42" height="34" rx="6" class="fill-given-soft stroke-given" stroke-width="1.5"/>
-  <text x="689" y="96" font-size="13" font-weight="700" text-anchor="middle">VCF</text>
+  <rect x="154" y="74" width="72" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="190" y="96" font-size="13" text-anchor="middle">align</text>
+  <rect x="240" y="74" width="50" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="265" y="96" font-size="13" text-anchor="middle">sort</text>
+  <rect x="304" y="74" width="52" height="34" rx="6" class="fill-given-soft stroke-given" stroke-width="1.5"/>
+  <text x="330" y="96" font-size="13" font-weight="700" text-anchor="middle">BAM</text>
+  <rect x="370" y="74" width="108" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="424" y="96" font-size="13" text-anchor="middle">mark duplicates</text>
+  <rect x="492" y="74" width="52" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="518" y="96" font-size="13" text-anchor="middle">index</text>
+  <rect x="558" y="74" width="92" height="34" rx="17" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="604" y="96" font-size="13" text-anchor="middle">call variants</text>
+  <rect x="664" y="74" width="46" height="34" rx="6" class="fill-given-soft stroke-given" stroke-width="1.5"/>
+  <text x="687" y="96" font-size="13" font-weight="700" text-anchor="middle">VCF</text>
   <line x1="68" y1="91" x2="78" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="142" y1="91" x2="154" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="242" y1="91" x2="254" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="350" y1="91" x2="362" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="422" y1="91" x2="434" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="546" y1="91" x2="558" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <line x1="654" y1="91" x2="666" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="142" y1="91" x2="152" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="228" y1="91" x2="238" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="292" y1="91" x2="302" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="358" y1="91" x2="368" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="480" y1="91" x2="490" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="546" y1="91" x2="556" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <line x1="652" y1="91" x2="662" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
   <rect x="84" y="116" width="52" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
   <text x="110" y="130" font-size="12" text-anchor="middle" class="mono">fastp</text>
   <rect x="73" y="140" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
   <text x="110" y="154" font-size="12" text-anchor="middle" class="mono">Cutadapt</text>
-  <rect x="164.5" y="116" width="67" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="198" y="130" font-size="12" text-anchor="middle" class="mono">BWA-MEM</text>
-  <rect x="164.5" y="140" width="67" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="198" y="154" font-size="12" text-anchor="middle" class="mono">Bowtie2</text>
-  <rect x="265" y="116" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="302" y="130" font-size="12" text-anchor="middle" class="mono">samtools</text>
-  <text x="248" y="70" font-size="12" text-anchor="middle" class="fill-muted mono">SAM</text>
-  <rect x="460" y="116" width="60" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="490" y="130" font-size="12" text-anchor="middle" class="mono">Picard</text>
-  <rect x="453" y="140" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="490" y="154" font-size="12" text-anchor="middle" class="mono">samtools</text>
-  <rect x="569" y="116" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="606" y="130" font-size="12" text-anchor="middle" class="mono">bcftools</text>
-  <rect x="583.5" y="140" width="45" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="606" y="154" font-size="12" text-anchor="middle" class="mono">GATK</text>
+  <rect x="156.5" y="116" width="67" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="190" y="130" font-size="12" text-anchor="middle" class="mono">BWA-MEM</text>
+  <rect x="156.5" y="140" width="67" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="190" y="154" font-size="12" text-anchor="middle" class="mono">Bowtie2</text>
+  <rect x="228" y="116" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="265" y="130" font-size="12" text-anchor="middle" class="mono">samtools</text>
+  <rect x="481" y="116" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="518" y="130" font-size="12" text-anchor="middle" class="mono">samtools</text>
+  <text x="233" y="70" font-size="12" text-anchor="middle" class="fill-muted mono">SAM</text>
+  <rect x="394" y="116" width="60" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="424" y="130" font-size="12" text-anchor="middle" class="mono">Picard</text>
+  <rect x="567" y="116" width="74" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="604" y="130" font-size="12" text-anchor="middle" class="mono">bcftools</text>
+  <rect x="581.5" y="140" width="45" height="20" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="604" y="154" font-size="12" text-anchor="middle" class="mono">GATK</text>
   <line x1="38" y1="109" x2="38" y2="122" class="stroke-good" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-good)"/>
   <rect x="8" y="124" width="60" height="48" rx="5" class="fill-good-soft stroke-good" stroke-width="1.25"/>
   <text x="38" y="142" font-size="12" text-anchor="middle">FastQC</text>
   <text x="38" y="157" font-size="12" text-anchor="middle">report</text>
-  <line x1="392" y1="109" x2="392" y2="122" class="stroke-good" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-good)"/>
-  <rect x="356" y="124" width="72" height="33" rx="5" class="fill-good-soft stroke-good" stroke-width="1.25"/>
-  <text x="392" y="142" font-size="12" text-anchor="middle" class="mono">flagstat</text>
+  <line x1="330" y1="109" x2="330" y2="142" class="stroke-good" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-good)"/>
+  <rect x="294" y="144" width="72" height="33" rx="5" class="fill-good-soft stroke-good" stroke-width="1.25"/>
+  <text x="330" y="162" font-size="12" text-anchor="middle" class="mono">flagstat</text>
 
   <line x1="10" y1="186" x2="710" y2="186" class="stroke-line" stroke-width="1"/>
 
@@ -187,14 +190,14 @@
     <line x1="235" y1="585" x2="235" y2="598"/>
     <line x1="337" y1="585" x2="337" y2="598"/>
     <line x1="432" y1="585" x2="432" y2="598"/>
-    <line x1="41" y1="598" x2="483" y2="598"/>
+    <line x1="41" y1="598" x2="471" y2="598"/>
   </g>
-  <line x1="483" y1="598" x2="483" y2="598" class="stroke-good" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-good)"/>
-  <rect x="485" y="585" width="86" height="26" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
-  <text x="528" y="603" font-size="13" text-anchor="middle" class="mono">MultiQC</text>
-  <line x1="573" y1="598" x2="587" y2="598" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
-  <rect x="589" y="585" width="121" height="26" rx="5" class="fill-good-soft stroke-good" stroke-width="1.5"/>
-  <text x="649.5" y="603" font-size="13" font-weight="700" text-anchor="middle">one HTML report</text>
+  <line x1="471" y1="598" x2="489" y2="598" class="stroke-good" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow-good)"/>
+  <rect x="491" y="585" width="86" height="26" rx="4" class="fill-muted-soft stroke-muted" stroke-width="1"/>
+  <text x="534" y="603" font-size="13" text-anchor="middle" class="mono">MultiQC</text>
+  <line x1="579" y1="598" x2="593" y2="598" class="stroke-muted" stroke-width="1.5" marker-end="url(#tools-on-pipeline-arrow)"/>
+  <rect x="595" y="585" width="115" height="26" rx="5" class="fill-good-soft stroke-good" stroke-width="1.5"/>
+  <text x="652.5" y="603" font-size="13" font-weight="700" text-anchor="middle">one HTML report</text>
 
   <!-- Legend -->
   <g font-size="12" class="fill-muted">

@@ -23,8 +23,8 @@ the tools next to it. Find the task, then the tool:
 - **Looking at results:** [reports and viewers](#sec-software-reports-viewers),
   [R and Python packages](#sec-software-analysis-packages).
 
-**Looking for one tool?** Search this page for its name (**Ctrl + F**,
-or **Cmd + F** on a Mac). The tables also list the commands people type,
+**Looking for one tool?** Search this page for its name ({{< kbd Ctrl-F >}},
+or {{< kbd Cmd-F >}} on a Mac). The tables also list the commands people type,
 so a search for `bwa mem`, `featureCounts`, or `blastn` finds the right
 row even when the paper names the package (BWA, Subread, BLAST+).
 
@@ -57,8 +57,9 @@ Three example routes from reads to results. Files are named by type;
 references enter at the step that needs them; QC reports branch off
 to the side, because the reads do not pass through them. Dashed steps
 are used only when the data or the pipeline call for them. DNA
-aligners write SAM; samtools sorts it by position into a BAM and
-indexes it, which duplicate marking and variant callers need. Both RNA
+aligners write SAM; samtools sorts it by position into a BAM.
+Duplicate marking writes a new BAM, so the index that variant callers
+need is made last. Both RNA
 routes end in genes × samples: route A counts the reads assigned to
 each gene; route B estimates reads per transcript, then tximport sums
 them to genes with a transcript-to-gene table (it also gives
@@ -78,7 +79,8 @@ routes.
 
 One table per task. Each row says what the tool does, what goes in and
 comes out for that use, what sets it apart from the other rows, and
-where the series teaches it ("planned" books are not written yet). A
+where the series teaches it ("planned" books are not written yet, and
+some linked chapters of this book are still being written). A
 tool with several uses has a row in each table it belongs to.
 
 ### Read quality control {#sec-software-read-qc}
@@ -201,7 +203,7 @@ packages in its cache, longer the first time.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-pixi install -e tools
+pixi install --locked -e tools
 ```
 
 If pixi says `unknown environment 'tools'`, your `pixi.toml` is older
@@ -210,9 +212,15 @@ than this appendix: download `pixi.toml` and `pixi.lock` again
 After that, `pixi run -e tools …` works from any folder inside
 `~/bioinf-computing`.
 
-**2. A practice folder and the input files.** Inside `practice/`, so
-the project's `.gitignore` and the copy to the cluster leave it out
-(@sec-organizing-projects). The yeast files are the book's running
+**2. A practice folder and the input files.** The files go in
+`practice/appB/`, apart from your project's own files. Keep that folder
+out of git: if your project has a `.gitignore` (made in
+@sec-shell-scripts) that does not list `practice/` yet, open it from
+the project folder with `code .gitignore`, add the line `practice/` at
+the end, and save ({{< kbd Ctrl-S >}}, or {{< kbd Cmd-S >}} on a Mac).
+When you copy the project to the cluster (@sec-working-remotely), add
+`--exclude /practice/` to the `rsync` command too (the leading `/`
+matches only the top-level folder). The yeast files are the book's running
 dataset; the chloroplast files are a separate long-read example for the
 minimap2 card (sources and licences in the book's `data/README.md`).
 
@@ -647,7 +655,7 @@ Typical command
       star/SRR6357070.sorted.bam > star/SRR6357070.flagstat.txt
     ```
 
-    `-@ 2` gives `sort` two extra threads. `flagstat` prints its counts;
+    `-@ 2` lets `sort` use two threads. `flagstat` prints its counts;
     `>` saves them (first lines and one more shown):
 
     ```{.console}
@@ -676,7 +684,8 @@ Sanity check
     ```
 
 Resources
-:   Sort 0.2 s, 38 MB; index 0.0 s, 1 MB (2 threads for `sort`).
+:   Sort 0.2 s, 38 MB (2 threads); index 0.0 s, 1 MB; `flagstat`
+    under 0.1 s, 1 MB.
 
 What to look at
 :   *primary mapped*: 83,718 reads, which is 41,859 pairs: STAR's
@@ -1047,8 +1056,8 @@ Typical command
     ```
 
 Sanity check
-:   One *Found* line for each tool you expected (five here), and the
-    report:
+:   At least one *Found* line for each tool you expected (five tools
+    here; Salmon gives three lines), and the report:
 
     ```{.bash filename="Terminal (laptop)"}
     ls multiqc
@@ -1168,12 +1177,13 @@ the cards used the raw files.
    | fastp | trimming (and read QC) | FASTQ → trimmed FASTQ + HTML and JSON report | Genomics (planned) |
    | STAR | RNA aligner | FASTQ + STAR index → BAM, `Log.final.out` | Transcriptomics (planned); @sec-nf-core |
    | samtools | file utilities (and alignment QC) | BAM → sorted BAM + index (`.bai`) | @sec-sam-bam-cram |
-   | Salmon | quantification | FASTQ + Salmon index → `quant.sf` per sample | Transcriptomics (planned); @sec-nf-core |
-   | MultiQC | reports | a folder of tool outputs → `multiqc_report.html` | @sec-nf-core |
+   | Salmon | quantification | FASTQ + Salmon index → `quant.sf` per sample | Transcriptomics (planned); @sec-nf-core; @sec-probabilistic-methods |
+   | MultiQC | reports and viewers | a folder of tool outputs → `multiqc_report.html` | @sec-nf-core |
 
 2. Any of: fastp's trimmed FASTQ → STAR and Salmon; STAR's BAM →
-   samtools; the reports and logs of FastQC, fastp, STAR, samtools,
-   and Salmon → MultiQC.
+   samtools; the reports and logs of FastQC, fastp, STAR, and Salmon →
+   MultiQC. (Not samtools here: sorting and indexing write no report.
+   On the cards, `samtools flagstat` does, and MultiQC reads it.)
 3. HISAT2, which nf-core/rnaseq suggests "if you have memory
    limitations": its README asks for at least 8 GB, where STAR's says
    a mammalian genome needs at least 16 GB, ideally 32 GB. These are

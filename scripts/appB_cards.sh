@@ -172,7 +172,7 @@ measure star_align STAR --runThreadN "$threads" --genomeDir star_index \
 measure samtools_sort samtools sort -@ "$threads" -o star/SRR6357070.sorted.bam \
   star/SRR6357070_Aligned.out.bam
 measure samtools_index samtools index star/SRR6357070.sorted.bam
-run samtools flagstat star/SRR6357070.sorted.bam > star/SRR6357070.flagstat.txt
+measure samtools_flagstat samtools flagstat star/SRR6357070.sorted.bam > star/SRR6357070.flagstat.txt
 measure salmon_quant salmon quant -i salmon_index -l A \
   -1 inputs/SRR6357070_1.fastq.gz -2 inputs/SRR6357070_2.fastq.gz \
   -p "$threads" -o salmon/SRR6357070 > logs/salmon_quant.out 2>&1

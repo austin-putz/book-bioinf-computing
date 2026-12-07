@@ -92,6 +92,11 @@ for (t in reg$tools) {
       fail(t$id, ": ", f, " link ", url, " is not on a host in `allowed_hosts`.")
     }
   }
+  # Where the facts were checked: a web page, which must be official too.
+  src <- t$facts$source
+  if (!is.null(src) && grepl("^https?://", src) && !host_ok(src)) {
+    fail(t$id, ": facts source ", src, " is not on a host in `allowed_hosts`.")
+  }
 }
 
 # --- 4. taught_in values ----------------------------------------------------
@@ -122,7 +127,12 @@ locked <- function(env) {
              vapply(parts, function(p) paste(head(p, -2), collapse = "-"), ""))
   })
 }
-major <- function(v) sub("^([0-9]+).*$", "\\1", v)
+# The part of a version whose change may break things: the major number,
+# or for 0.x releases the minor too (0.12 -> 0.13 can break; Chapter 2).
+major <- function(v) {
+  m <- sub("^([0-9]+).*$", "\\1", v)
+  if (m == "0") sub("^(0\\.[0-9]+).*$", "\\1", v) else m
+}
 platforms <- vapply(lock$platforms, function(p) p$name, "")
 for (t in reg$tools) for (p in t$packages) {
   env <- p$environment
@@ -138,7 +148,7 @@ for (t in reg$tools) for (p in t$packages) {
       fail(t$id, ": package `", p$name, "` is not locked for ", env, " on ", pl, ".")
     } else if (!is.null(t$facts$release) && major(v) != major(t$facts$release)) {
       fail(t$id, ": locked ", p$name, " ", v, " on ", pl, " but facts were checked for release ",
-           t$facts$release, " (major version differs: recheck the facts).")
+           t$facts$release, " (major version, or 0.x minor, differs: recheck the facts).")
     }
   }
 }

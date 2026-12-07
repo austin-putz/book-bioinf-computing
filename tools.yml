@@ -68,6 +68,7 @@ allowed_hosts:
   - scverse.org
   - biopython.org
   - bioinf.wehi.edu.au
+  - pypi.org
 
 # Landscape tables, in the order the appendix shows them.
 tables:
@@ -505,7 +506,7 @@ tools:
       - table: quantification
         detail: "`salmon quant`"
         does: "Estimates how many reads come from each transcript by selective alignment to the transcripts, with no genome BAM."
-        input: "FASTQ + Salmon index (from a transcript FASTA)"
+        input: "FASTQ + Salmon index (from a transcript FASTA), or a transcriptome BAM + transcript FASTA"
         output: "`quant.sf` table per sample"
         use_when: "Counts per transcript or gene are all you need; nf-core/rnaseq runs it after STAR by default. Version 2.x (2026) is a Rust rewrite and needs a new index."
         taught_in: [transcriptomics, sec-nf-core, sec-probabilistic-methods]
@@ -528,7 +529,7 @@ tools:
         detail: "`kallisto quant`"
         does: "Estimates transcript abundances by pseudoalignment: which transcripts a read is compatible with, without aligning it base by base."
         input: "FASTQ + kallisto index (from a transcript FASTA)"
-        output: "abundance table per sample"
+        output: "`abundance.tsv` (and `abundance.h5`) per sample"
         use_when: "The same need as Salmon (counts, no genome BAM); `kallisto bus` for single-cell data."
         taught_in: [transcriptomics]
 
@@ -728,7 +729,7 @@ tools:
       - table: variant-callers
         detail: "`bcftools mpileup` + `call`"
         does: "Calls SNPs and indels from a pileup of aligned reads."
-        input: "BAM + reference FASTA"
+        input: "coordinate-sorted, indexed BAM + reference FASTA"
         output: "VCF or BCF"
         use_when: "Light calling in the same toolkit you filter VCFs with."
         taught_in: [genomics]
@@ -799,7 +800,7 @@ tools:
       - table: variant-callers
         detail: "`gatk HaplotypeCaller`"
         does: "Calls germline SNPs and indels by re-assembling the reads in each active region."
-        input: "BAM + reference FASTA"
+        input: "coordinate-sorted, indexed BAM + reference FASTA"
         output: "VCF, or GVCF (`-ERC GVCF`) for joint calling"
         use_when: "Germline short variants, especially many samples called jointly (GVCFs, then GenotypeGVCFs). Java: memory set with `-Xmx`."
         taught_in: [genomics]
@@ -822,7 +823,7 @@ tools:
       - table: variant-callers
         detail: "`run_deepvariant`"
         does: "Calls germline SNPs and small indels with a deep neural network."
-        input: "BAM + reference FASTA"
+        input: "coordinate-sorted, indexed BAM + reference FASTA"
         output: "VCF (optional gVCF)"
         use_when: "Diploid organisms; models for Illumina WGS and WES, PacBio, and Nanopore. Run with Docker or Singularity (the README's recommended way); Linux only."
         taught_in: [genomics]
@@ -845,7 +846,7 @@ tools:
       - table: variant-callers
         detail: "`freebayes`"
         does: "Bayesian haplotype-based caller for SNPs, indels, MNPs, and complex variants."
-        input: "coordinate-sorted BAM + reference FASTA"
+        input: "coordinate-sorted, indexed BAM + reference FASTA"
         output: "VCF"
         use_when: "Short-read alignments, one command from BAM to VCF."
         taught_in: [genomics]
@@ -917,7 +918,7 @@ tools:
         detail: "`Trinity`"
         does: "Assembles transcripts from RNA-seq reads without a genome."
         input: "RNA-seq FASTQ"
-        output: "transcripts FASTA (`Trinity.fasta`)"
+        output: "transcripts FASTA, named after the output folder (`trinity_out_dir.Trinity.fasta`)"
         use_when: "No reference genome for your organism: assemble the transcripts first."
         taught_in: [transcriptomics]
         order: 5

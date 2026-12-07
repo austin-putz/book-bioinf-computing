@@ -452,7 +452,7 @@ several tables describes each use correctly. Proposed format:
     Salmon (`all-aligners-give-bam`) cards. Both FastQC sentences are
     on the module's help page (facts file §2).
   - `references.bib`: 8 entries verified with scite and fetched from
-    the DOIs (`chen2025fastp`, `dobin2012star` (Crossref year 2012),
+    the DOIs (`chen2025fastp`, `dobin2013star` (print issue 2013; renamed after the agy review),
     `li2018minimap2`, `patro2017salmon`, `danecek2021twelve`,
     `ewels2016multiqc`, `daveigaleprevost2017biocontainers`,
     `conesa2016survey`); Bioconda was already there.
@@ -724,6 +724,23 @@ against the files, run logs, and docs before changing.
 
 Figure B.1 was regenerated with the scratchpad helper (still present);
 edit the SVG directly if it is gone.
+
+## Review response (Antigravity, 2026-12-07: after the Codex fixes)
+
+Review in `reviews/appendix_b_agy_review.md`, of `1d1389a`. Each point
+checked before changing.
+
+| # | Finding | Response |
+|:-:|:--------|:---------|
+| 1 | `practice/` not yet in `.gitignore`/rsync; wrong chapter linked | Accepted. Chapters 8–9 are not migrated yet (`book_folder_setup.md`). Setup step 2 now says: add `practice/` to `.gitignore` in VS Code if missing (`sec-shell-scripts`), and `--exclude /practice/` when copying to the cluster (`sec-working-remotely`). Simplify once Chapters 8 and 9 do this themselves. |
+| 2 | `pixi install -e tools` without `--locked` | Accepted: `pixi install --locked -e tools`, as in Chapter 2 and the card script. |
+| 3 | Figure B.1: index before duplicate marking; `samtools markdup` needs `fixmate`; table mismatch | Accepted: DNA route is now align → (SAM) → sort → BAM → mark duplicates (Picard only, matching the table) → index → call variants; caption and SVG title updated. |
+| 4 | `references.bib`: "da", casing, article numbers, STAR year | Accepted, all checked in the rendered page and on Crossref: `{da Veiga Leprevost}`; tool names and `{RNA-seq}` braced; ASCII hyphens in the fastp title; `pages` = Crossref `article-number` (e70078, giab008, 13); STAR is `dobin2013star` (Crossref published-print 2013-01-01). |
+| 5 | samtools card: thread wording; `flagstat` not timed | Accepted: "`-@ 2` lets `sort` use two threads" (samtools-sort(1): "sorting and compression threads"); `flagstat` timed the script's way on run2 (0.05 s, 1 MB, three runs) and `scripts/appB_cards.sh` now measures it. |
+| 6 | Self-check: samtools → MultiQC; two cells | Accepted: samtools dropped from the MultiQC handoff (with why); Salmon's Taught in and MultiQC's task now match the tables. |
+| 7 | Zero-length arrow; "open this first" near the edge | Accepted: the MultiQC strip's arrow now has length; Figure B.2's Outputs column moved 10 left and its boxes narrowed (176). |
+| 8 | `tools.yml` details; `0.x` blind spot | Accepted except samtools `facts.release` 1.25 vs locked 1.24: by design (`facts.release` = the release the facts were checked against; the tested version comes from `pixi.lock`). Variant callers all take a "coordinate-sorted, indexed BAM"; Salmon's input adds the transcriptome-BAM mode; kallisto `abundance.tsv` (verified in its manual and source); Trinity's output named. `check-tools.R` now compares `0.minor` when the major is 0 and checks `facts.source` hosts (added `pypi.org`, the official Python index, used by five tools). |
+| — | Small corrections | Accepted: MultiQC "at least one *Found* line" per tool; `{{< kbd >}}` for shortcuts (STYLE-GUIDE §6); a note that some linked chapters are still being written. |
 
 ## Open questions
 

@@ -722,7 +722,7 @@ Surprise: README says the final C++ release "remains installable as the `salmon-
 | Fact | Value | Source |
 |---|---|---|
 | What it does | "a program for quantifying abundances of transcripts from RNA-Seq data … based on the novel idea of _pseudoalignment_ for rapidly determining the compatibility of reads with targets, without the need for alignment" | https://github.com/pachterlab/kallisto/blob/master/README.md |
-| Input → output | `kallisto index`: transcript FASTA → index; `kallisto quant`: FASTQ → `abundance.tsv`, `abundance.h5`, `run_info.json` **[output file names from memory, not re-checked]**; `kallisto bus`: FASTQ → BUS file (single-cell/bulk) | README; `src/main.cpp` usage at v0.52.0 |
+| Input → output | `kallisto index`: transcript FASTA → index; `kallisto quant`: FASTQ → `abundance.tsv`, `abundance.h5`, `run_info.json` (`abundance.tsv` and `abundance.h5` confirmed 2026-12-07 in the manual, pachterlab.github.io/kallisto/manual, and `src/main.cpp`; `run_info.json` not re-checked); `kallisto bus`: FASTQ → BUS file (single-cell/bulk) | README; `src/main.cpp` usage at v0.52.0 |
 | Current release | **v0.52.0, 2026-02-25** ("Genomebam and pseudobam are back") | https://github.com/pachterlab/kallisto/releases |
 | Language | **C++** (own `src/` = 16 .cpp, 19 .h, 5 .hpp; CMake with `CMAKE_CXX_STANDARD 17`). GitHub labels repo "C" only because vendored htslib/zlib-ng in `ext/` | CMakeLists.txt; repo languages API |
 | License | BSD-2-Clause (`license.txt`) | https://github.com/pachterlab/kallisto/blob/master/license.txt |

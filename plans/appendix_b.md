@@ -335,6 +335,40 @@ several tables describes each use correctly. Proposed format:
 - Spot-check in the rendered book: `tbl-` anchors resolve, captions
   show, links work.
 
+**Built (2026-12-06, step 1).** As proposed above, with these changes:
+
+- `tools.yml` at the book root (beside `misconceptions.yml`): 48 tools,
+  13 tables, every fact from `appendix_b_tool_facts.md`. Top-level
+  `capture_platform` (osx-64), `books` (planned books shown as text),
+  `allowed_hosts`, and `tables` (order and captions). Per tool: `kind`
+  (tool, package, or web; UCSC and Ensembl are web), `doi` as a list
+  (first = the one to cite). Per use: `detail` (command or preset,
+  shown in brackets after the linked name so Ctrl-F finds it) and an
+  optional `order`. Dropped: `retired` (the *Older names* table stays
+  hand-written) and per-package `platforms` (the check uses every
+  platform in `pixi.lock`).
+- `scripts/appB_tool_tables.R` writes `appendices/_tools/<table>.md`
+  (kable pipe table + `: caption {#tbl-tools-<table>}`) and
+  `appendices/_tools/facts-<tool>.md` for the 8 card tools. A facts
+  file is the whole **Facts** field (`Facts` / `:   …`), because an
+  include is only expanded at the start of a line: a card includes it at
+  the left margin between its fields (tested: renders inside the
+  `.tool-card` list). Its version comes from `pixi.lock` for the capture
+  platform and names any platform that differs (bcftools: 1.25 on
+  linux-64).
+- `tests/check-tools.R` (`make check`): the "includes newer than
+  `tools.yml`" check became **regenerate and compare** (file times are
+  not kept by git). Also checks that the locked **major** version matches
+  `facts.release` (so a Salmon-style rewrite forces a recheck), and DOI
+  shape. Tested by planting five errors in a copy: all reported.
+- `Makefile`: `tools-tables`, `check`, `book`.
+- Every docs and repo link loaded on 2026-12-06 (GATK's page blocks
+  scripts; read in a browser the same day).
+- Later: Chapter 11's tools not in the appendix (ShellCheck, Nextflow,
+  sourmash) get records when Chapter 11 is written; the facts line
+  switches from a DOI link to a `[@key]` citation once the
+  `references.bib` entries exist (step 5).
+
 ## Visuals and teaching aids
 
 ### Figures (SVG, §7)
@@ -354,7 +388,7 @@ several tables describes each use correctly. Proposed format:
 |:------|:-------:|:--------|
 | `tbl-tools-*` (13 tables) | 3 | Tool · What it does · Input → output · Use it when · Taught in |
 | `tbl-tools-older` | 4 | Older name · What it did · What to look for today · Source |
-| `tbl-card-<tool>` (8) | 5 | Field · Content (one per card), or a definition list; both mocked in the theme's `example/` with a **long** card (STAR) and a **short** one (FastQC), checked at phone width, then one chosen. Lean: definition list, if it keeps commands, console output, and annotations readable on a phone. |
+| `tbl-card-<tool>` (8) | 5 | **Definition list** in `::: {.tool-card}` (chosen 2026-12-06 after mock-ups of both at desktop and phone width; theme `example/cards.qmd`). |
 
 ### Code (§6)
 
@@ -547,6 +581,10 @@ Status 2026-11-30. Evidence for every "done" in
 4. **Card format: mock both** (table per card and definition list) in
    the theme's `example/`, then pick one. **No interactive filter
    table**: plain tables only.
+   **Chosen (2026-12-06): definition list** (`::: {.tool-card}` in a
+   `#tbl-card-<tool>` div). The table version squeezed commands into a
+   narrow column on a phone and is hard to edit as a grid table. Theme
+   commit 5f60a62, `example/cards.qmd`, STYLE-GUIDE §5.
 5. **Title and file:** "Common software packages",
    `appendices/b-software.qmd`, `{#sec-software}`.
 6. **minimap2 card uses a tiny long-read file** (after the review), so

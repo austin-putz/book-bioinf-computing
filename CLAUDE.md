@@ -119,6 +119,12 @@ missing (another clone), carry on without it.
   `animal-models-test`. Misconception callouts and self-check probes are
   written from it. When a chapter plan is agreed, add its misconceptions
   here.
+- `tools.yml`: registry of bioinformatics tools (facts per tool, one
+  entry per use). `scripts/appB_tool_tables.R` (`make tools-tables`)
+  generates Appendix B's tables and card Facts fields from it into
+  `appendices/_tools/` (committed; never edit those by hand);
+  `tests/check-tools.R` (`make check`) checks it against `pixi.lock`.
+  Versions are never typed in it: they come from `pixi.lock`.
 - `data/README.md`: every third-party dataset (source, version/commit,
   accession, license, citation, checksums), per series rule. Add a row
   whenever a chapter starts using a new file. Readers download test data

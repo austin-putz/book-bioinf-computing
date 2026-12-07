@@ -1,0 +1,1258 @@
+# tools.yml ----------------------------------------------------------------
+# The book's registry of bioinformatics tools. Appendix B's landscape
+# tables and each tool card's Facts line are generated from this file by
+# scripts/appB_tool_tables.R (run `make tools-tables` after any edit);
+# Chapter 11's language table will read it too. Checked by
+# tests/check-tools.R (`make check`).
+#
+# One record per tool, one entry per use: facts about the tool itself sit
+# on the tool, and what goes in and out, when to use it, and where it is
+# taught sit on each use, so a tool in several tables describes each use
+# correctly. Evidence for every fact: plans/appendix_b_tool_facts.md.
+#
+# Versions are NOT typed here. The version a reader installs comes from
+# setup/pixi.lock; `facts.release` only records which release the facts
+# were checked against (the check fails if its major version differs from
+# the locked one, as when Salmon moved from C++ 1.x to Rust 2.x).
+#
+# Tool fields:
+#   id          stable slug (lower case)
+#   name        shown in the table, linked to `docs`
+#   kind        tool (default), package (R/Python library), or web (website)
+#   docs        official documentation (host must be in `allowed_hosts`)
+#   repo        official source repository, if any
+#   doi         papers the project asks you to cite, first one first ([] if none)
+#   facts       release, language, license, source (where checked), checked (date)
+#   packages    name, channel, environment (tools or default = in setup/pixi.toml,
+#               checked against pixi.lock on every platform; null = not installed)
+#   uses        one per table the tool appears in:
+#     table       a table id from `tables`
+#     detail      shown in brackets after the name (command, preset, language)
+#     does, input, output, use_when    the table's columns
+#     taught_in   a book id from `books` (shown as text) or a sec- anchor (a link)
+#     order       optional: position in that table (default: file order, after ordered rows)
+
+# Platform the tool cards were captured on (their Facts line names it).
+capture_platform: osx-64
+
+# Planned books: a taught_in value that is not a sec- anchor must be one of
+# these, and is shown as plain text until the book exists.
+books:
+  genomics: Genomics (planned)
+  transcriptomics: Transcriptomics (planned)
+  statistics: Statistics for Omics (planned)
+
+# Official hosts only (series rule: no tutorials, mirrors, or download sites).
+# A docs or repo URL must be on one of these hosts or a subdomain of one.
+allowed_hosts:
+  - github.com
+  - github.io
+  - readthedocs.io
+  - sourceforge.net
+  - bioconductor.org
+  - cran.r-project.org
+  - bioinformatics.babraham.ac.uk
+  - docs.seqera.io
+  - bioinf.shenwei.me
+  - trimgalore.com
+  - ccb.jhu.edu
+  - htslib.org
+  - qualimap.conesalab.org
+  - bitbucket.org
+  - gatk.broadinstitute.org
+  - ncbi.nlm.nih.gov
+  - igv.org
+  - genome.ucsc.edu
+  - ensembl.org
+  - satijalab.org
+  - scverse.org
+  - biopython.org
+  - bioinf.wehi.edu.au
+
+# Landscape tables, in the order the appendix shows them.
+tables:
+  - id: read-qc
+    caption: "Read quality control: tools that report on reads without changing them."
+  - id: trimming
+    caption: "Trimming: tools that remove adapters and low-quality bases."
+  - id: dna-aligners
+    caption: "Aligning short DNA reads to a reference genome."
+  - id: rna-aligners
+    caption: "Aligning RNA-seq reads to a genome, across splice junctions."
+  - id: long-read
+    caption: "Long reads (PacBio, Oxford Nanopore): quality control, alignment, assembly."
+  - id: quantification
+    caption: "Quantification: how many reads come from each gene or transcript."
+  - id: alignment-qc
+    caption: "Alignment quality control: checks on BAM files."
+  - id: file-utilities
+    caption: "File utilities: work on FASTA/FASTQ, SAM/BAM, VCF, and interval files."
+  - id: variant-callers
+    caption: "Variant callers: from aligned reads to a VCF of SNPs and indels."
+  - id: assemblers
+    caption: "Assemblers: building sequences from reads, without a reference."
+  - id: similarity-search
+    caption: "Similarity search: finding sequences like yours in a database."
+  - id: reports-viewers
+    caption: "Reports and viewers: looking at results across samples or at one locus."
+  - id: analysis-packages
+    caption: "R and Python packages (libraries you call from code, not command-line tools)."
+
+tools:
+
+# --- QC and trimming --------------------------------------------------------
+
+  - id: fastqc
+    name: FastQC
+    docs: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/
+    repo: https://github.com/s-andrews/FastQC
+    doi: []
+    facts:
+      release: "0.13.0"
+      language: "Java (launcher in Python 3 since 0.13.0)"
+      license: GPL-3.0
+      source: https://github.com/s-andrews/FastQC/releases/tag/v0.13.0
+      checked: 2026-11-30
+    packages:
+      - {name: fastqc, channel: bioconda, environment: tools}
+    uses:
+      - table: read-qc
+        detail: "`fastqc`"
+        does: "Runs a set of checks on raw reads and writes a report marking each one pass, warn, or fail."
+        input: "FASTQ (or BAM, SAM)"
+        output: "HTML report + zip of the numbers"
+        use_when: "A first look at any short-read file, one report per file; it does not change the reads."
+        taught_in: [genomics, sec-nf-core]
+
+  - id: fastp
+    name: fastp
+    docs: https://github.com/OpenGene/fastp
+    repo: https://github.com/OpenGene/fastp
+    doi: [10.1002/imt2.70078, 10.1002/imt2.107, 10.1093/bioinformatics/bty560]
+    facts:
+      release: "1.4.0"
+      language: C++
+      license: MIT
+      source: https://github.com/OpenGene/fastp/releases
+      checked: 2026-11-30
+    packages:
+      - {name: fastp, channel: bioconda, environment: tools}
+    uses:
+      - table: read-qc
+        detail: "`fastp`"
+        does: "Reports read quality before and after filtering, while it trims."
+        input: "FASTQ"
+        output: "HTML + JSON report (and trimmed FASTQ)"
+        use_when: "You trim with fastp anyway: one pass gives the report too."
+        taught_in: [genomics]
+      - table: trimming
+        detail: "`fastp`"
+        does: "Trims adapters and low-quality bases and filters reads in one pass."
+        input: "FASTQ (single or paired)"
+        output: "trimmed FASTQ + HTML and JSON report"
+        use_when: "QC and trimming in one step with its own report; the alternative trimmer in nf-core/rnaseq (`--trimmer fastp`)."
+        taught_in: [genomics]
+
+  - id: seqkit
+    name: SeqKit
+    docs: https://bioinf.shenwei.me/seqkit/
+    repo: https://github.com/shenwei356/seqkit
+    doi: [10.1002/imt2.191]
+    facts:
+      release: "2.14.0"
+      language: Go
+      license: MIT
+      source: https://github.com/shenwei356/seqkit/releases
+      checked: 2026-11-30
+    packages:
+      - {name: seqkit, channel: bioconda, environment: default}
+    uses:
+      - table: read-qc
+        detail: "`seqkit stats`"
+        does: "Counts reads and bases and gives length statistics for each file."
+        input: "FASTA or FASTQ"
+        output: "a table, one row per file"
+        use_when: "Quick numbers on the command line, no plots; already in the book environment."
+        taught_in: [sec-book-setup]
+      - table: file-utilities
+        detail: "`seqkit`"
+        does: "Subsets, converts, searches, sorts, and summarizes sequence files."
+        input: "FASTA or FASTQ (compressed or not)"
+        output: "FASTA or FASTQ, or a table"
+        use_when: "Everyday work on sequence files; already in the book environment."
+        taught_in: [sec-book-setup, sec-fasta-fastq]
+        order: 5
+
+  - id: nanoplot
+    name: NanoPlot
+    docs: https://github.com/wdecoster/NanoPlot
+    repo: https://github.com/wdecoster/NanoPlot
+    doi: [10.1093/bioinformatics/btad311]
+    facts:
+      release: "1.48.0"
+      language: Python
+      license: MIT
+      source: https://github.com/wdecoster/NanoPlot/releases
+      checked: 2026-11-30
+    packages:
+      - {name: nanoplot, channel: bioconda, environment: null}
+    uses:
+      - table: read-qc
+        detail: "`NanoPlot`"
+        does: "Plots read lengths and qualities and writes summary statistics for long reads."
+        input: "FASTQ or FASTA, sorted BAM, or a Nanopore `sequencing_summary.txt`"
+        output: "HTML report, plots, `NanoStats.txt`"
+        use_when: "Long reads (made for Oxford Nanopore data), where the length distribution matters as much as quality."
+        taught_in: [genomics]
+      - table: long-read
+        detail: "`NanoPlot`"
+        does: "Plots read lengths and qualities for a long-read run."
+        input: "FASTQ or FASTA, sorted BAM, or `sequencing_summary.txt`"
+        output: "HTML report, plots, `NanoStats.txt`"
+        use_when: "The first look at a long-read run."
+        taught_in: [genomics]
+
+  - id: cutadapt
+    name: Cutadapt
+    docs: https://cutadapt.readthedocs.io/
+    repo: https://github.com/marcelm/cutadapt
+    doi: [10.14806/ej.17.1.200]
+    facts:
+      release: "5.2"
+      language: "Python with Cython"
+      license: MIT
+      source: https://github.com/marcelm/cutadapt/blob/main/CHANGES.rst
+      checked: 2026-11-30
+    packages:
+      - {name: cutadapt, channel: bioconda, environment: null}
+    uses:
+      - table: trimming
+        detail: "`cutadapt`"
+        does: "Finds and removes adapters, primers, and other sequences you give it; also quality-trims and filters."
+        input: "FASTQ or FASTA (single or paired)"
+        output: "trimmed FASTQ or FASTA + text report"
+        use_when: "You know the sequence to remove (an adapter, a primer) and want control over how it is matched."
+        taught_in: [genomics]
+
+  - id: trimgalore
+    name: Trim Galore
+    docs: https://www.trimgalore.com/
+    repo: https://github.com/FelixKrueger/TrimGalore
+    doi: [10.5281/zenodo.5127898]
+    facts:
+      release: "2.7.0"
+      language: "Rust (2.x, 2026; Perl up to 0.6.x)"
+      license: GPL-3.0
+      source: https://github.com/FelixKrueger/TrimGalore/blob/master/Cargo.toml
+      checked: 2026-11-30
+    packages:
+      - {name: trim-galore, channel: bioconda, environment: null}
+    uses:
+      - table: trimming
+        detail: "`trim_galore`"
+        does: "Trims adapters (detected automatically) and low-quality bases, with special handling for RRBS (bisulfite) libraries."
+        input: "FASTQ (or unaligned BAM)"
+        output: "trimmed FASTQ + trimming report (optional FastQC report)"
+        use_when: "The default trimmer of nf-core/rnaseq; bisulfite data. Version 2.x (2026) is a Rust rewrite that keeps the 0.6 command line."
+        taught_in: [genomics, sec-nf-core]
+
+  - id: trimmomatic
+    name: Trimmomatic
+    docs: https://github.com/usadellab/Trimmomatic
+    repo: https://github.com/usadellab/Trimmomatic
+    doi: [10.1093/bioinformatics/btu170, 10.1093/bioinformatics/btag331]
+    facts:
+      release: "0.41"
+      language: Java
+      license: GPL-3.0
+      source: https://github.com/usadellab/Trimmomatic/releases
+      checked: 2026-11-30
+    packages:
+      - {name: trimmomatic, channel: bioconda, environment: null}
+    uses:
+      - table: trimming
+        detail: "`trimmomatic`"
+        does: "Trims adapters and low-quality bases from Illumina reads with a chain of steps you choose."
+        input: "FASTQ (single or paired)"
+        output: "trimmed FASTQ (paired: a paired and an unpaired file per read)"
+        use_when: "Methods and pipelines that name it; you want every trimming step spelled out. Version 0.41 needs Java 25 or newer."
+        taught_in: [genomics]
+
+# --- Aligners ---------------------------------------------------------------
+
+  - id: bwa
+    name: BWA-MEM
+    docs: https://github.com/lh3/bwa
+    repo: https://github.com/lh3/bwa
+    doi: [10.1093/bioinformatics/btp324]
+    facts:
+      release: "0.7.19"
+      language: C
+      license: GPL-3.0
+      source: https://github.com/lh3/bwa/releases
+      checked: 2026-11-30
+    packages:
+      - {name: bwa, channel: bioconda, environment: null}
+    uses:
+      - table: dna-aligners
+        detail: "BWA, `bwa mem`"
+        does: "Aligns DNA reads of about 70 bp or longer to a reference genome."
+        input: "FASTQ + reference FASTA (indexed with `bwa index`)"
+        output: "SAM"
+        use_when: "Short genomic reads; widely used in DNA pipelines. Its README says it \"will be replaced by minibwa for short reads\"."
+        taught_in: [genomics, sec-indexing-genomes]
+
+  - id: bwamem2
+    name: bwa-mem2
+    docs: https://github.com/bwa-mem2/bwa-mem2
+    repo: https://github.com/bwa-mem2/bwa-mem2
+    doi: [10.1109/IPDPS.2019.00041]
+    facts:
+      release: "2.3"
+      language: C++
+      license: MIT
+      source: https://github.com/bwa-mem2/bwa-mem2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: bwa-mem2, channel: bioconda, environment: null}
+    uses:
+      - table: dna-aligners
+        detail: "`bwa-mem2 mem`"
+        does: "Re-implements `bwa mem` with the same alignments, faster."
+        input: "FASTQ + reference FASTA (indexed with `bwa-mem2 index`)"
+        output: "SAM"
+        use_when: "Same results as `bwa mem` in less time (README: 1.3 to 3.1 times faster); building the index needs about 28 GB of memory per Gb of genome."
+        taught_in: [genomics]
+
+  - id: bowtie2
+    name: Bowtie2
+    docs: https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml
+    repo: https://github.com/BenLangmead/bowtie2
+    doi: [10.1038/nmeth.1923]
+    facts:
+      release: "2.5.5"
+      language: C++
+      license: GPL-3.0
+      source: https://github.com/BenLangmead/bowtie2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: bowtie2, channel: bioconda, environment: null}
+    uses:
+      - table: dna-aligners
+        detail: "`bowtie2`"
+        does: "Aligns short DNA reads to a reference, end to end or locally."
+        input: "FASTQ + Bowtie2 index (`bowtie2-build`)"
+        output: "SAM"
+        use_when: "Short reads, when you want to choose between end-to-end and local alignment."
+        taught_in: [genomics, sec-indexing-genomes]
+
+  - id: star
+    name: STAR
+    docs: https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf
+    repo: https://github.com/alexdobin/STAR
+    doi: [10.1093/bioinformatics/bts635]
+    facts:
+      release: "2.7.11b"
+      language: C++
+      license: MIT
+      source: https://github.com/alexdobin/STAR/releases
+      checked: 2026-11-30
+    packages:
+      - {name: star, channel: bioconda, environment: tools}
+    uses:
+      - table: rna-aligners
+        detail: "`STAR`"
+        does: "Aligns RNA-seq reads to a genome, splitting a read across a splice junction."
+        input: "FASTQ + STAR index (built from the genome FASTA and GTF)"
+        output: "BAM or SAM, splice junctions, `Log.final.out`"
+        use_when: "Short RNA-seq reads when you need alignments on the genome; nf-core/rnaseq's default aligner. A mammalian genome needs at least 16 GB of RAM, ideally 32 GB (README)."
+        taught_in: [transcriptomics, sec-nf-core]
+
+  - id: hisat2
+    name: HISAT2
+    docs: https://daehwankimlab.github.io/hisat2/
+    repo: https://github.com/DaehwanKimLab/hisat2
+    doi: [10.1038/s41587-019-0201-4]
+    facts:
+      release: "2.2.3"
+      language: C++
+      license: GPL-3.0
+      source: https://github.com/DaehwanKimLab/hisat2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: hisat2, channel: bioconda, environment: null}
+    uses:
+      - table: rna-aligners
+        detail: "`hisat2`"
+        does: "Aligns DNA or RNA reads to a genome with a graph index, across splice junctions."
+        input: "FASTQ + HISAT2 index (`hisat2-build`)"
+        output: "SAM"
+        use_when: "Less memory than STAR: nf-core/rnaseq suggests it \"if you have memory limitations\"; the README asks for at least 8 GB."
+        taught_in: [transcriptomics]
+
+  - id: minimap2
+    name: minimap2
+    docs: https://github.com/lh3/minimap2
+    repo: https://github.com/lh3/minimap2
+    doi: [10.1093/bioinformatics/bty191, 10.1093/bioinformatics/btab705]
+    facts:
+      release: "2.31"
+      language: C
+      license: MIT
+      source: https://github.com/lh3/minimap2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: minimap2, channel: bioconda, environment: tools}
+    uses:
+      - table: dna-aligners
+        detail: "`minimap2 -ax sr`"
+        does: "Aligns short genomic reads (preset `sr`)."
+        input: "FASTQ + reference FASTA"
+        output: "SAM (with `-a`)"
+        use_when: "One tool for short and long reads; README: for reads over 100 bp, three times as fast as BWA-MEM and Bowtie2 and as accurate on simulated data."
+        taught_in: [genomics, sec-indexing-genomes]
+      - table: rna-aligners
+        detail: "`minimap2 -ax splice`"
+        does: "Aligns spliced long reads (cDNA, direct RNA) to a genome."
+        input: "FASTQ + genome FASTA"
+        output: "SAM (with `-a`)"
+        use_when: "Long RNA reads (Nanopore; PacBio Iso-Seq with `splice:hq`)."
+        taught_in: [transcriptomics]
+      - table: long-read
+        detail: "`minimap2 -ax map-ont`, `map-hifi`"
+        does: "Aligns long DNA reads to a reference."
+        input: "FASTQ or FASTA + reference FASTA"
+        output: "SAM (with `-a`) or PAF (the default)"
+        use_when: "Long genomic reads: `map-ont` for Nanopore, `map-hifi` for PacBio HiFi."
+        taught_in: [sec-indexing-genomes, genomics]
+
+  - id: flye
+    name: Flye
+    docs: https://github.com/mikolmogorov/Flye/blob/flye/docs/USAGE.md
+    repo: https://github.com/mikolmogorov/Flye
+    doi: [10.1038/s41587-019-0072-8]
+    facts:
+      release: "2.9.7"
+      language: "C++ and Python"
+      license: BSD-3-Clause
+      source: https://github.com/mikolmogorov/Flye/releases
+      checked: 2026-11-30
+    packages:
+      - {name: flye, channel: bioconda, environment: null}
+    uses:
+      - table: long-read
+        detail: "`flye`"
+        does: "Assembles a genome from long reads."
+        input: "PacBio or Nanopore reads (FASTA or FASTQ)"
+        output: "contigs (`assembly.fasta`) + assembly graph (GFA)"
+        use_when: "Long reads of any kind: raw, corrected, or HiFi PacBio, and Nanopore."
+        taught_in: [genomics, sec-graphs-assembly]
+      - table: assemblers
+        detail: "`flye`"
+        does: "Assembles a genome (or a metagenome) from long reads."
+        input: "PacBio or Nanopore reads"
+        output: "contigs FASTA + assembly graph (GFA)"
+        use_when: "Long reads, raw or corrected; metagenomes with `--meta`."
+        taught_in: [genomics, sec-graphs-assembly]
+        order: 3
+
+  - id: hifiasm
+    name: hifiasm
+    docs: https://hifiasm.readthedocs.io/
+    repo: https://github.com/chhylp123/hifiasm
+    doi: [10.1038/s41592-020-01056-5]
+    facts:
+      release: "0.25.0"
+      language: C++
+      license: MIT
+      source: https://github.com/chhylp123/hifiasm/releases
+      checked: 2026-11-30
+    packages:
+      - {name: hifiasm, channel: bioconda, environment: null}
+    uses:
+      - table: long-read
+        detail: "`hifiasm`"
+        does: "Assembles a genome from PacBio HiFi reads, keeping the two haplotypes apart."
+        input: "HiFi reads (or Nanopore with `--ont`)"
+        output: "assembly graphs (GFA)"
+        use_when: "HiFi reads, optionally with Hi-C, parental (trio), or ultra-long Nanopore data."
+        taught_in: [genomics, sec-graphs-assembly]
+      - table: assemblers
+        detail: "`hifiasm`"
+        does: "Haplotype-resolved assembly from PacBio HiFi reads."
+        input: "HiFi reads (FASTA or FASTQ)"
+        output: "assembly graphs (GFA)"
+        use_when: "HiFi data, when you want both haplotypes of a diploid genome."
+        taught_in: [genomics, sec-graphs-assembly]
+        order: 4
+
+# --- Quantification ---------------------------------------------------------
+
+  - id: salmon
+    name: Salmon
+    docs: https://combine-lab.github.io/salmon/
+    repo: https://github.com/COMBINE-lab/salmon
+    doi: [10.1038/nmeth.4197]
+    facts:
+      release: "2.12.0"
+      language: "Rust (2.x, 2026; C++ up to 1.x)"
+      license: BSD-3-Clause
+      source: https://github.com/COMBINE-lab/salmon/releases
+      checked: 2026-11-30
+    packages:
+      - {name: salmon, channel: bioconda, environment: tools}
+    uses:
+      - table: quantification
+        detail: "`salmon quant`"
+        does: "Estimates how many reads come from each transcript by selective alignment to the transcripts, with no genome BAM."
+        input: "FASTQ + Salmon index (from a transcript FASTA)"
+        output: "`quant.sf` table per sample"
+        use_when: "Counts per transcript or gene are all you need; nf-core/rnaseq runs it after STAR by default. Version 2.x (2026) is a Rust rewrite and needs a new index."
+        taught_in: [transcriptomics, sec-nf-core, sec-probabilistic-methods]
+
+  - id: kallisto
+    name: kallisto
+    docs: https://pachterlab.github.io/kallisto/manual.html
+    repo: https://github.com/pachterlab/kallisto
+    doi: [10.1038/nbt.3519]
+    facts:
+      release: "0.52.0"
+      language: C++
+      license: BSD-2-Clause
+      source: https://github.com/pachterlab/kallisto/releases
+      checked: 2026-11-30
+    packages:
+      - {name: kallisto, channel: bioconda, environment: null}
+    uses:
+      - table: quantification
+        detail: "`kallisto quant`"
+        does: "Estimates transcript abundances by pseudoalignment: which transcripts a read is compatible with, without aligning it base by base."
+        input: "FASTQ + kallisto index (from a transcript FASTA)"
+        output: "abundance table per sample"
+        use_when: "The same need as Salmon (counts, no genome BAM); `kallisto bus` for single-cell data."
+        taught_in: [transcriptomics]
+
+  - id: featurecounts
+    name: featureCounts
+    docs: https://subread.sourceforge.net/featureCounts.html
+    doi: [10.1093/bioinformatics/btt656]
+    facts:
+      release: "2.1.1"
+      language: C
+      license: GPL-3.0
+      source: https://subread.sourceforge.net/
+      checked: 2026-11-30
+    packages:
+      - {name: subread, channel: bioconda, environment: null}
+    uses:
+      - table: quantification
+        detail: "Subread package, `featureCounts`"
+        does: "Counts aligned reads per gene (or exon, or other feature)."
+        input: "BAM or SAM + GTF (or SAF)"
+        output: "counts table + `.summary`"
+        use_when: "You already have genome alignments (from STAR or HISAT2) and want counts per gene."
+        taught_in: [transcriptomics]
+
+  - id: htseq
+    name: HTSeq
+    docs: https://htseq.readthedocs.io/
+    repo: https://github.com/htseq/htseq
+    doi: [10.1093/bioinformatics/btac166, 10.1093/bioinformatics/btu638]
+    facts:
+      release: "2.1.2"
+      language: "Python (with Cython)"
+      license: GPL-3.0
+      source: https://pypi.org/project/HTSeq/
+      checked: 2026-11-30
+    packages:
+      - {name: htseq, channel: bioconda, environment: null}
+    uses:
+      - table: quantification
+        detail: "`htseq-count`"
+        does: "Counts aligned reads per feature; part of a Python library for sequencing data."
+        input: "SAM, BAM, or CRAM + GTF or GFF"
+        output: "counts table"
+        use_when: "The same job as featureCounts; the library also lets you write your own counting in Python."
+        taught_in: [transcriptomics]
+
+  - id: rsem
+    name: RSEM
+    docs: https://deweylab.github.io/RSEM/
+    repo: https://github.com/deweylab/RSEM
+    doi: [10.1186/1471-2105-12-323]
+    facts:
+      release: "1.3.3"
+      language: "C++ with Perl scripts"
+      license: GPL-3.0
+      source: https://github.com/deweylab/RSEM/releases
+      checked: 2026-11-30
+    packages:
+      - {name: rsem, channel: bioconda, environment: null}
+    uses:
+      - table: quantification
+        detail: "`rsem-calculate-expression`"
+        does: "Estimates gene and isoform expression, running an aligner (Bowtie, Bowtie2, STAR, or HISAT2) for you."
+        input: "FASTQ (or a transcriptome BAM) + a reference built from genome FASTA and GTF"
+        output: "`.genes.results`, `.isoforms.results`"
+        use_when: "Gene and isoform estimates with credibility intervals from one command; last release 2020."
+        taught_in: [transcriptomics, sec-probabilistic-methods]
+
+# --- Alignment QC and file utilities ----------------------------------------
+
+  - id: samtools
+    name: samtools
+    docs: https://www.htslib.org/doc/samtools.html
+    repo: https://github.com/samtools/samtools
+    doi: [10.1093/gigascience/giab008]
+    facts:
+      release: "1.25"
+      language: C
+      license: MIT
+      source: https://github.com/samtools/samtools/releases
+      checked: 2026-11-30
+    packages:
+      - {name: samtools, channel: bioconda, environment: tools}
+    uses:
+      - table: alignment-qc
+        detail: "`samtools flagstat`, `stats`"
+        does: "Counts reads by flag (mapped, paired, duplicate) and gives alignment statistics."
+        input: "BAM, SAM, or CRAM"
+        output: "text summary"
+        use_when: "A quick check of any BAM; in the book's `tools` environment."
+        taught_in: [sec-sam-bam-cram]
+      - table: file-utilities
+        detail: "`samtools`"
+        does: "Views, sorts, indexes, filters, and converts alignment files."
+        input: "SAM, BAM, or CRAM"
+        output: "SAM, BAM, or CRAM; index (`.bai`, `.csi`); statistics"
+        use_when: "Anything you do to a BAM file: almost every BAM passes through it."
+        taught_in: [sec-sam-bam-cram]
+        order: 1
+
+  - id: qualimap
+    name: Qualimap
+    docs: http://qualimap.conesalab.org/doc_html/index.html
+    repo: https://bitbucket.org/kokonech/qualimap
+    doi: [10.1093/bioinformatics/btv566]
+    facts:
+      release: "2.3"
+      language: "Java and R"
+      license: GPL-2.0
+      source: https://bitbucket.org/kokonech/qualimap/downloads
+      checked: 2026-11-30
+    packages:
+      - {name: qualimap, channel: bioconda, environment: null}
+    uses:
+      - table: alignment-qc
+        detail: "`qualimap bamqc`, `rnaseq`"
+        does: "Quality reports for alignments (coverage, mapping quality); an RNA-seq mode with a GTF."
+        input: "BAM (+ GTF for `rnaseq`)"
+        output: "HTML or PDF report"
+        use_when: "A report with plots, from the command line or a window; needs Java and R. Last release 2023."
+        taught_in: [genomics]
+
+  - id: rseqc
+    name: RSeQC
+    docs: https://rseqc.sourceforge.net/
+    repo: https://github.com/liguowang/RSeQC
+    doi: [10.1093/bioinformatics/bts356]
+    facts:
+      release: "5.0.6"
+      language: Python
+      license: GPL-3.0
+      source: https://pypi.org/project/RSeQC/
+      checked: 2026-11-30
+    packages:
+      - {name: rseqc, channel: bioconda, environment: null}
+    uses:
+      - table: alignment-qc
+        detail: "`infer_experiment.py`, `read_distribution.py`, …"
+        does: "RNA-seq checks: strandedness, where reads fall on genes, coverage along gene bodies."
+        input: "BAM + gene model (BED12)"
+        output: "text tables and PDF plots"
+        use_when: "RNA-seq checks that need the gene model, such as which strand the library reads."
+        taught_in: [transcriptomics]
+
+  - id: picard
+    name: Picard
+    docs: https://broadinstitute.github.io/picard/
+    repo: https://github.com/broadinstitute/picard
+    doi: []
+    facts:
+      release: "3.5.0"
+      language: Java
+      license: MIT
+      source: https://github.com/broadinstitute/picard/releases/tag/3.5.0
+      checked: 2026-11-30
+    packages:
+      - {name: picard, channel: bioconda, environment: null}
+    uses:
+      - table: alignment-qc
+        detail: "`picard CollectRnaSeqMetrics`, …"
+        does: "Java tools that compute alignment metrics, one program per kind of metric."
+        input: "BAM (+ reference or annotation)"
+        output: "metrics text file"
+        use_when: "Pipelines that already use Picard or GATK; version 3.5.0 needs Java 17."
+        taught_in: [genomics]
+      - table: file-utilities
+        detail: "`picard MarkDuplicates`"
+        does: "Flags duplicate reads in a BAM and writes a metrics file."
+        input: "BAM"
+        output: "BAM with duplicates flagged + metrics file"
+        use_when: "DNA pipelines that mark duplicates before calling variants; needs Java 17."
+        taught_in: [genomics]
+        order: 6
+
+  - id: bcftools
+    name: bcftools
+    docs: https://www.htslib.org/doc/bcftools.html
+    repo: https://github.com/samtools/bcftools
+    doi: [10.1093/gigascience/giab008]
+    facts:
+      release: "1.25"
+      language: C
+      license: "MIT or GPL (GPL if built with GSL)"
+      source: https://github.com/samtools/bcftools/releases
+      checked: 2026-11-30
+    packages:
+      - {name: bcftools, channel: bioconda, environment: tools}
+    uses:
+      - table: file-utilities
+        detail: "`bcftools`"
+        does: "Views, filters, merges, and normalizes variant files."
+        input: "VCF or BCF"
+        output: "VCF or BCF"
+        use_when: "The VCF counterpart of samtools."
+        taught_in: [sec-intervals-variants]
+        order: 2
+      - table: variant-callers
+        detail: "`bcftools mpileup` + `call`"
+        does: "Calls SNPs and indels from a pileup of aligned reads."
+        input: "BAM + reference FASTA"
+        output: "VCF or BCF"
+        use_when: "Light calling in the same toolkit you filter VCFs with."
+        taught_in: [genomics]
+        order: 3
+
+  - id: bedtools
+    name: bedtools
+    docs: https://bedtools.readthedocs.io/
+    repo: https://github.com/arq5x/bedtools2
+    doi: [10.1093/bioinformatics/btq033]
+    facts:
+      release: "2.31.1"
+      language: C++
+      license: MIT
+      source: https://github.com/arq5x/bedtools2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: bedtools, channel: bioconda, environment: null}
+    uses:
+      - table: file-utilities
+        detail: "`bedtools intersect`, `merge`, …"
+        does: "Compares genomic intervals: overlaps, merges, counts, complements."
+        input: "BED, GFF/GTF, VCF, or BAM"
+        output: "BED or text (FASTA with `getfasta`)"
+        use_when: "Questions about where things are, such as which reads or variants fall in which genes."
+        taught_in: [sec-intervals-variants]
+        order: 3
+
+  - id: htslib
+    name: bgzip / tabix
+    docs: https://www.htslib.org/doc/tabix.html
+    repo: https://github.com/samtools/htslib
+    doi: [10.1093/gigascience/giab007]
+    facts:
+      release: "1.25"
+      language: C
+      license: MIT
+      source: https://github.com/samtools/htslib/releases
+      checked: 2026-11-30
+    packages:
+      - {name: htslib, channel: bioconda, environment: null}
+    uses:
+      - table: file-utilities
+        detail: "htslib package"
+        does: "`bgzip` compresses a file in blocks; `tabix` indexes it by position."
+        input: "position-sorted VCF, BED, or GFF"
+        output: "`.gz` file + `.tbi` or `.csi` index"
+        use_when: "Large sorted text files you want to read by region. Install the `htslib` package, not the old `tabix` package."
+        taught_in: [sec-intervals-variants]
+        order: 4
+
+# --- Variant callers ----------------------------------------------------------
+
+  - id: gatk
+    name: GATK HaplotypeCaller
+    docs: https://gatk.broadinstitute.org/hc/en-us/articles/360037225632-HaplotypeCaller
+    repo: https://github.com/broadinstitute/gatk
+    doi: [10.1101/201178]
+    facts:
+      release: "4.7.0.0"
+      language: Java
+      license: Apache-2.0
+      source: https://github.com/broadinstitute/gatk/releases/tag/4.7.0.0
+      checked: 2026-12-06
+    packages:
+      - {name: gatk4, channel: bioconda, environment: null}
+    uses:
+      - table: variant-callers
+        detail: "`gatk HaplotypeCaller`"
+        does: "Calls germline SNPs and indels by re-assembling the reads in each active region."
+        input: "BAM + reference FASTA"
+        output: "VCF, or GVCF (`-ERC GVCF`) for joint calling"
+        use_when: "Germline short variants, especially many samples called jointly (GVCFs, then GenotypeGVCFs). Java: memory set with `-Xmx`."
+        taught_in: [genomics]
+        order: 1
+
+  - id: deepvariant
+    name: DeepVariant
+    docs: https://github.com/google/deepvariant
+    repo: https://github.com/google/deepvariant
+    doi: [10.1038/nbt.4235]
+    facts:
+      release: "1.10.0"
+      language: "Python and C++"
+      license: BSD-3-Clause
+      source: https://github.com/google/deepvariant/releases
+      checked: 2026-11-30
+    packages:
+      - {name: deepvariant, channel: bioconda, environment: null}
+    uses:
+      - table: variant-callers
+        detail: "`run_deepvariant`"
+        does: "Calls germline SNPs and small indels with a deep neural network."
+        input: "BAM + reference FASTA"
+        output: "VCF (optional gVCF)"
+        use_when: "Diploid organisms; models for Illumina WGS and WES, PacBio, and Nanopore. Run with Docker or Singularity (the README's recommended way); Linux only."
+        taught_in: [genomics]
+        order: 2
+
+  - id: freebayes
+    name: FreeBayes
+    docs: https://github.com/freebayes/freebayes
+    repo: https://github.com/freebayes/freebayes
+    doi: []
+    facts:
+      release: "1.3.10"
+      language: C++
+      license: MIT
+      source: https://github.com/freebayes/freebayes/releases
+      checked: 2026-11-30
+    packages:
+      - {name: freebayes, channel: bioconda, environment: null}
+    uses:
+      - table: variant-callers
+        detail: "`freebayes`"
+        does: "Bayesian haplotype-based caller for SNPs, indels, MNPs, and complex variants."
+        input: "coordinate-sorted BAM + reference FASTA"
+        output: "VCF"
+        use_when: "Short-read alignments, one command from BAM to VCF."
+        taught_in: [genomics]
+        order: 4
+
+# --- Assemblers ---------------------------------------------------------------
+
+  - id: spades
+    name: SPAdes
+    docs: https://ablab.github.io/spades/
+    repo: https://github.com/ablab/spades
+    doi: [10.1002/cpbi.102]
+    facts:
+      release: "4.3.0"
+      language: "C++ (Python wrapper)"
+      license: GPL-2.0
+      source: https://github.com/ablab/spades/releases
+      checked: 2026-11-30
+    packages:
+      - {name: spades, channel: bioconda, environment: null}
+    uses:
+      - table: assemblers
+        detail: "`spades.py`"
+        does: "Assembles genomes from short reads: isolates, single cells, metagenomes, plasmids, viruses, transcriptomes."
+        input: "FASTQ (Illumina; long reads only as extra data)"
+        output: "contigs and scaffolds FASTA + assembly graph"
+        use_when: "Illumina reads from an isolate, a single cell, or a metagenome."
+        taught_in: [genomics, sec-graphs-assembly]
+        order: 1
+
+  - id: megahit
+    name: MEGAHIT
+    docs: https://github.com/voutcn/megahit
+    repo: https://github.com/voutcn/megahit
+    doi: [10.1093/bioinformatics/btv033]
+    facts:
+      release: "1.2.9"
+      language: C++
+      license: GPL-3.0
+      source: https://github.com/voutcn/megahit/releases
+      checked: 2026-11-30
+    packages:
+      - {name: megahit, channel: bioconda, environment: null}
+    uses:
+      - table: assemblers
+        detail: "`megahit`"
+        does: "Short-read assembler made for metagenomes; also works on single genomes."
+        input: "FASTQ (paired, interleaved, or single)"
+        output: "contigs (`final.contigs.fa`)"
+        use_when: "Large metagenomes on limited memory (README: \"ultra-fast and memory-efficient\")."
+        taught_in: [genomics]
+        order: 2
+
+  - id: trinity
+    name: Trinity
+    docs: https://github.com/trinityrnaseq/trinityrnaseq/wiki
+    repo: https://github.com/trinityrnaseq/trinityrnaseq
+    doi: [10.1038/nbt.1883]
+    facts:
+      release: "2.16.5"
+      language: "Perl, C++, and Java"
+      license: BSD-3-Clause
+      source: https://github.com/trinityrnaseq/trinityrnaseq/releases
+      checked: 2026-11-30
+    packages:
+      - {name: trinity, channel: bioconda, environment: null}
+    uses:
+      - table: assemblers
+        detail: "`Trinity`"
+        does: "Assembles transcripts from RNA-seq reads without a genome."
+        input: "RNA-seq FASTQ"
+        output: "transcripts FASTA (`Trinity.fasta`)"
+        use_when: "No reference genome for your organism: assemble the transcripts first."
+        taught_in: [transcriptomics]
+        order: 5
+
+# --- Similarity search ------------------------------------------------------
+
+  - id: blast
+    name: BLAST+
+    docs: https://www.ncbi.nlm.nih.gov/books/NBK279690/
+    doi: [10.1186/1471-2105-10-421]
+    facts:
+      release: "2.17.0"
+      language: C++
+      license: "Public domain (US Government work)"
+      source: https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/
+      checked: 2026-12-06
+    packages:
+      - {name: blast, channel: bioconda, environment: null}
+    uses:
+      - table: similarity-search
+        detail: "`blastn`, `blastp`, `blastx`, …"
+        does: "NCBI's programs for finding sequences similar to a query, run on your own computer."
+        input: "query FASTA + BLAST database (`makeblastdb`)"
+        output: "hits with scores and E-values (text, table, XML, …)"
+        use_when: "Nucleotide or protein searches against a database you build or download; the programs behind NCBI's BLAST website."
+        taught_in: [sec-sequence-alignment, genomics]
+
+  - id: diamond
+    name: DIAMOND
+    docs: https://github.com/bbuchfink/diamond/wiki
+    repo: https://github.com/bbuchfink/diamond
+    doi: [10.1038/s41592-021-01101-x, 10.1038/nmeth.3176]
+    facts:
+      release: "2.2.9"
+      language: C++
+      license: GPL-3.0
+      source: https://github.com/bbuchfink/diamond/releases
+      checked: 2026-11-30
+    packages:
+      - {name: diamond, channel: bioconda, environment: null}
+    uses:
+      - table: similarity-search
+        detail: "`diamond blastp`, `blastx`"
+        does: "Protein and translated-DNA search (README: 100 to 10,000 times the speed of BLAST)."
+        input: "protein FASTA (database, `diamond makedb`) + protein or DNA queries"
+        output: "BLAST-style tables or alignments"
+        use_when: "Protein searches of many reads or genes, where BLAST would take too long."
+        taught_in: [genomics]
+
+  - id: mmseqs2
+    name: MMseqs2
+    docs: https://github.com/soedinglab/MMseqs2/wiki
+    repo: https://github.com/soedinglab/MMseqs2
+    doi: [10.1038/nbt.3988]
+    facts:
+      release: "20-ae60e"
+      language: C++
+      license: MIT
+      source: https://github.com/soedinglab/MMseqs2/releases
+      checked: 2026-11-30
+    packages:
+      - {name: mmseqs2, channel: bioconda, environment: null}
+    uses:
+      - table: similarity-search
+        detail: "`mmseqs easy-search`, `easy-cluster`"
+        does: "Fast, sensitive search and clustering of large protein (and nucleotide) sequence sets."
+        input: "FASTA"
+        output: "BLAST-style table, or clusters"
+        use_when: "Very large searches, or clustering a protein set."
+        taught_in: [genomics]
+
+# --- Reports and viewers ----------------------------------------------------
+
+  - id: multiqc
+    name: MultiQC
+    docs: https://docs.seqera.io/multiqc
+    repo: https://github.com/MultiQC/MultiQC
+    doi: [10.1093/bioinformatics/btw354]
+    facts:
+      release: "1.35"
+      language: Python
+      license: GPL-3.0
+      source: https://github.com/MultiQC/MultiQC/releases
+      checked: 2026-11-30
+    packages:
+      - {name: multiqc, channel: bioconda, environment: tools}
+    uses:
+      - table: reports-viewers
+        detail: "`multiqc`"
+        does: "Collects the logs and reports of supported tools, for every sample, into one report."
+        input: "a folder of tool outputs (FastQC zips, fastp JSON, STAR logs, …)"
+        output: "`multiqc_report.html` + `multiqc_data/`"
+        use_when: "Many samples or many tools: one report to scan. The report of every nf-core run."
+        taught_in: [sec-nf-core]
+
+  - id: igv
+    name: IGV
+    docs: https://igv.org/doc/desktop/
+    repo: https://github.com/igvteam/igv
+    doi: [10.1038/nbt.1754]
+    facts:
+      release: "2.19.9"
+      language: Java
+      license: MIT
+      source: https://igv.org/doc/desktop/DownloadPage/
+      checked: 2026-11-30
+    packages:
+      - {name: igv, channel: bioconda, environment: null}
+    uses:
+      - table: reports-viewers
+        detail: "desktop app"
+        does: "Shows alignments, variants, and annotation tracks on a reference, on your own computer."
+        input: "reference genome + BAM or CRAM, VCF, BED, GFF, …"
+        output: "an interactive view (and snapshots)"
+        use_when: "Looking at the reads at one locus, to check a variant or a splice junction."
+        taught_in: [genomics]
+
+  - id: ucsc
+    name: UCSC Genome Browser
+    kind: web
+    docs: https://genome.ucsc.edu/goldenPath/help/customTrack.html
+    doi: []
+    facts:
+      source: https://genome.ucsc.edu/goldenPath/help/customTrack.html
+      checked: 2026-12-06
+    packages: []
+    uses:
+      - table: reports-viewers
+        detail: "website"
+        does: "Web genome browser: reference genomes with many annotation tracks; add your own as custom tracks."
+        input: "a gene or position (+ your own BED, bigBed, … as custom tracks)"
+        output: "a view in the web browser"
+        use_when: "Annotation for a well-studied genome without installing anything."
+        taught_in: [sec-reference-data]
+
+  - id: ensembl
+    name: Ensembl
+    kind: web
+    docs: https://www.ensembl.org/info/website/upload/index.html
+    doi: []
+    facts:
+      source: https://www.ensembl.org/info/website/upload/index.html
+      checked: 2026-12-06
+    packages: []
+    uses:
+      - table: reports-viewers
+        detail: "website"
+        does: "Web genome browser and annotation database for many species; add your own tracks."
+        input: "a gene or position (+ your own BED, BAM or CRAM, BigWig, … as custom tracks)"
+        output: "a view in the web browser"
+        use_when: "Gene models for your species, from the same project that supplies reference files."
+        taught_in: [sec-reference-data]
+
+# --- R and Python packages --------------------------------------------------
+
+  - id: tximport
+    name: tximport
+    kind: package
+    docs: https://bioconductor.org/packages/tximport/
+    repo: https://github.com/thelovelab/tximport
+    doi: [10.12688/f1000research.7563.1]
+    facts:
+      release: "1.42.0"
+      language: R
+      license: LGPL-2.0-or-later
+      source: https://bioconductor.org/packages/3.24/bioc/VIEWS
+      checked: 2026-11-30
+    packages:
+      - {name: tximport, channel: bioconductor, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "R, Bioconductor"
+        does: "Imports transcript-level estimates (Salmon, kallisto, RSEM, …) and sums them to genes."
+        input: "`quant.sf` files (or similar) + a transcript-to-gene table"
+        output: "count and abundance matrices"
+        use_when: "Bringing Salmon or kallisto output into DESeq2, edgeR, or limma."
+        taught_in: [transcriptomics]
+
+  - id: deseq2
+    name: DESeq2
+    kind: package
+    docs: https://bioconductor.org/packages/DESeq2/
+    repo: https://github.com/thelovelab/DESeq2
+    doi: [10.1186/s13059-014-0550-8]
+    facts:
+      release: "1.54.0"
+      language: "R and C++"
+      license: LGPL-3.0-or-later
+      source: https://bioconductor.org/packages/3.24/bioc/VIEWS
+      checked: 2026-11-30
+    packages:
+      - {name: DESeq2, channel: bioconductor, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "R, Bioconductor"
+        does: "Tests for differential expression in count data (negative binomial model with shrinkage)."
+        input: "count matrix + sample table + design formula"
+        output: "results table per gene (fold change, p-value, adjusted p-value)"
+        use_when: "Bulk RNA-seq counts with fixed effects (its FAQ points to limma for mixed models)."
+        taught_in: [transcriptomics, statistics]
+
+  - id: edger
+    name: edgeR
+    kind: package
+    docs: https://bioconductor.org/packages/edgeR/
+    repo: https://github.com/SmythLab/edgeR
+    doi: [10.1093/nar/gkaf018]
+    facts:
+      release: "5.0.0"
+      language: "R and C"
+      license: GPL-2.0-or-later
+      source: https://bioconductor.org/packages/3.24/bioc/VIEWS
+      checked: 2026-11-30
+    packages:
+      - {name: edgeR, channel: bioconductor, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "R, Bioconductor"
+        does: "Differential analysis of count data (negative binomial models, quasi-likelihood tests)."
+        input: "count matrix + design"
+        output: "table of genes with fold changes and p-values"
+        use_when: "The same job as DESeq2 with different modelling choices."
+        taught_in: [transcriptomics, statistics]
+
+  - id: limma
+    name: limma
+    kind: package
+    docs: https://bioconductor.org/packages/limma/
+    repo: https://github.com/SmythLab/limma
+    doi: [10.1093/nar/gkv007]
+    facts:
+      release: "4.0.0"
+      language: "R and C"
+      license: GPL-2.0-or-later
+      source: https://bioconductor.org/packages/3.24/bioc/VIEWS
+      checked: 2026-11-30
+    packages:
+      - {name: limma, channel: bioconductor, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "R, Bioconductor"
+        does: "Linear models with empirical Bayes moderation; RNA-seq counts through `voom`."
+        input: "expression matrix (or counts with `voom`) + design matrix"
+        output: "results table (`topTable`)"
+        use_when: "Microarray and other omics data; RNA-seq designs with a random effect."
+        taught_in: [transcriptomics, statistics]
+
+  - id: seurat
+    name: Seurat
+    kind: package
+    docs: https://satijalab.org/seurat
+    repo: https://github.com/satijalab/seurat
+    doi: [10.1038/s41587-023-01767-y]
+    facts:
+      release: "6.0.1"
+      language: "R and C++"
+      license: MIT
+      source: https://cran.r-project.org/package=Seurat
+      checked: 2026-11-30
+    packages:
+      - {name: Seurat, channel: cran, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "R, CRAN"
+        does: "Single-cell and spatial analysis: QC, normalization, clustering, integration, plots."
+        input: "count matrix (e.g. 10x Genomics output)"
+        output: "Seurat object with clusters and embeddings"
+        use_when: "Single-cell analysis in R."
+        taught_in: [transcriptomics]
+
+  - id: scanpy
+    name: scanpy
+    kind: package
+    docs: https://scanpy.scverse.org/
+    repo: https://github.com/scverse/scanpy
+    doi: [10.1186/s13059-017-1382-0]
+    facts:
+      release: "1.13.0"
+      language: Python
+      license: BSD-3-Clause
+      source: https://pypi.org/project/scanpy/
+      checked: 2026-11-30
+    packages:
+      - {name: scanpy, channel: conda-forge, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "Python"
+        does: "Single-cell analysis in Python; scales past a million cells."
+        input: "AnnData (`.h5ad`, or read from 10x files)"
+        output: "AnnData with QC, embeddings, clusters"
+        use_when: "Single-cell analysis in Python. Version 1.13 needs Python 3.13 or newer (the book environment has 3.12)."
+        taught_in: [transcriptomics]
+
+  - id: biopython
+    name: Biopython
+    kind: package
+    docs: https://biopython.org/wiki/Documentation
+    repo: https://github.com/biopython/biopython
+    doi: [10.1093/bioinformatics/btp163]
+    facts:
+      release: "1.88"
+      language: "Python (with C)"
+      license: "Biopython License Agreement (part BSD-3-Clause)"
+      source: https://pypi.org/project/biopython/
+      checked: 2026-11-30
+    packages:
+      - {name: biopython, channel: conda-forge, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "Python"
+        does: "Reads and writes sequence files and records; also NCBI Entrez and structures."
+        input: "FASTA, GenBank, FASTQ, …"
+        output: "Python objects (`SeqRecord`), and files again"
+        use_when: "Reading or writing sequence files in your own Python code."
+        taught_in: [sec-python-essentials]
+
+  - id: pysam
+    name: pysam
+    kind: package
+    docs: https://pysam.readthedocs.io/
+    repo: https://github.com/pysam-developers/pysam
+    doi: []
+    facts:
+      release: "0.24.1"
+      language: "Cython and C"
+      license: MIT
+      source: https://pypi.org/project/pysam/
+      checked: 2026-11-30
+    packages:
+      - {name: pysam, channel: bioconda, environment: null}
+    uses:
+      - table: analysis-packages
+        detail: "Python"
+        does: "Wraps htslib so Python can read and write SAM/BAM/CRAM, VCF/BCF, and tabix files."
+        input: "BAM, CRAM, VCF, …"
+        output: "Python objects (reads, variants), and files again"
+        use_when: "Looping over reads or variants in your own Python code."
+        taught_in: [sec-python-essentials]

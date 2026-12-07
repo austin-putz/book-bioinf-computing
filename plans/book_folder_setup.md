@@ -282,11 +282,13 @@ setup/
 ├── bioinf-computing-setup.sh
 ├── README.md                          what is here, how to test
 ├── manifest.tsv                       every downloaded file: path, URL, MD5, chapter it first appears in
-├── practice/                          the Ch 5 block that makes share/ (run by the script)
+├── practice/share.sh                  Ch 5's block that makes practice/share/ and practice/where.sh (run by the script)
 └── snapshots/
-    ├── ch03/  src/01_count_reads.sh, data/meta/…, data/raw/checksums.md5, README.md
-    ├── ch08/  src/01_count_reads.sh (revised), 02_gtf_summary.sh, 03_transcript_biotypes.sh, run_all.sh, .gitignore, …
-    └── ch10/  src/01_count_reads.sh (row check from the file list), reads.tsv/samples.tsv with four runs, checksums.md5 with eight lines, jobs/*.sbatch
+    ├── index.tsv  every snapshot and practice file, its target, how it is checked
+    ├── ch03/  src/01_count_reads.sh, data/raw/checksums.md5, data/meta/{reads,samples}.tsv, data/README.md, README.md, NOTEBOOK.md, _shared/{checksums.md5,README.md}
+    ├── ch07/  ch07/bin/count_lines.sh (Ch 8's fallback block for Ch 7's exercise 1)
+    ├── ch08/  src/01_count_reads.sh (revised), src/02_gtf_summary.sh, src/run_all.sh, .gitignore
+    └── ch10/  src/01_count_reads.sh (row check from the file list), data/meta/{reads,samples}.tsv with four runs, data/raw/checksums.md5 with eight lines, jobs/{01_count_reads,ch10_staging,02_stats_array}.sbatch
 ```
 
 Store a file only at the chapter where it is added or changed (the
@@ -458,7 +460,57 @@ Placed at the end of the chapter, before the Summary (decided
 3. **`setup/` contents**: `manifest.tsv` (with its test against
    `data/README.md`), the snapshots `ch03/`, `ch08/`, `ch10/` taken
    from the chapters' current code blocks, Chapter 5's practice block,
-   and the snapshot-vs-chapter diff test.
+   and the snapshot-vs-chapter diff test. **Done 2026-12-07**: `setup/manifest.tsv`
+   (13 downloads), `setup/snapshots/` (22 files, `index.tsv`),
+   `setup/practice/share.sh`, `setup/README.md`, and
+   `tests/check-setup.R` (`make check-setup`). Built from an inventory
+   of Chapters 1–10 (every file, its versions, who reads it later). The
+   three versions of `src/01_count_reads.sh` match the MD5s the
+   chapters print (`76fa8eb6…`, `f2857591…`, `8398b37e…`). The check
+   fails on 7 files until step 5, all for the new layout: the Ch 3
+   `data/README.md` and `NOTEBOOK.md` (old paths in their text), the
+   two shared-folder files and Ch 8's `count_lines.sh` fallback (old
+   `filename=`), Ch 8's `.gitignore` (the two anchored lines), and Ch
+   5's practice block. Add `check-setup` to `make check` once it
+   passes.
+
+   **Snapshot rules** (decided while building): the state after each
+   chapter's main text, plus an exercise only when later main text
+   needs it (Ch 1 ex. 1: read 2; Ch 7 ex. 1: `count_lines.sh`).
+   Optional exercises stay out, so Ch 8 ex. 4's
+   `03_transcript_biotypes.sh` is not in `ch08/` (this matches Ch 9's
+   `md5sum results/*.tsv`, which lists two files). `practice/share/` is
+   the block's output, before Ch 5 ex. 3 removes `ref` and the `.tmp`
+   (Ch 8 reads both). Files are stored as rendered: shortcodes
+   replaced, `# <n>` markers removed. Job scripts keep the book's
+   `--account=<project>` line; the script reports it as an advisory.
+
+   **Found while building, to fix in step 5:**
+   - Ch 5's block writes `../where.sh`: in the new layout
+     `practice/where.sh`; Ch 8 (L152–157) must use that path.
+   - Ch 5 ex. 3 deletes `share/ref` and `run2/*.tmp`, which Ch 8 (L62–66,
+     outputs at 483, 504, 2559) expects. Make the exercise work on a
+     copy, or have Ch 8 say how to restore them (rerun the block).
+   - Ch 4 shows a failed log (`…_jlSC.log`, L587) that no step makes,
+     yet Ch 5 (L485, ex. 4) lists it on the reader's disk and says Ch 4
+     "made a run fail on purpose". Ch 5 L1373–1398 also uses the book's
+     log name literally; readers' names differ.
+   - Ch 2 only says `export PIXI_CACHE_DIR=…` before installing; it never
+     makes it permanent, so a later `pixi install` in a new shell uses
+     the home cache. Add the `~/.bashrc` line in Ch 2 (then the script's
+     marked block matches "only the lines Chapter 2 adds").
+   - Ch 10's re-sync (L130–131, L1949) reuses Ch 9's rsync, which sends
+     `.git/` and overwrites the cluster's `data/ref` with the laptop's
+     link. Use the update path from the Ch 9 row (exclude `/.git/`,
+     `/data/ref`).
+   - Ch 9 L1447–1450 runs `pixi install` on the login node, against Ch 2
+     (L404–408) and Ch 10 (L746).
+   - Ch 10 adds three runs but never updates the project's
+     `data/README.md`; "Commit the change" (L1945) has no command, and
+     `jobs/` is never committed.
+   - Ch 3 L978 says the run stopped when an input was corrupted on
+     purpose; Ch 3 never does that (ex. 2 only runs `md5sum -c` on a
+     truncated copy).
 4. **The script and its tests**: `setup/bioinf-computing-setup.sh`,
    `tests/catchup/chNN.sh`, the CI workflow (Ubuntu matrix N = 3 … 10,
    the state tests, the macOS bash 3.2 runner).

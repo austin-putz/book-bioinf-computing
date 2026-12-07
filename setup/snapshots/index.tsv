@@ -1,0 +1,39 @@
+# index.tsv: every snapshot and practice file, where it goes, and how
+# tests/check-setup.R checks it against the chapter that writes it.
+# Tab-separated; one row per check, so a file can have several rows.
+#   file     path under setup/
+#   target   where it goes: relative to ~/bioinf-computing, or @shared/
+#            (see manifest.tsv). snapshots/chNN/ files are in place from
+#            the start of the chapter after NN.
+#   check    block:     the code block with filename="arg" is this file
+#            md5:       the file's MD5 is arg, and the chapter prints it
+#            append:    arg = "base|filename": base, then that block's lines
+#            printf:    the chapter's printf lines that write target, run on
+#                       base (arg, or - for none), give this file
+#            blockwith: the one code block containing arg is this file
+#   chapter  chapter number whose .qmd holds the block, printf lines, or MD5
+#   arg      see check
+file	target	check	chapter	arg
+snapshots/ch03/src/01_count_reads.sh	src/01_count_reads.sh	block	03	src/01_count_reads.sh
+snapshots/ch03/src/01_count_reads.sh	src/01_count_reads.sh	md5	03	76fa8eb6a7b90f212042cfbe6d95cfcc
+snapshots/ch03/data/raw/checksums.md5	data/raw/checksums.md5	block	03	data/raw/checksums.md5
+snapshots/ch03/data/meta/reads.tsv	data/meta/reads.tsv	printf	03	-
+snapshots/ch03/data/meta/samples.tsv	data/meta/samples.tsv	printf	03	-
+snapshots/ch03/data/README.md	data/README.md	block	03	data/README.md
+snapshots/ch03/README.md	README.md	block	03	README.md
+snapshots/ch03/NOTEBOOK.md	NOTEBOOK.md	block	03	NOTEBOOK.md
+snapshots/ch03/_shared/checksums.md5	@shared/checksums.md5	block	03	~/bioinf-computing-shared/references/yeast_R64-1-1_test/checksums.md5
+snapshots/ch03/_shared/README.md	@shared/README.md	block	03	~/bioinf-computing-shared/references/yeast_R64-1-1_test/README.md
+snapshots/ch07/ch07/bin/count_lines.sh	ch07/bin/count_lines.sh	block	08	~/bioinf-computing/ch07/bin/count_lines.sh
+snapshots/ch08/src/01_count_reads.sh	src/01_count_reads.sh	md5	08	f28575917774e7916b14362989eeed68
+snapshots/ch08/src/02_gtf_summary.sh	src/02_gtf_summary.sh	block	08	src/02_gtf_summary.sh
+snapshots/ch08/src/run_all.sh	src/run_all.sh	block	08	src/run_all.sh
+snapshots/ch08/.gitignore	.gitignore	block	08	.gitignore
+snapshots/ch10/src/01_count_reads.sh	src/01_count_reads.sh	md5	10	8398b37e869d0d823558dcac1721c122
+snapshots/ch10/data/raw/checksums.md5	data/raw/checksums.md5	append	10	snapshots/ch03/data/raw/checksums.md5|data/raw/checksums.md5 (add at the end)
+snapshots/ch10/data/meta/reads.tsv	data/meta/reads.tsv	printf	10	snapshots/ch03/data/meta/reads.tsv
+snapshots/ch10/data/meta/samples.tsv	data/meta/samples.tsv	printf	10	snapshots/ch03/data/meta/samples.tsv
+snapshots/ch10/jobs/01_count_reads.sbatch	jobs/01_count_reads.sbatch	block	10	jobs/01_count_reads.sbatch
+snapshots/ch10/jobs/ch10_staging.sbatch	jobs/ch10_staging.sbatch	block	10	jobs/ch10_staging.sbatch
+snapshots/ch10/jobs/02_stats_array.sbatch	jobs/02_stats_array.sbatch	block	10	jobs/02_stats_array.sbatch
+practice/share.sh	practice/share/	blockwith	05	/practice/share && cd

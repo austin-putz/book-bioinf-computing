@@ -11,7 +11,7 @@ By the end of this chapter you should be able to:
    `>>`, and `tee`, without overwriting an input.
 2. Keep results (standard output) and messages (standard error) apart,
    and capture or discard each on purpose.
-3. Count, sort, and summarise columns with `cut`, `sort`, `uniq -c`,
+3. Count, sort, and summarize columns with `cut`, `sort`, `uniq -c`,
    and `wc`, and find lines with `grep`.
 4. Write a basic regular expression and use it in `grep` and `sed`, and
    select and compute on fields with `awk`.
@@ -471,8 +471,8 @@ cat -A ~/bioinf-computing-ch06/err.txt
 ^[[31m[ERRO]^[[0m $
 ```
 
-`^[[31m` and `^[[0m` are colour codes: "red on", "colour off". `$` marks
-each line's end. Colour codes end up in log files this way; they are
+`^[[31m` and `^[[0m` are color codes: "red on", "color off". `$` marks
+each line's end. Color codes end up in log files this way; they are
 harmless, but they are why a log can look odd in an editor. (`cat -A`
 returns in @sec-text-tools-counting for tabs, and @sec-linux-system uses
 it for Windows line endings.)
@@ -553,7 +553,7 @@ redirects only stdout.
 :::
 :::
 
-## Counting and summarising: `wc`, `cut`, `sort`, `uniq` {#sec-text-tools-counting}
+## Counting and summarizing: `wc`, `cut`, `sort`, `uniq` {#sec-text-tools-counting}
 
 Start with a table small enough to check by eye: the practice sample
 table from @sec-shell-basics. If you built Chapter 5's practice folder,
@@ -606,7 +606,7 @@ A header and six rows, separated by tabs (`cat -A` shows each tab as
 `^I`). By eye: `sample_B` is listed twice, on rows 3 and 5. Can the
 tools find that?
 
-**`uniq` only merges neighbours.** `cut -f1` takes column 1; `uniq -c`
+**`uniq` only merges neighbors.** `cut -f1` takes column 1; `uniq -c`
 counts repeated lines:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -625,7 +625,7 @@ cut -f1 ~/bioinf-computing-ch06/samples.tsv | uniq -c
 
 `sample_B` appears twice, each with count 1. `uniq` compares each line
 only with the line before it, and the two `sample_B` lines are not next
-to each other. Sort first, so equal values become neighbours:
+to each other. Sort first, so equal values become neighbors:
 
 ```{.bash filename="Terminal (laptop)"}
 cut -f1 ~/bioinf-computing-ch06/samples.tsv | sort | uniq -c
@@ -909,7 +909,7 @@ that the same `sort | uniq -c | sort -k1,1nr` pattern answered it.
 | `wc` | counts lines, words, bytes | `-l` lines, `-c` bytes | `wc -l samples.tsv` |
 | `cut` | keeps columns (fields) or characters | `-f` fields, `-d` delimiter (tab by default), `-c` characters | `cut -d, -f1 sheet.csv` |
 | `sort` | sorts lines | `-n` numeric, `-k2,2` key, `-t` separator, `-r` reverse, `-u` unique | `sort -t$'\t' -k4,4n` |
-| `uniq` | merges identical **neighbouring** lines | `-c` count, `-d` only repeated | `sort \| uniq -c` |
+| `uniq` | merges identical **neighboring** lines | `-c` count, `-d` only repeated | `sort \| uniq -c` |
 | `head`, `tail` | first or last lines | `-n 5`; `tail -n +2` from line 2 | `tail -n +2 samples.tsv` |
 | `tr` | replaces characters | `tr '\n' ' '` | newlines to spaces |
 | `paste` | joins lines side by side | `paste - - - -` four lines into one | (reference) |
@@ -927,9 +927,9 @@ practice table does not. Why?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-In the sample sheet the repeated labels are on neighbouring lines; in the
+In the sample sheet the repeated labels are on neighboring lines; in the
 practice table the two `sample_B` rows are not, and `uniq` only merges
-neighbours. Sort first.
+neighbors. Sort first.
 :::
 :::
 
@@ -1823,7 +1823,7 @@ Use text tools to look and to check; use format-aware tools to process.
   `2>&1`, and `/dev/null` route stderr on purpose; a pipeline's status is
   its last command's, so read the messages and check counts against what
   you expect.
-- `cut`, `sort`, `uniq -c`, and `wc` count and summarise columns; sort
+- `cut`, `sort`, `uniq -c`, and `wc` count and summarize columns; sort
   before `uniq`, use `sort -n` for numbers and `LC_ALL=C` for a
   reproducible order. `grep` finds lines and `-c` counts them.
 - A regular expression describes text (`.`, `[ ]`, `*`, `+`, `^`, `$`,
@@ -1913,7 +1913,7 @@ however often you run the line.
 
 1. The counts only go to the screen. Fix: add
    `> ~/bioinf-computing-ch06/reads_per_file.tsv`.
-2. `2>&1` puts the `[ERRO]` lines, with their colour codes, into the
+2. `2>&1` puts the `[ERRO]` lines, with their color codes, into the
    results file, ahead of the header. Fix: `> …/stats.tsv 2> …/stats.log`.
 3. The input is emptied before `sort` reads it (`wc -c` shows 0 bytes).
    Fix: `> ~/bioinf-computing-ch06/counts_sorted.tsv`, check it, and only
@@ -1995,7 +1995,7 @@ does it with format-aware tools.
 :::
 
 ::: {.check}
-**Exercise 4. Summarise the annotation.** Using `cut`, `sort`,
+**Exercise 4. Summarize the annotation.** Using `cut`, `sort`,
 `uniq -c`, and `awk -F'\t'` on `data/ref/genes.gtf.gz`, and
 @fig-awk-fields for the column numbers, find: the feature types and
 their counts; the sequence names and their counts; and the transcript

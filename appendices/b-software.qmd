@@ -47,7 +47,7 @@ Bioconda package, which is how pixi installs it (@sec-environments).
 
 Most "which tool?" questions are really "which step, and which kind of
 input?". @fig-tools-on-pipeline shows three example routes from reads to
-results, with each step's common tools as grey badges. They are
+results, with each step's common tools as gray badges. They are
 examples: real analyses add, drop, or reorder steps.
 
 ::: {#fig-tools-on-pipeline}
@@ -222,7 +222,7 @@ When you copy the project to the cluster (@sec-working-remotely), add
 `--exclude /practice/` to the `rsync` command too (the leading `/`
 matches only the top-level folder). The yeast files are the book's running
 dataset; the chloroplast files are a separate long-read example for the
-minimap2 card (sources and licences in the book's `data/README.md`).
+minimap2 card (sources and licenses in the book's `data/README.md`).
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing/practice/appB/inputs
@@ -285,7 +285,8 @@ pixi run -e tools salmon index -t inputs/transcriptome.fa -i salmon_index -p 2
 `--genomeSAindexNbases 7`: STAR's manual says small genomes need a
 smaller value than the default 14, "min(14, log2(GenomeLength)/2 - 1)";
 chromosome I has 230,218 bases, which gives 7.9, so 7 (the whole yeast
-genome would give about 10). Each card below runs in
+genome, about 12.1 million bases, would give 10.8, so 10). Each card
+below runs in
 `~/bioinf-computing/practice/appB`.
 
 **What these examples can and cannot show.** The reference is yeast
@@ -553,8 +554,9 @@ Typical command
 
     `--readFilesCommand gzip -dc` lets STAR read gzipped files;
     `--outSAMtype BAM Unsorted` writes BAM instead of SAM, unsorted
-    (the two mates of a pair next to each other). STAR prints only start and finish times; the summary is in
-    `Log.final.out` (part of it, leading spaces removed):
+    (the two mates of a pair next to each other). STAR prints only
+    start and finish times; the summary is in `Log.final.out` (part
+    of it, leading spaces removed):
 
     ```{.console}
     Number of input reads |	50000
@@ -723,8 +725,8 @@ Use it when / not when
     do not need to see reads on the genome. Need a BAM for IGV or
     genome-level checks: STAR. nf-core/rnaseq (3.28.0) does both:
     STAR also writes a BAM in transcript coordinates, and Salmon
-    quantifies from that instead of from the reads, as this card does
-    (@sec-nf-core).
+    quantifies from that BAM (@sec-nf-core). This card gives Salmon
+    the reads instead.
 
 Inputs
 :   The paired FASTQ files and the Salmon index from the setup, built
@@ -1077,7 +1079,7 @@ What to look at
     per tool, in the menu on the left.
 
 Common mistakes
-:   A folder not given, or a file it does not recognise, is left out
+:   A folder not given, or a file it does not recognize, is left out
     without an error: check the *Found* lines. Outputs left over from an
     earlier run in the same folders are collected too.
 
@@ -1155,7 +1157,7 @@ the cards used the raw files.
 > bases were trimmed with fastp. Trimmed reads were aligned to
 > *S. cerevisiae* chromosome I with STAR, and the alignments were
 > sorted and indexed with samtools. Transcript abundances were
-> estimated from the trimmed reads with Salmon. MultiQC summarised the
+> estimated from the trimmed reads with Salmon. MultiQC summarized the
 > reports.
 
 1. For each tool named, write its task, its input → output, and where
@@ -1200,16 +1202,16 @@ the cards used the raw files.
 ## Further reading {#sec-software-reading}
 
 - [Bioconda](https://bioconda.github.io/) [@gruning2018bioconda]: the
-  package catalogue behind nearly every tool here. Search a tool to see
+  package catalog behind nearly every tool here. Search a tool to see
   its versions and the platforms it is built for.
 - [BioContainers](https://biocontainers.pro/)
   [@daveigaleprevost2017biocontainers]: a container image for every
   Bioconda package, which is how pipelines such as nf-core run tools on
   a cluster (@sec-containers).
-- [nf-core modules](https://nf-co.re/modules): a living catalogue of
+- [nf-core modules](https://nf-co.re/modules): a living catalog of
   tools, each with a tested command, a container, and its inputs and
   outputs listed.
 - @conesa2016survey: a survey of best practices for RNA-seq analysis,
   step by step, with the choices at each step (alignment or
-  quantification, counting, normalisation). Some of its tool lists have
+  quantification, counting, normalization). Some of its tool lists have
   dated since 2016; its questions have not.

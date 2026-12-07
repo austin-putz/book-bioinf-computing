@@ -414,6 +414,28 @@ several tables describes each use correctly. Proposed format:
     start with a cross-reference.
   - SeqKit's sanity check uses `-T --quiet | cut -f 1,4` so the output
     fits the card.
+- **Step 4 (2026-12-06): the two SVGs**, checked in light and dark
+  mode in the rendered page (headless Chrome).
+  - `figures/tools-on-pipeline.svg` (720 × 668) in a new section 2,
+    *Where tools sit in an analysis* (`sec-software-where`), with the
+    plan's short text (nf-core/rnaseq uses STAR, then Salmon from
+    STAR's alignments). Layout: DNA lane on top; RNA reads shared,
+    then branching into route A (through the genome) and route B
+    (quantify from the reads); a QC strip where six supported tools'
+    reports feed MultiQC → one HTML report; a legend. Badges match
+    the tables' names (`tximport` combines route B's tables;
+    duplicate marking: Picard, samtools). In-lane QC: FastQC on reads,
+    `flagstat` on the DNA BAM.
+  - `figures/tool-card-anatomy.svg` (720 × 452) in the cards' intro,
+    from the Salmon card: What it does / Use it when band; Inputs →
+    `salmon quant` (with Resources) → Outputs folder, `quant.sf`
+    heavier (ink stroke, "open this first"), library type, mapping
+    rate and log in green, `cmd_info.json` muted; Sanity check, What
+    to look at, and Common mistakes (warn: a pitfall) below; a line
+    naming Facts and Taught in.
+  - Drafted with small Python helpers in the scratchpad (box widths
+    from text length); the SVGs are the content, edited directly
+    from now on.
 - Later: Chapter 11's tools not in the appendix (ShellCheck, Nextflow,
   sourmash) get records when Chapter 11 is written; the facts line
   switches from a DOI link to a `[@key]` citation once the

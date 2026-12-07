@@ -11,6 +11,30 @@ plan.
 **Optional.** Reference for later: look up a tool when you meet its name
 in a methods section, a pipeline log, or a later book.
 
+## Where tools sit in an analysis {#sec-software-where}
+
+Most "which tool?" questions are really "which step, and which kind of
+input?". @fig-tools-on-pipeline shows three example routes from reads to
+results, with each step's common tools as grey badges. They are
+examples: real analyses add, drop, or reorder steps.
+
+::: {#fig-tools-on-pipeline}
+{{< svg ../figures/tools-on-pipeline.svg >}}
+
+Three example routes from reads to results. Files are named by type;
+references enter at the step that needs them; QC reports branch off
+to the side, because the reads do not pass through them. Dashed steps
+are used only when the data or the pipeline call for them. Both RNA
+routes end in a count matrix of genes by samples; route B never makes a
+genome BAM.
+:::
+
+The tables below follow the same steps. The pipeline you run in
+@sec-nf-core (nf-core/rnaseq) is one specific arrangement of them, with
+its own defaults at its pinned release: it aligns with STAR and then
+quantifies with Salmon from STAR's alignments, so it uses parts of both
+RNA routes.
+
 ## Tools by task {#sec-software-tasks}
 
 One table per task. Each row says what the tool does, what goes in and
@@ -78,6 +102,16 @@ to use it (and what to use instead), what goes in and comes out, one
 typical command with its real output, a quick check that it worked,
 the time and memory it took, where to look first, common mistakes,
 facts about the tool, and where the series teaches it.
+@fig-tool-card-anatomy shows how the fields fit together, using the
+Salmon card.
+
+::: {#fig-tool-card-anatomy}
+{{< svg ../figures/tool-card-anatomy.svg >}}
+
+How to read a card, with Salmon as the example. The middle of every
+card is inputs → tool → outputs; the heavier box is the output to open
+first. Field names are spelled as on the cards.
+:::
 
 All commands and outputs are real. They were run in this order on one
 machine (an Intel Mac, macOS 15.7, x86_64, 2 threads, 2026-12-06) by
@@ -952,7 +986,5 @@ columns*).](../figures/multiqc-general-stats.png){#fig-multiqc-general-stats}
 
 ## Still to come
 
-- Where tools sit in an analysis: the DNA and RNA paths, with the
-  common tools on each step
 - Older names in methods sections: what to look for today
 - How to judge a tool you have never seen

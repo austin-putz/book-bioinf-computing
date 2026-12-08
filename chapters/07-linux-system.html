@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-50102a137fd14ceac8543d534e43aae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
@@ -778,23 +778,38 @@ div.csl-indent {
 <li>Make a script run as a command with a shebang line and the executable bit, and explain <code>Permission denied</code> and <code>command not found</code> when it does not.</li>
 <li>Explain how the shell finds a command through <code>PATH</code>, find which copy runs with <code>type -a</code>, and set environment variables for one command, one session, or every new terminal.</li>
 <li>Find, stop, and end your own processes with <kbd title="Ctrl-C" aria-hidden="true">Ctrl-C</kbd><span class="visually-hidden">Ctrl-C</span>, <code>ps</code>, <code>top</code>, and <code>kill</code>, and find what is filling a disk with <code>df</code> and <code>du</code>.</li>
-<li>Recognise when a command depends on GNU (Linux) or BSD (macOS) tools, and detect and fix Windows (CRLF) line endings.</li>
+<li>Recognize when a command depends on GNU (Linux) or BSD (macOS) tools, and detect and fix Windows (CRLF) line endings.</li>
 <li>Find which Linux distribution a machine runs, name its family, and say which package manager it uses.</li>
 </ol>
+</div>
+</div>
+<div class="before-start callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Know:</strong> paths (<a href="05-shell-basics.html#sec-shell-basics-paths" class="quarto-xref"><span>Section 5.4</span></a>) · <code>ls -l</code> (<a href="05-shell-basics.html#sec-shell-basics-ls" class="quarto-xref"><span>Section 5.5</span></a>) · pipes and redirection (<a href="06-text-tools.html#sec-text-tools-pipes" class="quarto-xref"><span>Section 6.2</span></a>, <a href="06-text-tools.html#sec-text-tools-redirection" class="quarto-xref"><span>Section 6.3</span></a>)</p>
+<p><strong>Have:</strong> on the laptop, the book environment and the project with its read-only <code>data/raw/</code> (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>), and <code>practice/share/</code> from <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
+<p>Skipped ahead? On the laptop: <code>bash ~/bioinf-computing-setup.sh 7</code> (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
 </div>
 </div>
 <section id="sec-linux-system-intro" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="sec-linux-system-intro"><span class="header-section-number">7.1</span> What this chapter does</h2>
 <p>Part I asked you to run several “system” commands on trust. In <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> you pasted a block into <code>~/.bash_profile</code> (Mac) that put the GNU tools first on your <code>PATH</code>. In 1 the pixi installer added a line to <code>~/.bashrc</code>, bare <code>seqkit</code> said <code>command not found</code> while <code>pixi run seqkit</code> worked, and <code>export EDITOR=nano</code> lasted only until the terminal closed. In <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>, <code>chmod a-w</code> made the raw reads read-only, yet <code>rm -f</code> could still delete a read-only file in a writable folder. This chapter explains each of these, so that when one goes wrong you know where to look.</p>
 <p>The chapter has two halves, and it works well as two sittings. The first is about <strong>who may do what and how commands are found</strong>: permissions, making a script run, <code>PATH</code>, environment variables, and the startup files that set them. The second is about <strong>the running system</strong>: processes, disk space, the differences between Linux and macOS tools, Linux distributions, and Windows line endings.</p>
-<p>Commands run on your laptop. Everything that changes files happens in a scratch folder, <code>~/bioinf-computing-ch07</code>; in the project, <code>~/bioinf-computing</code>, you only look (<code>ls -l</code>, <code>du</code>). Two things you will deliberately change outside scratch: a few lines in your <code>~/.bashrc</code> (<a href="#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>, with a backup first) and your notes in <code>NOTEBOOK.md</code>. Make the scratch folder:</p>
+<p>Commands run on your laptop. Everything that changes files happens in this chapter’s practice folder, <code>~/bioinf-computing/ch07</code>; in the project, <code>~/bioinf-computing</code>, you only look (<code>ls -l</code>, <code>du</code>). Two things you will deliberately change outside it: a few lines in your <code>~/.bashrc</code> (<a href="#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>, with a backup first) and your notes in <code>NOTEBOOK.md</code>. Make the practice folder:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch07 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch07</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch07 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch07</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Two sections and the first exercise also read the practice folder <code>~/bioinf-computing-ch05/share/</code> from <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>, without changing it. If you do not have it, paste the setup block from <a href="05-shell-basics.html#sec-shell-basics-intro" class="quarto-xref"><span>Section 5.2</span></a> first.</p>
+<p>Two sections and the first exercise also read the practice folder <code>~/bioinf-computing/practice/share/</code> from <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>, without changing it. If you do not have it, paste the setup block from <a href="05-shell-basics.html#sec-shell-basics-intro" class="quarto-xref"><span>Section 5.2</span></a> first.</p>
 <p>The Linux outputs shown were captured on Ubuntu 24.04 (bash 5.2.21, GNU coreutils 9.4, grep 3.11, sed 4.9, file 5.45), on a machine named <code>laptop</code> with the user <code>you</code>; macOS outputs on macOS 15 with the Mac’s own tools, where the text says so. Ubuntu 26.04, which WSL installs in late 2026, replaces most GNU core tools with a rewrite called uutils (<a href="#sec-linux-system-gnu-bsd" class="quarto-xref"><span>Section 7.9</span></a>); where its output differs, the text says so. Process numbers, dates, and sizes on your machine will differ.</p>
 </section>
 <section id="sec-linux-system-permissions" class="level2" data-number="7.2">
@@ -974,12 +989,12 @@ Figure&nbsp;7.1: Two permission strings taken apart: the type letter, then the u
 </figcaption>
 </figure>
 </div>
-<p>On a file the letters mean what you would guess: read its contents, change its contents, run it as a program. On a <strong>folder</strong> they mean something else, and that is where most surprises come from. Try it in scratch, on a folder <code>d</code> holding one readable file, with the owner’s <code>x</code> removed:</p>
+<p>On a file the letters mean what you would guess: read its contents, change its contents, run it as a program. On a <strong>folder</strong> they mean something else, and that is where most surprises come from. Try it in the practice folder, on a folder <code>d</code> holding one readable file, with the owner’s <code>x</code> removed:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-4-1"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch07/perm <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch07/perm</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-4-1"><a href="#annotated-cell-4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch07/perm <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch07/perm</span>
 <span id="annotated-cell-4-2"><a href="#annotated-cell-4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> d <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> hello <span class="op">&gt;</span> d/f</span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-4" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-4-3" class="code-annotation-target"><a href="#annotated-cell-4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u-x d</span>
 <span id="annotated-cell-4-4"><a href="#annotated-cell-4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-ld</span> d</span>
@@ -996,7 +1011,7 @@ Figure&nbsp;7.1: Two permission strings taken apart: the type letter, then the u
 </dd>
 <dt data-target-cell="annotated-cell-4" data-target-annotation="2">2</dt>
 <dd>
-<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="2">The backslash runs <code>ls</code> without any alias your system defines (<a href="#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>); a colouring alias can change what <code>ls</code> tries to read.</span>
+<span data-code-cell="annotated-cell-4" data-code-lines="5" data-code-annotation="2">The backslash runs <code>ls</code> without any alias your system defines (<a href="#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>); a coloring alias can change what <code>ls</code> tries to read.</span>
 </dd>
 <dt data-target-cell="annotated-cell-4" data-target-annotation="3">3</dt>
 <dd>
@@ -1189,7 +1204,7 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 </div>
 <p>There is no general “undo” for <code>chmod</code>: note the old mode first if you might want it back. Two more details for whole trees:</p>
 <ul>
-<li><code>-R</code> applies a change to a folder and everything inside it. <code>chmod -R a+x folder</code> makes every data file “executable” too (try it on a scratch folder and <code>ls -l</code> shows <code>-rwxr-xr-x</code> on plain files).</li>
+<li><code>-R</code> applies a change to a folder and everything inside it. <code>chmod -R a+x folder</code> makes every data file “executable” too (try it on a practice folder and <code>ls -l</code> shows <code>-rwxr-xr-x</code> on plain files).</li>
 <li>A capital <code>X</code> adds <code>x</code> only to folders and to files that are already executable for someone, and leaves ordinary data files alone. That is why <code>g+rX</code> in the table is safe on a tree of data.</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -1223,7 +1238,7 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 <h3 data-number="7.2.2" class="anchored" data-anchor-id="try-it-three-ways-to-write-the-same-permissions"><span class="header-section-number">7.2.2</span> Try it: three ways to write the same permissions</h3>
 <p><a href="#fig-permission-calculator" class="quarto-xref">Figure&nbsp;<span>7.2</span></a> shows the string, the octal number, and the symbolic <code>chmod</code> for any combination. Tick boxes and watch all three change; switch between file and folder to see what the letters mean. Try making <code>750</code>, then <code>644</code>, then the folder setting <code>700</code>.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="321" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 320;"><span id="cb8-321"><a href="#cb8-321" aria-hidden="true" tabindex="-1"></a>viewof permKind <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"file"</span><span class="op">,</span> <span class="st">"folder"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Permissions on a"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"file"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb8" data-startfrom="336" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 335;"><span id="cb8-336"><a href="#cb8-336" aria-hidden="true" tabindex="-1"></a>viewof permKind <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">radio</span>([<span class="st">"file"</span><span class="op">,</span> <span class="st">"folder"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"Permissions on a"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"file"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -1231,7 +1246,7 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="326" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 325;"><span id="cb9-326"><a href="#cb9-326" aria-hidden="true" tabindex="-1"></a>viewof permUser <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"user (owner)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb9" data-startfrom="341" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 340;"><span id="cb9-341"><a href="#cb9-341" aria-hidden="true" tabindex="-1"></a>viewof permUser <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"user (owner)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="declaration">
 
@@ -1239,7 +1254,7 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="331" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 330;"><span id="cb10-331"><a href="#cb10-331" aria-hidden="true" tabindex="-1"></a>viewof permGroup <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"group"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb10" data-startfrom="346" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 345;"><span id="cb10-346"><a href="#cb10-346" aria-hidden="true" tabindex="-1"></a>viewof permGroup <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"group"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="declaration">
 
@@ -1247,7 +1262,7 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb11" data-startfrom="336" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 335;"><span id="cb11-336"><a href="#cb11-336" aria-hidden="true" tabindex="-1"></a>viewof permOther <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"other"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb11" data-startfrom="351" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 350;"><span id="cb11-351"><a href="#cb11-351" aria-hidden="true" tabindex="-1"></a>viewof permOther <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">checkbox</span>([<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"other"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> [<span class="st">"r"</span>]})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="declaration">
 
@@ -1258,56 +1273,56 @@ Table&nbsp;7.2: Common permission changes. The “before” column matters for s
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-permission-calculator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb12" data-startfrom="342" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 341;"><span id="cb12-342"><a href="#cb12-342" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb12-343"><a href="#cb12-343" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> classes <span class="op">=</span> [</span>
-<span id="cb12-344"><a href="#cb12-344" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"user"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permUser}<span class="op">,</span></span>
-<span id="cb12-345"><a href="#cb12-345" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"group"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"g"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permGroup}<span class="op">,</span></span>
-<span id="cb12-346"><a href="#cb12-346" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"other"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"o"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permOther}</span>
-<span id="cb12-347"><a href="#cb12-347" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">;</span></span>
-<span id="cb12-348"><a href="#cb12-348" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> letters <span class="op">=</span> [<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">;</span></span>
-<span id="cb12-349"><a href="#cb12-349" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> value <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="dv">1</span>}<span class="op">;</span></span>
-<span id="cb12-350"><a href="#cb12-350" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> isDir <span class="op">=</span> permKind <span class="op">===</span> <span class="st">"folder"</span><span class="op">;</span></span>
-<span id="cb12-351"><a href="#cb12-351" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> str <span class="op">=</span> (isDir <span class="op">?</span> <span class="st">"d"</span> <span class="op">:</span> <span class="st">"-"</span>) <span class="op">+</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
-<span id="cb12-352"><a href="#cb12-352" aria-hidden="true" tabindex="-1"></a>    letters<span class="op">.</span><span class="fu">map</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l) <span class="op">?</span> l <span class="op">:</span> <span class="st">"-"</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>)<span class="op">;</span></span>
-<span id="cb12-353"><a href="#cb12-353" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> octal <span class="op">=</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
-<span id="cb12-354"><a href="#cb12-354" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">reduce</span>((s<span class="op">,</span> l) <span class="kw">=&gt;</span> s <span class="op">+</span> value[l]<span class="op">,</span> <span class="dv">0</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>)<span class="op">;</span></span>
-<span id="cb12-355"><a href="#cb12-355" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sym <span class="op">=</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
-<span id="cb12-356"><a href="#cb12-356" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span><span class="at">key</span> <span class="op">+</span> <span class="st">"="</span> <span class="op">+</span> letters<span class="op">.</span><span class="fu">filter</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">","</span>)<span class="op">;</span></span>
-<span id="cb12-357"><a href="#cb12-357" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> name <span class="op">=</span> isDir <span class="op">?</span> <span class="st">"folder"</span> <span class="op">:</span> <span class="st">"file.txt"</span><span class="op">;</span></span>
-<span id="cb12-358"><a href="#cb12-358" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fileWords <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="st">"read it"</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="st">"change it"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"run it"</span>}<span class="op">;</span></span>
-<span id="cb12-359"><a href="#cb12-359" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> dirWords <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="st">"list names"</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="st">"add/remove entries"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"reach entries"</span>}<span class="op">;</span></span>
-<span id="cb12-360"><a href="#cb12-360" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> say <span class="op">=</span> (c) <span class="kw">=&gt;</span> {</span>
-<span id="cb12-361"><a href="#cb12-361" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> w <span class="op">=</span> isDir <span class="op">?</span> dirWords <span class="op">:</span> fileWords<span class="op">;</span></span>
-<span id="cb12-362"><a href="#cb12-362" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> can <span class="op">=</span> letters<span class="op">.</span><span class="fu">filter</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l))<span class="op">.</span><span class="fu">map</span>((l) <span class="kw">=&gt;</span> w[l])<span class="op">;</span></span>
-<span id="cb12-363"><a href="#cb12-363" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (isDir <span class="op">&amp;&amp;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(<span class="st">"w"</span>) <span class="op">&amp;&amp;</span> <span class="op">!</span>c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(<span class="st">"x"</span>))</span>
-<span id="cb12-364"><a href="#cb12-364" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> can<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">+</span> <span class="st">" (but w is useless without x)"</span><span class="op">;</span></span>
-<span id="cb12-365"><a href="#cb12-365" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> can<span class="op">.</span><span class="at">length</span> <span class="op">?</span> can<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">:</span> <span class="st">"nothing"</span><span class="op">;</span></span>
-<span id="cb12-366"><a href="#cb12-366" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
-<span id="cb12-367"><a href="#cb12-367" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> box <span class="op">=</span> <span class="dv">40</span><span class="op">,</span> gap <span class="op">=</span> <span class="dv">6</span><span class="op">,</span> groupGap <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">60</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">40</span><span class="op">;</span></span>
-<span id="cb12-368"><a href="#cb12-368" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> gx <span class="op">=</span> (i) <span class="kw">=&gt;</span> left <span class="op">+</span> i <span class="op">*</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap <span class="op">+</span> groupGap)<span class="op">;</span></span>
-<span id="cb12-369"><a href="#cb12-369" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 720 300" role="img"</span></span>
-<span id="cb12-370"><a href="#cb12-370" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`</span><span class="sc">${</span>str<span class="sc">}</span><span class="vs">, octal </span><span class="sc">${</span>octal<span class="sc">}</span><span class="vs">, chmod </span><span class="sc">${</span>sym<span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
-<span id="cb12-371"><a href="#cb12-371" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">40</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">27</span><span class="sc">}</span><span class="vs">" font-size="22" class="mono fill-muted"&gt;</span><span class="sc">${</span>isDir <span class="op">?</span> <span class="st">"d"</span> <span class="op">:</span> <span class="st">"-"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb12-372"><a href="#cb12-372" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>classes<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb12-373"><a href="#cb12-373" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">12</span><span class="sc">}</span><span class="vs">" font-size="13"</span></span>
-<span id="cb12-374"><a href="#cb12-374" aria-hidden="true" tabindex="-1"></a><span class="vs">            text-anchor="middle" class="fill-muted"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb12-375"><a href="#cb12-375" aria-hidden="true" tabindex="-1"></a><span class="vs">      </span><span class="sc">${</span>letters<span class="op">.</span><span class="fu">map</span>((l<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
-<span id="cb12-376"><a href="#cb12-376" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> on <span class="op">=</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l)<span class="op">;</span></span>
-<span id="cb12-377"><a href="#cb12-377" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb12-378"><a href="#cb12-378" aria-hidden="true" tabindex="-1"></a><span class="vs">          &lt;rect x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> j <span class="op">*</span> (box <span class="op">+</span> gap)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>box<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>box<span class="sc">}</span><span class="vs">" rx="5"</span></span>
-<span id="cb12-379"><a href="#cb12-379" aria-hidden="true" tabindex="-1"></a><span class="vs">                class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given-soft stroke-given"</span> <span class="op">:</span> <span class="st">"fill-surface stroke-line"</span><span class="sc">}</span><span class="vs">"/&gt;</span></span>
-<span id="cb12-380"><a href="#cb12-380" aria-hidden="true" tabindex="-1"></a><span class="vs">          &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> j <span class="op">*</span> (box <span class="op">+</span> gap) <span class="op">+</span> box <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">27</span><span class="sc">}</span><span class="vs">" font-size="20"</span></span>
-<span id="cb12-381"><a href="#cb12-381" aria-hidden="true" tabindex="-1"></a><span class="vs">                text-anchor="middle" class="mono </span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given"</span> <span class="op">:</span> <span class="st">"fill-muted"</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>on <span class="op">?</span> l <span class="op">:</span> <span class="st">"-"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb12-382"><a href="#cb12-382" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;/g&gt;`</span><span class="op">;</span>})<span class="sc">}</span></span>
-<span id="cb12-383"><a href="#cb12-383" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> box <span class="op">+</span> <span class="dv">26</span><span class="sc">}</span><span class="vs">" font-size="18"</span></span>
-<span id="cb12-384"><a href="#cb12-384" aria-hidden="true" tabindex="-1"></a><span class="vs">            text-anchor="middle" class="mono"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">reduce</span>((s<span class="op">,</span> l) <span class="kw">=&gt;</span> s <span class="op">+</span> value[l]<span class="op">,</span> <span class="dv">0</span>)<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb12-385"><a href="#cb12-385" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb12-386"><a href="#cb12-386" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">120</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;String: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>str<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
-<span id="cb12-387"><a href="#cb12-387" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">146</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Octal: &lt;tspan class="mono" font-weight="700"&gt;chmod </span><span class="sc">${</span>octal<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>name<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
-<span id="cb12-388"><a href="#cb12-388" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">172</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Symbolic: &lt;tspan class="mono" font-weight="700"&gt;chmod </span><span class="sc">${</span>sym<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>name<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
-<span id="cb12-389"><a href="#cb12-389" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>classes<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">204</span> <span class="op">+</span> i <span class="op">*</span> <span class="dv">20</span><span class="sc">}</span><span class="vs">" font-size="13.5" class="fill-muted"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="fu">say</span>(c)<span class="sc">}</span><span class="vs">&lt;/text&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb12-390"><a href="#cb12-390" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
-<span id="cb12-391"><a href="#cb12-391" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb12" data-startfrom="357" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 356;"><span id="cb12-357"><a href="#cb12-357" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb12-358"><a href="#cb12-358" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> classes <span class="op">=</span> [</span>
+<span id="cb12-359"><a href="#cb12-359" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"user"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"u"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permUser}<span class="op">,</span></span>
+<span id="cb12-360"><a href="#cb12-360" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"group"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"g"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permGroup}<span class="op">,</span></span>
+<span id="cb12-361"><a href="#cb12-361" aria-hidden="true" tabindex="-1"></a>    {<span class="dt">name</span><span class="op">:</span> <span class="st">"other"</span><span class="op">,</span> <span class="dt">key</span><span class="op">:</span> <span class="st">"o"</span><span class="op">,</span> <span class="dt">bits</span><span class="op">:</span> permOther}</span>
+<span id="cb12-362"><a href="#cb12-362" aria-hidden="true" tabindex="-1"></a>  ]<span class="op">;</span></span>
+<span id="cb12-363"><a href="#cb12-363" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> letters <span class="op">=</span> [<span class="st">"r"</span><span class="op">,</span> <span class="st">"w"</span><span class="op">,</span> <span class="st">"x"</span>]<span class="op">;</span></span>
+<span id="cb12-364"><a href="#cb12-364" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> value <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="dv">4</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="dv">1</span>}<span class="op">;</span></span>
+<span id="cb12-365"><a href="#cb12-365" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> isDir <span class="op">=</span> permKind <span class="op">===</span> <span class="st">"folder"</span><span class="op">;</span></span>
+<span id="cb12-366"><a href="#cb12-366" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> str <span class="op">=</span> (isDir <span class="op">?</span> <span class="st">"d"</span> <span class="op">:</span> <span class="st">"-"</span>) <span class="op">+</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
+<span id="cb12-367"><a href="#cb12-367" aria-hidden="true" tabindex="-1"></a>    letters<span class="op">.</span><span class="fu">map</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l) <span class="op">?</span> l <span class="op">:</span> <span class="st">"-"</span>)<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>)<span class="op">;</span></span>
+<span id="cb12-368"><a href="#cb12-368" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> octal <span class="op">=</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
+<span id="cb12-369"><a href="#cb12-369" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">reduce</span>((s<span class="op">,</span> l) <span class="kw">=&gt;</span> s <span class="op">+</span> value[l]<span class="op">,</span> <span class="dv">0</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>)<span class="op">;</span></span>
+<span id="cb12-370"><a href="#cb12-370" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> sym <span class="op">=</span> classes<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span></span>
+<span id="cb12-371"><a href="#cb12-371" aria-hidden="true" tabindex="-1"></a>    c<span class="op">.</span><span class="at">key</span> <span class="op">+</span> <span class="st">"="</span> <span class="op">+</span> letters<span class="op">.</span><span class="fu">filter</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l))<span class="op">.</span><span class="fu">join</span>(<span class="st">""</span>))<span class="op">.</span><span class="fu">join</span>(<span class="st">","</span>)<span class="op">;</span></span>
+<span id="cb12-372"><a href="#cb12-372" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> name <span class="op">=</span> isDir <span class="op">?</span> <span class="st">"folder"</span> <span class="op">:</span> <span class="st">"file.txt"</span><span class="op">;</span></span>
+<span id="cb12-373"><a href="#cb12-373" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fileWords <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="st">"read it"</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="st">"change it"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"run it"</span>}<span class="op">;</span></span>
+<span id="cb12-374"><a href="#cb12-374" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> dirWords <span class="op">=</span> {<span class="dt">r</span><span class="op">:</span> <span class="st">"list names"</span><span class="op">,</span> <span class="dt">w</span><span class="op">:</span> <span class="st">"add/remove entries"</span><span class="op">,</span> <span class="dt">x</span><span class="op">:</span> <span class="st">"reach entries"</span>}<span class="op">;</span></span>
+<span id="cb12-375"><a href="#cb12-375" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> say <span class="op">=</span> (c) <span class="kw">=&gt;</span> {</span>
+<span id="cb12-376"><a href="#cb12-376" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> w <span class="op">=</span> isDir <span class="op">?</span> dirWords <span class="op">:</span> fileWords<span class="op">;</span></span>
+<span id="cb12-377"><a href="#cb12-377" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> can <span class="op">=</span> letters<span class="op">.</span><span class="fu">filter</span>((l) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l))<span class="op">.</span><span class="fu">map</span>((l) <span class="kw">=&gt;</span> w[l])<span class="op">;</span></span>
+<span id="cb12-378"><a href="#cb12-378" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (isDir <span class="op">&amp;&amp;</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(<span class="st">"w"</span>) <span class="op">&amp;&amp;</span> <span class="op">!</span>c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(<span class="st">"x"</span>))</span>
+<span id="cb12-379"><a href="#cb12-379" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> can<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">+</span> <span class="st">" (but w is useless without x)"</span><span class="op">;</span></span>
+<span id="cb12-380"><a href="#cb12-380" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> can<span class="op">.</span><span class="at">length</span> <span class="op">?</span> can<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">:</span> <span class="st">"nothing"</span><span class="op">;</span></span>
+<span id="cb12-381"><a href="#cb12-381" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb12-382"><a href="#cb12-382" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> box <span class="op">=</span> <span class="dv">40</span><span class="op">,</span> gap <span class="op">=</span> <span class="dv">6</span><span class="op">,</span> groupGap <span class="op">=</span> <span class="dv">30</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">60</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">40</span><span class="op">;</span></span>
+<span id="cb12-383"><a href="#cb12-383" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> gx <span class="op">=</span> (i) <span class="kw">=&gt;</span> left <span class="op">+</span> i <span class="op">*</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap <span class="op">+</span> groupGap)<span class="op">;</span></span>
+<span id="cb12-384"><a href="#cb12-384" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 720 300" role="img"</span></span>
+<span id="cb12-385"><a href="#cb12-385" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`</span><span class="sc">${</span>str<span class="sc">}</span><span class="vs">, octal </span><span class="sc">${</span>octal<span class="sc">}</span><span class="vs">, chmod </span><span class="sc">${</span>sym<span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
+<span id="cb12-386"><a href="#cb12-386" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">40</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">27</span><span class="sc">}</span><span class="vs">" font-size="22" class="mono fill-muted"&gt;</span><span class="sc">${</span>isDir <span class="op">?</span> <span class="st">"d"</span> <span class="op">:</span> <span class="st">"-"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb12-387"><a href="#cb12-387" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>classes<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb12-388"><a href="#cb12-388" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">12</span><span class="sc">}</span><span class="vs">" font-size="13"</span></span>
+<span id="cb12-389"><a href="#cb12-389" aria-hidden="true" tabindex="-1"></a><span class="vs">            text-anchor="middle" class="fill-muted"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb12-390"><a href="#cb12-390" aria-hidden="true" tabindex="-1"></a><span class="vs">      </span><span class="sc">${</span>letters<span class="op">.</span><span class="fu">map</span>((l<span class="op">,</span> j) <span class="kw">=&gt;</span> {</span>
+<span id="cb12-391"><a href="#cb12-391" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> on <span class="op">=</span> c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">includes</span>(l)<span class="op">;</span></span>
+<span id="cb12-392"><a href="#cb12-392" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb12-393"><a href="#cb12-393" aria-hidden="true" tabindex="-1"></a><span class="vs">          &lt;rect x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> j <span class="op">*</span> (box <span class="op">+</span> gap)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>box<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>box<span class="sc">}</span><span class="vs">" rx="5"</span></span>
+<span id="cb12-394"><a href="#cb12-394" aria-hidden="true" tabindex="-1"></a><span class="vs">                class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given-soft stroke-given"</span> <span class="op">:</span> <span class="st">"fill-surface stroke-line"</span><span class="sc">}</span><span class="vs">"/&gt;</span></span>
+<span id="cb12-395"><a href="#cb12-395" aria-hidden="true" tabindex="-1"></a><span class="vs">          &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> j <span class="op">*</span> (box <span class="op">+</span> gap) <span class="op">+</span> box <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">27</span><span class="sc">}</span><span class="vs">" font-size="20"</span></span>
+<span id="cb12-396"><a href="#cb12-396" aria-hidden="true" tabindex="-1"></a><span class="vs">                text-anchor="middle" class="mono </span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given"</span> <span class="op">:</span> <span class="st">"fill-muted"</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>on <span class="op">?</span> l <span class="op">:</span> <span class="st">"-"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb12-397"><a href="#cb12-397" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;/g&gt;`</span><span class="op">;</span>})<span class="sc">}</span></span>
+<span id="cb12-398"><a href="#cb12-398" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">gx</span>(i) <span class="op">+</span> (<span class="dv">3</span> <span class="op">*</span> box <span class="op">+</span> <span class="dv">2</span> <span class="op">*</span> gap) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> box <span class="op">+</span> <span class="dv">26</span><span class="sc">}</span><span class="vs">" font-size="18"</span></span>
+<span id="cb12-399"><a href="#cb12-399" aria-hidden="true" tabindex="-1"></a><span class="vs">            text-anchor="middle" class="mono"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">bits</span><span class="op">.</span><span class="fu">reduce</span>((s<span class="op">,</span> l) <span class="kw">=&gt;</span> s <span class="op">+</span> value[l]<span class="op">,</span> <span class="dv">0</span>)<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb12-400"><a href="#cb12-400" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb12-401"><a href="#cb12-401" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">120</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;String: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>str<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb12-402"><a href="#cb12-402" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">146</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Octal: &lt;tspan class="mono" font-weight="700"&gt;chmod </span><span class="sc">${</span>octal<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>name<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb12-403"><a href="#cb12-403" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">172</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Symbolic: &lt;tspan class="mono" font-weight="700"&gt;chmod </span><span class="sc">${</span>sym<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>name<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb12-404"><a href="#cb12-404" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>classes<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="20" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">204</span> <span class="op">+</span> i <span class="op">*</span> <span class="dv">20</span><span class="sc">}</span><span class="vs">" font-size="13.5" class="fill-muted"&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="at">name</span><span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="fu">say</span>(c)<span class="sc">}</span><span class="vs">&lt;/text&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb12-405"><a href="#cb12-405" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
+<span id="cb12-406"><a href="#cb12-406" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-5" data-nodetype="expression">
 
@@ -1378,7 +1393,7 @@ drwxrwsr-x. 16 you  its-hpc-nova-&lt;group&gt; 16 Nov 16 18:24 /work/&lt;group&g
 <div class="check">
 <p><strong>Check yourself.</strong> (a) A folder is <code>drwxr-xr-x</code> and owned by you; a file in it is <code>-r--r--r--</code>. Can you delete the file? (b) What does <code>chmod 640 notes.txt</code> give, as a string? (c) A folder you own is <code>drw-r--r--</code>. Can you <code>cat</code> a readable file inside it?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1387,7 +1402,7 @@ drwxrwsr-x. 16 you  its-hpc-nova-&lt;group&gt; 16 Nov 16 18:24 /work/&lt;group&g
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>Yes. Deleting changes the folder, where you have <code>w</code> and <code>x</code>; the file’s own permissions do not matter. <code>rm</code> asks first because the file is read-only; <code>rm -f</code> does not ask. (b) <code>-rw-r-----</code>: you read and write, the group reads, others get nothing. (c) No.&nbsp;Without <code>x</code> on the folder you can list the names but not reach the entries.</li>
@@ -1400,12 +1415,12 @@ drwxrwsr-x. 16 you  its-hpc-nova-&lt;group&gt; 16 Nov 16 18:24 /work/&lt;group&g
 </section>
 <section id="sec-linux-system-scripts" class="level2" data-number="7.3">
 <h2 data-number="7.3" class="anchored" data-anchor-id="sec-linux-system-scripts"><span class="header-section-number">7.3</span> Making a script run</h2>
-<p><a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> ran its script as <code>pixi run bash src/01_count_reads.sh</code>: <code>bash</code> read the file. Scripts can also run as commands of their own. Make a one-line script in scratch (with nano or VS Code, or paste this) and try four ways to run it:</p>
+<p><a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> ran its script as <code>pixi run bash src/01_count_reads.sh</code>: <code>bash</code> read the file. Scripts can also run as commands of their own. Make a one-line script in the practice folder (with nano or VS Code, or paste this) and try four ways to run it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-16-1"><a href="#annotated-cell-16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch07</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-16-1"><a href="#annotated-cell-16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch07</span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-16-2" class="code-annotation-target"><a href="#annotated-cell-16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'echo "hello from $0"\n'</span> <span class="op">&gt;</span> hello.sh</span>
 <span id="annotated-cell-16-3"><a href="#annotated-cell-16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> hello.sh</span>
 <span id="annotated-cell-16-4"><a href="#annotated-cell-16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./hello.sh</span></span>
@@ -1622,7 +1637,7 @@ Figure&nbsp;7.3: What happens when you type <code>./hello.sh</code>. A path skip
 <div class="check">
 <p><strong>Check yourself.</strong> <code>./run.sh</code> says <code>Permission denied</code>, but <code>bash run.sh</code> works. What is missing, and what is the fix?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1631,7 +1646,7 @@ Figure&nbsp;7.3: What happens when you type <code>./hello.sh</code>. A path skip
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The <code>x</code> bit. <code>bash run.sh</code> only needs to read the file; <code>./run.sh</code> needs permission to run it. <code>chmod u+x run.sh</code>.</p>
 </div>
@@ -1674,7 +1689,7 @@ Figure&nbsp;7.3: What happens when you type <code>./hello.sh</code>. A path skip
 ls is /usr/bin/ls
 ls is /bin/ls
 cd is a shell builtin</code></pre>
-<p>Three kinds of answer appear here. An <strong>alias</strong> is a shortcut bash expands before anything else: on Ubuntu, and on Nova, typing <code>ls</code> really runs <code>ls --color=auto</code>, which colours the names. Then come the program files on <code>PATH</code>: two here, because current Ubuntu keeps <code>/bin</code> as another name for <code>/usr/bin</code>, so both entries reach the same file. And <code>cd</code> is a <strong>builtin</strong>, part of bash, with no file at all (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>). On a Mac after <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> the answer differs:</p>
+<p>Three kinds of answer appear here. An <strong>alias</strong> is a shortcut bash expands before anything else: on Ubuntu, and on Nova, typing <code>ls</code> really runs <code>ls --color=auto</code>, which colors the names. Then come the program files on <code>PATH</code>: two here, because current Ubuntu keeps <code>/bin</code> as another name for <code>/usr/bin</code>, so both entries reach the same file. And <code>cd</code> is a <strong>builtin</strong>, part of bash, with no file at all (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>). On a Mac after <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> the answer differs:</p>
 <pre class="console"><code>ls is /usr/local/opt/coreutils/libexec/gnubin/ls
 ls is /bin/ls</code></pre>
 <p>The GNU <code>ls</code> comes first, then Apple’s own (<code>/opt/homebrew/…</code> on Apple silicon). That order is what <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s <code>gnubin</code> lines arranged.</p>
@@ -1892,7 +1907,7 @@ Table&nbsp;7.5: Commands for finding out what runs.
 <div class="check">
 <p><strong>Check yourself.</strong> <code>type -a samtools</code> prints <code>samtools is /home/you/bin/samtools</code>, then <code>samtools is /usr/bin/samtools</code>. Which runs when you type <code>samtools</code>, and how would you run the other one?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1901,7 +1916,7 @@ Table&nbsp;7.5: Commands for finding out what runs.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The first, <code>~/bin/samtools</code>, because <code>~/bin</code> comes earlier on <code>PATH</code>. Run the other by its path, <code>/usr/bin/samtools</code>.</p>
 </div>
@@ -2107,7 +2122,7 @@ LC_COLLATE="en_US.UTF-8"</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> You run <code>export THREADS=4</code> in one terminal, then open a second terminal and run <code>echo "$THREADS"</code>. What prints, and what would make the setting reach every new terminal?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2116,7 +2131,7 @@ LC_COLLATE="en_US.UTF-8"</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>An empty line. <code>export</code> reaches the shell it was typed in and the programs that shell starts; a separately opened terminal is not one of them. A line <code>export THREADS=4</code> in <code>~/.bashrc</code> reaches every new terminal.</p>
 </div>
@@ -2351,7 +2366,7 @@ Figure&nbsp;7.5: Which startup file bash reads, by how it was started. A login s
 <div class="check">
 <p><strong>Check yourself.</strong> You added <code>export EDITOR=nano</code> to <code>~/.bashrc</code> on the cluster, but a new SSH login does not see it. What do you check?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2360,7 +2375,7 @@ Figure&nbsp;7.5: Which startup file bash reads, by how it was started. A login s
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>An SSH login reads the first of <code>~/.bash_profile</code>, <code>~/.bash_login</code>, <code>~/.profile</code> that exists. Find which one that is (<code>ls -a ~</code>), and whether it reads <code>~/.bashrc</code> (<code>grep -n bashrc</code> on it). If not, add <code>if [ -f ~/.bashrc ]; then . ~/.bashrc; fi</code> to that file.</p>
 </div>
@@ -2605,7 +2620,7 @@ MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6468.1 avail Mem
 <div class="check">
 <p><strong>Check yourself.</strong> <code>top</code> shows your <code>python</code> at <code>400%</code> CPU. How many CPUs is it using? And what is the difference between <kbd title="Ctrl-C" aria-hidden="true">Ctrl-C</kbd><span class="visually-hidden">Ctrl-C</span> and <kbd title="Ctrl-Z" aria-hidden="true">Ctrl-Z</kbd><span class="visually-hidden">Ctrl-Z</span>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2614,7 +2629,7 @@ MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6468.1 avail Mem
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>About four logical CPUs, in Linux <code>top</code>’s usual display (100% is one). <kbd title="Ctrl-C" aria-hidden="true">Ctrl-C</kbd><span class="visually-hidden">Ctrl-C</span> asks the program to end; <kbd title="Ctrl-Z" aria-hidden="true">Ctrl-Z</kbd><span class="visually-hidden">Ctrl-Z</span> only pauses it, and it keeps its memory until <code>fg</code>, <code>bg</code>, or <code>kill</code>.</p>
 </div>
@@ -2633,17 +2648,17 @@ MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6468.1 avail Mem
 </div>
 <pre class="console"><code>Filesystem      Size  Used Avail Use% Mounted on
 /dev/sdd       1007G  2.0G  954G   1% /</code></pre>
-<p><code>df</code> reports a whole <strong>filesystem</strong>: one disk or storage area, named in the first column and reached through the folder in the last. (Your first column will differ: <code>/dev/nvme0n1p2</code> on a Linux laptop, <code>/dev/disk3s1</code> on a Mac.) <code>df -h ~ /tmp</code> shows whether two folders sit on the same filesystem. For the second question, <code>du</code> adds up what is inside folders. Ask it about the project, including the hidden <code>.pixi</code> folder:</p>
+<p><code>df</code> reports a whole <strong>filesystem</strong>: one disk or storage area, named in the first column and reached through the folder in the last. (Your first column will differ: <code>/dev/nvme0n1p2</code> on a Linux laptop, <code>/dev/disk3s1</code> on a Mac.) <code>df -h ~ /tmp</code> shows whether two folders sit on the same filesystem. For the second question, <code>du</code> adds up what is inside folders. Ask it about the project, including the hidden <code>.pixi</code> folder and leaving out the practice folders:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-48" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-48" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-48-1" class="code-annotation-target"><a href="#annotated-cell-48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> ~/bioinf-computing/<span class="pp">*</span> ~/bioinf-computing/.pixi <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-h</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-48" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-48" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-48-1" class="code-annotation-target"><a href="#annotated-cell-48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> <span class="at">--exclude</span><span class="op">=</span><span class="st">'ch[0-9][0-9]'</span> <span class="at">--exclude</span><span class="op">=</span>practice ~/bioinf-computing/<span class="pp">*</span> ~/bioinf-computing/.pixi <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-h</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <dl class="code-annotation-container-grid">
 <dt data-target-cell="annotated-cell-48" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-48" data-code-lines="1" data-code-annotation="1"><code>-s</code> one total per name, <code>-h</code> human units. <code>sort -h</code> is like <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>sort -n</code>, but understands sizes such as <code>512K</code> and <code>1.2G</code> (with <code>-n</code>, <code>1.2G</code> would sort before <code>512K</code>).</span>
+<span data-code-cell="annotated-cell-48" data-code-lines="1" data-code-annotation="1"><code>-s</code> one total per name, <code>-h</code> human units, <code>--exclude</code> skips names that match a pattern. <code>sort -h</code> is like <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>sort -n</code>, but understands sizes such as <code>512K</code> and <code>1.2G</code> (with <code>-n</code>, <code>1.2G</code> would sort before <code>512K</code>).</span>
 </dd>
 </dl>
 <pre class="console"><code>4.0K    /home/you/bioinf-computing/NOTEBOOK.md
@@ -2659,7 +2674,7 @@ MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6468.1 avail Mem
 <p><strong>Now name it.</strong> <code>df</code> answers “how full is this disk?”; <code>du</code> answers “how much is in these folders?”. Three details make <code>du</code> less obvious than it looks:</p>
 <ul>
 <li><code>ls -l</code> on a folder shows the size of its list of names (<code>4096</code>), not of its contents (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>); <code>du</code> measures the contents.</li>
-<li><code>du</code> reports space <strong>used on disk</strong>, rounded up to whole blocks, so a folder of small files uses more than the file sizes add up to: <code>du -sh ~/bioinf-computing-ch05/share/run1</code> says <code>12K</code> for files totalling 86 bytes (<code>du -sh --apparent-size</code> gives the sum of sizes).</li>
+<li><code>du</code> reports space <strong>used on disk</strong>, rounded up to whole blocks, so a folder of small files uses more than the file sizes add up to: <code>du -sh ~/bioinf-computing/practice/share/run1</code> says <code>12K</code> for files totalling 86 bytes (<code>du -sh --apparent-size</code> gives the sum of sizes).</li>
 <li>Files can share space. pixi keeps downloaded packages in a <strong>cache</strong> (<code>~/.cache/rattler</code> on Linux) and links the environment’s files to it, so the same 1.3 GB shows up once: <code>du -sh ~/.cache/rattler ~/bioinf-computing/.pixi</code> counts it under whichever comes first (here <code>1.3G</code> for the cache, then <code>97M</code> for <code>.pixi</code>). On a Mac, pixi uses APFS clones instead (<code>~/Library/Caches/rattler</code>): they share space on disk too, but <code>du</code> counts them in full each time, so the two folders together look twice as big as they are. <code>PIXI_CACHE_DIR</code>
 <ol class="example" type="1">
 <li>moves the cache; it does not move an environment that already exists.</li>
@@ -2782,7 +2797,7 @@ Table&nbsp;7.11: Checking storage limits on two clusters (captured November 2026
 <div class="check">
 <p><strong>Check yourself.</strong> <code>df -h</code> on a shared folder says <code>2.1P</code> available, but your job fails with <code>Disk quota exceeded</code>. Why?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2791,7 +2806,7 @@ Table&nbsp;7.11: Checking storage limits on two clusters (captured November 2026
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>There <code>df</code> describes the whole shared filesystem. Your group’s quota is a separate, much smaller limit; check it the way your site says, with a quota command or a usage file (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>). It may also be a limit on the number of files.</p>
 </div>
@@ -2814,7 +2829,7 @@ usage: stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]
 $ sed -i 's/x/y/' samples.csv
 sed: 1: "samples.csv": unterminated substitute pattern</code></pre>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2823,7 +2838,7 @@ sed: 1: "samples.csv": unterminated substitute pattern</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>These are the BSD versions of <code>ls</code>, <code>cat</code>, <code>stat</code>, and <code>sed</code> that come with macOS (captured on macOS 15 with <code>/bin/bash</code> 3.2 and the system’s own tools). They do not know <code>--version</code>, <code>-A</code>, or <code>-c</code>. BSD <code>sed -i</code> expects a suffix for a backup copy right after <code>-i</code>, so it took <code>s/x/y/</code> as that suffix and the file name as the script: a confusing message about something you did not mean. With GNU tools first on <code>PATH</code>, the same commands work (<code>ls --version</code> prints <code>ls (GNU coreutils) 9.11</code>).</p>
 </div>
@@ -2917,7 +2932,7 @@ Table&nbsp;7.12: Options you may meet that differ between GNU and BSD (overview)
 <div class="check">
 <p><strong>Check yourself.</strong> A colleague’s script runs <code>sed -i 's/chr//' genes.bed</code> and fails on a Mac without <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s setup, with <code>sed: 1: "genes.bed": …</code>. Why?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2926,7 +2941,7 @@ Table&nbsp;7.12: Options you may meet that differ between GNU and BSD (overview)
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The Mac’s own <code>sed</code> is BSD <code>sed</code>, whose <code>-i</code> takes a backup suffix, so it read <code>s/chr//</code> as the suffix and the file name as the script. Use GNU <code>sed</code> (after the setup), or write <code>sed -i '' 's/chr//' genes.bed</code> for BSD only.</p>
 </div>
@@ -3226,7 +3241,7 @@ Table&nbsp;7.13: The Linux distributions you are most likely to meet. The instal
 <div class="check">
 <p><strong>Check yourself.</strong> (a) A tutorial says <code>sudo apt install samtools</code>. You try it on Nova (AlmaLinux). What goes wrong, and what does this book do instead? (b) A labmate runs Linux Mint and asks whose instructions to follow. What do you tell them?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3235,7 +3250,7 @@ Table&nbsp;7.13: The Linux distributions you are most likely to meet. The instal
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>Two things: AlmaLinux is in the Red Hat family, so it has no <code>apt</code> (<code>command not found</code>), and you have no <code>sudo</code> on a cluster anyway. Use the book environment (Bioconda has samtools, 1) or the site’s module (<code>module load samtools/&lt;version&gt;</code>, <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>).</li>
@@ -3254,7 +3269,7 @@ Table&nbsp;7.13: The Linux distributions you are most likely to meet. The instal
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-54-1"><a href="#annotated-cell-54-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-54-1"><a href="#annotated-cell-54-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-54" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-54-2" class="code-annotation-target"><a href="#annotated-cell-54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-c</span> <span class="st">$'</span><span class="dt">\t</span><span class="st">30$'</span> meta/samples.tsv</span>
 <span id="annotated-cell-54-3"><a href="#annotated-cell-54-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-c</span> <span class="st">',30$'</span> meta/samples_from_excel.csv</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -3404,12 +3419,12 @@ Run 3 final$
 run1$
 $'9\r'
 different</code></pre>
-<p>The value is <code>9\r</code>, so a comparison with <code>9</code> is silently false. When the last column holds file names, the result is a “missing” file that is plainly there. A two-line sheet in scratch shows it:</p>
+<p>The value is <code>9\r</code>, so a comparison with <code>9</code> is silently false. When the last column holds file names, the result is a “missing” file that is plainly there. A two-line sheet in the practice folder shows it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch07</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch07</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'sample,fastq_1\r\nWT_REP1,SRR6357070_1.fastq.gz\r\n'</span> <span class="op">&gt;</span> sheet.csv</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ~/bioinf-computing/data/raw/<span class="va">$(</span><span class="fu">tail</span> <span class="at">-n</span> 1 sheet.csv <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-d,</span> <span class="at">-f2</span><span class="va">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -3426,14 +3441,14 @@ different</code></pre>
 <pre class="console"><code>/usr/bin/env: ‘bash\r’: No such file or directory
 /usr/bin/env: use -[v]S to pass options in shebang lines</code></pre>
 <p>(The second line is <code>env</code> guessing at a different problem; ignore it. Older <code>env</code>, such as Nova’s, prints only the first line. Ubuntu 26.04’s <code>env</code> writes it as <code>env: $'bash\r': No such file or directory</code>; on a Mac it is <code>env: bash\r: No such file or directory</code>. With <code>#!/bin/bash</code> instead, bash 5.1 (Nova) and 5.3 say <code>/bin/bash^M: bad interpreter: No such file or directory</code>, with status 126 instead of 127: the <code>^M</code> is the carriage return. Bash 5.2 says only <code>cannot execute: required file not found</code>, which is even less helpful.)</p>
-<p><strong>How to detect it.</strong> Look with <code>cat -A</code> (for <code>^M</code>), and count with <code>grep -c $'\r' file</code>, which prints how many lines contain a carriage return: <code>7</code> for the CSV, <code>0</code> for the TSV. Do not rely on <code>file</code>: it reports <code>with CRLF line terminators</code> for some text (<code>file crlf.sh</code> does), but once it recognises a CSV it says only <code>CSV ASCII text</code>, with or without carriage returns (Ubuntu’s <code>file</code> 5.45; macOS’s and Nova’s 5.39 say <code>CSV text</code>). On a two-line CSV saved by Excel, <code>file</code> did mention CRLF; on the seven-line sheet it did not, so its answer depends on the file.</p>
+<p><strong>How to detect it.</strong> Look with <code>cat -A</code> (for <code>^M</code>), and count with <code>grep -c $'\r' file</code>, which prints how many lines contain a carriage return: <code>7</code> for the CSV, <code>0</code> for the TSV. Do not rely on <code>file</code>: it reports <code>with CRLF line terminators</code> for some text (<code>file crlf.sh</code> does), but once it recognizes a CSV it says only <code>CSV ASCII text</code>, with or without carriage returns (Ubuntu’s <code>file</code> 5.45; macOS’s and Nova’s 5.39 say <code>CSV text</code>). On a two-line CSV saved by Excel, <code>file</code> did mention CRLF; on the seven-line sheet it did not, so its answer depends on the file.</p>
 <p><strong>Now name it.</strong> Linux and macOS end each line with one character, a <strong>line feed</strong> (LF, <code>\n</code>). Windows ends lines with two, <strong>carriage return + line feed</strong> (CRLF, <code>\r\n</code>). CRLF is normal in CSV files, and proper CSV readers in R and Python handle it (<a href="14-tabular-data.html" class="quarto-xref"><span>Chapter 14</span></a>); what breaks is a shell tool or simple script that keeps the <code>\r</code> as part of the last field. Files get CRLF endings from Windows editors, Excel’s “Save as CSV”, and email attachments. In WSL, files under <code>/mnt/c</code> (<a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s pitfall) are often edited with Windows programs, which is where the CRLF comes from; the folder itself does not change the bytes. Excel’s <strong>CSV UTF-8</strong> format also puts three invisible bytes, a <strong>byte order mark</strong>, before the first column name: <code>cat -A</code> shows <code>M-oM-;M-?sample,reads^M$</code>, and a shell tool then sees a first column called something other than <code>sample</code>. <code>sed '1s/^\xEF\xBB\xBF//'</code> removes it; R’s and Python’s CSV readers handle it.</p>
 <p><strong>Fix it</strong> by deleting the <code>\r</code> at each line end. Write a fixed copy first and check it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/\r$//'</span> ~/bioinf-computing-ch05/share/meta/samples_from_excel.csv <span class="op">&gt;</span> samples_lf.csv</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sed</span> <span class="st">'s/\r$//'</span> ~/bioinf-computing/practice/share/meta/samples_from_excel.csv <span class="op">&gt;</span> samples_lf.csv</span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-c</span> <span class="st">$'</span><span class="dt">\r</span><span class="st">'</span> samples_lf.csv</span>
 <span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span>
 <span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-c</span> <span class="st">',30$'</span> samples_lf.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -3522,7 +3537,7 @@ Table&nbsp;7.14: Line endings by system.
 <div class="check">
 <p><strong>Check yourself.</strong> <code>cat -A samples.csv</code> shows <code>^M$</code> at every line end. Name one way it got that way and one fix.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3531,7 +3546,7 @@ Table&nbsp;7.14: Line endings by system.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-28" class="callout-28-contents callout-collapse collapse">
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>It was saved by Excel or a Windows editor. Fix: <code>sed 's/\r$//' samples.csv &gt; samples_lf.csv</code>, check with <code>grep -c $'\r' samples_lf.csv</code> (prints <code>0</code>), then use the new file.</p>
 </div>
@@ -3627,76 +3642,29 @@ Table&nbsp;7.15: The chapter’s commands on one page.
 </section>
 <section id="sec-linux-system-exercises" class="level2" data-number="7.13">
 <h2 data-number="7.13" class="anchored" data-anchor-id="sec-linux-system-exercises"><span class="header-section-number">7.13</span> Exercises</h2>
-<p>Do these in <code>~/bioinf-computing-ch07</code>. Exercise 4 is the only one that changes a file outside it (your <code>~/.bashrc</code>, after a backup).</p>
+<p>Do these in <code>~/bioinf-computing/ch07</code>. Exercise 4 is the only one that changes a file outside it (your <code>~/.bashrc</code>, after a backup).</p>
 <div class="check">
 <p><strong>Exercise 1. Make a broken tool run.</strong> A labmate’s script, <code>count_lines.sh</code>, prints a file’s name and its number of lines. It arrived from a Windows laptop with a sample sheet. Set up the copy (the <code>printf</code> writes the script with Windows line endings, and <code>chmod 644</code> makes sure it starts out not executable):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch07/bin <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch07</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch07/bin <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch07</span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\r\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
 <span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# count_lines.sh: print a file name and its number of lines'</span> <span class="dt">\</span></span>
 <span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'printf "%s: %s lines\n" "$(basename "$1")" "$(wc -l &lt; "$1")"'</span> <span class="dt">\</span></span>
 <span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">&gt;</span> bin/count_lines.sh</span>
 <span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 644 bin/count_lines.sh</span>
-<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing-ch05/share/meta/samples_from_excel.csv samples.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/practice/share/meta/samples_from_excel.csv samples.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The goal: from any folder, <code>count_lines.sh ~/bioinf-computing-ch07/samples.csv</code> prints <code>samples.csv: 7 lines</code>. Fix one fault at a time, using only the message, and run the script <strong>by its path</strong> until the last step:</p>
+<p>The goal: from any folder, <code>count_lines.sh ~/bioinf-computing/ch07/samples.csv</code> prints <code>samples.csv: 7 lines</code>. Fix one fault at a time, using only the message, and run the script <strong>by its path</strong> until the last step:</p>
 <ol type="1">
 <li>Run <code>./bin/count_lines.sh samples.csv</code>. Fix what the message says.</li>
 <li>Run the same command again. Fix what the new message says.</li>
 <li>Run it once more: it should work.</li>
-<li><code>cd ~</code> and run it <strong>by name</strong>: <code>count_lines.sh ~/bioinf-computing-ch07/samples.csv</code>. Make that work for this terminal.</li>
+<li><code>cd ~</code> and run it <strong>by name</strong>: <code>count_lines.sh ~/bioinf-computing/ch07/samples.csv</code>. Make that work for this terminal.</li>
 </ol>
 <p>Then the sample sheet: count its rows with 30 reads (<code>grep -c ',30$'</code>) and its carriage returns (<code>grep -c $'\r'</code>), fix it in place with GNU <code>sed -i</code>, and count again. Record each message and fix in <code>NOTEBOOK.md</code>. (The script’s <code>$1</code>, <code>$( )</code>, and <code>basename</code> are <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>; you only need to make it run.)</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-29" class="callout-29-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<pre class="console"><code>$ ./bin/count_lines.sh samples.csv
-bash: ./bin/count_lines.sh: Permission denied
-$ chmod u+x bin/count_lines.sh
-$ ./bin/count_lines.sh samples.csv
-/usr/bin/env: ‘bash\r’: No such file or directory
-/usr/bin/env: use -[v]S to pass options in shebang lines
-$ sed -i 's/\r$//' bin/count_lines.sh
-$ ./bin/count_lines.sh samples.csv
-samples.csv: 7 lines
-$ cd ~
-$ count_lines.sh ~/bioinf-computing-ch07/samples.csv
-bash: count_lines.sh: command not found
-$ export PATH="$HOME/bioinf-computing-ch07/bin:$PATH"
-$ count_lines.sh ~/bioinf-computing-ch07/samples.csv
-samples.csv: 7 lines</code></pre>
-<ol type="1">
-<li>No <code>x</code> bit (126): <code>chmod u+x</code>. 2. Windows line endings in the shebang, so <code>env</code> looked for <code>bash\r</code> (127): remove the <code>\r</code>. 4. The folder is not on <code>PATH</code> (127): add it, for this terminal only.</li>
-</ol>
-<p>The sheet:</p>
-<pre class="console"><code>$ grep -c ',30$' ~/bioinf-computing-ch07/samples.csv
-0
-$ grep -c $'\r' ~/bioinf-computing-ch07/samples.csv
-7
-$ sed -i 's/\r$//' ~/bioinf-computing-ch07/samples.csv
-$ grep -c ',30$' ~/bioinf-computing-ch07/samples.csv
-2
-$ grep -c $'\r' ~/bioinf-computing-ch07/samples.csv
-0</code></pre>
-<p>The line count was 7 before and after: <code>wc -l</code> counts line ends, and a carriage return does not change how many there are. Only the <code>\r</code> count shows that the fix worked. (<code>echo $?</code> after the last <code>grep</code> gives <code>1</code>, “no lines matched”, which is the result you wanted.)</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 2. Read and set permissions.</strong> In <code>~/bioinf-computing-ch07/perm2/</code>, make <code>notes.txt</code>, <code>run.sh</code>, and a folder <code>private/</code>. Set them to <code>-rw-r--r--</code>, <code>-rwxr-xr-x</code>, and <code>drwx------</code>: once with symbolic <code>chmod</code>, then again from the start with octal. Check with <code>ls -l</code> and <code>stat -c '%A %a %n'</code>. Then explain, from <code>ls -ld ~/bioinf-computing/data/raw</code>, why <code>rm</code> on a raw file fails.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3709,11 +3677,58 @@ $ grep -c $'\r' ~/bioinf-computing-ch07/samples.csv
 </div>
 <div id="callout-30" class="callout-30-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<pre class="console"><code>$ ./bin/count_lines.sh samples.csv
+bash: ./bin/count_lines.sh: Permission denied
+$ chmod u+x bin/count_lines.sh
+$ ./bin/count_lines.sh samples.csv
+/usr/bin/env: ‘bash\r’: No such file or directory
+/usr/bin/env: use -[v]S to pass options in shebang lines
+$ sed -i 's/\r$//' bin/count_lines.sh
+$ ./bin/count_lines.sh samples.csv
+samples.csv: 7 lines
+$ cd ~
+$ count_lines.sh ~/bioinf-computing/ch07/samples.csv
+bash: count_lines.sh: command not found
+$ export PATH="$HOME/bioinf-computing/ch07/bin:$PATH"
+$ count_lines.sh ~/bioinf-computing/ch07/samples.csv
+samples.csv: 7 lines</code></pre>
+<ol type="1">
+<li>No <code>x</code> bit (126): <code>chmod u+x</code>. 2. Windows line endings in the shebang, so <code>env</code> looked for <code>bash\r</code> (127): remove the <code>\r</code>. 4. The folder is not on <code>PATH</code> (127): add it, for this terminal only.</li>
+</ol>
+<p>The sheet:</p>
+<pre class="console"><code>$ grep -c ',30$' ~/bioinf-computing/ch07/samples.csv
+0
+$ grep -c $'\r' ~/bioinf-computing/ch07/samples.csv
+7
+$ sed -i 's/\r$//' ~/bioinf-computing/ch07/samples.csv
+$ grep -c ',30$' ~/bioinf-computing/ch07/samples.csv
+2
+$ grep -c $'\r' ~/bioinf-computing/ch07/samples.csv
+0</code></pre>
+<p>The line count was 7 before and after: <code>wc -l</code> counts line ends, and a carriage return does not change how many there are. Only the <code>\r</code> count shows that the fix worked. (<code>echo $?</code> after the last <code>grep</code> gives <code>1</code>, “no lines matched”, which is the result you wanted.)</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 2. Read and set permissions.</strong> In <code>~/bioinf-computing/ch07/perm2/</code>, make <code>notes.txt</code>, <code>run.sh</code>, and a folder <code>private/</code>. Set them to <code>-rw-r--r--</code>, <code>-rwxr-xr-x</code>, and <code>drwx------</code>: once with symbolic <code>chmod</code>, then again from the start with octal. Check with <code>ls -l</code> and <code>stat -c '%A %a %n'</code>. Then explain, from <code>ls -ld ~/bioinf-computing/data/raw</code>, why <code>rm</code> on a raw file fails.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch07/perm2 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch07/perm2</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch07/perm2 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch07/perm2</span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> notes.txt run.sh <span class="kw">&amp;&amp;</span> <span class="fu">mkdir</span> private</span>
 <span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x,go+rx run.sh              <span class="co"># from -rw-r--r--: add x for all, r for group and other</span></span>
 <span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> go-rx private                 <span class="co"># from drwxr-xr-x</span></span>
@@ -3734,40 +3749,16 @@ drwx------ 700 private</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch07/fakebin</span>
-<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="st">'echo "seqkit v0.0.1 (fake)"'</span> <span class="op">&gt;</span> ~/bioinf-computing-ch07/fakebin/seqkit</span>
-<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x ~/bioinf-computing-ch07/fakebin/seqkit</span>
-<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">"</span><span class="va">$HOME</span><span class="st">/bioinf-computing-ch07/fakebin:</span><span class="va">$PATH</span><span class="st">"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch07/fakebin</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="st">'echo "seqkit v0.0.1 (fake)"'</span> <span class="op">&gt;</span> ~/bioinf-computing/ch07/fakebin/seqkit</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x ~/bioinf-computing/ch07/fakebin/seqkit</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">"</span><span class="va">$HOME</span><span class="st">/bioinf-computing/ch07/fakebin:</span><span class="va">$PATH</span><span class="st">"</span></span>
 <span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> seqkit</span>
 <span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a><span class="ex">seqkit</span> version</span>
 <span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'type -a seqkit; seqkit version'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Which copy runs in each case, and why? Close the terminal afterwards to undo the <code>PATH</code> change. (Do not put this in <code>~/.bashrc</code>.)</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-31" class="callout-31-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<pre class="console"><code>seqkit is /home/you/bioinf-computing-ch07/fakebin/seqkit
-seqkit v0.0.1 (fake)
-seqkit is /home/you/bioinf-computing/.pixi/envs/default/bin/seqkit
-seqkit is /home/you/bioinf-computing-ch07/fakebin/seqkit
-seqkit v2.14.0</code></pre>
-<p>In the plain terminal, <code>fakebin</code> is first on <code>PATH</code>, so bare <code>seqkit</code> is the fake. (If another seqkit is installed on your machine, <code>type -a</code> lists it below.) Under <code>pixi run</code>, the environment’s folder goes in front of everything, so the real seqkit wins, and <code>type -a</code> shows the fake one second. This is why the book always writes <code>pixi run seqkit</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 4. Make a setting permanent.</strong> Back up <code>~/.bashrc</code> with <code>cp -n</code>, then add <code>export EDITOR=nano</code> (and, on a cluster where 1 told you to, the <code>PIXI_CACHE_DIR</code> line) if it is not there yet. Prove it works in a new terminal and, if you have a cluster account, in a new SSH login. Record in <code>NOTEBOOK.md</code> which of <code>~/.bash_profile</code>, <code>~/.bash_login</code>, <code>~/.profile</code>, and <code>~/.bashrc</code> exist on each machine, and which one reads <code>~/.bashrc</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3779,6 +3770,30 @@ seqkit v2.14.0</code></pre>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-32" class="callout-32-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<pre class="console"><code>seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
+seqkit v0.0.1 (fake)
+seqkit is /home/you/bioinf-computing/.pixi/envs/default/bin/seqkit
+seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
+seqkit v2.14.0</code></pre>
+<p>In the plain terminal, <code>fakebin</code> is first on <code>PATH</code>, so bare <code>seqkit</code> is the fake. (If another seqkit is installed on your machine, <code>type -a</code> lists it below.) Under <code>pixi run</code>, the environment’s folder goes in front of everything, so the real seqkit wins, and <code>type -a</code> shows the fake one second. This is why the book always writes <code>pixi run seqkit</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 4. Make a setting permanent.</strong> Back up <code>~/.bashrc</code> with <code>cp -n</code>, then add <code>export EDITOR=nano</code> (and, on a cluster where 1 told you to, the <code>PIXI_CACHE_DIR</code> line) if it is not there yet. Prove it works in a new terminal and, if you have a cluster account, in a new SSH login. Record in <code>NOTEBOOK.md</code> which of <code>~/.bash_profile</code>, <code>~/.bash_login</code>, <code>~/.profile</code>, and <code>~/.bashrc</code> exist on each machine, and which one reads <code>~/.bashrc</code>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-33" class="callout-33-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -3809,7 +3824,7 @@ seqkit v2.14.0</code></pre>
 <div class="check">
 <p><strong>Exercise 5. Find and end a process; find the space.</strong> Start <code>sleep 600 &amp;</code>, find its PID with <code>ps</code> and in <code>top</code>, end it with <code>kill</code>, and confirm with <code>jobs</code>. Then list the five largest items in <code>~/bioinf-computing</code>, hidden ones included. Which is the environment, and why is it so large compared with the data?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3818,7 +3833,7 @@ seqkit v2.14.0</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -3840,7 +3855,7 @@ seqkit v2.14.0</code></pre>
 <section id="sec-linux-system-reading" class="level2 page-columns page-full" data-number="7.14">
 <h2 data-number="7.14" class="anchored" data-anchor-id="sec-linux-system-reading"><span class="header-section-number">7.14</span> Further reading</h2>
 <ul>
-<li><span class="citation" data-cites="shotts2025linux">Shotts (<a href="../references.html#ref-shotts2025linux" role="doc-biblioref">2025</a>)</span>, <em>The Linux Command Line</em>, chapters on permissions, processes, the environment, and customising the prompt — the same ground as this chapter, with more examples; free online.</li>
+<li><span class="citation" data-cites="shotts2025linux">Shotts (<a href="../references.html#ref-shotts2025linux" role="doc-biblioref">2025</a>)</span>, <em>The Linux Command Line</em>, chapters on permissions, processes, the environment, and customizing the prompt — the same ground as this chapter, with more examples; free online.</li>
 <li><span class="citation" data-cites="ramey2025bash">Ramey and Fox (<a href="../references.html#ref-ramey2025bash" role="doc-biblioref">2025</a>)</span>, the <a href="https://www.gnu.org/software/bash/manual/"><em>Bash Reference Manual</em></a>, sections <em>Bash Startup Files</em>, <em>Environment</em>, and <em>Job Control</em> — the exact rules behind <a href="#tbl-startup-files" class="quarto-xref">Table&nbsp;<span>7.8</span></a> and <a href="#fig-process-states" class="quarto-xref">Figure&nbsp;<span>7.6</span></a>, short and authoritative.</li>
 <li><span class="citation" data-cites="gnu2026coreutils">Free Software Foundation (<a href="../references.html#ref-gnu2026coreutils" role="doc-biblioref">2026</a>)</span>, the <a href="https://www.gnu.org/software/coreutils/manual/">GNU coreutils manual</a>, chapter <em>File permissions</em> — everything about <code>chmod</code>, including setgid, the sticky bit, and capital <code>X</code>; also <code>df</code>, <code>du</code>, and <code>stat</code>.</li>
 <li>The <a href="https://man7.org/linux/man-pages/">Linux man-pages project</a>: <code>signal(7)</code> for the full list of signals, <code>environ(7)</code> for environment variables, and <code>execve(2)</code> for how the kernel reads a shebang line — for the curious.</li>

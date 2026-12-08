@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-50102a137fd14ceac8543d534e43aae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
@@ -759,11 +759,26 @@ div.csl-indent {
 <p>By the end of this chapter you should be able to:</p>
 <ol type="1">
 <li>Log in to a cluster with an SSH key protected by a passphrase (or your site’s certificate), and explain what the public and private halves are for and which one never leaves your laptop.</li>
-<li>Write <code>~/.ssh/config</code> entries that give hosts short names, keep connections alive, and share one sign-in across connections, check them with <code>ssh -G</code>, and recognise a jump-host (<code>ProxyJump</code>) entry.</li>
+<li>Write <code>~/.ssh/config</code> entries that give hosts short names, keep connections alive, and share one sign-in across connections, check them with <code>ssh -G</code>, and recognize a jump-host (<code>ProxyJump</code>) entry.</li>
 <li>Start, detach from, and reattach to a tmux session, so work survives a dropped connection, and find the login node it lives on.</li>
 <li>Copy files and folders between laptop and cluster through the data transfer node with <code>rsync</code> and <code>scp</code>, keeping files in the project’s group, and choose Globus for large or many files.</li>
 <li>Prove that a transfer arrived intact with <code>md5sum -c</code> on the receiving machine, and move the project (files, environment, reference link) so its pipeline runs on the cluster.</li>
 </ol>
+</div>
+</div>
+<div class="before-start callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Know:</strong> logging in with <code>ssh</code> (<a href="02-book-setup.html#sec-book-setup-ssh" class="quarto-xref"><span>Section 2.4</span></a>) · startup files (<a href="07-linux-system.html#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>) · checksums (<a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>) · git (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>)</p>
+<p><strong>Have:</strong> on the laptop, the project as <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a> leaves it: its scripts, <code>src/run_all.sh</code>, and a git repository. For the cluster parts, a cluster account (<a href="01-orientation.html#sec-orientation-account" class="quarto-xref"><span>Section 1.8</span></a>) and an SSH alias for it (<a href="02-book-setup.html#sec-book-setup-ssh" class="quarto-xref"><span>Section 2.4</span></a>).</p>
+<p>Skipped ahead? On the laptop: <code>bash ~/bioinf-computing-setup.sh 9</code> (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
 </div>
 </div>
 <section id="sec-working-remotely-intro" class="level2" data-number="9.1">
@@ -845,14 +860,14 @@ Figure&nbsp;9.1: The three machines of this chapter. You type <code>ssh</code> o
 </figcaption>
 </figure>
 </div>
-<p>Practice happens in a scratch folder on the laptop. Make it now:</p>
+<p>Practice happens in this chapter’s practice folder on the laptop. Make it now:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch09 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch09 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The cluster steps use your own cluster folder: <code>/work/&lt;group&gt;/&lt;netid&gt;</code> on Nova, <code>/project/&lt;project&gt;/&lt;you&gt;</code> on SCINet. What those storage areas are, and why this is the right place, comes in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>. Two things outside the scratch folder change: your <code>~/.ssh</code> folder (keys and config, in <a href="#sec-working-remotely-keys" class="quarto-xref"><span>Section 9.3</span></a> and <a href="#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>) and, at the end, a copy of your project on the cluster.</p>
+<p>The cluster steps use your own cluster folder: <code>/work/&lt;group&gt;/&lt;netid&gt;</code> on Nova, <code>/project/&lt;project&gt;/&lt;you&gt;</code> on SCINet, where the book folder lives, with <code>~/bioinf-computing</code> in your cluster home linking to it (<a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>). What those storage areas are, and why this is the right place, comes in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>. Two things outside the practice folder change: your <code>~/.ssh</code> folder (keys and config, in <a href="#sec-working-remotely-keys" class="quarto-xref"><span>Section 9.3</span></a> and <a href="#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>) and, at the end, a copy of your project on the cluster.</p>
 <p><strong>Two laptop tools.</strong> This chapter needs a current <code>rsync</code> and <code>tmux</code> on the laptop. A Mac’s own <code>/usr/bin/rsync</code> is an older replacement (openrsync, “rsync version 2.6.9 compatible”) that lacks options used here, and macOS has no tmux. Install both with Homebrew, then check that Homebrew’s rsync comes first on your <code>PATH</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -902,7 +917,7 @@ status 3</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch09</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# fakessh: stands in for ssh in a local demo. rsync runs it as'</span> <span class="dt">\</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'#   fakessh HOST COMMAND ...; it skips HOST and runs COMMAND here.'</span> <span class="dt">\</span></span>
@@ -945,7 +960,7 @@ exit 0</code></pre>
 </div>
 <pre class="console"><code>0
 ssh status 0</code></pre>
-<p><code>0</code> and status <code>0</code> mean a clean shell. This was the result on Nova, Atlas, and Ceres, even with a heavily customised <code>~/.bashrc</code> on Nova. Atlas prints a long legal notice on every connection, but on standard error, which goes to your screen and not into the pipe, so it is harmless. If you see a number above 0, look for an <code>echo</code> or other output in your cluster startup files (<a href="07-linux-system.html#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>); occasionally a site’s own login scripts print, and then the site has to fix it.</p>
+<p><code>0</code> and status <code>0</code> mean a clean shell. This was the result on Nova, Atlas, and Ceres, even with a heavily customized <code>~/.bashrc</code> on Nova. Atlas prints a long legal notice on every connection, but on standard error, which goes to your screen and not into the pipe, so it is harmless. If you see a number above 0, look for an <code>echo</code> or other output in your cluster startup files (<a href="07-linux-system.html#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>); occasionally a site’s own login scripts print, and then the site has to fix it.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -990,7 +1005,7 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre
 <div class="check">
 <p><strong>Check yourself.</strong> <code>ssh nova "echo $USER"</code> and <code>ssh nova 'echo $USER'</code> print different names on a laptop where your user name differs from your cluster name. Which one is the cluster’s?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -999,7 +1014,7 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The single-quoted one. In double quotes, the laptop’s shell replaces <code>$USER</code> with your laptop user name before <code>ssh</code> sends the command; in single quotes, <code>$USER</code> travels to the cluster and its shell expands it.</p>
 </div>
@@ -1292,7 +1307,7 @@ Table&nbsp;9.1: How you prove who you are at the two example sites. Observed 202
 <div class="check">
 <p><strong>Check yourself.</strong> A labmate asks for “your SSH key” so they can give you access to a server. Which file do you send?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1301,7 +1316,7 @@ Table&nbsp;9.1: How you prove who you are at the two example sites. Observed 202
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>~/.ssh/id_ed25519.pub</code>, the public key. Never the file without <code>.pub</code>.</p>
 </div>
@@ -1319,7 +1334,7 @@ Table&nbsp;9.1: How you prove who you are at the two example sites. Observed 202
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/config ~/.ssh/config.bak-<span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> ~/.ssh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>(If <code>cp</code> says there is no such file, you have no config yet; carry on.) <strong>No cluster account?</strong> Do the same work in a practice file instead, so your real config gets no made-up hosts: <code>code ~/bioinf-computing-ch09/sample-config</code>, and add <code>-F sample-config</code> to every <code>ssh -G</code> below.</p>
+<p>(If <code>cp</code> says there is no such file, you have no config yet; carry on.) <strong>No cluster account?</strong> Do the same work in a practice file instead, so your real config gets no made-up hosts: <code>code ~/bioinf-computing/ch09/sample-config</code>, and add <code>-F sample-config</code> to every <code>ssh -G</code> below.</p>
 <p><strong>Ask ssh what it will do.</strong> <code>ssh -G host</code> prints the settings ssh would use for that host, after reading your config, <strong>without connecting</strong>. It is the way to check every change in this section. With the entry from <a href="02-book-setup.html#sec-book-setup-ssh" class="quarto-xref"><span>Section 2.4</span></a> plus a second one for the transfer node:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -1465,7 +1480,7 @@ Match exec "step ssh check-host %h"
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> atlas-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|userknownhostsfile|proxycommand) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The rest of this chapter uses <code>atlas-dtn</code> and <code>ceres-dtn</code> only in that sense: short names you defined.</p>
-<p><strong>Jump hosts: recognising <code>ProxyJump</code>.</strong> Some machines can be reached only through another one: a compute node only through the login node, a cluster only through a gateway (<a href="#fig-proxyjump" class="quarto-xref">Figure&nbsp;<span>9.3</span></a>). <code>ProxyJump</code> tells ssh to go through the first machine to reach the second:</p>
+<p><strong>Jump hosts: recognizing <code>ProxyJump</code>.</strong> Some machines can be reached only through another one: a compute node only through the login node, a cluster only through a gateway (<a href="#fig-proxyjump" class="quarto-xref">Figure&nbsp;<span>9.3</span></a>). <code>ProxyJump</code> tells ssh to go through the first machine to reach the second:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
@@ -1473,7 +1488,7 @@ Match exec "step ssh check-host %h"
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>Host &lt;allocated-node&gt;</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    ProxyJump nova</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>or, once, <code>ssh -J nova &lt;allocated-node&gt;</code>. The placeholder must be a compute node <strong>you currently hold</strong> (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> teaches how to get one, connect to it this way, and give it back), so there is nothing to run yet; recognise the entry when you see it. ISU’s own recipe for editors on compute nodes adds <code>ForwardAgent yes</code> and <code>StrictHostKeyChecking no</code> to that one entry; those are ISU’s choices, explained in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>, and do not belong in a <code>Host *</code> block. On Windows, a jump-host entry must be in the Windows config for VS Code to use it.</p>
+<p>or, once, <code>ssh -J nova &lt;allocated-node&gt;</code>. The placeholder must be a compute node <strong>you currently hold</strong> (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> teaches how to get one, connect to it this way, and give it back), so there is nothing to run yet; recognize the entry when you see it. ISU’s own recipe for editors on compute nodes adds <code>ForwardAgent yes</code> and <code>StrictHostKeyChecking no</code> to that one entry; those are ISU’s choices, explained in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>, and do not belong in a <code>Host *</code> block. On Windows, a jump-host entry must be in the Windows config for VS Code to use it.</p>
 <div id="fig-proxyjump" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-proxyjump-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1598,7 +1613,7 @@ Table&nbsp;9.2: The <code>~/.ssh/config</code> options in this chapter. Full lis
 <div class="check">
 <p><strong>Check yourself.</strong> Your config has <code>Host *</code> with <code>User guest</code> at the top, and <code>Host nova</code> with <code>User &lt;netid&gt;</code> below it. Which user does <code>ssh nova</code> use, and how do you check?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1607,7 +1622,7 @@ Table&nbsp;9.2: The <code>~/.ssh/config</code> options in this chapter. Full lis
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>guest</code>: for most options the first value found wins, and <code>Host *</code> matches first. <code>ssh -G nova | grep '^user '</code> shows it without connecting. Move the <code>Host *</code> block to the end.</p>
 </div>
@@ -1623,7 +1638,7 @@ Table&nbsp;9.2: The <code>~/.ssh/config</code> options in this chapter. Full lis
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch09</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# ticker.sh: print the time every 5 seconds until stopped (Ctrl-C).'</span> <span class="dt">\</span></span>
 <span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'while true; do date +%T; sleep 5; done'</span> <span class="op">&gt;</span> ticker.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1859,7 +1874,7 @@ Table&nbsp;9.3: tmux in eight commands, with GNU <code>screen</code>, an older p
 <div class="check">
 <p><strong>Check yourself.</strong> You detached from tmux on Nova yesterday; today <code>tmux ls</code> says <code>no server running</code> (or <code>error connecting to …</code>). Give two possible reasons.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1868,7 +1883,7 @@ Table&nbsp;9.3: tmux in eight commands, with GNU <code>screen</code>, an older p
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>You landed on the other login node, or the session ended (the node rebooted, or the site cleaned it up). Check <code>hostname</code>, and try the other node by name.</p>
 </div>
@@ -1883,7 +1898,7 @@ Table&nbsp;9.3: tmux in eight commands, with GNU <code>screen</code>, an older p
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch09</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
 <span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> dst-fake</span>
 <span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> src <span class="kw">|</span> <span class="fu">sort</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -2146,7 +2161,7 @@ Table&nbsp;9.4: Ways to move files between your laptop and a cluster.
 <div class="check">
 <p><strong>Check yourself.</strong> You run <code>rsync -a results nova-dtn:/work/&lt;group&gt;/&lt;netid&gt;/results</code>. Where do the files end up?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2155,7 +2170,7 @@ Table&nbsp;9.4: Ways to move files between your laptop and a cluster.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In <code>/work/&lt;group&gt;/&lt;netid&gt;/results/results/</code>: without a slash on the source, rsync copies the folder <code>results</code> into the destination folder. Use <code>results/</code> to copy what is inside.</p>
 </div>
@@ -2170,7 +2185,7 @@ Table&nbsp;9.4: Ways to move files between your laptop and a cluster.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch09/src <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> a.txt sub/b.txt <span class="op">&gt;</span> checksums.md5 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09/src <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> a.txt sub/b.txt <span class="op">&gt;</span> checksums.md5 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
 <span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src/ dst3</span>
 <span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> dst3 <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -2191,15 +2206,16 @@ sub/b.txt: OK
 md5sum: WARNING: 1 computed checksum did NOT match
 status 1</code></pre>
 <p>The rule from <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>: make the list on the <strong>source</strong>, check it on the <strong>receiving</strong> machine, and never recompute it from the copy (a list made from a damaged copy agrees with the damage).</p>
-<p><strong>This chapter’s check.</strong> Copy the book’s raw reads and their checksum list from your laptop to your cluster folder, and verify them there. Four steps, all typed on the laptop:</p>
+<p><strong>This chapter’s check.</strong> Copy the book’s raw reads and their checksum list from your laptop to the book folder on the cluster, and verify them there. First check that <code>~/bioinf-computing</code> on the cluster is the link from <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>: <code>ssh nova 'ls -ld ~/bioinf-computing'</code> should print a line that starts with <code>l</code> and ends with <code>-&gt; /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing</code> (your own folder). If it says <code>No such file or directory</code>, make the link first: copying into a real folder in your cluster home would fill its small quota.</p>
+<p>Then four steps, all typed on the laptop. A remote path that does not start with <code>/</code>, such as <code>nova-dtn:bioinf-computing/data/raw/</code>, is read from your home folder on that machine, so it goes through the link (rsync writes into the folder the link points to and leaves the link as it is):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/data/raw'</span></span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing/data/raw/</span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing/data/raw/</span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p ~/bioinf-computing/data/raw'</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>sending incremental file list
 ./
@@ -2219,7 +2235,7 @@ sent 4,472,921 bytes  received 76 bytes  146,655.64 bytes/sec
 total size is 4,471,546  speedup is 1.00
 SRR6357070_1.fastq.gz: OK
 SRR6357070_2.fastq.gz: OK</code></pre>
-<p>Make the folder, dry-run, copy, verify on the cluster: two <code>OK</code> lines, the same on Nova, Atlas, and Ceres. On SCINet, use <code>atlas-dtn</code> or <code>ceres-dtn</code> (your short names), <code>/project/&lt;project&gt;/&lt;you&gt;/…</code>, and <code>-avz</code>.</p>
+<p>Make the folder, dry-run, copy, verify on the cluster: two <code>OK</code> lines, the same on Nova, Atlas, and Ceres. On SCINet, use <code>atlas</code> or <code>ceres</code> and <code>atlas-dtn</code> or <code>ceres-dtn</code> (your short names), and <code>-avz</code>; the paths stay the same, because they go through the link.</p>
 <p><strong>What the tools check already.</strong> rsync checks each file it sends against a checksum of the whole file, so a file damaged on the way is sent again. But it decides <strong>which</strong> files to send by size and time alone: a file changed without its size or time changing is skipped (exercise 2 shows this trap). Globus can verify files after a transfer, but SCINet’s own advice is to switch that off, because “Do NOT verify file integrity after transfer” “approximately doubles the effective transfer speed” (<a href="https://scinet.usda.gov/guides/data/transfer/globus">SCINet: Globus</a>). Either way, <code>md5sum -c</code> on the receiving side is the check that does not depend on any tool’s settings.</p>
 <p><strong>What a checksum proves depends on where the list came from.</strong> A list you made from the source just before copying proves that the copy matches <strong>that source</strong>; it cannot show damage that was already there when you made the list. A list from the sequencing facility, from ENA, or from the original download (your <code>checksums.md5</code> from <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>) can also catch a file that changed earlier. That is why the book keeps the original list with the data. <code>rsync --checksum</code> makes rsync compare contents instead of size and time; it is slower, and it still compares against your source, not against the original list.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
@@ -2238,59 +2254,60 @@ SRR6357070_2.fastq.gz: OK</code></pre>
 <section id="sec-working-remotely-move-project" class="level3" data-number="9.7.1">
 <h3 data-number="9.7.1" class="anchored" data-anchor-id="sec-working-remotely-move-project"><span class="header-section-number">9.7.1</span> Moving the project</h3>
 <p><a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> ended with three steps for moving a project: copy the files, reinstall the environment, recreate the links. Now you have the commands. The reference genome adds a fourth piece, because it lives <strong>outside</strong> the project (<a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a>).</p>
-<p><strong>1. Files.</strong> Make the destination, dry-run, then copy the project without its environment, results, and logs:</p>
+<p><strong>1. Files.</strong> The destination is the book folder on the cluster, which the check above already used. Dry-run, then copy the project without its environment, results, logs, and the book’s practice folders:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing'</span></span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing/</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
 <span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
-<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing/</span>
-<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>.pixi/</code> stays behind because it is large, built for your laptop’s system, and made of thousands of small files, which count against the cluster’s file limits (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>); step 2 rebuilds it. <code>results/</code> and <code>logs/</code> stay behind so that step 4 has to make them again, which is the point of the test. Your project’s <code>.git/</code> (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>) comes along, so the cluster copy has the same history. <a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a> shows the usual route for code from then on: push to GitHub, clone on the cluster. Data still moves with rsync.</p>
-<p><strong>2. Environment.</strong> On the cluster, in the copied project, rebuild the environment from <code>pixi.lock</code>, with pixi and its cache set up as in <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>:</p>
+<p><code>.pixi/</code> stays behind because it is large, built for your laptop’s system, and made of thousands of small files, which count against the cluster’s file limits (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>); step 2 rebuilds it. <code>results/</code> and <code>logs/</code> stay behind so that step 4 has to make them again, which is the point of the test. The practice folders are not part of the project. Their patterns are the ones in the project’s <code>.gitignore</code> (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>): the leading <code>/</code> matches only folders at the top of the project, and the quotes stop your shell from reading <code>[0-9]</code> as a wildcard itself. Your project’s <code>.git/</code> comes along, so the cluster copy has the same history. <a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a> shows the usual route for code from then on: push to GitHub, clone on the cluster. Data still moves with rsync.</p>
+<p><strong>2. Environment.</strong> On the cluster, in a compute session (<code>srun</code>, as in <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>), rebuild the environment from <code>pixi.lock</code>, with pixi and its cache set up as in <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>. If you installed it there from the same <code>pixi.lock</code>, pixi finds nothing to change:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>Terminal (login node)</strong></pre>
+<pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install <span class="at">--locked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>On Atlas this took 18 seconds and on Ceres 48. On Nova it took 25 to 40 minutes in November 2026, much longer than the first install, for reasons the site is looking into. If it is slow for you, let it run, or run it in an interactive job (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>).</p>
+<p>A full reinstall took 18 seconds on Atlas and 48 on Ceres. On Nova it took 25 to 40 minutes in November 2026, much longer than the first install, for reasons the site is looking into. If it is slow for you, let it run.</p>
 <p><strong>3. Reference data, then the link.</strong> rsync copies <code>data/ref</code> as a link, not as the files it points to, so on the cluster it points at a laptop folder that does not exist:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>Terminal (login node)</strong></pre>
+<pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
 <span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/ref/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>lrwxrwxrwx. 1 &lt;netid&gt; &lt;group&gt; 95 Nov 22 21:26 data/ref -&gt; /home/you/bioinf-shared/references/yeast_R64-1-1_test
+<pre class="console"><code>lrwxrwxrwx. 1 &lt;netid&gt; &lt;group&gt; 63 Nov 22 21:26 data/ref -&gt; /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ls: cannot access 'data/ref/': No such file or directory</code></pre>
-<p>The reference needs its own copy. If your lab or site already keeps this exact reference, you can link to theirs, <strong>after</strong> checking that its checksums match your <code>checksums.md5</code>. Otherwise copy your small folder through the DTN into a reference area in your own cluster folder, with the same name as on the laptop (not in your cluster home, which is small), and check it there:</p>
+<p>The reference needs its own copy. If your lab or site already keeps this exact reference, you can link to theirs, <strong>after</strong> checking that its checksums match your <code>checksums.md5</code>. Otherwise copy your small folder through the DTN into <code>bioinf-computing-shared</code>, beside the book folder in your project storage (not in your cluster home, which is small), and check it there:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-shared/references'</span></span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-shared/references/yeast_R64-1-1_test <span class="dt">\</span></span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-shared/references/</span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-shared/references/yeast_R64-1-1_test &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references'</span></span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing-shared/references/yeast_R64-1-1_test <span class="dt">\</span></span>
+<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/</span>
+<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references/yeast_R64-1-1_test &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>genome.fa.gz: OK
 genes.gtf.gz: OK</code></pre>
 <p>(No slash on the source this time: you want the folder itself.) Then replace the link with the rule from <a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a>: look, <code>unlink</code> without a trailing slash, link, look again:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>Terminal (login node)</strong></pre>
+<pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
 <span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> data/ref</span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-shared/references/yeast_R64-1-1_test data/ref</span>
+<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref</span>
 <span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/ref/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>checksums.md5  genes.gtf.gz  genome.fa.gz  README.md</code></pre>
@@ -2300,9 +2317,9 @@ genes.gtf.gz: OK</code></pre>
 <p><strong>4. Prove it runs.</strong> Run the pipeline from <a href="08-shell-scripts.html#sec-shell-scripts-pipeline" class="quarto-xref"><span>Section 8.10</span></a> on the cluster, check its exit status, and compare its results with the laptop’s:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>Terminal (login node)</strong></pre>
+<pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash src/run_all.sh<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"run_all status </span><span class="va">$?</span><span class="st">"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash src/run_all.sh<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"run_all status </span><span class="va">$?</span><span class="st">"</span></span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="fu">md5sum</span> results/<span class="pp">*</span>.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>…
@@ -2310,6 +2327,16 @@ run_all status 0
 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
 e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv</code></pre>
 <p>Run <code>md5sum results/*.tsv</code> in the laptop’s project too: the numbers should be the same, and they were, on Nova and on Atlas. Check the exit status, not only the files. On one try, the reference copy had failed without anyone noticing, <code>02_gtf_summary.sh</code> stopped with <code>ERROR: missing or empty: data/ref/genes.gtf.gz</code>, and yet an old <code>results/gtf_feature_counts.tsv</code>, copied over from the laptop, still matched. That is why step 1 leaves <code>results/</code> behind. The move is done when all of these pass: the destination exists, both checksum lists say <code>OK</code>, the new link lists the reference, the environment installed, and the pipeline exits 0 with the same results.</p>
+<p><strong>Updating the cluster copy later.</strong> The commands above are for the first copy. Later, when you have changed scripts on the laptop and want the same on the cluster, two things there must not be overwritten: its <code>data/ref</code>, which now points at the cluster’s reference, and its <code>.git/</code>, if the cluster copy has a history of its own, because two repositories must never be mixed. Leave both out, and dry-run first to read what would change:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="at">--exclude</span> /.git/ <span class="at">--exclude</span> /data/ref <span class="dt">\</span></span>
+<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If the list is what you expect, run the same command without <code>-n</code>. The cluster’s history then stops following the laptop’s: commit on the laptop, and note commit IDs from there. <a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a> shows the better route for code: commit on the laptop, push, and pull on the cluster.</p>
 <div id="tbl-move-project" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-move-project-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2364,11 +2391,17 @@ Table&nbsp;9.5: What happens to each part of the project in a move.
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>.git/</code></td>
-<td style="text-align: left;">comes along</td>
+<td style="text-align: left;">comes along the first time; left out after that (<code>--exclude /.git/</code>)</td>
 <td style="text-align: left;">(<a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a>: clone instead)</td>
 <td style="text-align: left;">the history</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">practice folders <code>ch01/</code> …, <code>practice/</code></td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;"><code>--exclude '/ch[0-9][0-9]/' --exclude /practice/</code></td>
+<td style="text-align: left;">not part of the project</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;"><code>results/</code>, <code>logs/</code></td>
 <td style="text-align: left;">no</td>
 <td style="text-align: left;"><code>--exclude</code>; rerun the pipeline</td>
@@ -2382,7 +2415,7 @@ Table&nbsp;9.5: What happens to each part of the project in a move.
 <div class="check">
 <p><strong>Check yourself.</strong> <code>rsync</code> finished without errors. Do you still run <code>md5sum -c</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2391,7 +2424,7 @@ Table&nbsp;9.5: What happens to each part of the project in a move.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Yes. rsync may have skipped a file it judged unchanged by size and time, and the original checksum list (from the facility or the download) also catches a file damaged or mixed up before this copy, which a list made from the source just now cannot. For these files it costs seconds.</p>
 </div>
@@ -2408,7 +2441,7 @@ Table&nbsp;9.5: What happens to each part of the project in a move.
 <li><code>~/.ssh/config</code> gives hosts short names and settings; for most options the first value found wins, so specific blocks go first and <code>Host *</code> last. Check every change with <code>ssh -G</code>. Connection sharing reuses one sign-in per host (not in Windows’ own ssh). <code>ProxyJump</code> reaches a machine through another; <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> uses it.</li>
 <li>tmux keeps a shell running on the machine where you started it; detach with <kbd title="Ctrl-B" aria-hidden="true">Ctrl-B</kbd><span class="visually-hidden">Ctrl-B</span> <kbd title="D" aria-hidden="true">D</kbd><span class="visually-hidden">D</span>, reattach with <code>tmux attach -t name</code>. A session lives on one login node, so note <code>hostname</code>. It survives dropped connections, not reboots, and it does not make the login node a place for heavy work.</li>
 <li>Copy with rsync from the laptop, to the transfer node. Dry-run first; a slash on the source means “the contents of”; make the destination with <code>ssh host 'mkdir -p …'</code>; into project folders use <code>-av --no-p --no-g</code>; rerun to finish. Use <code>scp</code> for one file and Globus for big or many files.</li>
-<li>Prove a copy with <code>md5sum -c</code> on the receiving machine, against the original list. Move a project in four parts: files (without <code>.pixi</code>, <code>results</code>, <code>logs</code>), environment (<code>pixi install --locked</code>), reference data and a replaced link, and a pipeline run that exits 0 with the same results.</li>
+<li>Prove a copy with <code>md5sum -c</code> on the receiving machine, against the original list. Move a project in four parts: files (without <code>.pixi</code>, <code>results</code>, <code>logs</code>, and the practice folders), environment (<code>pixi install --locked</code>), reference data and a replaced link, and a pipeline run that exits 0 with the same results.</li>
 </ul>
 <p><a href="#tbl-ch09-commands" class="quarto-xref">Table&nbsp;<span>9.6</span></a> collects the chapter’s commands.</p>
 <div id="tbl-ch09-commands" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -2497,35 +2530,10 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 </section>
 <section id="sec-working-remotely-exercises" class="level2" data-number="9.9">
 <h2 data-number="9.9" class="anchored" data-anchor-id="sec-working-remotely-exercises"><span class="header-section-number">9.9</span> Exercises</h2>
-<p>Exercises 1–4 work on the laptop alone (exercise 3 and 4 go further with a cluster); exercise 5 is the chapter’s check on a cluster, with a laptop version; exercise 6 is optional. Practise in <code>~/bioinf-computing-ch09</code> and record what you did and saw in a <code>NOTEBOOK.md</code> there.</p>
+<p>Exercises 1–4 work on the laptop alone (exercise 3 and 4 go further with a cluster); exercise 5 is the chapter’s check on a cluster, with a laptop version; exercise 6 is optional. Practice in <code>~/bioinf-computing/ch09</code> and record what you did and saw in a <code>NOTEBOOK.md</code> there.</p>
 <div class="check">
 <p><strong>Exercise 1. The slash and the dry run (laptop).</strong> After <a href="#sec-working-remotely-transfer" class="quarto-xref"><span>Section 9.6</span></a>.</p>
-<p>In a new folder, <code>~/bioinf-computing-ch09/ex1</code>, make a tree with <code>mkdir -p tree/sub &amp;&amp; printf '1\n' &gt; tree/one.txt &amp;&amp; printf '2\n' &gt; tree/sub/two.txt</code>. Before running each command, write down what you expect <code>find … | sort</code> to show: <code>rsync -a tree t1</code>, <code>rsync -a tree/ t2</code>, and <code>rsync -av -n tree/ t3</code>. Run them and compare. Then add <code>tree/three.txt</code> and show that a second <code>rsync -av tree/ t2</code> sends only the new file.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>t1</code> holds <code>t1/tree/one.txt</code> and <code>t1/tree/sub/two.txt</code> (the folder itself was copied); <code>t2</code> holds <code>t2/one.txt</code> and <code>t2/sub/two.txt</code> (its contents). The dry run lists <code>./</code>, <code>one.txt</code>, <code>sub/</code>, <code>sub/two.txt</code>, ends with <code>(DRY RUN)</code>, and <code>t3</code> does not exist afterwards. The second copy to <code>t2</code> lists only <code>./</code> and <code>three.txt</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 2. Catch a damaged copy, and a stale one (laptop).</strong> After <a href="#sec-working-remotely-move" class="quarto-xref"><span>Section 9.7</span></a>.</p>
-<p>In <code>~/bioinf-computing-ch09/ex2</code>, make <code>orig/s.txt</code> containing <code>AAAA</code>, make a checksum list in <code>orig/</code>, and copy with <code>rsync -a orig/ copy/</code>.</p>
-<ol type="1">
-<li>Check the copy with <code>md5sum -c</code> inside <code>copy/</code>. Append one byte to <code>copy/s.txt</code>, check again, then repair it with the same rsync and check once more.</li>
-<li>The trap. Change one letter in <code>orig/s.txt</code> without changing its size or time: <code>printf 'AAAB\n' &gt; orig/s.txt.new &amp;&amp; touch -r orig/s.txt orig/s.txt.new &amp;&amp; mv orig/s.txt.new orig/s.txt</code>. Run <code>rsync -av orig/ copy/</code> and look at <code>copy/s.txt</code>. Then run <code>rsync -av --checksum orig/ copy/</code> and look again.</li>
-</ol>
-<p>What does this tell you about rsync’s quick check and about <code>md5sum -c</code>?</p>
+<p>In a new folder, <code>~/bioinf-computing/ch09/ex1</code>, make a tree with <code>mkdir -p tree/sub &amp;&amp; printf '1\n' &gt; tree/one.txt &amp;&amp; printf '2\n' &gt; tree/sub/two.txt</code>. Before running each command, write down what you expect <code>find … | sort</code> to show: <code>rsync -a tree t1</code>, <code>rsync -a tree/ t2</code>, and <code>rsync -av -n tree/ t3</code>. Run them and compare. Then add <code>tree/three.txt</code> and show that a second <code>rsync -av tree/ t2</code> sends only the new file.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2537,6 +2545,31 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>t1</code> holds <code>t1/tree/one.txt</code> and <code>t1/tree/sub/two.txt</code> (the folder itself was copied); <code>t2</code> holds <code>t2/one.txt</code> and <code>t2/sub/two.txt</code> (its contents). The dry run lists <code>./</code>, <code>one.txt</code>, <code>sub/</code>, <code>sub/two.txt</code>, ends with <code>(DRY RUN)</code>, and <code>t3</code> does not exist afterwards. The second copy to <code>t2</code> lists only <code>./</code> and <code>three.txt</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 2. Catch a damaged copy, and a stale one (laptop).</strong> After <a href="#sec-working-remotely-move" class="quarto-xref"><span>Section 9.7</span></a>.</p>
+<p>In <code>~/bioinf-computing/ch09/ex2</code>, make <code>orig/s.txt</code> containing <code>AAAA</code>, make a checksum list in <code>orig/</code>, and copy with <code>rsync -a orig/ copy/</code>.</p>
+<ol type="1">
+<li>Check the copy with <code>md5sum -c</code> inside <code>copy/</code>. Append one byte to <code>copy/s.txt</code>, check again, then repair it with the same rsync and check once more.</li>
+<li>The trap. Change one letter in <code>orig/s.txt</code> without changing its size or time: <code>printf 'AAAB\n' &gt; orig/s.txt.new &amp;&amp; touch -r orig/s.txt orig/s.txt.new &amp;&amp; mv orig/s.txt.new orig/s.txt</code>. Run <code>rsync -av orig/ copy/</code> and look at <code>copy/s.txt</code>. Then run <code>rsync -av --checksum orig/ copy/</code> and look again.</li>
+</ol>
+<p>What does this tell you about rsync’s quick check and about <code>md5sum -c</code>?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><code>OK</code>, then <code>FAILED</code> with the <code>WARNING</code> line and status 1; rsync resends the file because its size changed, and the check says <code>OK</code> again.</li>
@@ -2551,26 +2584,6 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 <p>Make an ed25519 key with a passphrase (skip this if you already have one), and load it into the agent (<code>ssh-add</code>; on a Mac, the first login does it). Write config entries for your site’s login node and transfer node with <code>User</code> and <code>ServerAliveInterval</code>: in your real <code>~/.ssh/config</code> after a dated backup if you have a cluster account, otherwise in <code>sample-config</code>. Prove them with <code>ssh -G</code> (add <code>-F sample-config</code> for the practice file).</p>
 <p>With a cluster account: on a site that allows keys, install your public key and record what a login asks now. If you sign in with a code, add connection sharing and record how many prompts two quick logins give with and without it, for the login node and for the transfer node (<code>ssh -O check</code> on each). On SCINet, read the file <code>step</code> wrote (<code>cat ~/.step/ssh/config</code>) and explain each of its lines.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>ssh -G nova-dtn | grep -E '^(hostname|user|serveraliveinterval) '</code> should print your user name, the transfer node’s full name, and <code>serveraliveinterval 60</code>. On Nova with a key (over the VPN), a login asks only the key’s passphrase, once; with the agent, nothing. With a code and no sharing, quick logins can ask twice each (a code cannot be reused); with sharing, the second login to the same host asks nothing, but the transfer node needs its own first sign-in. On SCINet: <code>Match exec</code> limits the block to SCINet hosts, <code>User</code> supplies your name, <code>UserKnownHostsFile</code> holds SCINet’s host certificate authority, and <code>ProxyCommand</code> runs <code>step</code>, which renews your certificate when needed.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 4. Survive a disconnect (laptop; cluster preferred).</strong> After <a href="#sec-working-remotely-tmux" class="quarto-xref"><span>Section 9.5</span></a>.</p>
-<p>Start a tmux session named <code>ex4</code>, run <code>bash ticker.sh</code> in it, detach, and close the terminal window (on a cluster: turn your Wi-Fi off for a minute). Reconnect, find the session, and reattach. Record <code>hostname</code>, the <code>tmux ls</code> line, and whether the times have a gap. End the session with <code>tmux kill-session -t ex4</code>.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -2582,15 +2595,14 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 </div>
 <div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>tmux ls</code> shows <code>ex4: 1 windows (created …)</code>, and after <code>tmux attach -t ex4</code> the ticker’s times run on with no gap. On a cluster, if <code>tmux ls</code> finds nothing, check <code>hostname</code>: you may be on the other login node; log in to the node you noted, by name.</p>
+<p><code>ssh -G nova-dtn | grep -E '^(hostname|user|serveraliveinterval) '</code> should print your user name, the transfer node’s full name, and <code>serveraliveinterval 60</code>. On Nova with a key (over the VPN), a login asks only the key’s passphrase, once; with the agent, nothing. With a code and no sharing, quick logins can ask twice each (a code cannot be reused); with sharing, the second login to the same host asks nothing, but the transfer node needs its own first sign-in. On SCINet: <code>Match exec</code> limits the block to SCINet hosts, <code>User</code> supplies your name, <code>UserKnownHostsFile</code> holds SCINet’s host certificate authority, and <code>ProxyCommand</code> runs <code>step</code>, which renews your certificate when needed.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 5. Move the project (cluster; the chapter’s check).</strong> After <a href="#sec-working-remotely-move" class="quarto-xref"><span>Section 9.7</span></a>.</p>
-<p>Move <code>~/bioinf-computing</code> to your cluster folder as in <a href="#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>: make the destination; dry-run, then copy through the transfer node with <code>--no-p --no-g</code>, leaving out <code>.pixi/</code>, <code>results/</code>, and <code>logs/</code>; verify <code>data/raw</code> with <code>md5sum -c</code> on the cluster; copy (or find and check) the reference folder and verify it; replace <code>data/ref</code>; run <code>pixi install --locked</code>; run <code>pixi run bash src/run_all.sh</code>, check that it exits 0, and compare <code>md5sum results/*.tsv</code> with your laptop’s.</p>
-<p><strong>No cluster?</strong> Do it in a <strong>copy</strong> on the laptop, never your real project: <code>rsync -a --exclude .pixi ~/bioinf-computing/ ~/bioinf-computing-ch09/fake-cluster/</code>. Its <code>data/ref</code> still points at your real reference, so it works and hides the problem. Point the copy’s link at a folder that does not exist (<code>unlink data/ref &amp;&amp; ln -s /no/such/folder data/ref</code> inside <code>fake-cluster</code>), see <code>ls data/ref/</code> fail, then replace it with the right one. Explain which step a laptop copy cannot really test.</p>
+<p><strong>Exercise 4. Survive a disconnect (laptop; cluster preferred).</strong> After <a href="#sec-working-remotely-tmux" class="quarto-xref"><span>Section 9.5</span></a>.</p>
+<p>Start a tmux session named <code>ex4</code>, run <code>bash ticker.sh</code> in it, detach, and close the terminal window (on a cluster: turn your Wi-Fi off for a minute). Reconnect, find the session, and reattach. Record <code>hostname</code>, the <code>tmux ls</code> line, and whether the times have a gap. End the session with <code>tmux kill-session -t ex4</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2603,14 +2615,15 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 </div>
 <div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>On the cluster: both <code>md5sum -c</code> runs print <code>OK</code> for every file, <code>ls data/ref/</code> lists <code>checksums.md5</code>, <code>genes.gtf.gz</code>, <code>genome.fa.gz</code>, and <code>README.md</code>, <code>run_all.sh</code> exits 0, and the two <code>md5sum results/*.tsv</code> lines match the laptop’s (<code>3b9c2b4c…</code> and <code>e1d81de7…</code> for the book’s data). On the laptop: <code>ls data/ref/</code> fails with <code>No such file or directory</code> while the link points at <code>/no/such/folder</code>, and lists the reference again after you replace it. A laptop copy cannot test the real problem, a link that points at another machine’s file system, because the laptop’s own reference folder is always there.</p>
+<p><code>tmux ls</code> shows <code>ex4: 1 windows (created …)</code>, and after <code>tmux attach -t ex4</code> the ticker’s times run on with no gap. On a cluster, if <code>tmux ls</code> finds nothing, check <code>hostname</code>: you may be on the other login node; log in to the node you noted, by name.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 6. Globus (optional; SCINet or Nova account).</strong> After <a href="#sec-working-remotely-transfer" class="quarto-xref"><span>Section 9.6</span></a>.</p>
-<p>Install Globus Connect Personal on your laptop, and transfer the two FASTQ files to your site’s collection (“SCINet-Ceres”, “SCINet-Atlas”, or “Nova DTN”), into a new folder. Check them with <code>md5sum -c</code> on the cluster. Keep the laptop awake, with Globus Connect Personal running, until the transfer finishes. Record whether file verification was on in the transfer settings. (SCINet suggests turning it off for speed; for this tiny transfer, leave it on.)</p>
+<p><strong>Exercise 5. Move the project (cluster; the chapter’s check).</strong> After <a href="#sec-working-remotely-move" class="quarto-xref"><span>Section 9.7</span></a>.</p>
+<p>Move <code>~/bioinf-computing</code> to your cluster folder as in <a href="#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>: make the destination; dry-run, then copy through the transfer node with <code>--no-p --no-g</code>, leaving out <code>.pixi/</code>, <code>results/</code>, <code>logs/</code>, and the practice folders; verify <code>data/raw</code> with <code>md5sum -c</code> on the cluster; copy (or find and check) the reference folder and verify it; replace <code>data/ref</code>; run <code>pixi install --locked</code>; run <code>pixi run bash src/run_all.sh</code>, check that it exits 0, and compare <code>md5sum results/*.tsv</code> with your laptop’s.</p>
+<p><strong>No cluster?</strong> Do it in a <strong>copy</strong> on the laptop, never your real project: <code>rsync -a --exclude .pixi --exclude '/ch[0-9][0-9]/' --exclude /practice/ ~/bioinf-computing/ ~/bioinf-computing/ch09/fake-cluster/</code> (without the practice-folder patterns, rsync would also copy <code>ch09</code>, the folder it is copying into). Its <code>data/ref</code> still points at your real reference, so it works and hides the problem. Point the copy’s link at a folder that does not exist (<code>unlink data/ref &amp;&amp; ln -s /no/such/folder data/ref</code> inside <code>fake-cluster</code>), see <code>ls data/ref/</code> fail, then replace it with the right one. Explain which step a laptop copy cannot really test.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2622,6 +2635,26 @@ Table&nbsp;9.6: The chapter’s commands on one page.
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>On the cluster: both <code>md5sum -c</code> runs print <code>OK</code> for every file, <code>ls data/ref/</code> lists <code>checksums.md5</code>, <code>genes.gtf.gz</code>, <code>genome.fa.gz</code>, and <code>README.md</code>, <code>run_all.sh</code> exits 0, and the two <code>md5sum results/*.tsv</code> lines match the laptop’s (<code>3b9c2b4c…</code> and <code>e1d81de7…</code> for the book’s data). On the laptop: <code>ls data/ref/</code> fails with <code>No such file or directory</code> while the link points at <code>/no/such/folder</code>, and lists the reference again after you replace it. A laptop copy cannot test the real problem, a link that points at another machine’s file system, because the laptop’s own reference folder is always there.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 6. Globus (optional; SCINet or Nova account).</strong> After <a href="#sec-working-remotely-transfer" class="quarto-xref"><span>Section 9.6</span></a>.</p>
+<p>Install Globus Connect Personal on your laptop, and transfer the two FASTQ files to your site’s collection (“SCINet-Ceres”, “SCINet-Atlas”, or “Nova DTN”), into a new folder. Check them with <code>md5sum -c</code> on the cluster. Keep the laptop awake, with Globus Connect Personal running, until the transfer finishes. Record whether file verification was on in the transfer settings. (SCINet suggests turning it off for speed; for this tiny transfer, leave it on.)</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Both files say <code>OK</code> when you run <code>md5sum -c</code> against the original list in the new folder (copy <code>checksums.md5</code> there too, or point <code>md5sum -c</code> at it). Whether verification was on by default depends on Globus’s current settings page; whatever it was, your <code>md5sum -c</code> is the check that does not depend on it.</p>
 </div>

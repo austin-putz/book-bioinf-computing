@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-50102a137fd14ceac8543d534e43aae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -939,7 +939,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 </div>
 </figure>
 </div>
-<p>The terminal shows a <strong>prompt</strong>: a short line ending in <code>$</code>, often with your user name and folder in front. It means “ready for a command”. Code blocks in this book leave the prompt out, so you can copy and paste them as they are. Each block is labelled with where it runs; in this chapter that is <code>Terminal (laptop)</code>, except for the cluster box in the next section.</p>
+<p>The terminal shows a <strong>prompt</strong>: a short line ending in <code>$</code>, often with your user name and folder in front. It means “ready for a command”. Code blocks in this book leave the prompt out, so you can copy and paste them as they are. Each block is labeled with where it runs; in this chapter that is <code>Terminal (laptop)</code>, except for the cluster box in the next section.</p>
 </section>
 <section id="sec-orientation-first-session" class="level2 page-columns page-full" data-number="1.3">
 <h2 data-number="1.3" class="anchored" data-anchor-id="sec-orientation-first-session"><span class="header-section-number">1.3</span> Guided first session</h2>
@@ -979,20 +979,41 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <p>Many sites need more options, such as an account (<code>-A</code>) or a partition (<code>-p</code>); SCINet, for example, requires <code>-A</code>. Your site’s documentation lists them, and <a href="../appendices/a-cluster-sites.html#sec-cluster-sites-interactive" class="quarto-xref"><span>Section A.6</span></a> gives them for Nova and SCINet (Ceres and Atlas need <code>-A &lt;project&gt;</code>; Nova needs nothing extra). Elsewhere, ask your PI or your site’s support which to use. If <code>curl</code> cannot connect from a compute node, your site may block the internet there (Ceres, Atlas, and Nova do not); ask your research computing office where to download. <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> explains all of this properly.</p>
 </div>
 </div>
-<p><strong>Step 1. Make a scratch folder and move into it.</strong></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>The book folder can live somewhere else
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Step 1 makes the book’s folder, <code>~/bioinf-computing</code>, in your home folder, the best place for it. To keep it elsewhere, such as on a second disk, make it there and link <code>~/bioinf-computing</code> to it first, while <code>~/bioinf-computing</code> does not exist yet:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch01 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="op">&lt;</span>folder<span class="op">&gt;</span>/bioinf-computing</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> <span class="op">&lt;</span>folder<span class="op">&gt;</span>/bioinf-computing ~/bioinf-computing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>This prints nothing. In the shell, silence usually means success.</p>
+<p>Avoid synced folders (iCloud’s <em>Desktop &amp; Documents</em>, OneDrive, Dropbox), which try to sync thousands of files, and <code>/mnt/c/</code> on WSL, which is slow. <a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a> explains links; on a cluster, <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a> puts the book folder in project storage.</p>
+</div>
+</div>
+<p><strong>Step 1. Make the book folder, a practice folder inside it, and move into it.</strong></p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch01 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This prints nothing. In the shell, silence usually means success. <code>~/bioinf-computing</code> is the <strong>book folder</strong>: everything you make while reading this book goes in it, with one practice folder per chapter (<code>ch01</code>, <code>ch02</code>, …) beside the project you start in <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>.</p>
 <p><strong>Step 2. Download one FASTQ file.</strong></p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fLO</span> https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fLO</span> https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>curl</code> shows a progress table while it works. When it finishes, the last line starts with <code>100</code>; your speeds and times will differ:</p>
 <pre class="console"><code>  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
@@ -1007,7 +1028,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing-ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
@@ -1016,7 +1037,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"/mnt/c/Users/&lt;your-windows-name&gt;/Downloads/SRR6357070_1.fastq.gz"</span> ~/bioinf-computing-ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"/mnt/c/Users/&lt;your-windows-name&gt;/Downloads/SRR6357070_1.fastq.gz"</span> ~/bioinf-computing/ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div id="tabset-2-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-3-tab">
@@ -1024,7 +1045,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing-ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1034,7 +1055,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>-rw-r--r-- 1 you you 2.2M Nov 13 11:52 SRR6357070_1.fastq.gz</code></pre>
 <p>Your name, group, and date will differ. <code>2.2M</code> means about 2.2 megabytes; the next section says exactly what <code>M</code> counts. Then test the compression:</p>
@@ -1042,7 +1063,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-t</span> SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-t</span> SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>This prints nothing if the file is intact. A damaged or incomplete download prints an error instead.</p>
 <p><strong>Step 4. Look at the first two reads.</strong> The file is compressed (<code>.gz</code>), so we decompress it on the fly and show only its first 8 lines:</p>
@@ -1050,7 +1071,7 @@ Table&nbsp;1.1: What you type commands into, by operating system.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 8</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 8</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>@SRR6357070.25017281 25017281/1 kraken:taxid|4932
 CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT
@@ -1066,7 +1087,7 @@ BBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>200000</code></pre>
 <p><strong>Step 6. Count the reads and save the result.</strong> Each read in this file takes four lines, as you saw in step 4, so 200,000 lines are 200,000 / 4 = 50,000 reads. This command does the same count, divides by 4, and writes one line to a file:</p>
@@ -1145,11 +1166,11 @@ Figure&nbsp;1.1: The first record of <code>SRR6357070_1.fastq.gz</code>. In this
 </figcaption>
 </figure>
 </div>
-<p><code>~/bioinf-computing-ch01</code> is a scratch folder: you can delete it whenever you like. <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> starts the book’s real project and brings this file, and the address you downloaded it from, into it.</p>
+<p><code>~/bioinf-computing/ch01</code> is a practice folder: you can delete it whenever you like. <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> starts the book’s real project and brings this file, and the address you downloaded it from, into it.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> This FASTQ file has 200,000 lines. How many reads does it hold?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1158,7 +1179,7 @@ Figure&nbsp;1.1: The first record of <code>SRR6357070_1.fastq.gz</code>. In this
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>50,000. In this file each read takes four lines, so 200,000 / 4 = 50,000.</p>
 </div>
@@ -1227,9 +1248,9 @@ Table&nbsp;1.2: The resources of one computer. macOS has no <code>free</code>, s
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$((</span> <span class="va">$(</span><span class="ex">sysctl</span> <span class="at">-n</span> hw.memsize<span class="va">)</span> <span class="op">/</span> <span class="dv">1073741824</span> <span class="va">))</span><span class="st"> GiB"</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$((</span> <span class="va">$(</span><span class="ex">sysctl</span> <span class="at">-n</span> hw.memsize<span class="va">)</span> <span class="op">/</span> <span class="dv">1073741824</span> <span class="va">))</span><span class="st"> GiB"</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>16
 64 GiB
@@ -1242,9 +1263,9 @@ Filesystem      Size  Used Avail Use% Mounted on
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">free</span> <span class="at">-h</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">free</span> <span class="at">-h</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>For RAM, read the <code>total</code> column of the <code>Mem:</code> row of <code>free -h</code>; for disk, the <code>Avail</code> column of <code>df -h ~</code>. WSL sees only the memory Windows gives its virtual machine, by default about half the laptop’s RAM, not the full amount (<a href="https://learn.microsoft.com/en-us/windows/wsl/wsl-config">WSL settings</a>). Disk is similar: <code>df</code> describes WSL’s virtual disk, which can report more space than the Windows drive holding it has (<a href="https://learn.microsoft.com/en-us/windows/wsl/disk-space">WSL disk space</a>). Also check that drive’s free space in File Explorer, under <em>This PC</em>; the smaller of the two is what you really have.</p>
 </div>
@@ -1253,9 +1274,9 @@ Filesystem      Size  Used Avail Use% Mounted on
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">free</span> <span class="at">-h</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nproc</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">free</span> <span class="at">-h</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">df</span> <span class="at">-h</span> ~</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>For RAM, read the <code>total</code> column of the <code>Mem:</code> row of <code>free -h</code>; for disk, the <code>Avail</code> column of <code>df -h ~</code>.</p>
 </div>
@@ -1502,7 +1523,7 @@ Table&nbsp;1.3: Using more than one core, by language. Brief; <a href="12-r-esse
 <p><strong>Reality.</strong> Only steps written to use several threads get faster, and only until something else limits them. Many steps use one core, and some are limited by disk, network, or memory rather than the CPU.</p>
 </div>
 </div>
-<p>Each resource fails in its own way when it runs out (<a href="#tbl-resource-limits" class="quarto-xref">Table&nbsp;<span>1.4</span></a>). You will meet these messages; recognising them saves hours.</p>
+<p>Each resource fails in its own way when it runs out (<a href="#tbl-resource-limits" class="quarto-xref">Table&nbsp;<span>1.4</span></a>). You will meet these messages; recognizing them saves hours.</p>
 <div id="tbl-resource-limits" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-resource-limits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1565,7 +1586,7 @@ Table&nbsp;1.4: What it looks like when each resource runs out.
 <div class="check">
 <p><strong>Check yourself.</strong> A step keeps one core at 100% while seven sit idle. Will rerunning it with <code>--threads 8</code> make it faster?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1574,7 +1595,7 @@ Table&nbsp;1.4: What it looks like when each resource runs out.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Only if the tool supports threads. Many steps use one core whatever you ask for, and then nothing changes. Some are limited by disk or memory, not the CPU, and more threads will not help those either.</p>
 </div>
@@ -1761,7 +1782,7 @@ Figure&nbsp;1.4: Measured file sizes along the pipeline for the yeast test data,
 <div class="check">
 <p><strong>Check yourself.</strong> Our mate file holds 50,000 reads in 2.2 MB. About how large is a mate file of the same kind with 30 million reads?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1770,7 +1791,7 @@ Figure&nbsp;1.4: Measured file sizes along the pipeline for the yeast test data,
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>About 1.3 GB compressed: 30 million is 600 × 50,000, and 600 × 2.2 MB ≈ 1.3 GB. A paired sample has two such files.</p>
 </div>
@@ -2017,7 +2038,7 @@ Figure&nbsp;1.5: The parts of an HPC cluster. You reach the login node from your
 <li>A one-off job that needs 2 TB of RAM, more than any node of your cluster has.</li>
 </ol>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2026,7 +2047,7 @@ Figure&nbsp;1.5: The parts of an HPC cluster. You reach the login node from your
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li>Laptop (or the login node, if the script lives on the cluster).</li>
@@ -2074,7 +2095,7 @@ Figure&nbsp;1.5: The parts of an HPC cluster. You reach the login node from your
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch01</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="check">
 <p><strong>Exercise 1. Read 2.</strong> Download the matching read-2 file and add its count as a second line of <code>fastq_summary.txt</code>:</p>
@@ -2082,32 +2103,11 @@ Figure&nbsp;1.5: The parts of an HPC cluster. You reach the login node from your
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fLO</span> https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_2.fastq.gz</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"SRR6357070_2 reads: </span><span class="va">$((</span> <span class="va">$(</span><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_2.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span> <span class="op">/</span> <span class="dv">4</span> <span class="va">))</span><span class="st">"</span> <span class="op">&gt;&gt;</span> fastq_summary.txt</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> fastq_summary.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fLO</span> https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1/testdata/GSE110004/SRR6357070_2.fastq.gz</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"SRR6357070_2 reads: </span><span class="va">$((</span> <span class="va">$(</span><span class="fu">gunzip</span> <span class="at">-c</span> SRR6357070_2.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span> <span class="op">/</span> <span class="dv">4</span> <span class="va">))</span><span class="st">"</span> <span class="op">&gt;&gt;</span> fastq_summary.txt</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> fastq_summary.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The only change from step 6 is <code>&gt;&gt;</code> instead of <code>&gt;</code>: <code>&gt;</code> replaces a file’s contents, <code>&gt;&gt;</code> adds to the end (<a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>). Do both files have the same count? Why should they?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<pre class="console"><code>SRR6357070_1 reads: 50000
-SRR6357070_2 reads: 50000</code></pre>
-<p>Yes. In a paired-end run each fragment is read from both ends, so read 1 and read 2 of a pair sit at the same position in the two files, and the counts must match. Equal counts do not by themselves prove that the pairs line up; <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> shows how to check.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 2. Would it fit?</strong> Fill in your column of <a href="#tbl-my-computer" class="quarto-xref">Table&nbsp;<span>1.2</span></a>. Would an uncompressed 30-million-read mate file (about 7.7 GB) fit in your RAM <em>if a program loaded all of it at once</em>, leaving room for the system and your other programs?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2120,20 +2120,15 @@ SRR6357070_2 reads: 50000</code></pre>
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>It depends on your laptop: with 8 GB of RAM, no; with 32 GB, yes. But the count from step 6 never loads the file: it streams through it, so it works on any laptop. Some tools do need that much memory or more, which is one reason to use a cluster.</p>
+<pre class="console"><code>SRR6357070_1 reads: 50000
+SRR6357070_2 reads: 50000</code></pre>
+<p>Yes. In a paired-end run each fragment is read from both ends, so read 1 and read 2 of a pair sit at the same position in the two files, and the counts must match. Equal counts do not by themselves prove that the pairs line up; <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> shows how to check.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 3. How long would it take?</strong> Time the line count:</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>Terminal (laptop)</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="bu">time</span> gunzip <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Find the elapsed time: the <code>real</code> line of the output. Estimate the time for a 30-million-read mate file (600 times larger), then name two reasons the real time could differ from your estimate.</p>
+<p><strong>Exercise 2. Would it fit?</strong> Fill in your column of <a href="#tbl-my-computer" class="quarto-xref">Table&nbsp;<span>1.2</span></a>. Would an uncompressed 30-million-read mate file (about 7.7 GB) fit in your RAM <em>if a program loaded all of it at once</em>, leaving room for the system and your other programs?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2145,6 +2140,32 @@ SRR6357070_2 reads: 50000</code></pre>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>It depends on your laptop: with 8 GB of RAM, no; with 32 GB, yes. But the count from step 6 never loads the file: it streams through it, so it works on any laptop. Some tools do need that much memory or more, which is one reason to use a cluster.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 3. How long would it take?</strong> Time the line count:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">time</span> gunzip <span class="at">-c</span> SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Find the elapsed time: the <code>real</code> line of the output. Estimate the time for a 30-million-read mate file (600 times larger), then name two reasons the real time could differ from your estimate.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>On the example laptop the count took 0.03 seconds, so 600 times that is about 20 seconds. Two reasons it could differ: for a file this small, the time is mostly spent starting the programs, and the file may already be in memory from step 5, so the small run is not a fair sample. And a big file may sit on a slower disk or a network filesystem, which makes reading it the limit. Measuring what limits a job is part of <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> and <a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a>.</p>
 </div>

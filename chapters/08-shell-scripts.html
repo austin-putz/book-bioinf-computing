@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-50102a137fd14ceac8543d534e43aae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -775,6 +775,21 @@ div.csl-indent {
 </ol>
 </div>
 </div>
+<div class="before-start callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Know:</strong> making a script run (<a href="07-linux-system.html#sec-linux-system-scripts" class="quarto-xref"><span>Section 7.3</span></a>) · <code>PATH</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>) · standard output and error (1)</p>
+<p><strong>Have:</strong> on the laptop, <code>practice/share/</code> as <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> made it (with its <code>.tmp</code> file and broken <code>ref</code> link), <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>’s <code>ch07/bin/count_lines.sh</code>, and the project as <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> leaves it.</p>
+<p>Skipped ahead? On the laptop: <code>bash ~/bioinf-computing-setup.sh 8</code> (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
+</div>
+</div>
 <section id="sec-shell-scripts-intro" class="level2" data-number="8.1">
 <h2 data-number="8.1" class="anchored" data-anchor-id="sec-shell-scripts-intro"><span class="header-section-number">8.1</span> What this chapter does</h2>
 <p>In Chapters 1 to 7 you typed commands one at a time and pasted the occasional block. A <strong>script</strong> is those commands saved in a file. Saved, they run the same way every time, they record exactly what was done, and you can share them, keep their history, and, in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>, hand them to a cluster to run as a job. You have already run one: <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> asked you to paste <code>src/01_count_reads.sh</code> into your project and run it on trust. By <a href="#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a> you will be able to explain every line of it.</p>
@@ -784,14 +799,14 @@ div.csl-indent {
 <li><strong>A. Writing scripts</strong> (<a href="#sec-shell-scripts-first" class="quarto-xref"><span>Section 8.2</span></a> to <a href="#sec-shell-scripts-arguments" class="quarto-xref"><span>Section 8.6</span></a>): saving commands in a file, variables and quoting, loops, tests, and arguments. Exercise 1, part A, fits at the end.</li>
 <li><strong>B. Making them dependable</strong> (<a href="#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a> to <a href="#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>): stopping on errors, logging, reading <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>’s script line by line, chaining scripts into a small pipeline, finding bugs, and saving scripts with git.</li>
 </ul>
-<p>Practice happens in a scratch folder, <code>~/bioinf-computing-ch08</code>. Make it now, with a <code>bin/</code> folder inside for the exercise scripts:</p>
+<p>Practice happens in this chapter’s practice folder, <code>~/bioinf-computing/ch08</code>. Make it now, with a <code>bin/</code> folder inside for the exercise scripts:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch08/bin <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing-ch08</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch08/bin <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing/ch08</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Most examples in sitting A <strong>read</strong> the practice folder <code>~/bioinf-computing-ch05/share/</code> from <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>: the run folders, the one with spaces in its name, the stray <code>.tmp</code> file, and the two sample tables. Nothing in this chapter changes, renames, or deletes anything there, so later chapters still find it as they expect. Scripts that write files write them in <code>~/bioinf-computing-ch08</code>. If you do not have the practice folder, paste the setup block from <a href="05-shell-basics.html#sec-shell-basics-intro" class="quarto-xref"><span>Section 5.2</span></a> first.</p>
+<p>Most examples in sitting A <strong>read</strong> the practice folder <code>~/bioinf-computing/practice/share/</code> from <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>: the run folders, the one with spaces in its name, the stray <code>.tmp</code> file, and the two sample tables. Nothing in this chapter changes, renames, or deletes anything there, so later chapters still find it as they expect. Scripts that write files write them in <code>~/bioinf-computing/ch08</code>. If you do not have the practice folder, paste the setup block from <a href="05-shell-basics.html#sec-shell-basics-intro" class="quarto-xref"><span>Section 5.2</span></a> first.</p>
 <p>The project, <code>~/bioinf-computing</code>, is touched only in sitting B: you read <code>src/01_count_reads.sh</code>, add two scripts beside it, and turn the project into a git repository.</p>
 <p>The outputs shown were captured on a Mac (macOS 15, Homebrew bash 5.3.15 with the GNU tools first on <code>PATH</code>, as set up in <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>) and on Ubuntu 24.04 (bash 5.2.21), with GNU gzip. A Mac’s own <code>gunzip</code> words its errors differently (<code>gunzip: can't stat: …</code> where GNU says <code>gzip: …: No such file or directory</code>), and so do other versions; the meaning is the same. Paths start with <code>/home/you</code> on Linux and <code>/Users/you</code> on a Mac.</p>
 </section>
@@ -814,16 +829,16 @@ div.csl-indent {
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> ~/bioinf-computing-ch08/gtf_types.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">code</span> ~/bioinf-computing/ch08/gtf_types.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Paste these lines and save:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/gtf_types.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/gtf_types.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="~/bioinf-computing-ch08/gtf_types.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="~/bioinf-computing/ch08/gtf_types.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># gtf_types.sh: count the feature types (column 3) in the book's GTF file.</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Run:     bash gtf_types.sh   (from ~/bioinf-computing-ch08)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Run:     bash gtf_types.sh   (from ~/bioinf-computing/ch08)</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Input:   ~/bioinf-computing/data/ref/genes.gtf.gz</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Output:  counts on the screen, most common first</span></span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> ~/bioinf-computing/data/ref/genes.gtf.gz <span class="kw">|</span> <span class="fu">cut</span> <span class="at">-f3</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="kw">|</span> <span class="fu">uniq</span> <span class="at">-c</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-k1,1nr</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -834,7 +849,7 @@ div.csl-indent {
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> gtf_types.sh</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./gtf_types.sh</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x gtf_types.sh</span>
@@ -842,17 +857,17 @@ div.csl-indent {
 </div>
 <p><code>bash gtf_types.sh</code> prints the same five lines as before. <code>./gtf_types.sh</code> then fails with <code>bash: ./gtf_types.sh: Permission denied</code> (exit status 126) until <code>chmod u+x</code> gives the file its <code>x</code> bit, exactly as <code>hello.sh</code> did in <a href="07-linux-system.html#sec-linux-system-scripts" class="quarto-xref"><span>Section 7.3</span></a>. After that, it prints the five lines again.</p>
 <p><strong>What a script is.</strong> A script is a text file of commands that a <strong>new bash process</strong> reads and runs from top to bottom. Because it is a new process, it starts fresh: it does not see the aliases you typed or the variables you set without <code>export</code> in your terminal (<a href="07-linux-system.html#tbl-variable-lifetime" class="quarto-xref">Table&nbsp;<span>7.6</span></a>). It also cannot change your terminal: a <code>cd</code> or a variable set inside the script is gone when the script ends.</p>
-<p><strong>Relative paths are read from where you run it.</strong> A script does not run “from its own folder”. Every relative path in it is read from the folder you are in when you start it. <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> left a two-line script for exactly this, <code>~/bioinf-computing-ch05/where.sh</code>, which runs <code>pwd</code> and then <code>ls data/raw</code>. Run it from your home folder:</p>
+<p><strong>Relative paths are read from where you run it.</strong> A script does not run “from its own folder”. Every relative path in it is read from the folder you are in when you start it. <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> left a two-line script for exactly this, <code>~/bioinf-computing/practice/where.sh</code>, which runs <code>pwd</code> and then <code>ls data/raw</code>. Run it from your home folder:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/bioinf-computing-ch05/where.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/bioinf-computing/practice/where.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>/home/you
 ls: cannot access 'data/raw': No such file or directory</code></pre>
-<p>The script is stored in <code>~/bioinf-computing-ch05</code>, but <code>pwd</code> says it runs in <code>~</code>, and <code>data/raw</code> is looked up there. <code>gtf_types.sh</code> does not have this problem because its one path starts with <code>~</code>, which is absolute. Project scripts use relative paths on purpose, so a project folder can be moved or copied as a whole. The book’s rule is simple: <strong>project scripts live in <code>src/</code> and are run from the project folder</strong>, as <code>pixi run bash src/01_count_reads.sh</code>, and each says so in its header. <a href="#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a> adds one line that checks it.</p>
+<p>The script is stored in <code>~/bioinf-computing/practice</code>, but <code>pwd</code> says it runs in <code>~</code>, and <code>data/raw</code> is looked up there. <code>gtf_types.sh</code> does not have this problem because its one path starts with <code>~</code>, which is absolute. Project scripts use relative paths on purpose, so a project folder can be moved or copied as a whole. The book’s rule is simple: <strong>project scripts live in <code>src/</code> and are run from the project folder</strong>, as <code>pixi run bash src/01_count_reads.sh</code>, and each says so in its header. <a href="#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a> adds one line that checks it.</p>
 <p><strong>The parts of a script.</strong> Longer scripts follow the same order as the header lines above, and <a href="#fig-script-anatomy" class="quarto-xref">Figure&nbsp;<span>8.1</span></a> shows it on <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>’s script: the shebang; a header comment; settings that change how bash behaves; the inputs and checks on them; the work; and the outputs. You will meet each part in this chapter and read that script line by line in <a href="#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a>.</p>
 <div id="fig-script-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -922,7 +937,7 @@ Figure&nbsp;8.1: The parts of a script, shown on <code>src/01_count_reads.sh</co
 <div class="check">
 <p><strong>Check yourself.</strong> You run <code>bash ~/bioinf-computing/src/01_count_reads.sh</code> from your home folder instead of from the project folder. What goes wrong, and why?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -931,7 +946,7 @@ Figure&nbsp;8.1: The parts of a script, shown on <code>src/01_count_reads.sh</co
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The script’s paths are relative, so they are read from <code>~</code>. Its <code>mkdir -p results logs</code> makes those two folders in your home folder, then <code>md5sum</code> cannot find <code>src/01_count_reads.sh</code> and <code>cd data/raw</code> fails with <code>No such file or directory</code>. Run project scripts from the project folder; <a href="#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a> adds a guard that stops the script straight away when you do not.</p>
 </div>
@@ -946,7 +961,7 @@ Figure&nbsp;8.1: The parts of a script, shown on <code>src/01_count_reads.sh</co
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="va">d</span><span class="op">=</span><span class="st">"Run 3 final"</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="va">$d</span></span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"</span><span class="va">$d</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -988,7 +1003,7 @@ sample_C_R2.fq.gz</code></pre>
   <desc data-caption="5">Quoted: with "$f" the value stays one word, so gunzip receives the one real file and reads it.</desc>
   <!-- The terminal -->
   <rect x="10" y="10" width="700" height="92" rx="10" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
-  <text x="26" y="32" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ~/bioinf-computing-ch05/share</text>
+  <text x="26" y="32" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ~/bioinf-computing/practice/share</text>
   <text x="26" y="60" font-size="15" class="mono">f="Run 3 final/sample_C_R1.fq.gz"</text>
   <text x="26" y="86" font-size="15" class="mono" data-hide="5">gunzip -c $f</text>
   <text x="26" y="86" font-size="15" class="mono" data-show="5">gunzip -c <tspan font-weight="700">"</tspan>$f<tspan font-weight="700">"</tspan></text>
@@ -1067,7 +1082,7 @@ Figure&nbsp;8.2: What bash does with <code>gunzip -c $f</code> when <code>f</cod
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing-ch08/out</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing/ch08/out</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"would delete: </span><span class="va">$outdri</span><span class="st">/"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>would delete: /</code></pre>
@@ -1251,7 +1266,7 @@ e-</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> (a) <code>sample=WT_REP1; echo "$sample_R1.fastq.gz"</code>. What prints? (b) <code>f="Run 3 final/a.fq.gz"; ls $f</code>: how many names does <code>ls</code> receive?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1260,7 +1275,7 @@ e-</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li><code>.fastq.gz</code>. Bash read a variable called <code>sample_R1</code>, which is unset, so it became nothing. Write <code>"${sample}_R1.fastq.gz"</code>. (b) Three: <code>Run</code>, <code>3</code>, and <code>final/a.fq.gz</code>, because the unquoted value is split at its spaces. <code>ls "$f"</code> receives one.</li>
@@ -1278,7 +1293,7 @@ e-</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span><span class="kw">;</span> <span class="cf">do</span> <span class="va">n</span><span class="op">=</span><span class="va">$(</span><span class="fu">gunzip</span> <span class="at">-c</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"</span><span class="va">$f</span><span class="st"> </span><span class="va">$((n</span><span class="op">/</span><span class="dv">4</span><span class="va">))</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>gzip: Run.gz: No such file or directory
@@ -1327,11 +1342,11 @@ run2/sample_B_R1.fastq.gz 3</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>/<span class="pp">*</span>_R1.f<span class="pp">*</span>q.gz<span class="kw">;</span> <span class="cf">do</span> <span class="bu">echo</span> cp <span class="st">"</span><span class="va">$f</span><span class="st">"</span> ~/bioinf-computing-ch08/<span class="kw">;</span> <span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>/<span class="pp">*</span>_R1.f<span class="pp">*</span>q.gz<span class="kw">;</span> <span class="cf">do</span> <span class="bu">echo</span> cp <span class="st">"</span><span class="va">$f</span><span class="st">"</span> ~/bioinf-computing/ch08/<span class="kw">;</span> <span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>cp Run 3 final/sample_C_R1.fq.gz /home/you/bioinf-computing-ch08/
-cp run1/sample_A_R1.fastq.gz /home/you/bioinf-computing-ch08/
-cp run2/sample_B_R1.fastq.gz /home/you/bioinf-computing-ch08/</code></pre>
+<pre class="console"><code>cp Run 3 final/sample_C_R1.fq.gz /home/you/bioinf-computing/ch08/
+cp run1/sample_A_R1.fastq.gz /home/you/bioinf-computing/ch08/
+cp run2/sample_B_R1.fastq.gz /home/you/bioinf-computing/ch08/</code></pre>
 <p>This is <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>’s habit with <code>rm</code>, now for loops. The list is right, so the real loop would copy three files. (<code>echo</code> joins its arguments with spaces, so it cannot show that <code>Run 3 final/…</code> is one argument; the quotes in the loop make sure it is.) When the list looks right, remove <code>echo</code> and run it.</p>
 <section id="when-nothing-matches" class="level3" data-number="8.4.1">
 <h3 data-number="8.4.1" class="anchored" data-anchor-id="when-nothing-matches"><span class="header-section-number">8.4.1</span> When nothing matches</h3>
@@ -1562,7 +1577,7 @@ Table&nbsp;8.2: Loop patterns.
 <div class="check">
 <p><strong>Check yourself.</strong> A loop <code>for f in data/raw/*.fq.gz; do seqkit stats "$f"; done</code> prints an error for a file called <code>data/raw/*.fq.gz</code>, then stops. The folder holds <code>SRR6357070_1.fastq.gz</code> and <code>SRR6357070_2.fastq.gz</code>. Why, and what would <code>shopt -s nullglob</code> have changed?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1571,7 +1586,7 @@ Table&nbsp;8.2: Loop patterns.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>No file matched, so bash passed the pattern unchanged and the loop ran once with <code>f</code> set to <code>data/raw/*.fq.gz</code>. The files end in <code>.fastq.gz</code>, not <code>.fq.gz</code>. With <code>nullglob</code> the loop would have run zero times, so a script should also check that its list is not empty.</p>
 </div>
@@ -1587,7 +1602,7 @@ Table&nbsp;8.2: Loop patterns.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> sample_E meta/samples.tsv<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> sample_F meta/samples.tsv<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span>
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-q</span> sample_E nope.tsv<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1739,7 +1754,7 @@ status 0
 status 0</code></pre>
 <p>As text, <code>9</code> comes after <code>3</code>, so <code>[[ 9 &lt; 30 ]]</code> is false, the same mistake as <code>sort</code> without <code>-n</code> in <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>. For numbers, use <code>(( ))</code> or the letter tests (<code>-lt</code>, <code>-gt</code>, …).</p>
 <p>You will also meet the older single-bracket test, <code>[ … ]</code> (for example <code>[ 9 -lt 30 ]</code>, also true). It works in every shell, not only bash, but every variable inside it must be quoted, and it lacks some features. This book uses <code>[[ ]]</code> in bash scripts.</p>
-<p><strong><code>case</code>, for matching patterns.</strong> When one value can match several patterns, <code>case</code> is tidier than a chain of <code>elif</code>s. You will see it in other people’s scripts; recognising it is enough here:</p>
+<p><strong><code>case</code>, for matching patterns.</strong> When one value can match several patterns, <code>case</code> is tidier than a chain of <code>elif</code>s. You will see it in other people’s scripts; recognizing it is enough here:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -1756,7 +1771,7 @@ status 0</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> <code>n=9; if [[ $n &lt; 10 ]]; then echo small; else echo big; fi</code>. What prints, and how do you fix it?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1765,7 +1780,7 @@ status 0</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>big</code>. Inside <code>[[ ]]</code>, <code>&lt;</code> compares text, and <code>9</code> sorts after <code>1</code>. <code>if (( n &lt; 10 ))</code> or <code>if [[ "$n" -lt 10 ]]</code> prints <code>small</code>. The unquoted <code>$n</code> is not the problem: <code>[[ ]]</code> does not split its contents (<a href="#sec-shell-scripts-variables" class="quarto-xref"><span>Section 8.3</span></a>).</p>
 </div>
@@ -1775,12 +1790,12 @@ status 0</code></pre>
 </section>
 <section id="sec-shell-scripts-arguments" class="level2" data-number="8.6">
 <h2 data-number="8.6" class="anchored" data-anchor-id="sec-shell-scripts-arguments"><span class="header-section-number">8.6</span> Script arguments</h2>
-<p><code>gtf_types.sh</code> always reads the same file. A useful script works on the files you give it. <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>’s exercise 1 left you a script that does: <code>count_lines.sh</code>. Run it again on the practice table (if you skipped that exercise, the script is the one-line file below; save it as <code>~/bioinf-computing-ch07/bin/count_lines.sh</code> and <code>chmod u+x</code> it):</p>
+<p><code>gtf_types.sh</code> always reads the same file. A useful script works on the files you give it. <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>’s exercise 1 left you a script that does: <code>count_lines.sh</code>. Run it again on the practice table (if you skipped that exercise, the script is the one-line file below; save it as <code>~/bioinf-computing/ch07/bin/count_lines.sh</code> and <code>chmod u+x</code> it):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch07/bin/count_lines.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch07/bin/count_lines.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="~/bioinf-computing-ch07/bin/count_lines.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="~/bioinf-computing/ch07/bin/count_lines.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_lines.sh: print a file name and its number of lines</span></span>
 <span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">"%s: %s lines\n"</span> <span class="st">"</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">"</span><span class="va">$1</span><span class="st">"</span><span class="va">)</span><span class="st">"</span> <span class="st">"</span><span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$1</span><span class="st">"</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1788,16 +1803,16 @@ status 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing-ch07/bin/count_lines.sh</span> ~/bioinf-computing-ch05/share/meta/samples.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing/ch07/bin/count_lines.sh</span> ~/bioinf-computing/practice/share/meta/samples.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>samples.tsv: 7 lines</code></pre>
 <p>Now every piece can be read. <code>$1</code> is the <strong>first argument</strong>, the first word after the script’s name: here the path to <code>samples.tsv</code>. <code>"$(wc -l &lt; "$1")"</code> runs <code>wc -l</code> on that file and puts its count in place. <code>"$(basename "$1")"</code> puts the file name without its folders. <code>printf</code> fills its two <code>%s</code> with the two values. The quotes inside the <code>$( )</code> are separate from the ones outside, so both sets are needed.</p>
-<p><strong>What a script receives.</strong> Save this script in your scratch folder. It prints what it was given, in two ways:</p>
+<p><strong>What a script receives.</strong> Save this script in your practice folder. It prints what it was given, in two ways:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/args.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/args.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-64" data-filename="~/bioinf-computing-ch08/args.sh"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-64-1"><a href="#annotated-cell-64-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-64" data-filename="~/bioinf-computing/ch08/args.sh"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-64-1"><a href="#annotated-cell-64-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="annotated-cell-64-2"><a href="#annotated-cell-64-2" aria-hidden="true" tabindex="-1"></a><span class="co"># args.sh: show what a script receives as arguments.</span></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-64" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-64-3" class="code-annotation-target"><a href="#annotated-cell-64-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="va">$#</span> <span class="ot">-lt</span> 1 <span class="kw">]];</span> <span class="cf">then</span></span>
 <a class="code-annotation-anchor" data-target-cell="annotated-cell-64" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-64-4" class="code-annotation-target"><a href="#annotated-cell-64-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"usage: args.sh ARG [ARG ...]"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
@@ -1829,7 +1844,7 @@ status 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08</span>
 <span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x args.sh</span>
 <span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./args.sh</span> a.fq.gz <span class="st">"Run 3 final/c.fq.gz"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1976,7 +1991,7 @@ Table&nbsp;8.5: Three ways to give a script its inputs.
 <div class="check">
 <p><strong>Check yourself.</strong> You run <code>./run.sh "sample A.fq.gz" b.fq.gz</code>. What are <code>$#</code> and <code>$1</code>? And why does the script print its usage message with <code>&gt;&amp;2</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1985,7 +2000,7 @@ Table&nbsp;8.5: Three ways to give a script its inputs.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>$#</code> is <code>2</code> and <code>$1</code> is <code>sample A.fq.gz</code>: the quotes on the command line made it one argument. <code>&gt;&amp;2</code> sends the message to stderr, so with <code>&gt; results.tsv</code> it still appears on the screen and the results file holds only results.</p>
 </div>
@@ -1993,12 +2008,12 @@ Table&nbsp;8.5: Three ways to give a script its inputs.
 </div>
 </div>
 <p><strong>End of sitting A.</strong> You can now save commands as a script, quote values, loop over files and table rows, test conditions, and take file names as arguments. That is enough for <strong>exercise 1, part A</strong> (<a href="#sec-shell-scripts-exercises" class="quarto-xref"><span>Section 8.14</span></a>): fixing a supplied <code>count_reads.sh</code> that gets sample C wrong and counts the stray <code>.tmp</code> file. Part B, and everything else in the second half, is about making scripts dependable: what happens when a command inside them fails.</p>
-<p>The first sitting was about <strong>writing</strong> scripts: saving commands, quoting, loops, tests, and arguments. The second is about <strong>making them dependable</strong>: stopping when something fails, keeping results and messages apart, reading a real script line by line, chaining steps into a small pipeline, finding bugs, and saving each working version with git. If you are starting a new sitting, go back to your scratch folder first:</p>
+<p>The first sitting was about <strong>writing</strong> scripts: saving commands, quoting, loops, tests, and arguments. The second is about <strong>making them dependable</strong>: stopping when something fails, keeping results and messages apart, reading a real script line by line, chaining steps into a small pipeline, finding bugs, and saving each working version with git. If you are starting a new sitting, go back to your practice folder first:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="sec-shell-scripts-strict" class="level2" data-number="8.7">
@@ -2019,7 +2034,7 @@ Table&nbsp;8.5: Three ways to give a script its inputs.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing-ch05/share/run1/sample_A_R1.fastq.gz .</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/practice/share/run1/sample_A_R1.fastq.gz .</span>
 <span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x count.sh</span>
 <span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./count.sh</span> sample_A_R1.fastq.gz<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
 <span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./count.sh</span> missing.fastq.gz<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
@@ -2125,7 +2140,7 @@ Figure&nbsp;8.3: The same script run on a missing file, without and with <code>s
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb73" data-filename="typo.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-u</span></span>
-<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing-ch08/out</span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing/ch08/out</span>
 <span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"would delete: </span><span class="va">$outdri</span><span class="st">/"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>./typo.sh: line 4: outdri: unbound variable</code></pre>
@@ -2335,7 +2350,7 @@ Table&nbsp;8.6: What <code>set -euo pipefail</code> catches, and what it does no
 <div class="check">
 <p><strong>Check yourself.</strong> Which of these stops a script that starts with <code>set -euo pipefail</code>? (a) <code>grep -c XYZ file</code> with no match; (b) <code>seqkit stats</code> (2.14.0) on a truncated file; (c) <code>gunzip -c missing.gz | wc -l</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2344,7 +2359,7 @@ Table&nbsp;8.6: What <code>set -euo pipefail</code> catches, and what it does no
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
 <li>Yes, with exit status 1, although nothing is wrong: put it in an <code>if</code>, accept status 1, and keep status 2 (a real error) fatal, not a blanket <code>|| true</code>. (b) No: seqkit prints <code>[ERRO]</code> but exits 0. (c) Yes, thanks to <code>pipefail</code>; with <code>-e</code> alone it would not.</li>
@@ -2362,11 +2377,11 @@ Table&nbsp;8.6: What <code>set -euo pipefail</code> catches, and what it does no
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
-<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing-ch08/bin/count_reads.sh</span> <span class="pp">*</span>/<span class="pp">*</span>_R1.f<span class="pp">*</span>q.gz <span class="op">&gt;</span> ~/bioinf-computing-ch08/counts.tsv <span class="dv">2</span><span class="op">&gt;</span> ~/bioinf-computing-ch08/run.log</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
+<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing/ch08/bin/count_reads.sh</span> <span class="pp">*</span>/<span class="pp">*</span>_R1.f<span class="pp">*</span>q.gz <span class="op">&gt;</span> ~/bioinf-computing/ch08/counts.tsv <span class="dv">2</span><span class="op">&gt;</span> ~/bioinf-computing/ch08/run.log</span>
 <span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing-ch08/counts.tsv</span>
-<span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing-ch08/run.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing/ch08/counts.tsv</span>
+<span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing/ch08/run.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>exit 0
 sample_C_R1.fq.gz   4
@@ -2377,10 +2392,10 @@ sample_B_R1.fastq.gz    3</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing-ch08/bin/count_reads.sh</span> run1/sample_A_R1.fastq.gz missing.fastq.gz <span class="op">&gt;</span> ~/bioinf-computing-ch08/counts.tsv <span class="dv">2</span><span class="op">&gt;</span> ~/bioinf-computing-ch08/run.log</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing/ch08/bin/count_reads.sh</span> run1/sample_A_R1.fastq.gz missing.fastq.gz <span class="op">&gt;</span> ~/bioinf-computing/ch08/counts.tsv <span class="dv">2</span><span class="op">&gt;</span> ~/bioinf-computing/ch08/run.log</span>
 <span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing-ch08/counts.tsv</span>
-<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing-ch08/run.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing/ch08/counts.tsv</span>
+<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing/ch08/run.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>exit 1
 sample_A_R1.fastq.gz    2
@@ -2476,7 +2491,7 @@ Table&nbsp;8.7: Recipes for output and logs.
 <div class="check">
 <p><strong>Check yourself.</strong> Why does <code>count_reads.sh</code> print its usage message with <code>&gt;&amp;2</code>? And after the run above with the missing file, what should you trust: <code>counts.tsv</code>, or the exit status?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2485,7 +2500,7 @@ Table&nbsp;8.7: Recipes for output and logs.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>So the message goes to stderr: with <code>&gt; counts.tsv</code>, it stays on the screen and the file holds only results. And the exit status (1): the table looks fine but lacks the missing file’s line.</p>
 </div>
@@ -2595,13 +2610,13 @@ Table&nbsp;8.7: Recipes for output and logs.
 <span data-code-cell="annotated-cell-90" data-code-lines="21" data-code-annotation="16"><code>2&gt;&amp;1</code> joins error messages to the normal output; <code>tee</code> shows both on the screen and writes them to the log.</span>
 </dd>
 </dl>
-<p><strong>Then break it on purpose.</strong> Never in <code>data/raw/</code>, which stays read-only (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>). Copy the inputs, their checksums, and the script to a scratch folder, make the copied reads writable, and append one byte to one of them:</p>
+<p><strong>Then break it on purpose.</strong> Never in <code>data/raw/</code>, which stays read-only (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>). Copy the inputs, their checksums, and the script to the practice folder, make the copied reads writable, and append one byte to one of them:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb91" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing-ch08/proj-copy/data/raw ~/bioinf-computing-ch08/proj-copy/src</span>
-<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08/proj-copy</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb91" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch08/proj-copy/data/raw ~/bioinf-computing/ch08/proj-copy/src</span>
+<span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08/proj-copy</span>
 <span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/data/raw/<span class="pp">*</span>.fastq.gz ~/bioinf-computing/data/raw/checksums.md5 data/raw/</span>
 <span id="cb91-4"><a href="#cb91-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/src/01_count_reads.sh src/</span>
 <span id="cb91-5"><a href="#cb91-5" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+w data/raw/<span class="pp">*</span></span>
@@ -2675,7 +2690,7 @@ read_counts: expected a header and 2 rows</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> In the script, why is <code>(cd data/raw &amp;&amp; md5sum -c checksums.md5)</code> in parentheses?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2684,7 +2699,7 @@ read_counts: expected a header and 2 rows</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The parentheses make a subshell: the <code>cd</code> happens there and ends with it, so the next line still runs from the project folder, where <code>data/raw/*.fastq.gz</code> and <code>results/</code> are.</p>
 </div>
@@ -2804,12 +2819,12 @@ CDS 118
 start_codon 115
 stop_codon  114</code></pre>
 <p>The five counts are <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s, now as a two-column table that other programs can read. <code>ls logs</code> shows two new logs, one from <code>01</code> and one from <code>run_all.sh</code> holding the whole run. Run from <code>~</code>, <code>02_gtf_summary.sh</code> stops with <code>ERROR: run from the project folder</code>, exit status 1.</p>
-<p><strong>A failed rerun.</strong> <a href="#sec-shell-scripts-logging" class="quarto-xref"><span>Section 8.8</span></a> promised that a failed step publishes no new result, but that an older one may still be there. See it in the scratch copy: give it <code>02</code>, the GTF, and the project’s <code>pixi.toml</code>, run <code>02</code> once, then swap in a damaged GTF (cut to its first 5,000 bytes, on a copy, as in <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>) and run it again.</p>
+<p><strong>A failed rerun.</strong> <a href="#sec-shell-scripts-logging" class="quarto-xref"><span>Section 8.8</span></a> promised that a failed step publishes no new result, but that an older one may still be there. See it in the practice copy: give it <code>02</code>, the GTF, and the project’s <code>pixi.toml</code>, run <code>02</code> once, then swap in a damaged GTF (cut to its first 5,000 bytes, on a copy, as in <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>) and run it again.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb101" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08/proj-copy</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb101" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08/proj-copy</span>
 <span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data/ref</span>
 <span id="cb101-3"><a href="#cb101-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/pixi.toml .</span>
 <span id="cb101-4"><a href="#cb101-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/src/02_gtf_summary.sh src/</span>
@@ -2928,7 +2943,7 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 <div class="check">
 <p><strong>Check yourself.</strong> You add <code>03_plot.sh</code> to <code>src/</code> but forget to list it in <code>run_all.sh</code>. What happens when you run the pipeline?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2937,7 +2952,7 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>It never runs, and nothing warns you. Listing steps by name is deliberate, so check <code>run_all.sh</code> whenever you add a step.</p>
 </div>
@@ -2947,14 +2962,14 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 </section>
 <section id="sec-shell-scripts-debugging" class="level2" data-number="8.11">
 <h2 data-number="8.11" class="anchored" data-anchor-id="sec-shell-scripts-debugging"><span class="header-section-number">8.11</span> When a script misbehaves</h2>
-<p>Two tools find most bugs in short scripts: <code>bash -x</code>, which shows each command as bash runs it, and ShellCheck, which reads a script without running it. Save this script, which has two bugs from earlier sections, as <code>~/bioinf-computing-ch08/broken.sh</code>:</p>
+<p>Two tools find most bugs in short scripts: <code>bash -x</code>, which shows each command as bash runs it, and ShellCheck, which reads a script without running it. Save this script, which has two bugs from earlier sections, as <code>~/bioinf-computing/ch08/broken.sh</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>broken.sh</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb103" data-filename="broken.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a><span class="co"># broken.sh: count the reads in each R1 file and save the counts.</span></span>
-<span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing-ch08/out</span>
+<span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a><span class="va">outdir</span><span class="op">=</span>~/bioinf-computing/ch08/out</span>
 <span id="cb103-4"><a href="#cb103-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$outdir</span><span class="st">"</span></span>
 <span id="cb103-5"><a href="#cb103-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="pp">*</span>/<span class="pp">*</span>_R1.f<span class="pp">*</span>q.gz<span class="kw">;</span> <span class="cf">do</span></span>
 <span id="cb103-6"><a href="#cb103-6" aria-hidden="true" tabindex="-1"></a>  <span class="va">n</span><span class="op">=</span><span class="va">$(</span><span class="fu">gunzip</span> <span class="at">-c</span> <span class="va">$f</span> <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span></span>
@@ -2966,23 +2981,23 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb104" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
-<span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-x</span> ~/bioinf-computing-ch08/broken.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb104" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
+<span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="at">-x</span> ~/bioinf-computing/ch08/broken.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>+ outdir=/home/you/bioinf-computing-ch08/out
-+ mkdir -p /home/you/bioinf-computing-ch08/out
+<pre class="console"><code>+ outdir=/home/you/bioinf-computing/ch08/out
++ mkdir -p /home/you/bioinf-computing/ch08/out
 + for f in */*_R1.f*q.gz
 ++ gunzip -c Run 3 final/sample_C_R1.fq.gz
 ++ wc -l
 + n=0
 + echo 'Run 3 final/sample_C_R1.fq.gz 0'
-/home/you/bioinf-computing-ch08/broken.sh: line 7: /counts.txt: Permission denied
+/home/you/bioinf-computing/ch08/broken.sh: line 7: /counts.txt: Permission denied
 + for f in */*_R1.f*q.gz
 ++ gunzip -c run1/sample_A_R1.fastq.gz
 ++ wc -l
 + n=8
 + echo 'run1/sample_A_R1.fastq.gz 2'
-/home/you/bioinf-computing-ch08/broken.sh: line 7: /counts.txt: Permission denied
+/home/you/bioinf-computing/ch08/broken.sh: line 7: /counts.txt: Permission denied
 …</code></pre>
 <p>(gunzip’s three error lines after <code>++ wc -l</code> are left out here.) Each line starting with <code>+</code> is a command after bash has expanded it; <code>++</code> marks a command inside <code>$( )</code>. Both bugs are visible. <code>gunzip -c Run 3 final/sample_C_R1.fq.gz</code> shows the unquoted <code>$f</code> split into three words (<a href="#fig-word-splitting" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>), so sample C counts 0. And <code>"$outdri/counts.txt"</code> became <code>/counts.txt</code>: the misspelled variable is empty, and the write fails only because an ordinary user may not write to <code>/</code>. (On a Mac the message says <code>Read-only file system</code> instead.) <code>set -x</code> at the top of a script does the same as <code>bash -x</code>, from that line on.</p>
 <p>Now ask ShellCheck, which is in the book environment:</p>
@@ -2990,7 +3005,7 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb106" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb106" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08</span>
 <span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> ~/bioinf-computing/pixi.toml shellcheck broken.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>In broken.sh line 6:
@@ -3038,7 +3053,7 @@ For more information:
 <div class="check">
 <p><strong>Check yourself.</strong> ShellCheck says <code>SC2086: Double quote to prevent globbing and word splitting</code> on <code>gunzip -c $f</code>. Which rule of this chapter is it, and what is the fix?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3047,7 +3062,7 @@ For more information:
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Quote every expansion (<a href="#sec-shell-scripts-variables" class="quarto-xref"><span>Section 8.3</span></a>): <code>gunzip -c "$f"</code>, so a name with spaces stays one argument.</p>
 </div>
@@ -3084,9 +3099,11 @@ For more information:
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb112" data-filename=".gitignore"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a>data/</span>
 <span id="cb112-2"><a href="#cb112-2" aria-hidden="true" tabindex="-1"></a>results/</span>
 <span id="cb112-3"><a href="#cb112-3" aria-hidden="true" tabindex="-1"></a>logs/</span>
-<span id="cb112-4"><a href="#cb112-4" aria-hidden="true" tabindex="-1"></a>.pixi/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb112-4"><a href="#cb112-4" aria-hidden="true" tabindex="-1"></a>.pixi/</span>
+<span id="cb112-5"><a href="#cb112-5" aria-hidden="true" tabindex="-1"></a>/ch[0-9][0-9]/</span>
+<span id="cb112-6"><a href="#cb112-6" aria-hidden="true" tabindex="-1"></a>/practice/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Each line is a folder git will ignore: <code>data/</code> because the raw data are large, read-only, and backed up elsewhere (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>); <code>results/</code> and <code>logs/</code> because the scripts rebuild them; <code>.pixi/</code> because <code>pixi install --locked</code> rebuilds the environment from <code>pixi.lock</code>. <a href="21-git.html" class="quarto-xref"><span>Chapter 21</span></a> covers <code>.gitignore</code> rules in full.</p>
+<p>Each line is a folder git will ignore: <code>data/</code> because the raw data are large, read-only, and backed up elsewhere (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>); <code>results/</code> and <code>logs/</code> because the scripts rebuild them; <code>.pixi/</code> because <code>pixi install --locked</code> rebuilds the environment from <code>pixi.lock</code>; and the book’s practice folders, which are not part of the project. <code>[0-9]</code> matches one digit, as in a shell wildcard, so <code>ch[0-9][0-9]/</code> matches <code>ch01/</code> to <code>ch99/</code>. The leading <code>/</code> matches only at the top of the project, so a folder such as <code>src/ch02/</code> or <code>src/practice/</code> would still be saved. <a href="21-git.html" class="quarto-xref"><span>Chapter 21</span></a> covers <code>.gitignore</code> rules in full.</p>
 <p><strong>The routine.</strong> Make the project a repository, look, add, commit, and look at the history:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -3116,7 +3133,7 @@ A  src/01_count_reads.sh
 A  src/02_gtf_summary.sh
 A  src/run_all.sh
 [main (root-commit) 447c010] Add read-count and GTF summary scripts
- 8 files changed, 4605 insertions(+)
+ 8 files changed, 4607 insertions(+)
  create mode 100644 .gitignore
  …
 447c010 Add read-count and GTF summary scripts</code></pre>
@@ -3333,7 +3350,7 @@ Table&nbsp;8.8: The minimal git routine.
 <div class="check">
 <p><strong>Check yourself.</strong> You edited <code>02_gtf_summary.sh</code>, it broke, and you have not committed or staged the change. How do you get the last working version back?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3342,7 +3359,7 @@ Table&nbsp;8.8: The minimal git routine.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Look at the change first with <code>git diff</code>, then <code>git restore src/02_gtf_summary.sh</code>, and check with <code>git status --short</code>. It brings back the staged copy, which is the last commit when nothing was staged.</p>
 </div>
@@ -3469,15 +3486,15 @@ Table&nbsp;8.9: The chapter’s commands on one page.
 </section>
 <section id="sec-shell-scripts-exercises" class="level2" data-number="8.14">
 <h2 data-number="8.14" class="anchored" data-anchor-id="sec-shell-scripts-exercises"><span class="header-section-number">8.14</span> Exercises</h2>
-<p>Do exercises 1–3 in <code>~/bioinf-computing-ch08</code>, reading the practice folder <code>~/bioinf-computing-ch05/share/</code> without changing it. Exercises 4 and 5 change your project, <code>~/bioinf-computing</code>.</p>
+<p>Do exercises 1–3 in <code>~/bioinf-computing/ch08</code>, reading the practice folder <code>~/bioinf-computing/practice/share/</code> without changing it. Exercises 4 and 5 change your project, <code>~/bioinf-computing</code>.</p>
 <div class="check">
 <p><strong>Exercise 1. Finish <code>count_reads.sh</code>.</strong> Part A after <a href="#sec-shell-scripts-arguments" class="quarto-xref"><span>Section 8.6</span></a>; part B after <a href="#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>.</p>
-<p>A labmate’s script counts the reads in each FASTQ file it is given. Save it as <code>~/bioinf-computing-ch08/bin/count_reads.sh</code> (<code>code ~/bioinf-computing-ch08/bin/count_reads.sh</code>, paste, save) and make it executable with <code>chmod u+x ~/bioinf-computing-ch08/bin/count_reads.sh</code>:</p>
+<p>A labmate’s script counts the reads in each FASTQ file it is given. Save it as <code>~/bioinf-computing/ch08/bin/count_reads.sh</code> (<code>code ~/bioinf-computing/ch08/bin/count_reads.sh</code>, paste, save) and make it executable with <code>chmod u+x ~/bioinf-computing/ch08/bin/count_reads.sh</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/bin/count_reads.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/bin/count_reads.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb123" data-filename="~/bioinf-computing-ch08/bin/count_reads.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb123-1"><a href="#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb123" data-filename="~/bioinf-computing/ch08/bin/count_reads.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb123-1"><a href="#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb123-2"><a href="#cb123-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_reads.sh: print each FASTQ file's name and its number of reads.</span></span>
 <span id="cb123-3"><a href="#cb123-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]</span></span>
 <span id="cb123-4"><a href="#cb123-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> <span class="va">$@</span><span class="kw">;</span> <span class="cf">do</span></span>
@@ -3490,23 +3507,23 @@ Table&nbsp;8.9: The chapter’s commands on one page.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb124" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch05/share</span>
-<span id="cb124-2"><a href="#cb124-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing-ch08/bin/count_reads.sh</span> <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb124-3"><a href="#cb124-3" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing-ch08/bin/count_reads.sh</span> missing.fastq.gz<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb124" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
+<span id="cb124-2"><a href="#cb124-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing/ch08/bin/count_reads.sh</span> <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb124-3"><a href="#cb124-3" aria-hidden="true" tabindex="-1"></a><span class="ex">~/bioinf-computing/ch08/bin/count_reads.sh</span> missing.fastq.gz<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Write down what is wrong. Then fix it one change at a time, rerunning after each, and record each change in <code>NOTEBOOK.md</code>.</p>
 <ul>
 <li><strong>Part A.</strong> Quote <code>"$@"</code> and <code>"$f"</code>. Add a usage check that prints <code>usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]</code> to stderr and exits 2 when there are no arguments. Print the file’s base name and its count separated by a tab. Run it with the tighter pattern <code>*/*_R1.f*q.gz</code>.</li>
 <li><strong>Part B.</strong> Add <code>set -euo pipefail</code> and run the missing file again. What changed, and why?</li>
 </ul>
-<p>The goal, from <code>~/bioinf-computing-ch05/share</code>:</p>
-<pre class="console"><code>$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1.f*q.gz
+<p>The goal, from <code>~/bioinf-computing/practice/share</code>:</p>
+<pre class="console"><code>$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz
 sample_C_R1.fq.gz   4
 sample_A_R1.fastq.gz    2
 sample_B_R1.fastq.gz    3</code></pre>
 <p>and two runs that stop with a message and a nonzero status, printing no count: no arguments (exit 2) and a missing file (exit 1).</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3515,10 +3532,10 @@ sample_B_R1.fastq.gz    3</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The script as supplied (captured on macOS; on Linux, GNU gzip words each error as <code>gzip: Run.gz: No such file or directory</code>):</p>
-<pre class="console"><code>$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
+<pre class="console"><code>$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
 gunzip: can't stat: Run (Run.gz): No such file or directory
 Run 0
 gunzip: can't stat: 3 (3.gz): No such file or directory
@@ -3533,9 +3550,9 @@ exit 0</code></pre>
 <p>The finished script:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/bin/count_reads.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/bin/count_reads.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb127" data-filename="~/bioinf-computing-ch08/bin/count_reads.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb127-1"><a href="#cb127-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb127" data-filename="~/bioinf-computing/ch08/bin/count_reads.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb127-1"><a href="#cb127-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb127-2"><a href="#cb127-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_reads.sh: print each FASTQ file's name and its number of reads.</span></span>
 <span id="cb127-3"><a href="#cb127-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]</span></span>
 <span id="cb127-4"><a href="#cb127-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
@@ -3550,15 +3567,15 @@ exit 0</code></pre>
 <span id="cb127-13"><a href="#cb127-13" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'%s\t%s\n'</span> <span class="st">"</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">"</span><span class="va">$f</span><span class="st">"</span><span class="va">)</span><span class="st">"</span> <span class="st">"</span><span class="va">$((n</span> <span class="op">/</span> <span class="dv">4</span><span class="va">))</span><span class="st">"</span></span>
 <span id="cb127-14"><a href="#cb127-14" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1.f*q.gz; echo "exit $?"
+<pre class="console"><code>$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz; echo "exit $?"
 sample_C_R1.fq.gz   4
 sample_A_R1.fastq.gz    2
 sample_B_R1.fastq.gz    3
 exit 0
-$ ~/bioinf-computing-ch08/bin/count_reads.sh; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh; echo "exit $?"
 usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]
 exit 2
-$ ~/bioinf-computing-ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
 gzip: missing.fastq.gz: No such file or directory
 exit 1</code></pre>
 <p>After part A alone the missing file still printed <code>missing.fastq.gz</code>, a tab, and <code>0</code>, with exit 0: quoting and the usage check do not stop a failed <code>gunzip</code>. Part B’s <code>set -euo pipefail</code> does. <code>pipefail</code> makes the <code>gunzip | wc -l</code> pipeline fail when <code>gunzip</code> fails, and <code>-e</code> stops the script at that line, before it prints a count. (On a Mac, Apple gzip words the error <code>gunzip: can't stat: missing.fastq.gz …</code>.)</p>
@@ -3569,12 +3586,12 @@ exit 1</code></pre>
 </div>
 <div class="check">
 <p><strong>Exercise 2. Check a sample table against the disk.</strong> After <a href="#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>.</p>
-<p>The sample table <code>meta/samples.tsv</code> lists a run folder for each sample. Save this script as <code>~/bioinf-computing-ch08/bin/check_samples.sh</code>. It is the loop from <a href="#sec-shell-scripts-loops" class="quarto-xref"><span>Section 8.4</span></a> that reads the table with <code>&lt;</code> instead of a pipe, so the <code>bad</code> flag survives the loop:</p>
+<p>The sample table <code>meta/samples.tsv</code> lists a run folder for each sample. Save this script as <code>~/bioinf-computing/ch08/bin/check_samples.sh</code>. It is the loop from <a href="#sec-shell-scripts-loops" class="quarto-xref"><span>Section 8.4</span></a> that reads the table with <code>&lt;</code> instead of a pipe, so the <code>bad</code> flag survives the loop:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/bin/check_samples.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/bin/check_samples.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb129" data-filename="~/bioinf-computing-ch08/bin/check_samples.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb129-1"><a href="#cb129-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb129" data-filename="~/bioinf-computing/ch08/bin/check_samples.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb129-1"><a href="#cb129-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb129-2"><a href="#cb129-2" aria-hidden="true" tabindex="-1"></a><span class="co"># check_samples.sh: check that each sample in a table has its run folder.</span></span>
 <span id="cb129-3"><a href="#cb129-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Usage:  check_samples.sh TABLE</span></span>
 <span id="cb129-4"><a href="#cb129-4" aria-hidden="true" tabindex="-1"></a><span class="co">#   TABLE: tab-separated, header line first, columns sample, run_folder, ...</span></span>
@@ -3603,10 +3620,10 @@ exit 1</code></pre>
 <span id="cb129-27"><a href="#cb129-27" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$table</span><span class="st">"</span></span>
 <span id="cb129-28"><a href="#cb129-28" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> <span class="st">"</span><span class="va">$bad</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Run it from <code>~/bioinf-computing-ch05/share</code> with <code>bash ~/bioinf-computing-ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"</code>. It already reports missing folders on stderr, keeps going after a bad row, and exits 1 if any row failed. Add the R1 check: when the folder exists, look for that sample’s R1 file, report it the same way if there is none, and print the sample and its R1 file, separated by a tab, on stdout when there is one.</p>
+<p>Run it from <code>~/bioinf-computing/practice/share</code> with <code>bash ~/bioinf-computing/ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"</code>. It already reports missing folders on stderr, keeps going after a bad row, and exits 1 if any row failed. Add the R1 check: when the folder exists, look for that sample’s R1 file, report it the same way if there is none, and print the sample and its R1 file, separated by a tab, on stdout when there is one.</p>
 <p>Then a prediction. Make a copy, <code>check_samples_csv.sh</code>, that reads <code>meta/samples_from_excel.csv</code> with <code>IFS=,</code>, keeps the last column (<code>read -r sample folder _ reads || [[ -n "$sample$folder$reads" ]]</code>), and also checks that <code>reads</code> is a positive number with <code>if ! (( reads &gt; 0 ))</code>. Before running it: which checks will pass, and which will fail? Run it and explain the result from <a href="07-linux-system.html#sec-linux-system-line-endings" class="quarto-xref"><span>Section 7.11</span></a>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3615,14 +3632,14 @@ exit 1</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Add <code>shopt -s nullglob</code> under <code>set -euo pipefail</code>, so a pattern that matches nothing gives an empty list, and replace the <code>fi</code> and the comment with an <code>else</code> branch:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/bin/check_samples.sh (the loop)</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/bin/check_samples.sh (the loop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb130" data-filename="~/bioinf-computing-ch08/bin/check_samples.sh (the loop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb130-1"><a href="#cb130-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">[[</span> <span class="ot">!</span> <span class="ot">-d</span> <span class="st">"</span><span class="va">$folder</span><span class="st">"</span> <span class="kw">]];</span> <span class="cf">then</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb130" data-filename="~/bioinf-computing/ch08/bin/check_samples.sh (the loop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb130-1"><a href="#cb130-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">[[</span> <span class="ot">!</span> <span class="ot">-d</span> <span class="st">"</span><span class="va">$folder</span><span class="st">"</span> <span class="kw">]];</span> <span class="cf">then</span></span>
 <span id="cb130-2"><a href="#cb130-2" aria-hidden="true" tabindex="-1"></a>      <span class="bu">printf</span> <span class="st">'%s: missing folder %s\n'</span> <span class="st">"</span><span class="va">$sample</span><span class="st">"</span> <span class="st">"</span><span class="va">$folder</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
 <span id="cb130-3"><a href="#cb130-3" aria-hidden="true" tabindex="-1"></a>      <span class="va">bad</span><span class="op">=</span>1</span>
 <span id="cb130-4"><a href="#cb130-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span></span>
@@ -3635,7 +3652,7 @@ exit 1</code></pre>
 <span id="cb130-11"><a href="#cb130-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">fi</span></span>
 <span id="cb130-12"><a href="#cb130-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>$ bash ~/bioinf-computing-ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"
+<pre class="console"><code>$ bash ~/bioinf-computing/ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"
 sample_C    Run 3 final/sample_C_R1.fq.gz
 sample_A    run1/sample_A_R1.fastq.gz
 sample_B    run2/sample_B_R1.fastq.gz
@@ -3643,9 +3660,9 @@ sample_E: missing folder run5
 sample_B    run2/sample_B_R1.fastq.gz
 sample_D: missing folder run4
 exit 1</code></pre>
-<p>With <code>2&gt;/dev/null</code> only the four found rows remain: results and problems go to different streams (<a href="#sec-shell-scripts-logging" class="quarto-xref"><span>Section 8.8</span></a>). Every bad row is reported, not just the first. To see the R1 check fire, copy the table to <code>~/bioinf-computing-ch08/</code>, add a row <code>sample_Z</code>, tab, <code>run1</code>, and run on the copy: the output gains <code>sample_Z: no R1 file in run1</code>. The supplied version printed only the two <code>missing folder</code> lines. A follow-up worth thinking about: <code>sample_B</code> is listed twice. The table has a duplicate row, which this script does not look for.</p>
+<p>With <code>2&gt;/dev/null</code> only the four found rows remain: results and problems go to different streams (<a href="#sec-shell-scripts-logging" class="quarto-xref"><span>Section 8.8</span></a>). Every bad row is reported, not just the first. To see the R1 check fire, copy the table to <code>~/bioinf-computing/ch08/</code>, add a row <code>sample_Z</code>, tab, <code>run1</code>, and run on the copy: the output gains <code>sample_Z: no R1 file in run1</code>. The supplied version printed only the two <code>missing folder</code> lines. A follow-up worth thinking about: <code>sample_B</code> is listed twice. The table has a duplicate row, which this script does not look for.</p>
 <p>The CSV copy (captured with bash 5.3):</p>
-<pre class="console"><code>$ bash ~/bioinf-computing-ch08/bin/check_samples_csv.sh meta/samples_from_excel.csv
+<pre class="console"><code>$ bash ~/bioinf-computing/ch08/bin/check_samples_csv.sh meta/samples_from_excel.csv
 …check_samples_csv.sh: line 22: ((: 12: arithmetic syntax error: invalid arithmetic operator (error token is "")
 sample_C: reads is not a positive number: 12
 sample_C    Run 3 final/sample_C_R1.fq.gz
@@ -3657,12 +3674,12 @@ sample_C    Run 3 final/sample_C_R1.fq.gz
 </div>
 <div class="check">
 <p><strong>Exercise 3. What strict mode misses.</strong> After <a href="#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>.</p>
-<p>Save this script as <code>~/bioinf-computing-ch08/ex3/count_ok.sh</code>:</p>
+<p>Save this script as <code>~/bioinf-computing/ch08/ex3/count_ok.sh</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/ex3/count_ok.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/ex3/count_ok.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb133" data-filename="~/bioinf-computing-ch08/ex3/count_ok.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb133-1"><a href="#cb133-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb133" data-filename="~/bioinf-computing/ch08/ex3/count_ok.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb133-1"><a href="#cb133-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb133-2"><a href="#cb133-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_ok.sh: count the reads in one FASTQ file, then report OK.</span></span>
 <span id="cb133-3"><a href="#cb133-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Usage: count_ok.sh FILE.fastq.gz</span></span>
 <span id="cb133-4"><a href="#cb133-4" aria-hidden="true" tabindex="-1"></a><span class="va">n</span><span class="op">=</span><span class="va">$(</span><span class="fu">gunzip</span> <span class="at">-c</span> <span class="st">"</span><span class="va">$1</span><span class="st">"</span> <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span><span class="va">)</span></span>
@@ -3674,15 +3691,15 @@ sample_C    Run 3 final/sample_C_R1.fq.gz
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb134" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb134-1"><a href="#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing-ch08/ex3</span>
-<span id="cb134-2"><a href="#cb134-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing-ch05/share/run2/sample_B_R1.fastq.gz good.fastq.gz</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb134" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb134-1"><a href="#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08/ex3</span>
+<span id="cb134-2"><a href="#cb134-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/bioinf-computing/practice/share/run2/sample_B_R1.fastq.gz good.fastq.gz</span>
 <span id="cb134-3"><a href="#cb134-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-c</span> 30 good.fastq.gz <span class="op">&gt;</span> trunc.fastq.gz</span>
 <span id="cb134-4"><a href="#cb134-4" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="op">&lt;</span> /dev/null <span class="op">&gt;</span> empty.fastq.gz</span>
 <span id="cb134-5"><a href="#cb134-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> f <span class="kw">in</span> good missing trunc empty<span class="kw">;</span> <span class="cf">do</span> <span class="fu">bash</span> count_ok.sh <span class="st">"</span><span class="va">$f</span><span class="st">.fastq.gz"</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>All four end with <code>OK</code> and exit 0. Add <code>set -euo pipefail</code> and predict which inputs it stops before you rerun. Then add <strong>one</strong> explicit check so that the remaining bad input stops the script with a message on stderr and exit 1, while <code>good.fastq.gz</code> still prints <code>3 reads</code> and <code>OK</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3691,7 +3708,7 @@ sample_C    Run 3 final/sample_C_R1.fq.gz
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>With <code>set -euo pipefail</code> (GNU gzip wording):</p>
 <pre class="console"><code>$ for f in good missing trunc empty; do bash count_ok.sh "$f.fastq.gz"; echo "exit $?"; done
@@ -3708,9 +3725,9 @@ exit 0</code></pre>
 <p>Strict mode catches the missing and the truncated file, because <code>gunzip</code> reports both as failures and <code>pipefail</code> passes that on. (Apple gzip words them <code>gunzip: can't stat: …</code> and <code>gunzip: trunc.fastq.gz: unexpected end of file</code>.) The empty file is a <strong>valid</strong> gzip stream with no content: <code>gunzip</code> succeeds, <code>wc -l</code> prints <code>0</code>, and nothing has reported a failure. Only a check of the result catches it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>~/bioinf-computing-ch08/ex3/count_ok.sh</strong></pre>
+<pre><strong>~/bioinf-computing/ch08/ex3/count_ok.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb136" data-filename="~/bioinf-computing-ch08/ex3/count_ok.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb136" data-filename="~/bioinf-computing/ch08/ex3/count_ok.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb136-2"><a href="#cb136-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_ok.sh: count the reads in one FASTQ file, then report OK.</span></span>
 <span id="cb136-3"><a href="#cb136-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Usage: count_ok.sh FILE.fastq.gz</span></span>
 <span id="cb136-4"><a href="#cb136-4" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
@@ -3750,7 +3767,7 @@ exit 0</code></pre>
 </div>
 <p>Add the step to <code>run_all.sh</code>, run the whole pipeline with <code>pixi run bash src/run_all.sh</code>, and check that the counts add up to the 124 transcripts of <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>. Commit the new script and the changed <code>run_all.sh</code> with a message that says what the step does, and check the commit with <code>git show --stat HEAD</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3759,7 +3776,7 @@ exit 0</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -3822,7 +3839,7 @@ snoRNA  1</code></pre>
 <p><strong>Exercise 5. Break, see, recover.</strong> After <a href="#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>.</p>
 <p>In <code>~/bioinf-computing</code>, delete the line that prints the header in <code>src/02_gtf_summary.sh</code> (<code>printf 'feature\tcount\n'</code>), run the script, and commit the change as if you had not noticed. Then find what changed, bring back the working version from the commit before, check that it works, and commit the recovery. Record each command and what it showed in <code>NOTEBOOK.md</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3831,7 +3848,7 @@ snoRNA  1</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div id="callout-28" class="callout-28-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The broken script still runs and exits 0, but its log says <code>wrote results/gtf_feature_counts.tsv (4 feature types)</code>, and the file starts with <code>exon  129</code>: the header is gone, and the count of “feature types” is now one short because the script subtracts a header line that is not there. Nothing failed; only reading the result shows the problem.</p>
 <pre class="console"><code>$ git commit -am "Drop header line from GTF summary"
@@ -3863,7 +3880,7 @@ $ git commit -am "Restore header line in GTF summary"</code></pre>
 <li><span class="citation" data-cites="shotts2025linux">Shotts (<a href="../references.html#ref-shotts2025linux" role="doc-biblioref">2025</a>)</span>, <em>The Linux Command Line</em>, Part 4 “Writing Shell Scripts” — variables, <code>if</code>, loops, and positional parameters, one chapter each, in the same order as this chapter; free online.</li>
 <li><span class="citation" data-cites="wilson2019swcarpentry">Wilson et al. (<a href="../references.html#ref-wilson2019swcarpentry" role="doc-biblioref">2019</a>)</span>, <em>The Unix Shell</em>, episodes “Loops” and “Shell Scripts” — a second, shorter walk through the same ideas, with exercises and a different dataset.</li>
 <li><span class="citation" data-cites="buffalo2015bioinformatics">Buffalo (<a href="../references.html#ref-buffalo2015bioinformatics" role="doc-biblioref">2015</a>)</span>, <em>Bioinformatics Data Skills</em>, chapter 12 “Bioinformatics Shell Scripting, Writing Pipelines, and Parallelizing Tasks” — written for the same readers: <code>set -euo pipefail</code>, loops over samples, and <code>make</code> for pipelines.</li>
-<li><span class="citation" data-cites="wilson2017good">Wilson et al. (<a href="../references.html#ref-wilson2017good" role="doc-biblioref">2017</a>)</span>, “Good enough practices in scientific computing” — the sections on software and project organisation give the reasons behind numbered scripts, one command to rerun everything, and version control.</li>
+<li><span class="citation" data-cites="wilson2017good">Wilson et al. (<a href="../references.html#ref-wilson2017good" role="doc-biblioref">2017</a>)</span>, “Good enough practices in scientific computing” — the sections on software and project organization give the reasons behind numbered scripts, one command to rerun everything, and version control.</li>
 <li><span class="citation" data-cites="ramey2025bash">Ramey and Fox (<a href="../references.html#ref-ramey2025bash" role="doc-biblioref">2025</a>)</span>, the <a href="https://www.gnu.org/software/bash/manual/"><em>Bash Reference Manual</em></a>, sections <em>Shell Expansions</em> and <em>The Set Builtin</em> — the exact rules for word splitting and for when <code>set -e</code> does and does not stop a script. Short, precise, and the place to settle an argument.</li>
 </ul>
 

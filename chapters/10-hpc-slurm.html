@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-50102a137fd14ceac8543d534e43aae3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ac2517f8cf651a5678744e577b59f3c6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
@@ -782,6 +782,21 @@ div.csl-indent {
 </ol>
 </div>
 </div>
+<div class="before-start callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Know:</strong> SSH keys and config (<a href="09-working-remotely.html#sec-working-remotely-keys" class="quarto-xref"><span>Section 9.3</span></a>, <a href="09-working-remotely.html#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>) · tmux (<a href="09-working-remotely.html#sec-working-remotely-tmux" class="quarto-xref"><span>Section 9.5</span></a>) · strict mode (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>) · moving the project (<a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>)</p>
+<p><strong>Have:</strong> on the cluster, the book folder (a link to project storage) with the project as <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a> leaves it: the book environment, <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>’s scripts, and <code>results/read_counts.tsv</code>. On the laptop, the SSH keys and config from <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
+<p>Skipped ahead? On the cluster: <code>bash ~/bioinf-computing-setup.sh 10</code>, with <code>--dir</code> the first time (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
+</div>
+</div>
 <section id="sec-hpc-slurm-intro" class="level2" data-number="10.1">
 <h2 data-number="10.1" class="anchored" data-anchor-id="sec-hpc-slurm-intro"><span class="header-section-number">10.1</span> What this chapter does</h2>
 <p>So far you have used a compute node in one way only: by asking for a shell on it, with the <code>srun</code> line from <a href="01-orientation.html#sec-orientation-first-session" class="quarto-xref"><span>Section 1.3</span></a>. Real analyses run differently. You write a script, hand it to the cluster’s scheduler with a list of what it needs, and log out. The scheduler starts it when a node has room, runs it without you, and keeps a record of what happened. That script plus its request is a <strong>job</strong>, and the scheduler on Ceres, Atlas, Nova, and most academic clusters is <strong>SLURM</strong> (SLURM Workload Manager).</p>
@@ -835,15 +850,28 @@ cpus=2 mem=2048
 <p>The host name changed, so this is a different machine. Its <code>free</code> reports 754 GB, but that is the <strong>whole node</strong>, shared with everyone else’s jobs; you asked for 2 GB. The <code>SLURM_*</code> variables and the <code>scontrol</code> lines describe <strong>your allocation</strong>: 2 CPUs and 2,048 MB. <code>nproc</code> happened to show 2 here, because Ceres limits a job’s view to its CPUs; on other sites it may show the whole node. Nova gave the same pattern on <code>nova18-wide-13</code>: <code>nproc</code> 2, <code>free</code> 376 GB, <code>QOS=normal</code>. Read what you may use from the allocation lines, never from the hardware lines.</p>
 <p><strong>In a hurry?</strong> The shortest path to a working job is: the first two commands of <a href="#sec-hpc-slurm-layout" class="quarto-xref"><span>Section 10.2</span></a> (partitions and accounts), a shell on a compute node in <a href="#sec-hpc-slurm-interactive" class="quarto-xref"><span>Section 10.5</span></a>, your first batch job and its three checks in <a href="#sec-hpc-slurm-first-job" class="quarto-xref"><span>Section 10.6</span></a>, reading a failure in <a href="#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>, and the array in <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>. The rest (QOS details, the storage comparison, modules, the reference tables) is there to come back to; <a href="#sec-hpc-slurm-chains" class="quarto-xref"><span>Section 10.11</span></a> and <a href="#sec-hpc-slurm-gpu" class="quarto-xref"><span>Section 10.12</span></a> are short overviews.</p>
 <p><strong>Without a cluster</strong>, these parts work on the laptop: the job script in <a href="#sec-hpc-slurm-first-job" class="quarto-xref"><span>Section 10.6</span></a> runs with plain <code>bash</code>, the array’s dry run in <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a> runs with test values, the staging script in <a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a> runs as is, and the backfill figure in <a href="#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a> is interactive. Everything else is shown as captured sessions, with a no-cluster version of every required exercise.</p>
-<p><strong>Where you work.</strong> Practice happens in your cluster project, the one <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a> installed and <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> filled: <code>/project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</code> on SCINet and <code>/work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing</code> on Nova. Two things are new. Job scripts go in a new <code>jobs/</code> folder in the project; <code>logs/</code> exists from <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>. And a scratch folder for this chapter, <code>bioinf-computing-ch10</code>, sits <strong>beside</strong> the project, not in your home (<a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a> says why):</p>
+<p><strong>Where you work.</strong> Practice happens in the book folder on the cluster, the one <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a> made and <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> filled: <code>~/bioinf-computing</code>, a link to <code>/project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</code> on SCINet or <code>/work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing</code> on Nova. Two things are new. Job scripts go in a new <code>jobs/</code> folder in the project; <code>logs/</code> exists from <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>. And this chapter’s practice folder, <code>ch10</code>, sits in the book folder as usual, which on the cluster means in project storage, not in your home (<a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a> says why):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing      <span class="co"># SCINet: /project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> jobs logs ../bioinf-computing-ch10/logs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> jobs logs ch10/logs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>You can write the job scripts in two places. On the laptop, in VS Code, in <code>~/bioinf-computing/jobs/</code>, test them there with <code>bash</code>, and send them with the <code>rsync</code> line from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>; or on the login node with nano or vim (<a href="02-book-setup.html#sec-book-setup-terminal-editors" class="quarto-xref"><span>Section 2.6</span></a>). The first route is how this chapter’s scripts were tested.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pitfall: the book folder is not in your home
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>On the cluster, <code>~/bioinf-computing</code> is only a link. The files live in project storage, so its quota, purge, and backup rules apply to them, not your home folder’s (<a href="../appendices/a-cluster-sites.html#tbl-sites-storage" class="quarto-xref">Table&nbsp;<span>A.4</span></a>). <code>du -sh ~</code> does not count them, and <code>pwd -P</code> in the book folder shows where they really are. Removing the link (<code>rm ~/bioinf-computing</code>, no slash) leaves them in place, but <code>rm -r ~/bioinf-computing/</code>, with the slash, follows the link and deletes the files themselves (the pitfall in <a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a>).</p>
+</div>
+</div>
+<p>You can write the job scripts in two places. On the laptop, in VS Code, in <code>~/bioinf-computing/jobs/</code>, test them there with <code>bash</code>, and send them with the update command from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> (<em>Updating the cluster copy later</em>); or on the login node with nano or vim (<a href="02-book-setup.html#sec-book-setup-terminal-editors" class="quarto-xref"><span>Section 2.6</span></a>). The first route is how this chapter’s scripts were tested.</p>
 <p>The outputs shown were captured on 2026-11-23 on Ceres, Atlas, and Nova, and on a Mac (macOS 15, Homebrew bash and GNU tools) for the laptop parts. User names, accounts, and groups are replaced by <code>&lt;user&gt;</code>, <code>&lt;netid&gt;</code>, <code>&lt;project&gt;</code>, and <code>&lt;group&gt;</code>; job IDs and node names are as captured. Your numbers will differ.</p>
 </section>
 <section id="sec-hpc-slurm-layout" class="level2" data-number="10.2">
@@ -1087,7 +1115,7 @@ Table&nbsp;10.2: SLURM’s vocabulary (reference).
 <div class="check">
 <p><strong>Check yourself.</strong> <code>sinfo</code> shows 60 days for a partition, but the site’s guide says 3 weeks. How do you find which limit applies to <strong>your</strong> job?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1096,7 +1124,7 @@ Table&nbsp;10.2: SLURM’s vocabulary (reference).
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Look past the partition: <code>scontrol show partition &lt;name&gt;</code> shows whether it attaches a QOS, <code>sacctmgr show assoc user=$USER …</code> shows your account’s QOS, and <code>sacctmgr show qos</code> shows each QOS’s <code>MaxWall</code>. A real job’s <code>QOS=</code> field in <code>scontrol show job</code> tells you which one it got. For time, the smaller of the QOS’s and the partition’s limit applies; an over-long request is refused or left pending with a reason that names the limit.</p>
 </div>
@@ -1113,7 +1141,7 @@ Table&nbsp;10.2: SLURM’s vocabulary (reference).
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">my_quotas</span>                                  <span class="co"># SCINet</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/group_storage_usage      <span class="co"># Nova: find your own row</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing  <span class="co"># SCINet: /project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> .pixi <span class="at">-type</span> f <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> .pixi</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1126,7 +1154,7 @@ Table&nbsp;10.2: SLURM’s vocabulary (reference).
 <p><strong>Then name it.</strong> A cluster has several kinds of storage, each for a different job (<a href="#fig-storage-tiers" class="quarto-xref">Figure&nbsp;<span>10.1</span></a>, <a href="#tbl-storage-tiers" class="quarto-xref">Table&nbsp;<span>10.3</span></a>):</p>
 <ul>
 <li><strong>Home</strong> (<code>/home/&lt;user&gt;</code>): small, 10–30 GB. Config files and the <code>pixi</code> program itself; never data, environments, or results.</li>
-<li><strong>Project or group</strong> (<code>/project/&lt;project&gt;</code> on SCINet, <code>/work/&lt;group&gt;</code> on Nova): large, shared with your lab, quota per project. Your project folder lives here, and so does the <code>bioinf-shared/references</code> folder from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> that <code>data/ref</code> links to.</li>
+<li><strong>Project or group</strong> (<code>/project/&lt;project&gt;</code> on SCINet, <code>/work/&lt;group&gt;</code> on Nova): large, shared with your lab, quota per project. Your project folder lives here, and so does the <code>bioinf-computing-shared/references</code> folder from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> that <code>data/ref</code> links to.</li>
 <li><strong>Scratch</strong> (<code>/90daydata</code> on SCINet, <code>/ptmp</code> on Nova): large and free, but <strong>purged</strong>: SCINet deletes files 90 days after last access; Nova’s banner says 60 days unused. Never backed up. For intermediate files you can make again.</li>
 <li><strong>Node-local temporary space</strong>: a disk inside the compute node itself, reached through <code>$TMPDIR</code> while your job runs. SCINet’s <a href="https://scinet.usda.gov/guides/use/scratch">scratch guide</a> and ISU’s <a href="https://research.it.iastate.edu/file-storage">file storage page</a> say it is deleted when the job ends. It is often faster than network storage for many small files, but that depends on the site and the work.</li>
 </ul>
@@ -1448,7 +1476,7 @@ done: 3 lines in /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/results/sort
 <div class="check">
 <p><strong>Check yourself.</strong> Your project has 400 GB free, but an install fails with <code>Disk quota exceeded</code>. Give two possible causes.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1457,7 +1485,7 @@ done: 3 lines in /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/results/sort
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A file-count limit (the install makes many small files, and the site counts files as well as bytes); or the install is writing into your home, which has a much smaller quota (a cache or environment that defaults to <code>~</code>). Check the site’s file count and where the files are going.</p>
 </div>
@@ -1587,7 +1615,7 @@ Table&nbsp;10.4: Lmod commands.
 <div class="check">
 <p><strong>Check yourself.</strong> <code>samtools --version</code> prints different versions in your shell and in your job. Give two reasons.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1596,7 +1624,7 @@ Table&nbsp;10.4: Lmod commands.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A module was loaded in one and not the other (in your shell from earlier, but not in the script, or a different version); or one ran <code>pixi run samtools</code> and the other the bare <code>samtools</code>, finding a different copy on <code>PATH</code>. <code>type -a samtools</code> in both places shows which copy each one found.</p>
 </div>
@@ -1653,12 +1681,12 @@ atlas-0006</code></pre>
 <p>The same <code>salloc</code> line puts you on the compute node on Ceres and Nova, and leaves you on the login node on Atlas, where commands run on the login node unless you start them with <code>srun</code>. Run <code>hostname</code> first. For a shell on an Atlas node, use <code>srun --pty bash -l</code>.</p>
 </div>
 </div>
-<p><strong>What interactive jobs are for.</strong> Trying commands, short tests, and setup work too heavy for a login node. <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> promised one such job: if <code>pixi install --locked</code> is slow on your site (it took 25 to 40 minutes on Nova in November 2026), run it inside a session:</p>
+<p><strong>What interactive jobs are for.</strong> Trying commands, short tests, and setup work too heavy for a login node. Installing the environment is one: <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a> and <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> ran <code>pixi install --locked</code> in a session like this, because it can take a long time (25 to 40 minutes on Nova in November 2026):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># SCINet: /project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install <span class="at">--locked</span></span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1741,7 +1769,7 @@ Connection closed by UNKNOWN port 65535</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> Yesterday <code>ssh nova18-71</code> worked through <code>ProxyJump nova</code>; today the same command fails. Give two likely reasons.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1750,9 +1778,9 @@ Connection closed by UNKNOWN port 65535</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The allocation ended or was cancelled, so you no longer hold that node (<code>Access denied by pam_slurm_adopt</code>); or today’s allocation is on a different node and the <code>Host</code> block still names yesterday’s. <code>squeue -u $USER</code> answers both.</p>
+<p>The allocation ended or was canceled, so you no longer hold that node (<code>Access denied by pam_slurm_adopt</code>); or today’s allocation is on a different node and the <code>Host</code> block still names yesterday’s. <code>squeue -u $USER</code> answers both.</p>
 </div>
 </div>
 </div>
@@ -1848,7 +1876,7 @@ Table&nbsp;10.5: Where and how a command runs.
 <div class="check">
 <p><strong>Check yourself.</strong> Your laptop sleeps for an hour while you have an <code>srun</code> shell open in one terminal and a batch job running from another. Which can you rely on afterwards?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1857,7 +1885,7 @@ Table&nbsp;10.5: Where and how a command runs.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The batch job. It never depended on your connection. Do not rely on the interactive shell having survived; check <code>squeue -u $USER</code>, and cancel it if it is still holding resources you no longer use.</p>
 </div>
@@ -1921,7 +1949,7 @@ exit 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># SCINet: /project/&lt;project&gt;/&lt;user&gt;/bioinf-computing</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> logs</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> jobs/01_count_reads.sbatch</span>
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2359,7 +2387,7 @@ Figure&nbsp;10.3: The life of a batch job: written, submitted and pending, sched
 <div class="check">
 <p><strong>Check yourself.</strong> You move <code>#SBATCH --mem=8G</code> below the <code>set -euo pipefail</code> line. How much memory does the job get?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2368,7 +2396,7 @@ Figure&nbsp;10.3: The life of a batch job: written, submitted and pending, sched
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The partition’s default, not 8 GB. <code>#SBATCH</code> lines after the first command are ignored, and bash treats them as comments. (<code>sbatch</code> does not warn you; <code>scontrol show job &lt;jobid&gt;</code> shows what it really got.)</p>
 </div>
@@ -2749,7 +2777,7 @@ Table&nbsp;10.8: Two 2-minute jobs, each holding 4 CPUs (Ceres; Nova gave 97.15%
 <p>Both jobs held the same four CPUs for the same time; the second used a quarter of them. <a href="#sec-hpc-slurm-measure" class="quarto-xref"><span>Section 10.9</span></a> works these numbers out by hand.</p>
 <p><strong>Why accurate requests matter.</strong> The scheduler does not simply run jobs in order. While it waits to start a big job, it fits smaller, shorter ones into the gaps, as long as they do not delay the big one (<strong>backfill</strong>; SLURM’s <a href="https://slurm.schedmd.com/sched_config.html#backfill-scheduling">scheduling configuration</a>). So a shorter, smaller request <strong>can</strong> start sooner. It is not guaranteed: priority, fair share, and new jobs arriving all change the picture. Try it in <a href="#fig-backfill" class="quarto-xref">Figure&nbsp;<span>10.5</span></a>: a toy node with 8 CPUs, two jobs running, and one big job waiting for the whole node. Set your job’s CPUs and requested hours, and see when it could start.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb53" data-startfrom="1371" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1370;"><span id="cb53-1371"><a href="#cb53-1371" aria-hidden="true" tabindex="-1"></a>viewof bfCpus <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Your job: CPUs"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb53" data-startfrom="1403" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1402;"><span id="cb53-1403"><a href="#cb53-1403" aria-hidden="true" tabindex="-1"></a>viewof bfCpus <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">8</span>]<span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Your job: CPUs"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -2757,7 +2785,7 @@ Table&nbsp;10.8: Two 2-minute jobs, each holding 4 CPUs (Ceres; Nova gave 97.15%
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb54" data-startfrom="1376" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1375;"><span id="cb54-1376"><a href="#cb54-1376" aria-hidden="true" tabindex="-1"></a>viewof bfHours <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">24</span>]<span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Your job: hours requested"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb54" data-startfrom="1408" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1407;"><span id="cb54-1408"><a href="#cb54-1408" aria-hidden="true" tabindex="-1"></a>viewof bfHours <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">range</span>([<span class="dv">1</span><span class="op">,</span> <span class="dv">24</span>]<span class="op">,</span> {<span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">2</span><span class="op">,</span> <span class="dt">label</span><span class="op">:</span> <span class="st">"Your job: hours requested"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="declaration">
 
@@ -2765,16 +2793,16 @@ Table&nbsp;10.8: Two 2-minute jobs, each holding 4 CPUs (Ceres; Nova gave 97.15%
 </div>
 </div>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb55" data-startfrom="1381" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1380;"><span id="cb55-1381"><a href="#cb55-1381" aria-hidden="true" tabindex="-1"></a>bfStart <span class="op">=</span> {</span>
-<span id="cb55-1382"><a href="#cb55-1382" aria-hidden="true" tabindex="-1"></a>  <span class="co">// CPUs free on the toy node at hour t, with the big job's reservation from hour 3 to 13</span></span>
-<span id="cb55-1383"><a href="#cb55-1383" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> free <span class="op">=</span> (t) <span class="kw">=&gt;</span> t <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> t <span class="op">&lt;</span> <span class="dv">3</span> <span class="op">?</span> <span class="dv">6</span> <span class="op">:</span> t <span class="op">&lt;</span> <span class="dv">13</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">8</span><span class="op">;</span></span>
-<span id="cb55-1384"><a href="#cb55-1384" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fits <span class="op">=</span> (s) <span class="kw">=&gt;</span> {</span>
-<span id="cb55-1385"><a href="#cb55-1385" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> t <span class="op">=</span> s<span class="op">;</span> t <span class="op">&lt;</span> s <span class="op">+</span> bfHours<span class="op">;</span> t <span class="op">+=</span> <span class="fl">0.5</span>) <span class="cf">if</span> (<span class="fu">free</span>(t) <span class="op">&lt;</span> bfCpus) <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb55-1386"><a href="#cb55-1386" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb55-1387"><a href="#cb55-1387" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
-<span id="cb55-1388"><a href="#cb55-1388" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">const</span> s <span class="kw">of</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">13</span>]) <span class="cf">if</span> (<span class="fu">fits</span>(s)) <span class="cf">return</span> s<span class="op">;</span></span>
-<span id="cb55-1389"><a href="#cb55-1389" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">13</span><span class="op">;</span></span>
-<span id="cb55-1390"><a href="#cb55-1390" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb55" data-startfrom="1413" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1412;"><span id="cb55-1413"><a href="#cb55-1413" aria-hidden="true" tabindex="-1"></a>bfStart <span class="op">=</span> {</span>
+<span id="cb55-1414"><a href="#cb55-1414" aria-hidden="true" tabindex="-1"></a>  <span class="co">// CPUs free on the toy node at hour t, with the big job's reservation from hour 3 to 13</span></span>
+<span id="cb55-1415"><a href="#cb55-1415" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> free <span class="op">=</span> (t) <span class="kw">=&gt;</span> t <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> t <span class="op">&lt;</span> <span class="dv">3</span> <span class="op">?</span> <span class="dv">6</span> <span class="op">:</span> t <span class="op">&lt;</span> <span class="dv">13</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb55-1416"><a href="#cb55-1416" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fits <span class="op">=</span> (s) <span class="kw">=&gt;</span> {</span>
+<span id="cb55-1417"><a href="#cb55-1417" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">let</span> t <span class="op">=</span> s<span class="op">;</span> t <span class="op">&lt;</span> s <span class="op">+</span> bfHours<span class="op">;</span> t <span class="op">+=</span> <span class="fl">0.5</span>) <span class="cf">if</span> (<span class="fu">free</span>(t) <span class="op">&lt;</span> bfCpus) <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb55-1418"><a href="#cb55-1418" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb55-1419"><a href="#cb55-1419" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb55-1420"><a href="#cb55-1420" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (<span class="kw">const</span> s <span class="kw">of</span> [<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">13</span>]) <span class="cf">if</span> (<span class="fu">fits</span>(s)) <span class="cf">return</span> s<span class="op">;</span></span>
+<span id="cb55-1421"><a href="#cb55-1421" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">13</span><span class="op">;</span></span>
+<span id="cb55-1422"><a href="#cb55-1422" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-3" data-nodetype="declaration">
 
@@ -2785,45 +2813,45 @@ Table&nbsp;10.8: Two 2-minute jobs, each holding 4 CPUs (Ceres; Nova gave 97.15%
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-backfill-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb56" data-startfrom="1396" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1395;"><span id="cb56-1396"><a href="#cb56-1396" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb56-1397"><a href="#cb56-1397" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">70</span><span class="op">,</span> right <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">34</span><span class="op">,</span> rowH <span class="op">=</span> <span class="dv">24</span><span class="op">,</span> rows <span class="op">=</span> <span class="dv">8</span><span class="op">;</span></span>
-<span id="cb56-1398"><a href="#cb56-1398" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> plotW <span class="op">=</span> W <span class="op">-</span> left <span class="op">-</span> right<span class="op">;</span></span>
-<span id="cb56-1399"><a href="#cb56-1399" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> x <span class="op">=</span> (h) <span class="kw">=&gt;</span> left <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(h<span class="op">,</span> <span class="dv">24</span>) <span class="op">*</span> plotW <span class="op">/</span> <span class="dv">24</span><span class="op">;</span></span>
-<span id="cb56-1400"><a href="#cb56-1400" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> y <span class="op">=</span> (r) <span class="kw">=&gt;</span> top <span class="op">+</span> (rows <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> r) <span class="op">*</span> rowH<span class="op">;</span>      <span class="co">// row 0 at the bottom</span></span>
-<span id="cb56-1401"><a href="#cb56-1401" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> base <span class="op">=</span> top <span class="op">+</span> rows <span class="op">*</span> rowH<span class="op">;</span></span>
-<span id="cb56-1402"><a href="#cb56-1402" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> block <span class="op">=</span> (r0<span class="op">,</span> n<span class="op">,</span> t0<span class="op">,</span> t1<span class="op">,</span> cls<span class="op">,</span> label<span class="op">,</span> labelCls) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb56-1403"><a href="#cb56-1403" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;rect x="</span><span class="sc">${</span><span class="fu">x</span>(t0)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> n <span class="op">-</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span><span class="fu">x</span>(t1) <span class="op">-</span> <span class="fu">x</span>(t0)<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>n <span class="op">*</span> rowH<span class="sc">}</span><span class="vs">"</span></span>
-<span id="cb56-1404"><a href="#cb56-1404" aria-hidden="true" tabindex="-1"></a><span class="vs">          rx="4" class="</span><span class="sc">${</span>cls<span class="sc">}</span><span class="vs">" stroke-width="1.25"/&gt;</span></span>
-<span id="cb56-1405"><a href="#cb56-1405" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>(<span class="fu">x</span>(t0) <span class="op">+</span> <span class="fu">x</span>(t1)) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> n <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> n <span class="op">*</span> rowH <span class="op">/</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="13"</span></span>
-<span id="cb56-1406"><a href="#cb56-1406" aria-hidden="true" tabindex="-1"></a><span class="vs">          text-anchor="middle" class="</span><span class="sc">${</span>labelCls<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb56-1407"><a href="#cb56-1407" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/g&gt;`</span><span class="op">;</span></span>
-<span id="cb56-1408"><a href="#cb56-1408" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> bfStart<span class="op">;</span></span>
-<span id="cb56-1409"><a href="#cb56-1409" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> r0 <span class="op">=</span> s <span class="op">&lt;</span> <span class="dv">13</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb56-1410"><a href="#cb56-1410" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> end <span class="op">=</span> s <span class="op">+</span> bfHours<span class="op">;</span></span>
-<span id="cb56-1411"><a href="#cb56-1411" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> msg <span class="op">=</span> s <span class="op">===</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"In this example, your job starts now."</span></span>
-<span id="cb56-1412"><a href="#cb56-1412" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="vs">`In this example, your job starts in </span><span class="sc">${</span>s<span class="sc">}</span><span class="vs"> hours.`</span><span class="op">;</span></span>
-<span id="cb56-1413"><a href="#cb56-1413" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 720 </span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">90</span><span class="sc">}</span><span class="vs">" role="img"</span></span>
-<span id="cb56-1414"><a href="#cb56-1414" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span>msg<span class="sc">}</span><span class="vs"> It asks for </span><span class="sc">${</span>bfCpus<span class="sc">}</span><span class="vs"> CPUs for </span><span class="sc">${</span>bfHours<span class="sc">}</span><span class="vs"> hours."&gt;</span></span>
-<span id="cb56-1415"><a href="#cb56-1415" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> rows}<span class="op">,</span> (_<span class="op">,</span> r) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;rect x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>plotW<span class="sc">}</span><span class="vs">"</span></span>
-<span id="cb56-1416"><a href="#cb56-1416" aria-hidden="true" tabindex="-1"></a><span class="vs">        height="</span><span class="sc">${</span>rowH<span class="sc">}</span><span class="vs">" class="fill-surface stroke-line" stroke-width="0.5"/&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb56-1417"><a href="#cb56-1417" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">10</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> rowH <span class="op">+</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="13" text-anchor="end" class="fill-muted"&gt;CPUs&lt;/text&gt;</span></span>
-<span id="cb56-1418"><a href="#cb56-1418" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="st">"fill-surface stroke-ink"</span><span class="op">,</span> <span class="st">"job A"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
-<span id="cb56-1419"><a href="#cb56-1419" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">"fill-surface stroke-ink"</span><span class="op">,</span> <span class="st">"job B"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
-<span id="cb56-1420"><a href="#cb56-1420" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="st">"fill-muted-soft stroke-ink"</span><span class="op">,</span> <span class="st">"big job (8 CPUs, 10 h), reserved"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
-<span id="cb56-1421"><a href="#cb56-1421" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;rect x="</span><span class="sc">${</span><span class="fu">x</span>(s)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> bfCpus <span class="op">-</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span><span class="fu">x</span>(end) <span class="op">-</span> <span class="fu">x</span>(s)<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>bfCpus <span class="op">*</span> rowH<span class="sc">}</span><span class="vs">"</span></span>
-<span id="cb56-1422"><a href="#cb56-1422" aria-hidden="true" tabindex="-1"></a><span class="vs">          rx="4" class="fill-line stroke-ink" stroke-width="2.5"/&gt;</span></span>
-<span id="cb56-1423"><a href="#cb56-1423" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(s) <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> bfCpus <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> <span class="dv">17</span><span class="sc">}</span><span class="vs">" font-size="13" font-weight="700"&gt;your job&lt;/text&gt;</span></span>
-<span id="cb56-1424"><a href="#cb56-1424" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>[<span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">18</span><span class="op">,</span> <span class="dv">21</span><span class="op">,</span> <span class="dv">24</span>]<span class="op">.</span><span class="fu">map</span>((h) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb56-1425"><a href="#cb56-1425" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;line x1="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span>base<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" class="stroke-muted"/&gt;</span></span>
-<span id="cb56-1426"><a href="#cb56-1426" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">20</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="middle" class="fill-muted"&gt;</span><span class="sc">${</span>h<span class="sc">}</span><span class="vs"> h&lt;/text&gt;</span></span>
-<span id="cb56-1427"><a href="#cb56-1427" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb56-1428"><a href="#cb56-1428" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;line x1="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">8</span><span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" class="stroke-ink" stroke-width="1.5"/&gt;</span></span>
-<span id="cb56-1429"><a href="#cb56-1429" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">14</span><span class="sc">}</span><span class="vs">" font-size="12" class="fill-muted"&gt;now&lt;/text&gt;</span></span>
-<span id="cb56-1430"><a href="#cb56-1430" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>end <span class="op">&gt;</span> <span class="dv">24</span> <span class="op">?</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">14</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="fill-muted"&gt;your job runs past 24 h →&lt;/text&gt;`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span></span>
-<span id="cb56-1431"><a href="#cb56-1431" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">50</span><span class="sc">}</span><span class="vs">" font-size="15" font-weight="700"&gt;</span><span class="sc">${</span>msg<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb56-1432"><a href="#cb56-1432" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">72</span><span class="sc">}</span><span class="vs">" font-size="13" class="fill-muted"&gt;Asked for: </span><span class="sc">${</span>bfCpus<span class="sc">}</span><span class="vs"> CPU</span><span class="sc">${</span>bfCpus <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs"> for </span><span class="sc">${</span>bfHours<span class="sc">}</span><span class="vs"> hour</span><span class="sc">${</span>bfHours <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">. Simulated toy node, not a real queue.&lt;/text&gt;</span></span>
-<span id="cb56-1433"><a href="#cb56-1433" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
-<span id="cb56-1434"><a href="#cb56-1434" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb56" data-startfrom="1428" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1427;"><span id="cb56-1428"><a href="#cb56-1428" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb56-1429"><a href="#cb56-1429" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">70</span><span class="op">,</span> right <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">34</span><span class="op">,</span> rowH <span class="op">=</span> <span class="dv">24</span><span class="op">,</span> rows <span class="op">=</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb56-1430"><a href="#cb56-1430" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> plotW <span class="op">=</span> W <span class="op">-</span> left <span class="op">-</span> right<span class="op">;</span></span>
+<span id="cb56-1431"><a href="#cb56-1431" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> x <span class="op">=</span> (h) <span class="kw">=&gt;</span> left <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(h<span class="op">,</span> <span class="dv">24</span>) <span class="op">*</span> plotW <span class="op">/</span> <span class="dv">24</span><span class="op">;</span></span>
+<span id="cb56-1432"><a href="#cb56-1432" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> y <span class="op">=</span> (r) <span class="kw">=&gt;</span> top <span class="op">+</span> (rows <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> r) <span class="op">*</span> rowH<span class="op">;</span>      <span class="co">// row 0 at the bottom</span></span>
+<span id="cb56-1433"><a href="#cb56-1433" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> base <span class="op">=</span> top <span class="op">+</span> rows <span class="op">*</span> rowH<span class="op">;</span></span>
+<span id="cb56-1434"><a href="#cb56-1434" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> block <span class="op">=</span> (r0<span class="op">,</span> n<span class="op">,</span> t0<span class="op">,</span> t1<span class="op">,</span> cls<span class="op">,</span> label<span class="op">,</span> labelCls) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb56-1435"><a href="#cb56-1435" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;rect x="</span><span class="sc">${</span><span class="fu">x</span>(t0)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> n <span class="op">-</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span><span class="fu">x</span>(t1) <span class="op">-</span> <span class="fu">x</span>(t0)<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>n <span class="op">*</span> rowH<span class="sc">}</span><span class="vs">"</span></span>
+<span id="cb56-1436"><a href="#cb56-1436" aria-hidden="true" tabindex="-1"></a><span class="vs">          rx="4" class="</span><span class="sc">${</span>cls<span class="sc">}</span><span class="vs">" stroke-width="1.25"/&gt;</span></span>
+<span id="cb56-1437"><a href="#cb56-1437" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>(<span class="fu">x</span>(t0) <span class="op">+</span> <span class="fu">x</span>(t1)) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> n <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> n <span class="op">*</span> rowH <span class="op">/</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="13"</span></span>
+<span id="cb56-1438"><a href="#cb56-1438" aria-hidden="true" tabindex="-1"></a><span class="vs">          text-anchor="middle" class="</span><span class="sc">${</span>labelCls<span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>label<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb56-1439"><a href="#cb56-1439" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/g&gt;`</span><span class="op">;</span></span>
+<span id="cb56-1440"><a href="#cb56-1440" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> s <span class="op">=</span> bfStart<span class="op">;</span></span>
+<span id="cb56-1441"><a href="#cb56-1441" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> r0 <span class="op">=</span> s <span class="op">&lt;</span> <span class="dv">13</span> <span class="op">?</span> <span class="dv">2</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb56-1442"><a href="#cb56-1442" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> end <span class="op">=</span> s <span class="op">+</span> bfHours<span class="op">;</span></span>
+<span id="cb56-1443"><a href="#cb56-1443" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> msg <span class="op">=</span> s <span class="op">===</span> <span class="dv">0</span> <span class="op">?</span> <span class="st">"In this example, your job starts now."</span></span>
+<span id="cb56-1444"><a href="#cb56-1444" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> <span class="vs">`In this example, your job starts in </span><span class="sc">${</span>s<span class="sc">}</span><span class="vs"> hours.`</span><span class="op">;</span></span>
+<span id="cb56-1445"><a href="#cb56-1445" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 720 </span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">90</span><span class="sc">}</span><span class="vs">" role="img"</span></span>
+<span id="cb56-1446"><a href="#cb56-1446" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span>msg<span class="sc">}</span><span class="vs"> It asks for </span><span class="sc">${</span>bfCpus<span class="sc">}</span><span class="vs"> CPUs for </span><span class="sc">${</span>bfHours<span class="sc">}</span><span class="vs"> hours."&gt;</span></span>
+<span id="cb56-1447"><a href="#cb56-1447" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> rows}<span class="op">,</span> (_<span class="op">,</span> r) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;rect x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>plotW<span class="sc">}</span><span class="vs">"</span></span>
+<span id="cb56-1448"><a href="#cb56-1448" aria-hidden="true" tabindex="-1"></a><span class="vs">        height="</span><span class="sc">${</span>rowH<span class="sc">}</span><span class="vs">" class="fill-surface stroke-line" stroke-width="0.5"/&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb56-1449"><a href="#cb56-1449" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">10</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">+</span> <span class="dv">4</span> <span class="op">*</span> rowH <span class="op">+</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="13" text-anchor="end" class="fill-muted"&gt;CPUs&lt;/text&gt;</span></span>
+<span id="cb56-1450"><a href="#cb56-1450" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="st">"fill-surface stroke-ink"</span><span class="op">,</span> <span class="st">"job A"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
+<span id="cb56-1451"><a href="#cb56-1451" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">"fill-surface stroke-ink"</span><span class="op">,</span> <span class="st">"job B"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
+<span id="cb56-1452"><a href="#cb56-1452" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span><span class="fu">block</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="st">"fill-muted-soft stroke-ink"</span><span class="op">,</span> <span class="st">"big job (8 CPUs, 10 h), reserved"</span><span class="op">,</span> <span class="st">""</span>)<span class="sc">}</span></span>
+<span id="cb56-1453"><a href="#cb56-1453" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;rect x="</span><span class="sc">${</span><span class="fu">x</span>(s)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> bfCpus <span class="op">-</span> <span class="dv">1</span>)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span><span class="fu">x</span>(end) <span class="op">-</span> <span class="fu">x</span>(s)<span class="sc">}</span><span class="vs">" height="</span><span class="sc">${</span>bfCpus <span class="op">*</span> rowH<span class="sc">}</span><span class="vs">"</span></span>
+<span id="cb56-1454"><a href="#cb56-1454" aria-hidden="true" tabindex="-1"></a><span class="vs">          rx="4" class="fill-line stroke-ink" stroke-width="2.5"/&gt;</span></span>
+<span id="cb56-1455"><a href="#cb56-1455" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(s) <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">y</span>(r0 <span class="op">+</span> bfCpus <span class="op">-</span> <span class="dv">1</span>) <span class="op">+</span> <span class="dv">17</span><span class="sc">}</span><span class="vs">" font-size="13" font-weight="700"&gt;your job&lt;/text&gt;</span></span>
+<span id="cb56-1456"><a href="#cb56-1456" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>[<span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">12</span><span class="op">,</span> <span class="dv">15</span><span class="op">,</span> <span class="dv">18</span><span class="op">,</span> <span class="dv">21</span><span class="op">,</span> <span class="dv">24</span>]<span class="op">.</span><span class="fu">map</span>((h) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb56-1457"><a href="#cb56-1457" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;line x1="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span>base<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" class="stroke-muted"/&gt;</span></span>
+<span id="cb56-1458"><a href="#cb56-1458" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(h)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">20</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="middle" class="fill-muted"&gt;</span><span class="sc">${</span>h<span class="sc">}</span><span class="vs"> h&lt;/text&gt;</span></span>
+<span id="cb56-1459"><a href="#cb56-1459" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb56-1460"><a href="#cb56-1460" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;line x1="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">8</span><span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" class="stroke-ink" stroke-width="1.5"/&gt;</span></span>
+<span id="cb56-1461"><a href="#cb56-1461" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span><span class="fu">x</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">14</span><span class="sc">}</span><span class="vs">" font-size="12" class="fill-muted"&gt;now&lt;/text&gt;</span></span>
+<span id="cb56-1462"><a href="#cb56-1462" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>end <span class="op">&gt;</span> <span class="dv">24</span> <span class="op">?</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>top <span class="op">-</span> <span class="dv">14</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="fill-muted"&gt;your job runs past 24 h →&lt;/text&gt;`</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span></span>
+<span id="cb56-1463"><a href="#cb56-1463" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">50</span><span class="sc">}</span><span class="vs">" font-size="15" font-weight="700"&gt;</span><span class="sc">${</span>msg<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb56-1464"><a href="#cb56-1464" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">72</span><span class="sc">}</span><span class="vs">" font-size="13" class="fill-muted"&gt;Asked for: </span><span class="sc">${</span>bfCpus<span class="sc">}</span><span class="vs"> CPU</span><span class="sc">${</span>bfCpus <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs"> for </span><span class="sc">${</span>bfHours<span class="sc">}</span><span class="vs"> hour</span><span class="sc">${</span>bfHours <span class="op">&gt;</span> <span class="dv">1</span> <span class="op">?</span> <span class="st">"s"</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">. Simulated toy node, not a real queue.&lt;/text&gt;</span></span>
+<span id="cb56-1465"><a href="#cb56-1465" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
+<span id="cb56-1466"><a href="#cb56-1466" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-4" data-nodetype="expression">
 
@@ -2894,7 +2922,7 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 <div class="check">
 <p><strong>Check yourself.</strong> A job asked for 16 CPUs and ran <code>seqkit stats -j 2</code>. How many CPUs did it use, and what should the request be?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2903,7 +2931,7 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>At most 2; the other 14 sat idle. Request 2 (<code>--cpus-per-task=2</code>), or raise <code>-j</code> to match the request, written as <code>-j "$SLURM_CPUS_PER_TASK"</code> so the two cannot drift apart.</p>
 </div>
@@ -2913,23 +2941,23 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 </section>
 <section id="sec-hpc-slurm-failures" class="level2" data-number="10.8">
 <h2 data-number="10.8" class="anchored" data-anchor-id="sec-hpc-slurm-failures"><span class="header-section-number">10.8</span> When jobs wait or fail</h2>
-<p><strong>Start hands-on: break it on purpose.</strong> Four small job scripts go in the chapter’s scratch folder, <code>bioinf-computing-ch10/</code>, beside your project. Each one starts by naming your project folder, and runs tools through <code>pixi run --manifest-path "$project/pixi.toml"</code>: the scratch folder is outside the project, and pixi would not find the environment otherwise. The environment is already installed (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>), so no job installs anything under a small memory limit. Make each file with nano or VS Code; they differ only in the lines marked.</p>
+<p><strong>Start hands-on: break it on purpose.</strong> Four small job scripts go in the chapter’s practice folder, <code>ch10/</code>. Each one starts by naming your project folder, and runs tools through <code>pixi run --manifest-path "$project/pixi.toml"</code>, which names the environment outright, so the job does not depend on the folder it starts in. The environment is already installed (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>), so no job installs anything under a small memory limit. Make each file with nano or VS Code; they differ only in the lines marked.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">ok</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">oom</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">timeout</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">typo</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>bioinf-computing-ch10/ok.sbatch</strong></pre>
+<pre><strong>ch10/ok.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57" data-filename="bioinf-computing-ch10/ok.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57" data-filename="ch10/ok.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=ok</span></span>
 <span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
 <span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=500M</span></span>
 <span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:05:00</span></span>
 <span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out</span></span>
 <span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># your project folder</span></span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>~/bioinf-computing                       <span class="co"># your project folder</span></span>
 <span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"start </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st"> </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
 <span id="cb57-10"><a href="#cb57-10" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> <span class="st">"</span><span class="va">$project</span><span class="st">/pixi.toml"</span> python <span class="at">-c</span> <span class="st">'print("ok")'</span></span>
 <span id="cb57-11"><a href="#cb57-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"end </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2938,16 +2966,16 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>bioinf-computing-ch10/oom.sbatch</strong></pre>
+<pre><strong>ch10/oom.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="bioinf-computing-ch10/oom.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="ch10/oom.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=oom</span></span>
 <span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
 <span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=500M</span></span>
 <span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:05:00</span></span>
 <span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out</span></span>
 <span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># your project folder</span></span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>~/bioinf-computing                       <span class="co"># your project folder</span></span>
 <span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"start </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st"> </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
 <span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> <span class="st">"</span><span class="va">$project</span><span class="st">/pixi.toml"</span> python <span class="at">-c</span> <span class="st">'x = bytearray(2 * 1024**3); print("allocated")'</span>  <span class="co"># 2 GB</span></span>
 <span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"end </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2956,16 +2984,16 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>bioinf-computing-ch10/timeout.sbatch</strong></pre>
+<pre><strong>ch10/timeout.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="bioinf-computing-ch10/timeout.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="ch10/timeout.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=timeout</span></span>
 <span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
 <span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=500M</span></span>
 <span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:01:00           # one minute</span></span>
 <span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out</span></span>
 <span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># your project folder</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>~/bioinf-computing                       <span class="co"># your project folder</span></span>
 <span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"start </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st"> </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
 <span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sleep</span> 300                         <span class="co"># five minutes</span></span>
 <span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"end </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2974,16 +3002,16 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 <div id="tabset-1-4" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-4-tab">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
-<pre><strong>bioinf-computing-ch10/typo.sbatch</strong></pre>
+<pre><strong>ch10/typo.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="bioinf-computing-ch10/typo.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="ch10/typo.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=typo</span></span>
 <span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
 <span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=500M</span></span>
 <span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:05:00</span></span>
 <span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out</span></span>
 <span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing   <span class="co"># your project folder</span></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span>~/bioinf-computing                       <span class="co"># your project folder</span></span>
 <span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"start </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st"> </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
 <span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> <span class="st">"</span><span class="va">$project</span><span class="st">/src/01_count_raeds.sh"</span>            <span class="co"># misspelled on purpose</span></span>
 <span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"end </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2991,12 +3019,12 @@ Table&nbsp;10.9: Three settings of <a href="#fig-backfill" class="quarto-xref">F
 </div>
 </div>
 </div>
-<p><code>ok</code> proves that the route works. <code>oom</code> asks for 500 MB and then takes 2 GB; <code>timeout</code> asks for one minute and sleeps for five; <code>typo</code> runs a script whose name is misspelled. Submit all four from the scratch folder, wait about three minutes (the timeout job needs its minute plus SLURM’s grace time), and read the records:</p>
+<p><code>ok</code> proves that the route works. <code>oom</code> asks for 500 MB and then takes 2 GB; <code>timeout</code> asks for one minute and sleeps for five; <code>typo</code> runs a script whose name is misspelled. Submit all four from the practice folder, wait about three minutes (the timeout job needs its minute plus SLURM’s grace time), and read the records:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-ch10   <span class="co"># SCINet: /project/&lt;project&gt;/&lt;user&gt;/bioinf-computing-ch10</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch10</span>
 <span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> ok oom timeout typo<span class="kw">;</span> <span class="cf">do</span> <span class="ex">sbatch</span> <span class="st">"</span><span class="va">$name</span><span class="st">.sbatch"</span><span class="kw">;</span> <span class="cf">done</span></span>
 <span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span>
 <span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sacct</span> <span class="at">-u</span> <span class="va">$USER</span> <span class="at">-S</span> today <span class="at">--name</span><span class="op">=</span>ok,oom,timeout,typo <span class="at">--format</span><span class="op">=</span>JobID%20,JobName,State%15,ExitCode,Elapsed,ReqMem,MaxRSS</span>
@@ -3038,7 +3066,7 @@ start nova18-wide-25 Mon Nov 23 12:43:03 PM CST 2026
 
 ==&gt; logs/typo_17706659.out &lt;==
 start nova18-wide-25 Mon Nov 23 12:43:03 PM CST 2026
-bash: /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing/src/01_count_raeds.sh: No such file or directory</code></pre>
+bash: /home/&lt;netid&gt;/bioinf-computing/src/01_count_raeds.sh: No such file or directory</code></pre>
 <p>(<code>&lt;n&gt;</code> is the line number of the <code>pixi run</code> line in your script.) Ceres gave the same states, exit codes, and messages. Read them one at a time:</p>
 <ul>
 <li><strong><code>oom</code></strong>: state <code>OUT_OF_MEMORY</code>, exit code <code>0:125</code>. The log has bash’s <code>Killed</code> line and SLURM’s <code>oom_kill event</code> line. There is no Python <code>MemoryError</code>: the kernel stopped the program from outside, the <code>Killed</code> that <a href="04-getting-help.html#tbl-common-errors" class="quarto-xref">Table&nbsp;<span>4.2</span></a> said was “often, not always, out of memory”. <code>MaxRSS</code> shows <code>1G</code>, <strong>above</strong> the 500 MB request (Ceres showed <code>1045816K</code>): the kernel kills a moment after the limit is passed, and memory is sampled, so read “<code>MaxRSS</code> near or above <code>ReqMem</code>, plus <code>OUT_OF_MEMORY</code>” together. This needs a cluster: a laptop has no such limit to hit.</li>
@@ -3122,7 +3150,7 @@ Table&nbsp;10.10: Job states. Full list: <a href="https://slurm.schedmd.com/sque
 <td style="text-align: left;"><code>CANCELLED</code></td>
 <td style="text-align: left;"><code>CA</code></td>
 <td style="text-align: left;">stopped by <code>scancel</code>, or a step of a <code>TIMEOUT</code> job</td>
-<td style="text-align: left;">check who cancelled it, and why</td>
+<td style="text-align: left;">check who canceled it, and why</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>PREEMPTED</code></td>
@@ -3244,7 +3272,7 @@ Table&nbsp;10.11: Common pending reasons. Spellings as on the sites and SLURM’
 <div class="check">
 <p><strong>Check yourself.</strong> A job’s state is <code>FAILED</code>, exit code <code>127:0</code>. What is your first guess?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3253,7 +3281,7 @@ Table&nbsp;10.11: Common pending reasons. Spellings as on the sites and SLURM’
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A command or script was not found: a typo in a name or path, a tool run without <code>pixi run</code> (or without its module), or a relative path that assumed a different starting folder. The log’s last lines name it.</p>
 </div>
@@ -3357,7 +3385,7 @@ Table&nbsp;10.12: Measuring a finished job.
 <div class="check">
 <p><strong>Check yourself.</strong> A job on the same input as next time shows <code>MaxRSS</code> 1.2 GB against <code>ReqMem</code> 32 GB, and <code>Elapsed</code> 0:04:10 of a 2-day request. What do you request next time?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3366,7 +3394,7 @@ Table&nbsp;10.12: Measuring a finished job.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>About 1.5–2 GB of memory (the peak plus a margin) and well under an hour, say 20–30 minutes. The smaller request can start sooner and leaves the rest of the node for others.</p>
 </div>
@@ -3379,7 +3407,8 @@ Table&nbsp;10.12: Measuring a finished job.
 <p><a href="08-shell-scripts.html#sec-shell-scripts-loops" class="quarto-xref"><span>Section 8.4</span></a> ran one command per sample with a <code>for</code> loop, one after another. On a cluster, the same work is one <strong>job array</strong>: one script, submitted once, run as many tasks, each with its own number. The list of inputs is the project’s own manifest from <a href="03-organizing-projects.html#sec-organizing-projects-metadata" class="quarto-xref"><span>Section 3.7</span></a>, <code>data/meta/reads.tsv</code>: one row per <strong>run</strong>, with columns <code>sample</code>, <code>run</code>, <code>fastq_1</code>, <code>fastq_2</code>. Each task is keyed by its run accession, which is unique where sample labels need not be.</p>
 <section id="more-data-for-the-array" class="level3" data-number="10.10.1">
 <h3 data-number="10.10.1" class="anchored" data-anchor-id="more-data-for-the-array"><span class="header-section-number">10.10.1</span> More data for the array</h3>
-<p>An array of one is no array. Add three more paired-end runs of the same nf-core test set, so <code>reads.tsv</code> has four rows. This changes the project, so do it the careful way, with <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>’s routine: open <code>data/raw/</code> for writing, download from the book’s pinned source, add the checksums the book recorded, check, and close it again. Do it in the <strong>laptop</strong> project, then send it to the cluster with <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>’s <code>rsync</code> and check there:</p>
+<p>An array of one is no array. Add three more paired-end runs of the same nf-core test set, so <code>reads.tsv</code> has four rows. This changes the project, so do it the careful way, with <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>’s routine: open <code>data/raw/</code> for writing, download from the book’s pinned source, add the checksums the book recorded, check, and close it again.</p>
+<p>This is a <strong>two-machine step</strong>: do it in the <strong>laptop</strong> project, then send the changes to the cluster and check them there (the end of this section). If you work only on the cluster, run the same commands in the cluster’s book folder instead, in a compute session (the downloads are small, and the clusters’ compute nodes reach the internet), and skip the sending.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -3411,18 +3440,27 @@ Table&nbsp;10.12: Measuring a finished job.
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> data/raw <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/bioinf-computing</span>
 <span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> a-w data/raw/<span class="pp">*</span> data/raw</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>All eight lines should say <code>OK</code>. Then one row per new run in each table. The <code>sample</code> labels are the test set’s; the GEO samples and conditions come from the ENA records in <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>’s exercise 3:</p>
+<p>All eight lines should say <code>OK</code>. Record the new files in the project’s <code>data/README.md</code> too, under its raw-reads section (they share the source, license, and citation already there):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>data/README.md (add to the raw-reads section)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="data/README.md (add to the raw-reads section)"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Added (Chapter 10): SRR6357071, SRR6357072, SRR6357076, _1 and _2 each</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  (GEO GSM2879619, GSM2879620, GSM2879624); checksums in data/raw/checksums.md5</span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Downloaded: 2026-11-23 (write your own date)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Then one row per new run in each table. The <code>sample</code> labels are the test set’s; the GEO samples and conditions come from the ENA records in <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>’s exercise 3:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP1\tSRR6357071\tdata/raw/SRR6357071_1.fastq.gz\tdata/raw/SRR6357071_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP2\tSRR6357072\tdata/raw/SRR6357072_1.fastq.gz\tdata/raw/SRR6357072_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'RAP1_IAA_30M_REP1\tSRR6357076\tdata/raw/SRR6357076_1.fastq.gz\tdata/raw/SRR6357076_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
-<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP1\tSRR6357071\tGSM2879619\twild_type\t2\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
-<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP2\tSRR6357072\tGSM2879620\twild_type\t3\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
-<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'RAP1_IAA_30M_REP1\tSRR6357076\tGSM2879624\trap1_degron_induced_30min\t1\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
-<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> data/meta/reads.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP1\tSRR6357071\tdata/raw/SRR6357071_1.fastq.gz\tdata/raw/SRR6357071_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP2\tSRR6357072\tdata/raw/SRR6357072_1.fastq.gz\tdata/raw/SRR6357072_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'RAP1_IAA_30M_REP1\tSRR6357076\tdata/raw/SRR6357076_1.fastq.gz\tdata/raw/SRR6357076_2.fastq.gz\n'</span> <span class="op">&gt;&gt;</span> data/meta/reads.tsv</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP1\tSRR6357071\tGSM2879619\twild_type\t2\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'WT_REP2\tSRR6357072\tGSM2879620\twild_type\t3\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'RAP1_IAA_30M_REP1\tSRR6357076\tGSM2879624\trap1_degron_induced_30min\t1\n'</span> <span class="op">&gt;&gt;</span> data/meta/samples.tsv</span>
+<span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> data/meta/reads.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>sample  run fastq_1 fastq_2
 WT_REP1 SRR6357070  data/raw/SRR6357070_1.fastq.gz  data/raw/SRR6357070_2.fastq.gz
@@ -3437,23 +3475,31 @@ RAP1_IAA_30M_REP1   SRR6357076  data/raw/SRR6357076_1.fastq.gz  data/raw/SRR6357
 <div class="code-with-filename-file">
 <pre><strong>src/01_count_reads.sh (replaces three lines)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-69" data-filename="src/01_count_reads.sh (replaces three lines)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-69" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-69-1" class="code-annotation-target"><a href="#annotated-cell-69-1" aria-hidden="true" tabindex="-1"></a>  <span class="va">fastqs</span><span class="op">=</span><span class="va">(</span>data/raw/<span class="pp">*</span>.fastq.gz<span class="va">)</span></span>
-<span id="annotated-cell-69-2"><a href="#annotated-cell-69-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">seqkit</span> stats <span class="at">--quiet</span> <span class="at">-T</span> <span class="st">"</span><span class="va">${fastqs</span><span class="op">[@]</span><span class="va">}</span><span class="st">"</span> <span class="op">&gt;</span> results/read_counts.tsv.tmp</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-69" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-69-3" class="code-annotation-target"><a href="#annotated-cell-69-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> results/read_counts.tsv.tmp<span class="va">)</span> <span class="ot">-eq</span> <span class="va">$((</span> <span class="va">${</span><span class="op">#</span><span class="va">fastqs</span><span class="op">[@]</span><span class="va">}</span> <span class="op">+</span> <span class="dv">1</span> <span class="va">))</span> <span class="kw">]]</span> <span class="kw">||</span></span>
-<span id="annotated-cell-69-4"><a href="#annotated-cell-69-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"read_counts: expected a header and </span><span class="va">${</span><span class="op">#</span><span class="va">fastqs</span><span class="op">[@]</span><span class="va">}</span><span class="st"> rows"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-70" data-filename="src/01_count_reads.sh (replaces three lines)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-70-1" class="code-annotation-target"><a href="#annotated-cell-70-1" aria-hidden="true" tabindex="-1"></a>  <span class="va">fastqs</span><span class="op">=</span><span class="va">(</span>data/raw/<span class="pp">*</span>.fastq.gz<span class="va">)</span></span>
+<span id="annotated-cell-70-2"><a href="#annotated-cell-70-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">seqkit</span> stats <span class="at">--quiet</span> <span class="at">-T</span> <span class="st">"</span><span class="va">${fastqs</span><span class="op">[@]</span><span class="va">}</span><span class="st">"</span> <span class="op">&gt;</span> results/read_counts.tsv.tmp</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-70-3" class="code-annotation-target"><a href="#annotated-cell-70-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> results/read_counts.tsv.tmp<span class="va">)</span> <span class="ot">-eq</span> <span class="va">$((</span> <span class="va">${</span><span class="op">#</span><span class="va">fastqs</span><span class="op">[@]</span><span class="va">}</span> <span class="op">+</span> <span class="dv">1</span> <span class="va">))</span> <span class="kw">]]</span> <span class="kw">||</span></span>
+<span id="annotated-cell-70-4"><a href="#annotated-cell-70-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"read_counts: expected a header and </span><span class="va">${</span><span class="op">#</span><span class="va">fastqs</span><span class="op">[@]</span><span class="va">}</span><span class="st"> rows"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-69" data-target-annotation="1">1</dt>
+<dt data-target-cell="annotated-cell-70" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-69" data-code-lines="1" data-code-annotation="1">A list of the FASTQ files, made once and used twice.</span>
+<span data-code-cell="annotated-cell-70" data-code-lines="1" data-code-annotation="1">A list of the FASTQ files, made once and used twice.</span>
 </dd>
-<dt data-target-cell="annotated-cell-69" data-target-annotation="2">2</dt>
+<dt data-target-cell="annotated-cell-70" data-target-annotation="2">2</dt>
 <dd>
-<span data-code-cell="annotated-cell-69" data-code-lines="3" data-code-annotation="2"><code>${#fastqs[@]}</code> is the number of files; a good table has one more line, the header.</span>
+<span data-code-cell="annotated-cell-70" data-code-lines="3" data-code-annotation="2"><code>${#fastqs[@]}</code> is the number of files; a good table has one more line, the header.</span>
 </dd>
 </dl>
-<p>Run it again from the project folder (<code>pixi run bash src/01_count_reads.sh</code>): it exits 0, <code>results/read_counts.tsv</code> has nine lines (a header and eight 50,000-read rows), and the log’s <code>script:</code> line shows a new checksum (<code>8398b37e…</code> on the book’s copy), which is what that line is for. A damaged file still stops it: a truncated FASTQ gave <code>expected a header and 8 rows</code> and kept the previous table. Commit the change and note it in <code>NOTEBOOK.md</code> with the new data (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>). The first job’s numbers earlier in this chapter, two rows, were from before this step.</p>
-<p>Then send the project to the cluster with the <code>rsync</code> line from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> (only the new and changed files travel), and run <code>md5sum -c checksums.md5</code> in <code>data/raw/</code> there: on Nova all eight said <code>OK</code>.</p>
+<p>Run it again from the project folder (<code>pixi run bash src/01_count_reads.sh</code>): it exits 0, <code>results/read_counts.tsv</code> has nine lines (a header and eight 50,000-read rows), and the log’s <code>script:</code> line shows a new checksum (<code>8398b37e…</code> on the book’s copy), which is what that line is for. A damaged file still stops it: a truncated FASTQ gave <code>expected a header and 8 rows</code> and kept the previous table. Note the change and the new data in <code>NOTEBOOK.md</code>, then commit the script, the job scripts so far, and the notebook (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>; <code>data/</code> is not tracked, which is why the notebook records what changed there):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/01_count_reads.sh jobs/ NOTEBOOK.md</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Count reads for any number of runs; add job scripts"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>(If you wrote the job scripts on the cluster, leave out <code>jobs/</code> here and commit them there.) The first job’s numbers earlier in this chapter, two rows, were from before this step.</p>
+<p>Then send the changes to the cluster with the update command from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a> (<em>Updating the cluster copy later</em>), which leaves the cluster’s <code>data/ref</code> and <code>.git/</code> alone; only the new and changed files travel. Run <code>md5sum -c checksums.md5</code> in <code>~/bioinf-computing/data/raw/</code> there: on Nova all eight said <code>OK</code>.</p>
 </section>
 <section id="the-array-script" class="level3" data-number="10.10.2">
 <h3 data-number="10.10.2" class="anchored" data-anchor-id="the-array-script"><span class="header-section-number">10.10.2</span> The array script</h3>
@@ -3462,69 +3508,69 @@ RAP1_IAA_30M_REP1   SRR6357076  data/raw/SRR6357076_1.fastq.gz  data/raw/SRR6357
 <div class="code-with-filename-file">
 <pre><strong>jobs/02_stats_array.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-70" data-filename="jobs/02_stats_array.sbatch"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-70-1"><a href="#annotated-cell-70-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
-<span id="annotated-cell-70-2"><a href="#annotated-cell-70-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=02_stats_array</span></span>
-<span id="annotated-cell-70-3"><a href="#annotated-cell-70-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
-<span id="annotated-cell-70-4"><a href="#annotated-cell-70-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
-<span id="annotated-cell-70-5"><a href="#annotated-cell-70-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --ntasks=1</span></span>
-<span id="annotated-cell-70-6"><a href="#annotated-cell-70-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2</span></span>
-<span id="annotated-cell-70-7"><a href="#annotated-cell-70-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=2G</span></span>
-<span id="annotated-cell-70-8"><a href="#annotated-cell-70-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:10:00</span></span>
-<span id="annotated-cell-70-9"><a href="#annotated-cell-70-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%A_%a.out   # %A array job ID, %a task number</span></span>
-<span id="annotated-cell-70-10"><a href="#annotated-cell-70-10" aria-hidden="true" tabindex="-1"></a><span class="co"># One task per run in data/meta/reads.tsv (line 1 is the header).</span></span>
-<span id="annotated-cell-70-11"><a href="#annotated-cell-70-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Test without SLURM:  SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_array.sbatch --dry-run</span></span>
-<span id="annotated-cell-70-12"><a href="#annotated-cell-70-12" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-70-13" class="code-annotation-target"><a href="#annotated-cell-70-13" aria-hidden="true" tabindex="-1"></a><span class="va">task</span><span class="op">=</span><span class="va">${SLURM_ARRAY_TASK_ID</span><span class="op">:?</span>run with sbatch --array, or set it to test<span class="va">}</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-70-14" class="code-annotation-target"><a href="#annotated-cell-70-14" aria-hidden="true" tabindex="-1"></a><span class="va">threads</span><span class="op">=</span><span class="va">${SLURM_CPUS_PER_TASK</span><span class="op">:-</span>1<span class="va">}</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-70-15" class="code-annotation-target"><a href="#annotated-cell-70-15" aria-hidden="true" tabindex="-1"></a><span class="va">row</span><span class="op">=</span><span class="va">$(</span><span class="fu">awk</span> <span class="at">-F</span> <span class="st">'\t'</span> <span class="at">-v</span> n=<span class="st">"</span><span class="va">$task</span><span class="st">"</span> <span class="st">'NR == n + 1'</span> data/meta/reads.tsv<span class="va">)</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-70-16" class="code-annotation-target"><a href="#annotated-cell-70-16" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span> <span class="ot">-n</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span> <span class="bu">]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"no row </span><span class="va">$task</span><span class="st"> in data/meta/reads.tsv"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-70-17" class="code-annotation-target"><a href="#annotated-cell-70-17" aria-hidden="true" tabindex="-1"></a><span class="va">run</span><span class="op">=</span><span class="va">$(</span><span class="fu">cut</span> <span class="at">-f</span> 2 <span class="op">&lt;&lt;&lt;</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span><span class="va">)</span></span>
-<span id="annotated-cell-70-18"><a href="#annotated-cell-70-18" aria-hidden="true" tabindex="-1"></a><span class="va">fq</span><span class="op">=</span><span class="va">$(</span><span class="fu">cut</span> <span class="at">-f</span> 3 <span class="op">&lt;&lt;&lt;</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span><span class="va">)</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-70-19" class="code-annotation-target"><a href="#annotated-cell-70-19" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span> <span class="ot">-r</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="bu">]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"cannot read </span><span class="va">$fq</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
-<span id="annotated-cell-70-20"><a href="#annotated-cell-70-20" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"task </span><span class="va">$task</span><span class="st">: run </span><span class="va">$run</span><span class="st">, file </span><span class="va">$fq</span><span class="st">, </span><span class="va">$threads</span><span class="st"> threads, on </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-70-21" class="code-annotation-target"><a href="#annotated-cell-70-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="st">"</span><span class="va">${1</span><span class="op">:-</span><span class="va">}</span><span class="st">"</span> <span class="ot">=</span> <span class="st">"--dry-run"</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span> <span class="bu">exit</span> 0<span class="kw">;</span> <span class="cf">fi</span></span>
-<span id="annotated-cell-70-22"><a href="#annotated-cell-70-22" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-70-23" class="code-annotation-target"><a href="#annotated-cell-70-23" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-j</span> <span class="st">"</span><span class="va">$threads</span><span class="st">"</span> <span class="at">-T</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-70" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-70-24" class="code-annotation-target"><a href="#annotated-cell-70-24" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span><span class="va">)</span> <span class="ot">-eq</span> 2 <span class="kw">]]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"expected one stats row for </span><span class="va">$run</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
-<span id="annotated-cell-70-25"><a href="#annotated-cell-70-25" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv"</span></span>
-<span id="annotated-cell-70-26"><a href="#annotated-cell-70-26" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"task </span><span class="va">$task</span><span class="st"> finished </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-72" data-filename="jobs/02_stats_array.sbatch"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-72-1"><a href="#annotated-cell-72-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="annotated-cell-72-2"><a href="#annotated-cell-72-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=02_stats_array</span></span>
+<span id="annotated-cell-72-3"><a href="#annotated-cell-72-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
+<span id="annotated-cell-72-4"><a href="#annotated-cell-72-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
+<span id="annotated-cell-72-5"><a href="#annotated-cell-72-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --ntasks=1</span></span>
+<span id="annotated-cell-72-6"><a href="#annotated-cell-72-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=2</span></span>
+<span id="annotated-cell-72-7"><a href="#annotated-cell-72-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=2G</span></span>
+<span id="annotated-cell-72-8"><a href="#annotated-cell-72-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:10:00</span></span>
+<span id="annotated-cell-72-9"><a href="#annotated-cell-72-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%A_%a.out   # %A array job ID, %a task number</span></span>
+<span id="annotated-cell-72-10"><a href="#annotated-cell-72-10" aria-hidden="true" tabindex="-1"></a><span class="co"># One task per run in data/meta/reads.tsv (line 1 is the header).</span></span>
+<span id="annotated-cell-72-11"><a href="#annotated-cell-72-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Test without SLURM:  SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_array.sbatch --dry-run</span></span>
+<span id="annotated-cell-72-12"><a href="#annotated-cell-72-12" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-72-13" class="code-annotation-target"><a href="#annotated-cell-72-13" aria-hidden="true" tabindex="-1"></a><span class="va">task</span><span class="op">=</span><span class="va">${SLURM_ARRAY_TASK_ID</span><span class="op">:?</span>run with sbatch --array, or set it to test<span class="va">}</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-72-14" class="code-annotation-target"><a href="#annotated-cell-72-14" aria-hidden="true" tabindex="-1"></a><span class="va">threads</span><span class="op">=</span><span class="va">${SLURM_CPUS_PER_TASK</span><span class="op">:-</span>1<span class="va">}</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-72-15" class="code-annotation-target"><a href="#annotated-cell-72-15" aria-hidden="true" tabindex="-1"></a><span class="va">row</span><span class="op">=</span><span class="va">$(</span><span class="fu">awk</span> <span class="at">-F</span> <span class="st">'\t'</span> <span class="at">-v</span> n=<span class="st">"</span><span class="va">$task</span><span class="st">"</span> <span class="st">'NR == n + 1'</span> data/meta/reads.tsv<span class="va">)</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-72-16" class="code-annotation-target"><a href="#annotated-cell-72-16" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span> <span class="ot">-n</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span> <span class="bu">]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"no row </span><span class="va">$task</span><span class="st"> in data/meta/reads.tsv"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-72-17" class="code-annotation-target"><a href="#annotated-cell-72-17" aria-hidden="true" tabindex="-1"></a><span class="va">run</span><span class="op">=</span><span class="va">$(</span><span class="fu">cut</span> <span class="at">-f</span> 2 <span class="op">&lt;&lt;&lt;</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span><span class="va">)</span></span>
+<span id="annotated-cell-72-18"><a href="#annotated-cell-72-18" aria-hidden="true" tabindex="-1"></a><span class="va">fq</span><span class="op">=</span><span class="va">$(</span><span class="fu">cut</span> <span class="at">-f</span> 3 <span class="op">&lt;&lt;&lt;</span> <span class="st">"</span><span class="va">$row</span><span class="st">"</span><span class="va">)</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-72-19" class="code-annotation-target"><a href="#annotated-cell-72-19" aria-hidden="true" tabindex="-1"></a><span class="bu">[</span> <span class="ot">-r</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="bu">]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"cannot read </span><span class="va">$fq</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
+<span id="annotated-cell-72-20"><a href="#annotated-cell-72-20" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"task </span><span class="va">$task</span><span class="st">: run </span><span class="va">$run</span><span class="st">, file </span><span class="va">$fq</span><span class="st">, </span><span class="va">$threads</span><span class="st"> threads, on </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-72-21" class="code-annotation-target"><a href="#annotated-cell-72-21" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="st">"</span><span class="va">${1</span><span class="op">:-</span><span class="va">}</span><span class="st">"</span> <span class="ot">=</span> <span class="st">"--dry-run"</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span> <span class="bu">exit</span> 0<span class="kw">;</span> <span class="cf">fi</span></span>
+<span id="annotated-cell-72-22"><a href="#annotated-cell-72-22" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> results</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-72-23" class="code-annotation-target"><a href="#annotated-cell-72-23" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-j</span> <span class="st">"</span><span class="va">$threads</span><span class="st">"</span> <span class="at">-T</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-72" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-72-24" class="code-annotation-target"><a href="#annotated-cell-72-24" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span><span class="va">)</span> <span class="ot">-eq</span> 2 <span class="kw">]]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"expected one stats row for </span><span class="va">$run</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
+<span id="annotated-cell-72-25"><a href="#annotated-cell-72-25" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span> <span class="st">"results/stats_</span><span class="va">${run}</span><span class="st">.tsv"</span></span>
+<span id="annotated-cell-72-26"><a href="#annotated-cell-72-26" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"task </span><span class="va">$task</span><span class="st"> finished </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-70" data-target-annotation="1">1</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="13" data-code-annotation="1">SLURM sets <code>SLURM_ARRAY_TASK_ID</code> in each task. Without it, <code>:?</code> stops the script with a message that says how to test.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="13" data-code-annotation="1">SLURM sets <code>SLURM_ARRAY_TASK_ID</code> in each task. Without it, <code>:?</code> stops the script with a message that says how to test.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="2">2</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="2">2</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="14" data-code-annotation="2">The CPU request, passed to the tool below; 1 when testing.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="14" data-code-annotation="2">The CPU request, passed to the tool below; 1 when testing.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="3">3</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="15" data-code-annotation="3">Task <em>n</em> takes line <em>n</em> + 1 of the file, because line 1 is the header (<code>awk</code>’s <code>NR</code> counts rows from 1; <a href="06-text-tools.html#sec-text-tools-sed-awk" class="quarto-xref"><span>Section 6.8</span></a>).</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="15" data-code-annotation="3">Task <em>n</em> takes line <em>n</em> + 1 of the file, because line 1 is the header (<code>awk</code>’s <code>NR</code> counts rows from 1; <a href="06-text-tools.html#sec-text-tools-sed-awk" class="quarto-xref"><span>Section 6.8</span></a>).</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="4">4</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="4">4</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="16" data-code-annotation="4"><code>awk</code> prints nothing, and exits 0, for a row past the end; this check turns that into an error.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="16" data-code-annotation="4"><code>awk</code> prints nothing, and exits 0, for a row past the end; this check turns that into an error.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="5">5</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="5">5</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="17" data-code-annotation="5"><code>&lt;&lt;&lt;</code> hands a string to a command’s standard input; <code>cut -f 2</code> takes the second tab-separated field, the run.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="17" data-code-annotation="5"><code>&lt;&lt;&lt;</code> hands a string to a command’s standard input; <code>cut -f 2</code> takes the second tab-separated field, the run.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="6">6</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="6">6</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="19" data-code-annotation="6">Stop early if the file in the table cannot be read.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="19" data-code-annotation="6">Stop early if the file in the table cannot be read.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="7">7</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="7">7</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="21" data-code-annotation="7"><code>--dry-run</code> stops after the checks, so you can test the selection anywhere.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="21" data-code-annotation="7"><code>--dry-run</code> stops after the checks, so you can test the selection anywhere.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="8">8</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="8">8</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="23" data-code-annotation="8">Each task writes <strong>its own</strong> output, named by run, through a <code>.tmp</code> name. Read 1 only, to keep the example small.</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="23" data-code-annotation="8">Each task writes <strong>its own</strong> output, named by run, through a <code>.tmp</code> name. Read 1 only, to keep the example small.</span>
 </dd>
-<dt data-target-cell="annotated-cell-70" data-target-annotation="9">9</dt>
+<dt data-target-cell="annotated-cell-72" data-target-annotation="9">9</dt>
 <dd>
-<span data-code-cell="annotated-cell-70" data-code-lines="24" data-code-annotation="9">The result check from <a href="08-shell-scripts.html#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a>, for one file: a header and one row. seqkit can report a damaged file and still exit 0, leaving a table with only its header; the <code>.tmp</code> name alone would then publish it. With the check, a truncated FASTQ stopped the task with exit 1 and kept the previous good result (tested on the laptop; the cluster captures below came from the script before this line was added, which prints nothing when the check passes).</span>
+<span data-code-cell="annotated-cell-72" data-code-lines="24" data-code-annotation="9">The result check from <a href="08-shell-scripts.html#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a>, for one file: a header and one row. seqkit can report a damaged file and still exit 0, leaving a table with only its header; the <code>.tmp</code> name alone would then publish it. With the check, a truncated FASTQ stopped the task with exit 1 and kept the previous good result (tested on the laptop; the cluster captures below came from the script before this line was added, which prints nothing when the check passes).</span>
 </dd>
 </dl>
 <p>Run the selection for every task number before you submit anything, one more than you have rows:</p>
@@ -3532,10 +3578,10 @@ RAP1_IAA_30M_REP1   SRR6357076  data/raw/SRR6357076_1.fastq.gz  data/raw/SRR6357
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb73" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> 1 2 3 4 5<span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">SLURM_ARRAY_TASK_ID</span><span class="op">=</span><span class="va">$i</span> <span class="fu">bash</span> jobs/02_stats_array.sbatch <span class="at">--dry-run</span></span>
-<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> 1 2 3 4 5<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">SLURM_ARRAY_TASK_ID</span><span class="op">=</span><span class="va">$i</span> <span class="fu">bash</span> jobs/02_stats_array.sbatch <span class="at">--dry-run</span></span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>On Nova’s login node (captured 2026-11-23; the laptop prints the same with its own host name):</p>
 <pre class="console"><code>task 1: run SRR6357070, file data/raw/SRR6357070_1.fastq.gz, 1 threads, on nova-login-1
@@ -3548,8 +3594,8 @@ no row 5 in data/meta/reads.tsv</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1-4 jobs/02_stats_array.sbatch</span>
-<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--array</span><span class="op">=</span>1-4 jobs/02_stats_array.sbatch</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Submitted batch job 17720815
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
@@ -3559,9 +3605,9 @@ no row 5 in data/meta/reads.tsv</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> logs/02_stats_array_<span class="pp">*</span> results/</span>
-<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> logs/02_stats_array_17720815_2.out</span>
-<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sacct</span> <span class="at">-j</span> 17720815 <span class="at">--format</span><span class="op">=</span>JobID%20,State%15,ExitCode,Elapsed,AllocCPUS,MaxRSS,NodeList</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> logs/02_stats_array_<span class="pp">*</span> results/</span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> logs/02_stats_array_17720815_2.out</span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sacct</span> <span class="at">-j</span> 17720815 <span class="at">--format</span><span class="op">=</span>JobID%20,State%15,ExitCode,Elapsed,AllocCPUS,MaxRSS,NodeList</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>logs/02_stats_array_17720815_1.out  logs/02_stats_array_17720815_3.out
 logs/02_stats_array_17720815_2.out  logs/02_stats_array_17720815_4.out
@@ -3793,7 +3839,7 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 <div class="check">
 <p><strong>Check yourself.</strong> With the <code>awk</code> line as written and four data rows, what do tasks 0, 1, and 5 read?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3802,7 +3848,7 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-26" class="callout-26-contents callout-collapse collapse">
+<div id="callout-28" class="callout-28-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Task 0 reads line 1, the header (its “file” would be <code>fastq_1</code>, which the readable-file check stops); task 1 reads the first run; task 5 reads nothing, and the empty-row check stops it. So the array is <code>--array=1-4</code>.</p>
 </div>
@@ -3813,15 +3859,15 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 </section>
 <section id="sec-hpc-slurm-chains" class="level2" data-number="10.11">
 <h2 data-number="10.11" class="anchored" data-anchor-id="sec-hpc-slurm-chains"><span class="header-section-number">10.11</span> Chains of jobs (overview)</h2>
-<p><strong>Overview.</strong> <a href="08-shell-scripts.html#sec-shell-scripts-pipeline" class="quarto-xref"><span>Section 8.10</span></a> ran numbered scripts one after another with <code>src/run_all.sh</code> and promised a cluster version. The simplest one is a single job that runs <code>run_all.sh</code>: its order and its stop-at-the-first-failure behaviour stay exactly as they are. Make a copy of <code>jobs/01_count_reads.sbatch</code> that runs <code>pixi run bash src/run_all.sh</code> instead, and that is it.</p>
+<p><strong>Overview.</strong> <a href="08-shell-scripts.html#sec-shell-scripts-pipeline" class="quarto-xref"><span>Section 8.10</span></a> ran numbered scripts one after another with <code>src/run_all.sh</code> and promised a cluster version. The simplest one is a single job that runs <code>run_all.sh</code>: its order and its stop-at-the-first-failure behavior stay exactly as they are. Make a copy of <code>jobs/01_count_reads.sbatch</code> that runs <code>pixi run bash src/run_all.sh</code> instead, and that is it.</p>
 <p>Separate jobs earn their keep when steps need different resources (a big-memory step, a many-CPU step) or can run side by side. SLURM can start one job only after another succeeds:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="va">jid</span><span class="op">=</span><span class="va">$(</span><span class="ex">sbatch</span> <span class="at">--parsable</span> jobs/01_count_reads.sbatch<span class="va">)</span></span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--dependency</span><span class="op">=</span><span class="st">"afterok:</span><span class="va">$jid</span><span class="st">"</span> jobs/02_gtf_summary.sbatch</span>
-<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="va">jid</span><span class="op">=</span><span class="va">$(</span><span class="ex">sbatch</span> <span class="at">--parsable</span> jobs/01_count_reads.sbatch<span class="va">)</span></span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--dependency</span><span class="op">=</span><span class="st">"afterok:</span><span class="va">$jid</span><span class="st">"</span> jobs/02_gtf_summary.sbatch</span>
+<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>--parsable</code> makes <code>sbatch</code> print only the job ID, which <code>$( )</code> saves in <code>jid</code>. (<code>jobs/02_gtf_summary.sbatch</code> is a copy of the first job script that runs <code>src/02_gtf_summary.sh</code>; making it is exercise 5.) While the first job waits or runs, <code>squeue</code> shows the second as <code>(Dependency)</code>. <code>afterok</code> imposes the order you chose; it passes no data. Here the two steps do not even need each other’s output, so <code>afterok</code> only says “not before”. If you did <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>’s exercise 4, <code>src/03_transcript_biotypes.sh</code> can be submitted with no dependency at all, beside <code>02</code>, and you can watch both run at once.</p>
 <p><strong>When the first job fails</strong>, <code>afterok</code> never starts the second. What happens to it then depends on the site (captured 2026-11-23, with a first job that failed):</p>
@@ -3833,7 +3879,7 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 <div class="check">
 <p><strong>Check yourself.</strong> The first job of a chain fails. What happens to the second?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3842,9 +3888,9 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>It never starts. Depending on the site it stays pending as <code>DependencyNeverSatisfied</code> (Ceres, Nova: <code>scancel</code> it) or is cancelled automatically (Atlas).</p>
+<p>It never starts. Depending on the site it stays pending as <code>DependencyNeverSatisfied</code> (Ceres, Nova: <code>scancel</code> it) or is canceled automatically (Atlas).</p>
 </div>
 </div>
 </div>
@@ -3857,8 +3903,8 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 <div class="code-with-filename-file">
 <pre><strong>jobs/gpu_test.sbatch (the request)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80" data-filename="jobs/gpu_test.sbatch (the request)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=&lt;gpu partition&gt;</span></span>
-<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --gres=gpu:1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb82" data-filename="jobs/gpu_test.sbatch (the request)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --partition=&lt;gpu partition&gt;</span></span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --gres=gpu:1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Inside the job, <code>nvidia-smi</code> shows the card you got. Only tools built for GPUs use one: deep-learning tools, NVIDIA’s Parabricks, some basecallers. An ordinary tool on a GPU node leaves the GPU idle while someone who needs it waits.</p>
 <p>The exact form is site-specific (observed 2026-11-23):</p>
@@ -3876,9 +3922,9 @@ Figure&nbsp;10.6: A job array. One <code>sbatch --array=1-4</code> makes four ta
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-u</span> <span class="st">"</span><span class="va">$USER</span><span class="st">"</span></span>
-<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span>
-<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a><span class="ex">my_quotas</span>                                  <span class="co"># SCINet; Nova: cat /work/&lt;group&gt;/group_storage_usage</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-u</span> <span class="st">"</span><span class="va">$USER</span><span class="st">"</span></span>
+<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="ex">squeue</span> <span class="at">-u</span> <span class="va">$USER</span></span>
+<span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a><span class="ex">my_quotas</span>                                  <span class="co"># SCINet; Nova: cat /work/&lt;group&gt;/group_storage_usage</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>ps</code> (<a href="07-linux-system.html#sec-linux-system-processes" class="quarto-xref"><span>Section 7.7</span></a>) should show your shell, perhaps tmux and an editor, and nothing heavy.</p>
 <div class="wide-table">
@@ -4053,7 +4099,7 @@ Table&nbsp;10.14: The chapter’s commands on one page.
 </section>
 <section id="sec-hpc-slurm-exercises" class="level2" data-number="10.15">
 <h2 data-number="10.15" class="anchored" data-anchor-id="sec-hpc-slurm-exercises"><span class="header-section-number">10.15</span> Exercises</h2>
-<p>Exercises 1–4 are core; 5 and 6 are optional. Each has a route without a cluster. Record what you did and saw in <code>NOTEBOOK.md</code>, in the project for the cluster parts and in <code>~/bioinf-computing-ch10</code> for the rest.</p>
+<p>Exercises 1–4 are core; 5 and 6 are optional. Each has a route without a cluster. Record what you did and saw in <code>NOTEBOOK.md</code>, in the project for the cluster parts and in <code>~/bioinf-computing/ch10</code> for the rest.</p>
 <div class="check">
 <p><strong>Exercise 1. Know your cluster.</strong> After <a href="#sec-hpc-slurm-layout" class="quarto-xref"><span>Section 10.2</span></a> and <a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a>.</p>
 <p>Fill a five-row card in <code>NOTEBOOK.md</code> for your site: the default partition and its real time limit (and where that limit comes from); your accounts; the interactive partition, if any; the quota command and your current use; whether <code>seff</code> exists.</p>
@@ -4077,7 +4123,7 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 /home/&lt;user&gt;                    4.1         20      31,207     200,000
 /proj/lab-smith              1840.0       5000   2,914,330   5,000,000</code></pre>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -4086,7 +4132,7 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-29" class="callout-29-contents callout-collapse collapse">
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>For the fictional site: default partition <code>main</code>, whose real limit is 7 days, from the <code>main</code> QOS the partition attaches (<code>sinfo</code> says 30); account <code>lab-smith</code>; interactive partition <code>short</code> (4 hours; it is the user guide that says so, not the time limit); quota command <code>site_quota</code>: home 4.1 of 20 GB, the project 1,840 of 5,000 GB, and this site also counts files (2.9 of 5 million in the project); no <code>seff</code>, so measure with <code>sacct</code>. (<code>df -h</code> would show the file system’s free space, not your quota.) On a real site, compare with <a href="#tbl-sites-slurm" class="quarto-xref">Table&nbsp;<span>10.1</span></a>.</p>
 </div>
@@ -4100,11 +4146,11 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--output</span><span class="op">=</span><span class="st">"logs/%x_%j_</span><span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span><span class="st">.out"</span> jobs/count_small.sbatch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> <span class="at">--output</span><span class="op">=</span><span class="st">"logs/%x_%j_</span><span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span><span class="st">.out"</span> jobs/count_small.sbatch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>No cluster?</strong> Run the copy with <code>bash</code> on the laptop, and write down what the log would have been called.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -4113,7 +4159,7 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>logs/count_small_&lt;jobid&gt;.out</code>. <code>sacct</code> shows <code>COMPLETED 0:0</code> with <code>ReqMem 1G</code>; the log has the start line, Chapter 8’s lines, and the finish line; the result file has one 50,000-read row per FASTQ file (eight after the array’s data step). The dated version wrote, on Nova, <code>logs/01_count_reads_17720578_2026-11-23.out</code> for the original script: <code>%x</code> and <code>%j</code> are SLURM’s, the date was the shell’s. With <code>bash</code>, there is no log file at all: everything goes to your terminal.</p>
 </div>
@@ -4133,48 +4179,6 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
       31337003.batch       COMPLETED      0:0   00:03:05                  2.2G</code></pre>
 <p>Which ran out of memory, which hit its time limit, and which asked for far more memory than it used?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-31" class="callout-31-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>ok</code>: <code>COMPLETED 0:0</code>, log <code>ok</code>. <code>oom</code>: <code>OUT_OF_MEMORY 0:125</code>, log <code>… Killed …</code> and <code>Detected 1 oom_kill event</code>. <code>timeout</code>: <code>TIMEOUT 0:0</code> (<code>.batch</code> <code>CANCELLED 0:15</code>), log <code>CANCELLED AT … DUE TO TIME LIMIT</code>. <code>typo</code>: <code>FAILED 127:0</code>, log <code>No such file or directory</code>. With the spelling fixed, <code>typo</code> fails with <code>run from the project folder</code>: the job starts in the scratch folder, and Chapter 8’s guard stops the script there, as it should. A path to the script finds the script; it does not change the folder the script runs in, nor start the book environment that <code>seqkit</code> needs. The full fix replaces the <code>bash</code> line with <code>cd "$project"</code> and <code>pixi run bash src/01_count_reads.sh</code>. In the extra table: 31337001 ran out of memory (its peak passed 16 GB); 31337002 hit its 12-hour limit (and used only 3.1 of 64 GB, so the next request needs more time but far less memory); 31337003 used 2.2 of 120 GB, so about 3 GB would do.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 4. Right-size a request.</strong> After <a href="#sec-hpc-slurm-measure" class="quarto-xref"><span>Section 10.9</span></a> and <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>.</p>
-<p>Run <code>jobs/02_stats_array.sbatch</code> as an array over the four runs with a generous request (8 CPUs, 16 GB, 1 hour, given on the command line: <code>sbatch --array=1-4 --cpus-per-task=8 --mem=16G --time=01:00:00 …</code>). Use <code>sacct</code> or <code>seff</code> to choose a smaller memory and time request, and resubmit with it. For both runs, record peak memory, elapsed time, and queue wait (<code>sacct -j &lt;id&gt; --format=JobID%20,Submit,Start</code>) in <code>NOTEBOOK.md</code>. Wait times depend on the queue at that moment, so record them; do not expect a “right” answer. These tasks last a second or less, too short for CPU efficiency to mean anything (it will likely read 0%, as for the first job). For the CPU part, use the two 2-minute jobs in <a href="#tbl-cpu-efficiency" class="quarto-xref">Table&nbsp;<span>10.8</span></a> instead: compute each one’s efficiency by hand from <code>TotalCPU</code>, <code>Elapsed</code>, and <code>AllocCPUS</code>, and say how many CPUs you would ask for to run the second one again.</p>
-<p><strong>No cluster?</strong> Choose the smaller request from the four captured tasks in <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a> (2 CPUs, 2 GB, at most 1 second each), and do the CPU part as above.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-32" class="callout-32-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Each task peaked at 72–88 MB and ran a second or less, so about 256–512 MB (the peak plus a margin, rounded up generously for such a small number) and a few minutes is plenty; keep 1–2 CPUs, since a second-long task gains nothing from more. The smaller request often waits less, but not always. CPU part: 478.9 s / (126 s × 4) = 95.0% and 120.0 s / (125 s × 4) = 24.0%; the second job kept one CPU busy, so it needs 1 CPU (or its tool told to use 4).</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 5 (optional). Chain two steps.</strong> After <a href="#sec-hpc-slurm-chains" class="quarto-xref"><span>Section 10.11</span></a>.</p>
-<p>Make <code>jobs/02_gtf_summary.sbatch</code> by copying the first job script and changing the job name and the <code>pixi run</code> line to <code>src/02_gtf_summary.sh</code>. Submit it with <code>--dependency="afterok:$jid"</code> after the first job, and watch <code>squeue</code>. Then make the first job fail (submit <code>typo.sbatch</code>, or point the first script at a missing file), chain the second after it, and record what your site does with the second.</p>
-<p><strong>No cluster?</strong> From <a href="#sec-hpc-slurm-chains" class="quarto-xref"><span>Section 10.11</span></a>, write down what you would expect on Ceres and on Atlas, and the command that cleans up on Ceres.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -4186,15 +4190,15 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 </div>
 <div id="callout-33" class="callout-33-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>With a successful first job, the second shows <code>(Dependency)</code>, then runs. After a failed first job, Ceres and Nova leave the second pending as <code>(DependencyNeverSatisfied)</code>, and <code>scancel &lt;jobid&gt;</code> removes it; Atlas cancels it by itself.</p>
+<p><code>ok</code>: <code>COMPLETED 0:0</code>, log <code>ok</code>. <code>oom</code>: <code>OUT_OF_MEMORY 0:125</code>, log <code>… Killed …</code> and <code>Detected 1 oom_kill event</code>. <code>timeout</code>: <code>TIMEOUT 0:0</code> (<code>.batch</code> <code>CANCELLED 0:15</code>), log <code>CANCELLED AT … DUE TO TIME LIMIT</code>. <code>typo</code>: <code>FAILED 127:0</code>, log <code>No such file or directory</code>. With the spelling fixed, <code>typo</code> fails with <code>run from the project folder</code>: the job starts in the practice folder, and Chapter 8’s guard stops the script there, as it should. A path to the script finds the script; it does not change the folder the script runs in, nor start the book environment that <code>seqkit</code> needs. The full fix replaces the <code>bash</code> line with <code>cd "$project"</code> and <code>pixi run bash src/01_count_reads.sh</code>. In the extra table: 31337001 ran out of memory (its peak passed 16 GB); 31337002 hit its 12-hour limit (and used only 3.1 of 64 GB, so the next request needs more time but far less memory); 31337003 used 2.2 of 120 GB, so about 3 GB would do.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 6 (optional). Use temporary space in the array.</strong> After <a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a> and <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>.</p>
-<p>Copy the array script to <code>jobs/02_stats_staged.sbatch</code> and add the staging pattern from <code>jobs/ch10_staging.sbatch</code>: each task makes its own folder under <code>$TMPDIR</code> (with <code>${SLURM_ARRAY_JOB_ID}_${task}</code> in its name), copies its FASTQ file there, runs seqkit on the copy, copies <code>stats_&lt;run&gt;.tsv</code> back to <code>results/</code>, and removes its folder. Confirm the four results match the unstaged ones (<code>diff</code>) and that each log shows its folder gone. With tiny files the time will not change; the habit is the point.</p>
-<p><strong>No cluster?</strong> Run it on the laptop with <code>SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_staged.sbatch</code>.</p>
+<p><strong>Exercise 4. Right-size a request.</strong> After <a href="#sec-hpc-slurm-measure" class="quarto-xref"><span>Section 10.9</span></a> and <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>.</p>
+<p>Run <code>jobs/02_stats_array.sbatch</code> as an array over the four runs with a generous request (8 CPUs, 16 GB, 1 hour, given on the command line: <code>sbatch --array=1-4 --cpus-per-task=8 --mem=16G --time=01:00:00 …</code>). Use <code>sacct</code> or <code>seff</code> to choose a smaller memory and time request, and resubmit with it. For both runs, record peak memory, elapsed time, and queue wait (<code>sacct -j &lt;id&gt; --format=JobID%20,Submit,Start</code>) in <code>NOTEBOOK.md</code>. Wait times depend on the queue at that moment, so record them; do not expect a “right” answer. These tasks last a second or less, too short for CPU efficiency to mean anything (it will likely read 0%, as for the first job). For the CPU part, use the two 2-minute jobs in <a href="#tbl-cpu-efficiency" class="quarto-xref">Table&nbsp;<span>10.8</span></a> instead: compute each one’s efficiency by hand from <code>TotalCPU</code>, <code>Elapsed</code>, and <code>AllocCPUS</code>, and say how many CPUs you would ask for to run the second one again.</p>
+<p><strong>No cluster?</strong> Choose the smaller request from the four captured tasks in <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a> (2 CPUs, 2 GB, at most 1 second each), and do the CPU part as above.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -4207,15 +4211,57 @@ Path                      Used (GB)   Quota (GB)   Files     File quota
 </div>
 <div id="callout-34" class="callout-34-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<p>Each task peaked at 72–88 MB and ran a second or less, so about 256–512 MB (the peak plus a margin, rounded up generously for such a small number) and a few minutes is plenty; keep 1–2 CPUs, since a second-long task gains nothing from more. The smaller request often waits less, but not always. CPU part: 478.9 s / (126 s × 4) = 95.0% and 120.0 s / (125 s × 4) = 24.0%; the second job kept one CPU busy, so it needs 1 CPU (or its tool told to use 4).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 5 (optional). Chain two steps.</strong> After <a href="#sec-hpc-slurm-chains" class="quarto-xref"><span>Section 10.11</span></a>.</p>
+<p>Make <code>jobs/02_gtf_summary.sbatch</code> by copying the first job script and changing the job name and the <code>pixi run</code> line to <code>src/02_gtf_summary.sh</code>. Submit it with <code>--dependency="afterok:$jid"</code> after the first job, and watch <code>squeue</code>. Then make the first job fail (submit <code>typo.sbatch</code>, or point the first script at a missing file), chain the second after it, and record what your site does with the second.</p>
+<p><strong>No cluster?</strong> From <a href="#sec-hpc-slurm-chains" class="quarto-xref"><span>Section 10.11</span></a>, write down what you would expect on Ceres and on Atlas, and the command that cleans up on Ceres.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With a successful first job, the second shows <code>(Dependency)</code>, then runs. After a failed first job, Ceres and Nova leave the second pending as <code>(DependencyNeverSatisfied)</code>, and <code>scancel &lt;jobid&gt;</code> removes it; Atlas cancels it by itself.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 6 (optional). Use temporary space in the array.</strong> After <a href="#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a> and <a href="#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>.</p>
+<p>Copy the array script to <code>jobs/02_stats_staged.sbatch</code> and add the staging pattern from <code>jobs/ch10_staging.sbatch</code>: each task makes its own folder under <code>$TMPDIR</code> (with <code>${SLURM_ARRAY_JOB_ID}_${task}</code> in its name), copies its FASTQ file there, runs seqkit on the copy, copies <code>stats_&lt;run&gt;.tsv</code> back to <code>results/</code>, and removes its folder. Confirm the four results match the unstaged ones (<code>diff</code>) and that each log shows its folder gone. With tiny files the time will not change; the habit is the point.</p>
+<p><strong>No cluster?</strong> Run it on the laptop with <code>SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_staged.sbatch</code>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-36" class="callout-36-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <p>One possible core, after the checks:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span><span class="va">$PWD</span></span>
-<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> <span class="st">"</span><span class="va">${TMPDIR</span><span class="op">:?</span><span class="va">}</span><span class="st">/stats_</span><span class="va">${SLURM_ARRAY_JOB_ID</span><span class="op">:-</span>local<span class="va">}</span><span class="st">_</span><span class="va">${task}</span><span class="st">_XXXX"</span><span class="va">)</span></span>
-<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="st">"</span><span class="va">$work</span><span class="st">/"</span></span>
-<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-j</span> <span class="st">"</span><span class="va">$threads</span><span class="st">"</span> <span class="at">-T</span> <span class="st">"</span><span class="va">$work</span><span class="st">/</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span><span class="va">)</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span></span>
-<span id="cb85-5"><a href="#cb85-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span><span class="va">)</span> <span class="ot">-eq</span> 2 <span class="kw">]]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"expected one stats row for </span><span class="va">$run</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
-<span id="cb85-6"><a href="#cb85-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span></span>
-<span id="cb85-7"><a href="#cb85-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv"</span></span>
-<span id="cb85-8"><a href="#cb85-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-rf</span> <span class="st">"</span><span class="va">$work</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb87"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="va">project</span><span class="op">=</span><span class="va">$PWD</span></span>
+<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a><span class="va">work</span><span class="op">=</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span> <span class="st">"</span><span class="va">${TMPDIR</span><span class="op">:?</span><span class="va">}</span><span class="st">/stats_</span><span class="va">${SLURM_ARRAY_JOB_ID</span><span class="op">:-</span>local<span class="va">}</span><span class="st">_</span><span class="va">${task}</span><span class="st">_XXXX"</span><span class="va">)</span></span>
+<span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span> <span class="st">"</span><span class="va">$work</span><span class="st">/"</span></span>
+<span id="cb87-4"><a href="#cb87-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-j</span> <span class="st">"</span><span class="va">$threads</span><span class="st">"</span> <span class="at">-T</span> <span class="st">"</span><span class="va">$work</span><span class="st">/</span><span class="va">$(</span><span class="fu">basename</span> <span class="st">"</span><span class="va">$fq</span><span class="st">"</span><span class="va">)</span><span class="st">"</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span></span>
+<span id="cb87-5"><a href="#cb87-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[[</span> <span class="va">$(</span><span class="fu">wc</span> <span class="at">-l</span> <span class="op">&lt;</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span><span class="va">)</span> <span class="ot">-eq</span> 2 <span class="kw">]]</span> <span class="kw">||</span> <span class="kw">{</span> <span class="bu">echo</span> <span class="st">"expected one stats row for </span><span class="va">$run</span><span class="st">"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="bu">exit</span> 1<span class="kw">;</span> <span class="kw">}</span></span>
+<span id="cb87-6"><a href="#cb87-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="st">"</span><span class="va">$work</span><span class="st">/stats.tsv"</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span></span>
+<span id="cb87-7"><a href="#cb87-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv.tmp"</span> <span class="st">"</span><span class="va">$project</span><span class="st">/results/stats_</span><span class="va">${run}</span><span class="st">.tsv"</span></span>
+<span id="cb87-8"><a href="#cb87-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-rf</span> <span class="st">"</span><span class="va">$work</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The table’s first column now shows the temporary path instead of <code>data/raw/…</code>, so <code>diff</code> reports that column; compare the other columns with <code>cut -f 2- results/stats_SRR6357070.tsv</code>.</p>
 </div>
 </div>

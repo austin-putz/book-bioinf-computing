@@ -192,6 +192,15 @@ two-digit number matching `PLAN_CHAPTERS.md` (`chapter_01.md` …
   in the other sections or under "Open questions".
 - If a chapter plan changes a chapter's topics, label, or order, update
   `PLAN_CHAPTERS.md` to match.
+- **Every chapter from 3 on keeps the catch-up script in step.** The
+  plan fills the template's *Before you start* section (Know, Have,
+  what the chapter adds to the project). Drafting the chapter then
+  follows `setup/README.md` (*Adding a chapter*): the callout, a
+  snapshot of what it adds, `LAST_KNOWN` raised to N+1, and
+  `tests/catchup/ch(N+1).sh` added to the CI list. Chapter N is not
+  done until `make check` and `HOME=$(mktemp -d) bash
+  tests/catchup/run.sh N+1` pass. Practice files
+  go in `~/bioinf-computing/chNN`, never a separate folder in home.
 
 ## Rendering planning docs to HTML
 

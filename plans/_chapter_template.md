@@ -25,6 +25,22 @@ date: YYYY-MM-DD
 
 1. (3–5 goals, each a verb readers can do)
 
+## Before you start (callout) and the catch-up script
+
+<!-- Every chapter from 3 on (plans/book_folder_setup.md; checklist in
+     setup/README.md, "Adding a chapter"). Practice files go in the
+     chapter's own folder ~/bioinf-computing/chNN (git and rsync leave it
+     out); files several chapters reuse go in ~/bioinf-computing/practice/. -->
+
+- **Know:** 2–5 links to earlier sections.
+- **Have:** files, environment, accounts the chapter uses, in plain
+  words, with the chapter that makes each. The callout ends "Skipped
+  ahead? On the [laptop / cluster]: `bash ~/bioinf-computing-setup.sh
+  NN` (@sec-book-setup-skipping)".
+- **Adds to the project:** what this chapter leaves for later chapters
+  (becomes a `setup/snapshots/chNN/` entry, manifest rows for new
+  downloads, and `tests/catchup/chNN+1.sh`; raise `LAST_KNOWN`).
+
 ## Sections
 
 <!-- For each key concept: something the reader runs or computes first,

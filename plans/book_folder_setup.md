@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–8 and 10 done"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–10 done (Atlas not moved)"
 date: 2026-11-27
 ---
 
@@ -625,7 +625,16 @@ Placed at the end of the chapter, before the Summary (decided
    staging-job capture now shows `/home/<netid>/bioinf-computing/…`.
    Atlas and WSL not rerun.
 9. **Austin's own machines and cluster accounts** move to the new
-   layout (notes in `_private/`, not here).
+   layout (notes in `_private/`, not here). **Done 2026-12-07** for the
+   Mac, Nova, and Ceres (Atlas left in the old layout): old practice
+   folder moved into the book folder, the real `data/ref` folder's
+   `genes.gtf.gz` moved to the shared folder, stale copies of the
+   book's files saved in a practice folder and replaced, then the
+   published script run to Chapter 11 (Ready; a second run adds
+   nothing). Found and fixed: job scripts with the `--account` line
+   deleted (Nova) or filled in (SCINet), as Chapter 10 asks, drew
+   "differs" warnings on every run; the script now ignores that line
+   (`6bd23c8`, state test `account-line`).
 10. **Book `CLAUDE.md`**: drop "chapters 1–10 not yet updated".
     **Done 2026-12-07** (`8bf9a0e`), with an *Adding a chapter*
     checklist in `setup/README.md`.

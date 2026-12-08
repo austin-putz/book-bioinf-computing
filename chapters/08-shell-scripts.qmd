@@ -28,7 +28,7 @@ By the end of this chapter you should be able to:
 (@sec-text-tools-streams)
 
 **Have:** on the laptop, `practice/share/` as @sec-shell-basics made it
-(with its `.tmp` file and broken `ref` link), @sec-linux-system's
+(with its `.tmp` file), @sec-linux-system's
 `ch07/bin/count_lines.sh`, and the project as @sec-organizing-projects
 leaves it.
 
@@ -69,7 +69,7 @@ marked in the text:
   @sec-organizing-projects's script line by line, chaining scripts into
   a small pipeline, finding bugs, and saving scripts with git.
 
-Practice happens in this chapter's practice folder,
+Practice happens in this chapter's folder,
 `~/bioinf-computing/ch08`. Make it now, with a `bin/` folder inside for
 the exercise scripts:
 
@@ -1023,7 +1023,7 @@ word after the script's name: here the path to `samples.tsv`. `"$(wc -l
 fills its two `%s` with the two values. The quotes inside the `$( )`
 are separate from the ones outside, so both sets are needed.
 
-**What a script receives.** Save this script in your practice folder. It
+**What a script receives.** Save this script in `ch08/`. It
 prints what it was given, in two ways:
 
 ```{.bash filename="~/bioinf-computing/ch08/args.sh"}
@@ -1167,8 +1167,8 @@ quoting, loops, tests, and arguments. The second is about **making them
 dependable**: stopping when something fails, keeping results and
 messages apart, reading a real script line by line, chaining steps into
 a small pipeline, finding bugs, and saving each working version with
-git. If you are starting a new sitting, go back to your practice folder
-first:
+git. If you are starting a new sitting, go back to this chapter's
+folder first:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch08
@@ -1380,7 +1380,7 @@ reads:
 ```{.bash filename="peek.sh"}
 #!/usr/bin/env bash
 set -euo pipefail
-gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 1
+gunzip -c ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | head -n 1
 echo "reached"
 ```
 
@@ -1716,7 +1716,7 @@ log="$(mktemp "logs/01_count_reads_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")" # <5>
 
 **Then break it on purpose.** Never in `data/raw/`, which stays
 read-only (@sec-organizing-projects). Copy the inputs, their checksums,
-and the script to the practice folder, make the copied reads writable,
+and the script to this chapter's folder, make the copied reads writable,
 and append one byte to one of them:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -1730,8 +1730,11 @@ pixi run --manifest-path ~/bioinf-computing/pixi.toml bash src/01_count_reads.sh
 ls -A results
 ```
 
-(`--manifest-path` tells pixi to use the project's environment while
-you work in another folder.)
+(`--manifest-path` names the project's environment outright. From
+`proj-copy/` pixi would find it anyway, by looking upward for
+`pixi.toml`; but `proj-copy/` gets its own copy of `pixi.toml` later,
+and then the flag stops pixi from building a second environment
+there.)
 
 ```{.console}
 started:  2026-11-22 15:45:39 -0600
@@ -2114,7 +2117,7 @@ Now ask ShellCheck, which is in the book environment:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch08
-pixi run --manifest-path ~/bioinf-computing/pixi.toml shellcheck broken.sh
+pixi run shellcheck broken.sh
 ```
 
 ```{.console}
@@ -2271,14 +2274,15 @@ A  src/01_count_reads.sh
 A  src/02_gtf_summary.sh
 A  src/run_all.sh
 [main (root-commit) 447c010] Add read-count and GTF summary scripts
- 8 files changed, 4607 insertions(+)
+ 8 files changed, 9411 insertions(+)
  create mode 100644 .gitignore
  …
 447c010 Add read-count and GTF summary scripts
 ```
 
-(Your commit IDs, such as `447c010`, will differ, and `git status` may
-list other files you made, such as `notes.txt`.) `??` means "not yet
+(Your commit IDs, such as `447c010`, will differ, as may the number
+of insertions, which grows with `pixi.lock`; and `git status` may list
+other files you made, such as `notes.txt`.) `??` means "not yet
 tracked"; `A` means "added, ready to commit". `data/`, `results/`,
 `logs/`, and `.pixi/` never appear: `.gitignore` works.
 

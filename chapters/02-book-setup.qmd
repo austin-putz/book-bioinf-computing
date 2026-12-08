@@ -1208,7 +1208,7 @@ needs.
 @sec-organizing-projects organizes and later chapters build on; one
 practice folder per chapter (`ch01`, `ch03`, …) for files only that
 chapter uses; and `practice/` for practice files that several chapters
-reuse, such as @sec-shell-basics's `share/`. The reference genome lives
+reuse, such as @sec-shell-basics's `practice/share/`. The reference genome lives
 outside the book folder, in `~/bioinf-computing-shared`, and the project
 links to it (@sec-organizing-projects-shared says why). The book folder
 can live somewhere else through a link (the tip before step 1 in
@@ -1258,6 +1258,7 @@ first run on a Mac, 2026-12-07):
 Getting ready for Chapter 4, on this laptop.
 
 + ~/bioinf-computing
+…
 + pixi.toml (the book's)
 + pixi.lock (the book's)
 + book environment (pixi install --locked)
@@ -1284,9 +1285,11 @@ above`. Run the script as often as you like: a second run finds
 everything in place (`✓`) and changes nothing.
 
 **What it never does.** It never overwrites or moves your files. A file
-you changed is kept, with a `!` line; a file you never touched, still as
-an earlier chapter left it, is brought up to date. Outside the book
-folders it changes only `~/.bashrc`, and only inside one marked block
+you changed is kept, with a `!` line (your README, notebook, and data
+record are yours from the start: `✓ … (yours)`); a file you never
+touched, still as an earlier chapter left it, is brought up to date.
+Besides installing pixi in `~/.pixi`, the only file it changes outside
+the book folders is `~/.bashrc`, and only inside one marked block
 (`# >>> bioinf-computing >>>` … `# <<< bioinf-computing <<<`) that holds
 pixi's `PATH` line and, on a cluster, `PIXI_CACHE_DIR`; delete the block
 to undo it. It never touches your SSH settings or keys, Homebrew, or
@@ -1308,18 +1311,18 @@ the rows above it. {#tbl-setup-by-chapter}
 **On a cluster.** The script knows it is on a cluster when it finds the
 scheduler (`sbatch`). Download it there with the same `curl` line. The
 first run needs `--dir`, the folder in project storage that will hold
-the book folder (@sec-book-setup-cluster); on SCINet that is
-`/project/<project>/<you>`:
+the book folder (@sec-book-setup-cluster): `/work/<group>/<netid>` on
+Nova, `/project/<project>/<user>` on SCINet. Run it in a compute
+session, as for the install in that section:
 
-```{.bash filename="Terminal (login node)"}
+```{.bash filename="Terminal (compute node)"}
 bash ~/bioinf-computing-setup.sh 10 --dir /work/<group>/<netid>
 ```
 
 It makes `bioinf-computing` there, links `~/bioinf-computing` to it,
 puts pixi's cache and the shared reference beside it, and installs.
 Later runs need no `--dir`. Without it, the first run stops and says
-what to look for. If installing is slow on the login node, run the
-script again in a compute session. On a cluster other than the book's
+what to look for. On a cluster other than the book's
 three, look up first where its large project storage is (not purged;
 never scratch or `$TMPDIR`), its quota command, how to start an
 interactive session, and what it allows on login nodes

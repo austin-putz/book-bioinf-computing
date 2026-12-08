@@ -84,7 +84,7 @@ mkdir -p ~/bioinf-computing/ch09 && cd ~/bioinf-computing/ch09
 ```
 
 The cluster steps use your own cluster folder: `/work/<group>/<netid>`
-on Nova, `/project/<project>/<you>` on SCINet, where the book folder
+on Nova, `/project/<project>/<user>` on SCINet, where the book folder
 lives, with `~/bioinf-computing` in your cluster home linking to it
 (@sec-book-setup-cluster). What those storage areas are, and why this
 is the right place, comes in @sec-hpc-slurm. Two things outside the
@@ -1233,7 +1233,7 @@ transfer](https://scinet.usda.gov/guides/data/transfer/local)), which
 also adds `-z` (compress on the way):
 
 ```{.bash filename="Terminal (laptop)"}
-rsync -avz --no-p --no-g data/ atlas-dtn:/project/<project>/<you>/myproject/data/
+rsync -avz --no-p --no-g data/ atlas-dtn:/project/<project>/<user>/myproject/data/
 ```
 
 Files that are read-only on your laptop, like your `data/raw` from
@@ -1525,7 +1525,11 @@ genome.fa.gz: OK
 genes.gtf.gz: OK
 ```
 
-(No slash on the source this time: you want the folder itself.) Then
+(No slash on the source this time: you want the folder itself.) On
+SCINet these three lines, and the `ln -s` below, use
+`/project/<project>/<user>/bioinf-computing-shared/…` with `ceres` or
+`atlas`, `ceres-dtn` or `atlas-dtn`, and `-avz`: absolute paths, so
+they do not go through the link. Then
 replace the link with the rule from @sec-organizing-projects-shared:
 look, `unlink` without a trailing slash, link, look again:
 

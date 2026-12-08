@@ -979,9 +979,9 @@ cancel it if it is still holding resources you no longer use.
 
 ## Your first batch job {#sec-hpc-slurm-first-job}
 
-@sec-working-remotely-move-project ran `run_all.sh` on the login node to
-test the move. That was fine, because it takes seconds. Anything longer
-is a job, starting now.
+@sec-working-remotely-move-project ran `run_all.sh` in an interactive
+session to test the move: fine for a run of seconds that you watch.
+Anything longer is a job, starting now.
 
 **Start hands-on.** Save this script as `jobs/01_count_reads.sbatch` in
 your project. SCINet readers replace `<project>` with their account;
@@ -1529,8 +1529,10 @@ project folder, and runs tools through `pixi run --manifest-path
 "$project/pixi.toml"`, which names the environment outright, so the job
 does not depend on the folder it starts in. The environment is already installed
 (@sec-book-setup), so no job installs anything under a small memory
-limit. Make each file with nano or VS Code; they differ only in the
-lines marked.
+limit. Make each file on the cluster, in nano or in VS Code connected
+to it: the update command from @sec-working-remotely-move-project
+leaves out practice folders, so a `ch10/` file written on the laptop
+never arrives. They differ only in the lines marked.
 
 ::: {.panel-tabset}
 
@@ -2556,7 +2558,10 @@ changing the job name and the `pixi run` line to `src/02_gtf_summary.sh`.
 Submit it with `--dependency="afterok:$jid"` after the first job, and
 watch `squeue`. Then make the first job fail (submit `typo.sbatch`, or
 point the first script at a missing file), chain the second after it,
-and record what your site does with the second.
+and record what your site does with the second. Each script is
+submitted from its own folder; from the project folder,
+`jid=$(cd ch10 && sbatch --parsable typo.sbatch)` does that for the
+`ch10/` one.
 
 **No cluster?** From @sec-hpc-slurm-chains, write down what you would
 expect on Ceres and on Atlas, and the command that cleans up on Ceres.

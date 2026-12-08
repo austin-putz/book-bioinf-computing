@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–10 done"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · all steps done; final review 2026-12-08"
 date: 2026-11-27
 ---
 
@@ -252,11 +252,11 @@ know site paths. It detects, it does not assume:
   (marked block in `~/.bashrc`) before installing pixi, and installs.
 - **Login node vs job.** `pixi install` is usually fine on a login node
   (10–54 s on the book's sites; 4.5 min on Ceres on 2026-11-27, so the
-  script says "can take several minutes" first). If the site forbids
-  it or it is slow, the message says to rerun the script inside the
-  site's interactive session (Appendix A,
-  `@sec-cluster-sites-interactive`), with `srun` as the SLURM example
-  (Ch 10 already has a job for this).
+  script says "can take several minutes" first), and the script works
+  there (round 2, 2026-12-07). The book still tells readers to run it
+  in a compute session, like every other install (Chapter 2, revised in
+  the final review), with `srun` as the SLURM example (Appendix A,
+  `@sec-cluster-sites-interactive`).
 - **Laptop with a cluster-style home** (no scheduler, small home): no
   special case; `--dir` is optional there.
 
@@ -321,7 +321,7 @@ one in `data/README.md`, so the two cannot drift.
 
 ### Testing (CI)
 
-A workflow job, matrix N = 3 … 10:
+A workflow job, matrix N = 3 … 11:
 
 1. Fresh Ubuntu container: run `bioinf-computing-setup.sh N`; expect
    no `✗` (advisories `○` for SSH and the like are fine).
@@ -341,6 +341,12 @@ Separate state tests (preservation, not just clean installs):
 - An existing `.gitignore` missing the `ch??/` rule: lines printed.
 - An already-linked cluster-style folder and a `~/.bashrc` with an
   early `return`.
+- Job scripts with the `--account` line deleted (Nova) or filled in
+  (SCINet): `✓ … (yours: only the --account line differs)` (added
+  2026-12-07, `account-line`).
+- A repository the script made before git had a name and email: a later
+  run makes the first commit, of the book's files only (added
+  2026-12-08, `git-identity-later`).
 
 Plus one macOS runner with `/bin/bash` (3.2) for N = 3 and 10, the
 snapshot-vs-chapter diff test, and one real cluster check by hand for
@@ -381,10 +387,10 @@ Skipped ahead? On the cluster: `bash ~/bioinf-computing-setup.sh 10`
 | 3 | book folder with pixi environment (2), both FASTQs in `ch01/` (1) |
 | 4 | project: `data/raw/` FASTQs + `checksums.md5`, `data/meta/`, `src/01_count_reads.sh` (3) |
 | 5 | project as of Ch 3, incl. `data/ref/genes.gtf.gz`, `data/meta/samples.tsv` (3) |
-| 6 | project as of Ch 3, incl. `samplesheet_upstream.csv`, `genome.fa.gz` (3) |
+| 6 | project as of Ch 3, incl. `samplesheet_upstream.csv`, `genome.fa.gz` (3); `practice/share/` (5) |
 | 7 | `practice/share/` (5), project and pixi (2–3) |
-| 8 | `practice/share/` (5), project as of Ch 3 (3) |
-| 9 | **on the laptop:** project as of Ch 8: `src/` scripts, `run_all.sh`, git repo (8); current `rsync` and `tmux` (9's own setup, advisory); SSH alias and cluster account (2, advisory) |
+| 8 | `practice/share/` (5), `ch07/bin/count_lines.sh` (7, exercise 1), project as of Ch 3 (3) |
+| 9 | **on the laptop:** project as of Ch 8: `src/` scripts, `run_all.sh`, git repo (8); SSH alias and cluster account (2, advisory). Current `rsync` and `tmux` are installed in the chapter itself ("Two laptop tools"), so the callout leaves them out |
 | 10 | **on the cluster:** book folder (linked) with project as of Ch 9, pixi environment, and `results/read_counts.tsv` (made by running `src/run_all.sh`, as Ch 9 does) (2, 8, 9); SSH key and config (9, advisory, laptop) |
 
 From Chapter 4 on, "FASTQs" means in `data/raw/` (already moved out of
@@ -519,8 +525,8 @@ Placed at the end of the chapter, before the Summary (decided
      truncated copy).
 4. **The script and its tests**: `setup/bioinf-computing-setup.sh`,
    `tests/catchup/chNN.sh`, the CI workflow (Ubuntu matrix N = 3 … 10,
-   the state tests, the macOS bash 3.2 runner). **Done 2026-12-07** (CI
-   not yet run: it starts on the first push):
+   the state tests, the macOS bash 3.2 runner). **Done 2026-12-07**; CI
+   runs on every push and has passed since `9fe4c56`:
    - `setup/bioinf-computing-setup.sh` (bash 3.2, shellcheck-clean):
      book folder in every starting state, cluster detection and
      `--dir`, pixi (pinned, installer telemetry off), the marked
@@ -623,7 +629,8 @@ Placed at the end of the chapter, before the Summary (decided
    `--dir`, Ch 10's catch-up test, a clean second run, real jobs, and
    Ch 9's first and later rsync through a link. One fix: Ch 10's
    staging-job capture now shows `/home/<netid>/bioinf-computing/…`.
-   Atlas and WSL not rerun.
+   Atlas ran the published script in step 9 (Ready; clean second
+   run). WSL not rerun.
 9. **Austin's own machines and cluster accounts** move to the new
    layout (notes in `_private/`, not here). **Done 2026-12-07** for the
    Mac, Nova, Ceres, and Atlas: old practice
@@ -673,7 +680,10 @@ The former open questions, each settled on its lean:
    `git init` and one commit of the named snapshot files (never
    `git add -A`), message "Catch-up to Chapter N". If
    `user.name`/`user.email` are unset: `○` advisory pointing to
-   Chapter 8 (the chapter can start; the commit-hash step waits).
+   Chapter 8 (the chapter can start; the commit-hash step waits). A
+   later run that finds the repository still without a commit, and git
+   now with a name and email, makes that first commit then (added
+   2026-12-08, `17dabe3`; found on Austin's clusters).
    Chapter 10 needs the commit hash and Chapter 9 copies `.git/`, which
    is why the commit is not left to the reader.
 7. **Per-chapter test lists: `tests/catchup/chNN.sh`**, one bash
@@ -685,9 +695,48 @@ The former open questions, each settled on its lean:
    twice (git would otherwise match at any depth). Appendix B's step 2
    says `/practice/` too.
 
+## Final review (2026-12-08)
+
+All ten steps checked against the book: four reviewers read Chapters
+1–10 and Appendices A and B against this plan and the script, and
+`make check`, the snapshot tests, and a full render pass. No old-layout
+paths remain (the one `../where.sh` is correct: Chapter 5's block runs
+inside `practice/share/`). Every chapter from 3 to 10 has one
+Before-you-start callout with its own number.
+
+Fixed in the review:
+
+- Ch 1: `ch01` is kept until Chapter 3 moves its reads; the example
+  folders read `ch01`, `ch03`, ….
+- Ch 2 (*Skipping ahead*): the cluster run goes in a compute session,
+  like every other install, with both sites' `--dir` paths; the report
+  excerpt marks the lines it leaves out; "what it never does" names the
+  pixi install and the `✓ … (yours)` files; `practice/share/` in full.
+- Ch 3: `tree` count re-captured (`8 directories, 14 files`, tree 2.3.2,
+  which counts the `data/ref` link); `README.md` and `notes.txt` are
+  absent for readers who skipped Chapter 2's editor practice.
+- Ch 5: exercise 3 lists reads in `share`; exercise 4 uses `head -n 5`,
+  which reaches the `seqkit:` line.
+- Ch 7: the `du` output lists `notes.txt`, as Chapter 5's listings do.
+- Ch 8: the commit shows `9411 insertions(+)` (today's `pixi.lock`,
+  9,263 lines) and says the number varies; `ch08/` is "this chapter's
+  folder", so "the practice folder" means `practice/share/` only;
+  `peek.sh` reads the reads by full path (it runs from `ch08/`); the
+  `--manifest-path` note gives the real reason (`proj-copy/` gets its
+  own `pixi.toml`); `shellcheck` from `ch08/` runs without the flag;
+  the Have list drops the `ref` link Chapter 8 never uses.
+- Ch 9: one sentence gives the SCINet form of the shared-reference
+  commands (absolute paths, so not through the link); SCINet paths use
+  `<user>`, as Chapter 10 and Appendix A do.
+- Ch 10: Chapter 9's test run is described as an interactive session;
+  the `ch10/` scripts are made on the cluster (the update sync leaves
+  practice folders out); exercise 5 says which folder each script is
+  submitted from.
+
 ## Open questions
 
-None at present.
+None. The plan is complete; later chapters follow `setup/README.md`
+(*Adding a chapter*).
 
 ## Review notes
 

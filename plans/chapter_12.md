@@ -197,8 +197,9 @@ By the end of this chapter you should be able to:
 
 Same pattern as Chapters 1–10: each section opens with something
 readers run, then names the idea. Practice uses the book project
-(`~/bioinf-computing`) and a scratch folder `~/bioinf-computing-ch12`
-(CLAUDE.md naming rule). New in the project: `data/counts/` (the
+(`~/bioinf-computing`) and the practice folder `~/bioinf-computing/ch12`
+(inside the book folder, left out of git and rsync;
+`plans/book_folder_setup.md`). New in the project: `data/counts/` (the
 supplied count table and results table, read-only like `data/raw/`,
 with `checksums.md5`), `data/meta/count_samples.tsv` (fixture metadata
 for the count columns), `src/04_count_summary.R`, `reports/`, and a
@@ -206,6 +207,15 @@ small `_quarto.yml` for the reader's project (§9). Everything runs on
 the **laptop**; §10 adds the optional cluster route. Readers need only
 Chapter 3's project (with or without Chapter 10's extra runs): nothing
 here depends on which FASTQ files are present.
+
+**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
+the Know / Have callout ends "Skipped ahead? On the laptop: `bash
+~/bioinf-computing-setup.sh 12` (@sec-book-setup-skipping)".
+Drafting the chapter raises the script's `LAST_KNOWN` to 13 and teaches
+it Chapter 13's start: everything this chapter adds to the project
+(listed above, with `data/counts/` read-only and its checksums), as a
+`setup/snapshots/` entry and manifest rows; `tests/catchup/ch13.sh`
+checks that state.
 
 **One product.** The chapter builds toward one result: a checked
 summary table, a plot, and a short report, all made from saved code.
@@ -234,7 +244,7 @@ aids*.
    (`"WT_REP1"`). Leave with `q()` and answer `n` to "Save workspace
    image?" (why: §8). Then the same R from the shell, one line: `pixi
    run Rscript -e 'sqrt(16)'` → `[1] 4`. Then a three-line script saved
-   as `~/bioinf-computing-ch12/hello.R`:
+   as `~/bioinf-computing/ch12/hello.R`:
 
    ```r
    x <- sqrt(16)      # assignment: stores the value, prints nothing
@@ -242,7 +252,7 @@ aids*.
    cat("x is", x, "\n")
    ```
 
-   `pixi run Rscript ~/bioinf-computing-ch12/hello.R` prints `[1] 4`
+   `pixi run Rscript ~/bioinf-computing/ch12/hello.R` prints `[1] 4`
    and `x is 4` (*checked (laptop R 4.5.3)*: `Rscript` prints visible
    top-level values, like the console; assignment is silent). One
    sentence: `source("file.R")` from inside R does **not** print bare
@@ -262,7 +272,7 @@ aids*.
 
 2. **The same R in VS Code.** *Start hands-on:* install the R extension
    (Chapter 2's table), open the project folder, create
-   `~/bioinf-computing-ch12/try.R`, and send lines to an R terminal with
+   `~/bioinf-computing/ch12/try.R`, and send lines to an R terminal with
    {{< kbd Ctrl-Enter >}} ({{< kbd Cmd-Enter >}} on a Mac). *Then make
    it the book's R:* the extension has two separate settings, one for
    the **R terminal** (`r.rterm.*`) and one for **background R**
@@ -695,7 +705,7 @@ aids*.
    it on a copy of the table, with the full path, still from the
    project root so pixi and the relative output paths work:
    `pixi run Rscript src/04_count_summary.R
-   ~/bioinf-computing-ch12/gene_counts_copy.tsv`. Rerun twice to see
+   ~/bioinf-computing/ch12/gene_counts_copy.tsv`. Rerun twice to see
    that a second run replaces the outputs cleanly. *Then name it:* a
    supplied script is changed in its settings block, not in the
    middle; commit before and after (Chapter 8's routine).
@@ -1047,7 +1057,7 @@ with the summary toy between them) so no screen has more than three.
      console (`sum(rowSums(m) == 0)`,
      `counts |> slice_max(WT_REP2, n = 1)`, `anyNA(counts)`),
      then save them with the `read_tsv()` and matrix lines as
-     `~/bioinf-computing-ch12/explore.R` and run it with `Rscript`
+     `~/bioinf-computing/ch12/explore.R` and run it with `Rscript`
      from the project root. Then change the last two lines into
      assignments and run again: what stopped printing, and how do you
      make the script say its answers clearly? (`cat()` or `print()`.)
@@ -1064,7 +1074,7 @@ with the summary toy between them) so no screen has more than three.
   4. **Filter a results table safely.** With `deseq2_results.tsv`,
      count `NA`s in `padj`, then genes with `padj < 0.05` with
      `filter()` and with the base-R line, explain the difference, and
-     write the `filter()` result to `~/bioinf-computing-ch12/padj_05.tsv`
+     write the `filter()` result to `~/bioinf-computing/ch12/padj_05.tsv`
      with `write_tsv()` (gene IDs stay a column). No interpretation of the genes.
   5. **Change a setting, prove the report follows.** Change
      `min_count`, rerun the script, re-render, and show that the
@@ -1092,7 +1102,7 @@ with the summary toy between them) so no screen has more than three.
   |:-----|:-------------|:-------|:------|:-------|
   | `gene_counts.tsv` | `data/counts/` | Book-made by `scripts/ch12_count_tables.R` (to write, from `scripts/ch01_file_sizes.R`): featureCounts (Rsubread) on the nf-core/rnaseq STAR BAMs stored with the test data, reverse-stranded; read pairs for 3 labels, single reads for 2 | 124 genes (yeast chromosome I) × 5 fixture labels, whole-number counts, `gene_id` first column | Chapter 1 measured 124 × 5, 2,834 bytes (2026-11-13, from the branch). Regenerate from the **pinned** commit with recorded package versions; if dimensions or bytes differ, update Chapter 1's numbers rather than force a match. Checksums *to do* |
   | `deseq2_results.tsv` | `data/counts/` | Book-made by the same script: DESeq2, WT vs RAP1_UNINDUCED, 2 vs 2 | 124 rows: `gene_id`, `baseMean`, `log2FoldChange`, `lfcSE`, `stat`, `pvalue`, `padj` (with `NA`s) | used as a table for filtering only; number of `NA` in `padj` *to capture* |
-  | `countFile.tsv` | scratch `~/bioinf-computing-ch12/` | nf-core/test-datasets, `testdata/deseq2qc/countFile.tsv`, at the pinned commit (`testdata-url`) | 17 genes; `gene_id`, `gene_name`, then 5 columns of **estimated (decimal)** counts | downloaded 2026-11-24: 18 lines, 1,697 bytes; DESeq2 error *checked* with both annotation columns removed; MD5/SHA-256 *to record* in `data/README.md` |
+  | `countFile.tsv` | practice folder `~/bioinf-computing/ch12/` | nf-core/test-datasets, `testdata/deseq2qc/countFile.tsv`, at the pinned commit (`testdata-url`) | 17 genes; `gene_id`, `gene_name`, then 5 columns of **estimated (decimal)** counts | downloaded 2026-11-24: 18 lines, 1,697 bytes; DESeq2 error *checked* with both annotation columns removed; MD5/SHA-256 *to record* in `data/README.md` |
   | `count_samples.tsv` | `data/meta/` | The upstream samplesheet's run-to-label mapping (`samplesheet/v3.10/samplesheet_test.csv`, already in the project as `samplesheet_upstream.csv`) and Chapter 3's ENA records | 5 rows, one per count column: label, its runs, their GSM IDs, layout as counted, and a note that this is fixture metadata | to write; supplied whole, so the chapter does not depend on Chapter 10's extra runs |
 
   `samples.tsv` is **not** changed by this chapter. The count table's

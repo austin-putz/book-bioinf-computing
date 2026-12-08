@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–6 done"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–7 done"
 date: 2026-11-27
 ---
 
@@ -601,6 +601,15 @@ Placed at the end of the chapter, before the Summary (decided
    `tests/catchup/chNN.sh`. Appendix A's own-cluster checklist already
    exists (`@sec-cluster-sites-other`), so it was not added again.
 7. **Plans for Chapters 11–13**: old paths updated before drafting.
+   **Done 2026-12-07**: `~/bioinf-computing-chNN` → `~/bioinf-computing/chNN`
+   in `chapter_11`–`13.md` (22 lines; Ch 13's `Path.home()` line split
+   into `"bioinf-computing" / "ch13"`), "scratch folder" → "practice
+   folder", and a **Before you start** paragraph in each naming its
+   script line and what drafting adds to the script (`LAST_KNOWN`,
+   snapshot, `tests/catchup/`). Ch 11's `make` no longer needs
+   `--manifest-path` (pixi finds the book's `pixi.toml` from `ch11/`;
+   checked). Their `_checks` files are left as records of what was
+   run, like the plans for Chapters 1–10.
 8. **Hand checks**: one real cluster run of the script (transfer and
    job paths, `book_folder_setup_checks.md` round 2); WSL if wanted.
    From step 5, check on a cluster: rsync to `nova-dtn:bioinf-computing/`

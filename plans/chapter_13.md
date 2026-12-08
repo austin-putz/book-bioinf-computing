@@ -229,12 +229,23 @@ chapter:** every command runs from the project folder
 (`cd ~/bioinf-computing`), because `pixi run` finds the environment from
 the current folder (*checked*: from a folder without `pixi.toml`, `pixi
 run python --version` stops with `could not find pixi.toml or
-pyproject.toml with tool.pixi`). Throwaway files live in
-`~/bioinf-computing-ch13/` (made with `mkdir -p` in §2) and are run by
+pyproject.toml with tool.pixi`). Throwaway files live in the
+practice folder `~/bioinf-computing/ch13/` (made with `mkdir -p` in
+§2; inside the book folder, left out of git and rsync) and are run by
 path from the project folder: `pixi run python
-~/bioinf-computing-ch13/hello.py`. Their data paths (`data/…`,
-`results/…`) therefore also start at the project folder. The
-script is `src/05_read_quality.py` (*Open questions* 1, decided).
+~/bioinf-computing/ch13/hello.py`. Their data paths (`data/…`,
+`results/…`) therefore also start at the project folder. (From
+inside `ch13/`, `pixi run` would also find the book environment by
+looking upward, but `data/…` would then not resolve; the rule stays.)
+The script is `src/05_read_quality.py` (*Open questions* 1, decided).
+
+**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
+the Know / Have callout ends "Skipped ahead? On the laptop: `bash
+~/bioinf-computing-setup.sh 13` (@sec-book-setup-skipping)".
+Drafting the chapter raises the script's `LAST_KNOWN` to 14 and teaches
+it Chapter 14's start: what this chapter adds to the project
+(`src/05_read_quality.py` and its outputs; the book environment already
+holds the Python packages), checked by `tests/catchup/ch14.sh`.
 
 **Two sittings.** Sitting A (§1–§7) ends with a checked, saved table;
 sitting B (§8–§10) ends with the supplied script's TSV and PNG and a
@@ -262,7 +273,7 @@ Chapter 10's local data), §11.
    the pager), `exit()` or Ctrl-D. One captured REPL session with
    `>>>` so readers recognize it; elsewhere code blocks are
    prompt-free.
-   *(b) Script:* `mkdir -p ~/bioinf-computing-ch13`; readers save the
+   *(b) Script:* `mkdir -p ~/bioinf-computing/ch13`; readers save the
    supplied two-line `hello.py`:
 
    ```python
@@ -270,12 +281,12 @@ Chapter 10's local data), §11.
    n_reads
    ```
 
-   `pixi run python ~/bioinf-computing-ch13/hello.py` prints
+   `pixi run python ~/bioinf-computing/ch13/hello.py` prints
    **nothing**: a bare expression shows its value only in the REPL; a
    script needs `print(n_reads)`. Readers add `print(...)` and an
    f-string (`print(f"{n_reads} reads")`) and rerun. Then add
    `#!/usr/bin/env python3`, `chmod u+x`, and run `pixi run
-   ~/bioinf-computing-ch13/hello.py` (Chapter 7's promise;
+   ~/bioinf-computing/ch13/hello.py` (Chapter 7's promise;
    `script-needs-bash` revisited with `bash hello.py`: *checked*,
    `hello.py: line 1: n_reads: command not found` (and the same for
    line 2), status 127).
@@ -390,7 +401,7 @@ Chapter 10's local data), §11.
    inside it; use `pixi add` (or `pixi add --pypi` for a PyPI-only
    package), so `pixi.toml` and `pixi.lock` record the change.
    *(e) Practice (extension):* in a throwaway workspace, never the
-   project: `pixi init ~/bioinf-computing-ch13/try-env`, `cd` there,
+   project: `pixi init ~/bioinf-computing/ch13/try-env`, `cd` there,
    `pixi add python=3.12 polars`, look at `pixi.toml` and the size of
    `pixi.lock`, `pixi run python -c 'import polars; print(polars.__version__)'`,
    then delete the folder. Size, said honestly: adding the chapter's
@@ -501,8 +512,8 @@ Chapter 10's local data), §11.
    self-check]
 
 7. **Tables with pandas.** *Start hands-on*, in
-   `~/bioinf-computing-ch13/explore.py`, run from the project folder
-   with `pixi run python ~/bioinf-computing-ch13/explore.py` (each
+   `~/bioinf-computing/ch13/explore.py`, run from the project folder
+   with `pixi run python ~/bioinf-computing/ch13/explore.py` (each
    value wrapped in `print()`; the same file also runs cell by cell):
 
    ```python
@@ -551,10 +562,10 @@ Chapter 10's local data), §11.
    unknown row silently; the `.notna()` makes that choice visible. An
    unknown `padj` is **excluded**, not turned into a pass or a zero.
    (Chapter 12 readers: R's `res[res$padj < 0.05, ]` adds all-`NA`
-   rows instead; pandas does not.) *Then save it* in the scratch
-   folder: `res.loc[keep].to_csv(Path.home() / "bioinf-computing-ch13" /
-   "significant.tsv", sep="\t", index=False)` (with `from pathlib
-   import Path`), then `head ~/bioinf-computing-ch13/significant.tsv`
+   rows instead; pandas does not.) *Then save it* in the practice
+   folder: `res.loc[keep].to_csv(Path.home() / "bioinf-computing" /
+   "ch13" / "significant.tsv", sep="\t", index=False)` (with `from pathlib
+   import Path`), then `head ~/bioinf-computing/ch13/significant.tsv`
    in the terminal; one
    sentence on `index=False` (otherwise pandas writes its row labels as
    an extra unnamed first column). Read, check, filter, write: a whole
@@ -962,7 +973,7 @@ static figure plus a sentence is enough).
   2. **Explore the upstream sample sheet.** In `explore.py`: shape;
      the runs of one repeated label; how many rows lack `fastq_2`;
      save the rows that have both files to
-     `~/bioinf-computing-ch13/paired_runs.tsv` with `index=False`, and
+     `~/bioinf-computing/ch13/paired_runs.tsv` with `index=False`, and
      `head` it.
   3. **Same answer two ways.** Count transcripts on each strand
      (filter `feature == "transcript"`, then `value_counts()` on

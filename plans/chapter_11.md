@@ -157,8 +157,18 @@ Same pattern as Chapters 1–10: each section opens with something
 readers run or look at, then names the idea. Practice in the project
 folder `~/bioinf-computing` (laptop; everything here also works on a
 cluster login node because nothing is heavy). The optional build in §7
-uses a scratch folder `~/bioinf-computing-ch11`. Nothing new is added
-to the project.
+uses the practice folder `~/bioinf-computing/ch11` (inside the book
+folder, left out of git and rsync; `plans/book_folder_setup.md`).
+Nothing new is added to the project.
+
+**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
+the chapter opens with the Know / Have callout ending "Skipped ahead?
+On the laptop: `bash ~/bioinf-computing-setup.sh 11`
+(@sec-book-setup-skipping)". The script already knows this chapter's
+start (`LAST_KNOWN=11`; `tests/catchup/ch11.sh` checks Chapter 10's
+end state). Drafting the chapter raises `LAST_KNOWN` to 12 and adds
+`tests/catchup/ch12.sh`, the same state, since nothing here is added to
+the project (`tests/check-setup.R` §3c then requires this callout).
 
 **Minimum route.** §2 (inspect a command) → §3's core (OS/CPU mapping
 and one Mac-to-cluster failure; the error table is reference) → §5 (R
@@ -407,18 +417,24 @@ aids*.
 
    The recipe line starts with a real tab (shown in a file tab and
    annotated). The reader route, in full, for those who run it: make
-   the scratch folder, download the two files from the pinned
+   the practice folder, download the two files from the pinned
    location (as for Chapter 10's job scripts), then:
 
    ```bash
-   mkdir -p ~/bioinf-computing-ch11
-   cd ~/bioinf-computing-ch11
+   mkdir -p ~/bioinf-computing/ch11
+   cd ~/bioinf-computing/ch11
    # download count_lines.c and Makefile here (from the reader-files URL, ch11/)
-   pixi run --manifest-path ~/bioinf-computing/pixi.toml make
+   pixi run make
    file count_lines
    zcat < ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | ./count_lines
-   pixi run --manifest-path ~/bioinf-computing/pixi.toml make
+   pixi run make
    ```
+
+   No `--manifest-path`: `ch11/` is inside the book folder, so `pixi
+   run` finds `~/bioinf-computing/pixi.toml` by looking upward, and
+   the command still runs in `ch11/` (*checked* 2026-12-07, pixi
+   0.84.2: from `ch11/`, `pixi run which make` gives the book
+   environment's `make` and `pixi run pwd` prints the `ch11` path).
 
    *Observed* (Intel Mac with Xcode, 2026-11-24): make prints the
    compiler line (`x86_64-apple-darwin13.4.0-clang -O2 -o count_lines

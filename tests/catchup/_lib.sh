@@ -5,6 +5,9 @@
 # Code: MIT (LICENSE-CODE).
 set -euo pipefail
 BOOK_REPO=${BOOK_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}
+# As a reader's new terminal would after the script's ~/.bashrc line
+# (a fresh machine has no pixi on PATH yet).
+export PATH="$HOME/.pixi/bin:$PATH"
 cd ~/bioinf-computing
 step() { printf '  %s\n' "$*"; }
 has_md5() {   # file md5

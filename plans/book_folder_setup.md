@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–10 done (Atlas not moved)"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–10 done"
 date: 2026-11-27
 ---
 
@@ -626,7 +626,7 @@ Placed at the end of the chapter, before the Summary (decided
    Atlas and WSL not rerun.
 9. **Austin's own machines and cluster accounts** move to the new
    layout (notes in `_private/`, not here). **Done 2026-12-07** for the
-   Mac, Nova, and Ceres (Atlas left in the old layout): old practice
+   Mac, Nova, Ceres, and Atlas: old practice
    folder moved into the book folder, the real `data/ref` folder's
    `genes.gtf.gz` moved to the shared folder, stale copies of the
    book's files saved in a practice folder and replaced, then the

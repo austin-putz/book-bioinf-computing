@@ -599,23 +599,31 @@ git_usable() {
   fi
   return 0
 }
+# The first commit: the book's project files only (-- paths), so anything
+# else the reader has staged stays staged. Made when the repository has no
+# commit yet: right after git init, or on a later run once git has a name
+# and email (a repository made before they were set).
+first_commit() {
+  if [ -n "$(git config user.name)" ] && [ -n "$(git config user.email)" ]; then
+    files=".gitignore src README.md NOTEBOOK.md pixi.toml pixi.lock"
+    [ "$STATE" -ge 11 ] && files="$files jobs"
+    # shellcheck disable=SC2086
+    git add -- $files && git commit -q -m "Catch-up to Chapter $N" -- $files &&
+      added "first commit, \"Catch-up to Chapter $N\" ($(git rev-parse --short HEAD))"
+  else
+    note "git has no name and email yet, so nothing is committed: Chapter 8 sets them"
+    told_identity=1
+  fi
+}
 if [ "$STATE" -ge 9 ]; then
   if ! git_usable; then
     note "git not found: Chapter 8 installs and sets it up; the project is not a repository yet"
   elif [ -d .git ]; then
     ok "git repository"
+    git rev-parse -q --verify HEAD >/dev/null || first_commit
   else
     git init -q && git symbolic-ref HEAD refs/heads/main && added "git repository (git init)"
-    if [ -n "$(git config user.name)" ] && [ -n "$(git config user.email)" ]; then
-      files=".gitignore src README.md NOTEBOOK.md pixi.toml pixi.lock"
-      [ "$STATE" -ge 11 ] && files="$files jobs"
-      # shellcheck disable=SC2086
-      git add -- $files && git commit -q -m "Catch-up to Chapter $N" &&
-        added "first commit, \"Catch-up to Chapter $N\" ($(git rev-parse --short HEAD))"
-    else
-      note "git has no name and email yet, so nothing is committed: Chapter 8 sets them"
-      told_identity=1
-    fi
+    first_commit
   fi
 fi
 

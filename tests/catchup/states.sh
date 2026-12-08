@@ -61,6 +61,17 @@ expect_line "✓ jobs/01_count_reads.sbatch (yours: only the --account line diff
 expect_line "✓ jobs/02_stats_array.sbatch (yours: only the --account line differs)"
 expect_line "! jobs/ch10_staging.sbatch differs from the book's copy (kept yours)"
 
+new_home git-identity-later   # repository made before git had a name and email
+run 9; expect_status 0; expect_line "git has no name and email yet, so nothing is committed"
+if git -C "$B" rev-parse -q --verify HEAD >/dev/null; then fail "committed without a name"; else ok "no commit yet"; fi
+git config --global user.name "Test Reader"; git config --global user.email "reader@example.org"
+echo "mine" > "$B/ch09-notes.txt"; git -C "$B" add ch09-notes.txt 2>/dev/null || true
+run 9; expect_status 0; expect_line "+ first commit, \"Catch-up to Chapter 9\""
+if git -C "$B" ls-files --error-unmatch ch09-notes.txt >/dev/null 2>&1 && ! git -C "$B" show --name-only --format= HEAD | grep -qx ch09-notes.txt; then
+  ok "the reader's staged file is still staged, not committed"; else fail "the reader's staged file was committed or unstaged"; fi
+run 9; expect_status 0
+if grep -q '^+ ' "$HOME/out.txt"; then fail "third run added something"; else ok "third run adds nothing"; fi
+
 new_home old-gitignore   # a .gitignore from before the one-folder layout
 mkdir -p "$B" && printf 'data/\nresults/\nlogs/\n.pixi/\n' > "$B/.gitignore"
 run 9; expect_status 0; expect_line "! .gitignore lacks lines the book uses"; expect_line "    /practice/"

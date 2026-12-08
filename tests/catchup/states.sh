@@ -51,6 +51,16 @@ echo partial > "$B/data/raw/SRR6357070_1.fastq.gz.part"
 run 4; expect_status 0; expect_line "+ data/raw/SRR6357070_1.fastq.gz  downloaded, checksum OK"
 if [ ! -e "$B/data/raw/SRR6357070_1.fastq.gz.part" ]; then ok ".part gone after the retry"; else fail ".part left behind"; fi
 
+new_home account-line   # Chapter 10's jobs with the account line deleted (Nova) or filled in (SCINet)
+run 11; expect_status 0
+grep -v -- '--account=' "$B/jobs/01_count_reads.sbatch" > "$HOME/j" && mv "$HOME/j" "$B/jobs/01_count_reads.sbatch"
+awk '{ sub(/--account=<project>/, "--account=mylab") } 1' "$B/jobs/02_stats_array.sbatch" > "$HOME/j" && mv "$HOME/j" "$B/jobs/02_stats_array.sbatch"
+echo "# my change" >> "$B/jobs/ch10_staging.sbatch"
+run 11; expect_status 0
+expect_line "✓ jobs/01_count_reads.sbatch (yours: only the --account line differs)"
+expect_line "✓ jobs/02_stats_array.sbatch (yours: only the --account line differs)"
+expect_line "! jobs/ch10_staging.sbatch differs from the book's copy (kept yours)"
+
 new_home old-gitignore   # a .gitignore from before the one-folder layout
 mkdir -p "$B" && printf 'data/\nresults/\nlogs/\n.pixi/\n' > "$B/.gitignore"
 run 9; expect_status 0; expect_line "! .gitignore lacks lines the book uses"; expect_line "    /practice/"

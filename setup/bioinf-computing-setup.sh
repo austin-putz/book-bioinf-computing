@@ -464,6 +464,13 @@ grep -v '^#' "$WORK/index.tsv" | tail -n +2 | cut -f 1,2 | sort -u |
 grep -v '^#' "$WORK/index.tsv" | tail -n +2 | cut -f 1,2 | sort -u |
   awk -F '\t' '$1 ~ /^snapshots\/ch[0-9][0-9]\// { print $2 "\t" $1 }' > "$WORK/all-snapshots.tsv"
 
+# A job script that differs only in its #SBATCH --account line: Chapter 10
+# has Nova readers delete it and SCINet readers fill in their account.
+same_but_account() {   # target file-on-disk book-copy
+  case "$1" in jobs/*.sbatch) ;; *) return 1 ;; esac
+  cmp -s <(grep -v '^#SBATCH --account=' "$2") <(grep -v '^#SBATCH --account=' "$3")
+}
+
 # Is FILE (on disk) identical to an older book version of TARGET?
 older_book_version() {   # target newest-snapshot file
   local f
@@ -484,6 +491,8 @@ while IFS="$(printf '\t')" read -r target file; do
     case "$target" in ch07/bin/count_lines.sh) chmod u+x "$dest" ;; esac
   elif cmp -s "$dest" "$WORK/snap"; then
     ok "$label"
+  elif same_but_account "$target" "$dest" "$WORK/snap"; then
+    ok "$label (yours: only the --account line differs)"
   elif older_book_version "$target" "$file" "$dest"; then
     unlock "$(dirname "$dest")"
     chmod u+w "$dest" 2>/dev/null

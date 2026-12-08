@@ -28,8 +28,8 @@ it made? If the answer lives only in your memory, it is already fading.
 This chapter sets up a folder, and a few habits, that answer those
 questions without memory.
 
-You will turn `~/bioinf-computing`, the folder from @sec-book-setup, into the
-book's project. By the end it holds:
+You will turn `~/bioinf-computing`, the book folder from @sec-orientation
+and @sec-book-setup, into the book's project. By the end it holds:
 
 - the two FASTQ files from @sec-orientation, moved in, checked, and
   protected from accidental changes;
@@ -43,7 +43,8 @@ Every later chapter starts from this folder. The commands are
 copy-and-run, as in @sec-orientation; `mkdir`, `mv`, `ln`, `chmod` and
 the rest are explained properly in Part II (@sec-shell-basics,
 @sec-linux-system). Practice files, and anything broken on purpose, go
-in a separate scratch folder, `~/bioinf-computing-ch03`, never in the project.
+in this chapter's practice folder, `~/bioinf-computing/ch03`, never in
+the project's own folders.
 
 ## A folder for each project {#sec-organizing-projects-layout}
 
@@ -59,13 +60,19 @@ ls
    and says nothing if a folder already exists.
 
 ```{.console}
-data  logs  notes.txt  pixi.lock  pixi.toml  README.md  results  src
+ch01  data  logs  notes.txt  pixi.lock  pixi.toml  README.md  results  src
 ```
 
-`pixi.toml` and `pixi.lock` are the book environment from
-@sec-book-setup; `README.md` and `notes.txt` are your editor practice
-from its exercises (delete `notes.txt` with `rm notes.txt` if you like).
-The hidden `.pixi/` folder is there too; `ls -a` shows it.
+`ch01` is your practice folder from @sec-orientation. `pixi.toml` and
+`pixi.lock` are the book environment from @sec-book-setup; `README.md`
+and `notes.txt` are your editor practice from its exercises (delete
+`notes.txt` with `rm notes.txt` if you like). The hidden `.pixi/` folder
+is there too; `ls -a` shows it.
+
+The practice folders (`ch01`, `ch03`, and later ones) are a convenience
+of this book, kept in the book folder so that everything you make while
+reading is in one place. A real project has none: practice goes
+somewhere else.
 
 @fig-project-layout shows where the chapter is going: the same folder
 with every file it will hold by the end.
@@ -82,12 +89,12 @@ bottom explain all of it.
 The same project as text: this is what the `tree` command prints, run
 inside `~/bioinf-computing` at the end of the chapter. `tree` comes with
 the book environment, so start it with `pixi run`, as you did seqkit in
-@sec-book-setup. Indentation shows
-what is inside what, `->` marks a link and where it points, and the
-last line counts what it found.
+@sec-book-setup. `-I` leaves out names that match a pattern, here the
+practice folders. Indentation shows what is inside what, `->` marks a
+link and where it points, and the last line counts what it found.
 
 ```{.bash filename="Terminal (laptop)"}
-pixi run tree
+pixi run tree -I 'ch[0-9][0-9]|practice'
 ```
 
 ```{.console}
@@ -102,7 +109,7 @@ pixi run tree
 │   │   ├── SRR6357070_1.fastq.gz
 │   │   └── SRR6357070_2.fastq.gz
 │   ├── README.md
-│   └── ref -> /home/you/bioinf-shared/references/yeast_R64-1-1_test
+│   └── ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ├── logs
 │   └── 01_count_reads_2026-11-17T122453_7WFs.log
 ├── NOTEBOOK.md
@@ -173,8 +180,9 @@ the code, and the results, and tell them apart.
 
 **On a cluster** the same layout goes in project storage
 (`/project/<your-project>/` on SCINet, `/work/<your-group>/` on Nova),
-not in your small home folder or in scratch space that is purged
-(@sec-book-setup-pixi). Large intermediate files may live in scratch
+not in your small home folder or in scratch space that is purged; the
+book folder is already there, through the link from
+@sec-book-setup-cluster. Large intermediate files may live in scratch
 while a job runs, with only the final results kept in the project
 (@sec-hpc-slurm). Making folders and moving files is light work, fine on
 a login node; checksumming many large files is not.
@@ -195,11 +203,11 @@ backed up too.
 
 ## Names that work {#sec-organizing-projects-names}
 
-Start with a puzzle. In the scratch folder, make seven empty files with
+Start with a puzzle. In the practice folder, make seven empty files with
 names like the ones on many lab drives, then list them:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch03/names && cd ~/bioinf-computing-ch03/names
+mkdir -p ~/bioinf-computing/ch03/names && cd ~/bioinf-computing/ch03/names
 touch run1.sh run2.sh run10.sh final.txt "Final FINAL (2).txt" "9-15-25 counts.csv" "10-2-26 counts.csv" # <1>
 ls -1 # <2>
 ```
@@ -277,11 +285,11 @@ each step does: `01_download.sh`, `02_trim.sh`, `10_report.sh`.
 ## Raw data: move it in, check it, protect it {#sec-organizing-projects-raw}
 
 **Move it in.** The two FASTQ files from @sec-orientation are still in
-the scratch folder `~/bioinf-computing-ch01`. Move them into the project:
+the practice folder `ch01`. Move them into the project:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-mv ~/bioinf-computing-ch01/SRR6357070_1.fastq.gz ~/bioinf-computing-ch01/SRR6357070_2.fastq.gz data/raw/ # <1>
+mv ch01/SRR6357070_1.fastq.gz ch01/SRR6357070_2.fastq.gz data/raw/ # <1>
 ls -l data/raw
 ```
 1. `mv` moves files; the last name is where they go. Moving within one
@@ -294,13 +302,13 @@ total 4368
 ```
 
 From now on the files live here: if you go back to a command in
-Chapters 1–2, use `~/bioinf-computing/data/raw/` instead of `~/bioinf-computing-ch01/`.
-`~/bioinf-computing-ch01` keeps `fastq_summary.txt`; you can delete it later.
+Chapters 1–2, use `~/bioinf-computing/data/raw/` instead of `~/bioinf-computing/ch01/`.
+`ch01` keeps `fastq_summary.txt`; you can delete it later.
 
 ::: {.callout-tip}
 ## Missing a file?
 If `mv` says `cannot stat … No such file or directory` for a file (you
-skipped the read-2 exercise, or deleted `~/bioinf-computing-ch01`), the other file
+skipped the read-2 exercise, or deleted `ch01`), the other file
 still moved. Download each missing one straight into `data/raw/`:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -396,7 +404,7 @@ computing its checksum, `md5sum -c` happily prints `OK`.
 read-only. Try it first on a practice folder with one small file:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch03/practice/locked && cd ~/bioinf-computing-ch03/practice
+mkdir -p ~/bioinf-computing/ch03/locked && cd ~/bioinf-computing/ch03
 echo "first line" > locked/notes.txt
 chmod a-w locked/notes.txt locked # <1>
 echo "second line" >> locked/notes.txt # <2>
@@ -506,15 +514,15 @@ link it into the project.
 only, 71 kB) and its annotation into it:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-shared/references/yeast_R64-1-1_test
-cd ~/bioinf-shared/references/yeast_R64-1-1_test
+mkdir -p ~/bioinf-computing-shared/references/yeast_R64-1-1_test
+cd ~/bioinf-computing-shared/references/yeast_R64-1-1_test
 curl -fLO {{< var testdata-url >}}/reference/genome.fa.gz
 curl -fLO {{< var testdata-url >}}/reference/genes.gtf.gz
 ```
 
 Give it a checksum list, as the person who set up the folder would:
 
-```{.default filename="~/bioinf-shared/references/yeast_R64-1-1_test/checksums.md5"}
+```{.default filename="~/bioinf-computing-shared/references/yeast_R64-1-1_test/checksums.md5"}
 4222a07bf01b12782245e0ff774459fe  genome.fa.gz
 504334f6741ee771c665ae845429087f  genes.gtf.gz
 ```
@@ -530,7 +538,7 @@ genes.gtf.gz: OK
 
 And a README, so anyone who finds the folder knows what it is:
 
-```{.markdown filename="~/bioinf-shared/references/yeast_R64-1-1_test/README.md"}
+```{.markdown filename="~/bioinf-computing-shared/references/yeast_R64-1-1_test/README.md"}
 # Yeast test reference (stand-in for a lab's shared references)
 
 - genome.fa.gz: S. cerevisiae R64-1-1, chromosome I only (one sequence, >I)
@@ -545,14 +553,14 @@ And a README, so anyone who finds the folder knows what it is:
 Then protect the folder, as a lab would protect its shared references:
 
 ```{.bash filename="Terminal (laptop)"}
-chmod a-w ~/bioinf-shared/references/yeast_R64-1-1_test/* ~/bioinf-shared/references/yeast_R64-1-1_test
+chmod a-w ~/bioinf-computing-shared/references/yeast_R64-1-1_test/* ~/bioinf-computing-shared/references/yeast_R64-1-1_test
 ```
 
 **Link it into the project:**
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-ln -s ~/bioinf-shared/references/yeast_R64-1-1_test data/ref # <1>
+ln -s ~/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref # <1>
 ls -l data/ref
 ls data/ref/
 ```
@@ -560,7 +568,7 @@ ls data/ref/
    to `target`.
 
 ```{.console}
-lrwxrwxrwx 1 you you 53 Nov 17 11:22 data/ref -> /home/you/bioinf-shared/references/yeast_R64-1-1_test
+lrwxrwxrwx 1 you you 63 Nov 17 11:22 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 checksums.md5  genes.gtf.gz  genome.fa.gz  README.md
 ```
 
@@ -586,7 +594,7 @@ the real reference). Writing through a link writes to the original, and
 removing the link leaves the original alone:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch03/practice
+cd ~/bioinf-computing/ch03
 mkdir -p target && echo "original line" > target/note.txt
 ln -s target toylink
 echo "added through the link" >> toylink/note.txt
@@ -600,7 +608,7 @@ cat target/note.txt
 ```{.console}
 original line
 added through the link
-locked  open  target
+locked  names  open  target
 original line
 added through the link
 ```
@@ -975,8 +983,9 @@ programs can read, without the commas and aligned columns of
 
 The log is the run's record. A log with no `finished:` line means the
 run failed, and its last lines say where (@sec-getting-help starts from
-exactly that). When one input was corrupted on purpose, the run stopped
-at `FAILED`, kept the old result, and left the failure in its log.
+exactly that). If an input is damaged or missing, the run stops at
+`FAILED` before it counts anything, keeps the old result, and leaves the
+failure in its log; @sec-getting-help shows such a log.
 
 **Record where the inputs came from.** The log says what the script
 read; `data/README.md` says where those files came from. Make it from
@@ -1003,7 +1012,7 @@ this template (the book keeps the same record for its own data):
 
 ## Reference: data/ref (a link)
 
-- Points to: ~/bioinf-shared/references/yeast_R64-1-1_test (see its README.md)
+- Points to: ~/bioinf-computing-shared/references/yeast_R64-1-1_test (see its README.md)
 - What: S. cerevisiae R64-1-1, chromosome I only, with gene annotation (test subset)
 - Source: {{< var testdata-url >}}/reference/
 - Checksums (MD5):
@@ -1126,9 +1135,9 @@ what you tried first, or what went wrong. That goes in a notebook. Make
 
 ## 2026-11-17
 
-- Organized the project (Chapter 3): moved the reads from ~/bioinf-computing-ch01
+- Organized the project (Chapter 3): moved the reads from ~/bioinf-computing/ch01
   into data/raw/, checked them with md5sum -c (both OK), made them read-only.
-- Linked the test reference from ~/bioinf-shared/ instead of copying it.
+- Linked the test reference from ~/bioinf-computing-shared/ instead of copying it.
 - The nf-core test sheet groups 7 runs under 5 labels, but ENA lists
   7 biological samples, all paired-end: the labels are a test grouping.
   Used the ENA record for samples.tsv.
@@ -1222,22 +1231,24 @@ The project now looks like this:
 │   ├── README.md
 │   ├── raw/        SRR6357070_1.fastq.gz  SRR6357070_2.fastq.gz  checksums.md5
 │   ├── meta/       reads.tsv  samples.tsv  samplesheet_upstream.csv
-│   └── ref -> ~/bioinf-shared/references/yeast_R64-1-1_test
+│   └── ref -> ~/bioinf-computing-shared/references/yeast_R64-1-1_test
 ├── src/            01_count_reads.sh
 ├── results/        read_counts.tsv
-└── logs/           01_count_reads_2026-11-17T122453_7WFs.log
+├── logs/           01_count_reads_2026-11-17T122453_7WFs.log
+└── ch01/  ch03/    practice folders (this book only)
 ```
 
 ## Exercises {#sec-organizing-projects-exercises}
 
-Practice files go in `~/bioinf-computing-ch03/`, not in the project.
+Practice files go in `~/bioinf-computing/ch03/`, not in the project's
+own folders.
 
 ::: {.check}
 **Exercise 1. Rename a messy folder.** Make a folder of badly named
 files:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch03/messy && cd ~/bioinf-computing-ch03/messy
+mkdir -p ~/bioinf-computing/ch03/messy && cd ~/bioinf-computing/ch03/messy
 touch "SRR6357070 R1.fastq.gz" "Analysis.R" "plot 1.png" "plot 2.png" "plot 10.png" "counts final.txt" "counts final_v2.txt" "11-3-25 notes.txt"
 ```
 
@@ -1276,7 +1287,7 @@ in the practice folder, as an interrupted transfer would, copy the
 checksum list beside it, and check:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch03/practice
+cd ~/bioinf-computing/ch03
 head -c 1000000 ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz > SRR6357070_1.fastq.gz
 cp ~/bioinf-computing/data/raw/checksums.md5 .
 md5sum -c checksums.md5
@@ -1325,7 +1336,7 @@ seven runs in the upstream sheet (captured 2026-11-17 from ENA's
 | SRR6357076 | GSM2879624 | Rap1-AID degron induction 30 minutes total RNA-Seq biological replicate 1 | PAIRED |
 
 Copy the upstream sheet into the practice folder (`cp
-~/bioinf-computing/data/meta/samplesheet_upstream.csv ~/bioinf-computing-ch03/`), open
+~/bioinf-computing/data/meta/samplesheet_upstream.csv ~/bioinf-computing/ch03/`), open
 the copy in VS Code, and add `geo_sample` and `condition` columns from
 this table. How many biological samples are there? How many runs are
 really paired-end? Why might a test fixture group them differently? And
@@ -1347,10 +1358,10 @@ match when joined; @sec-tabular-data shows how to detect it.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-cp results/read_counts.tsv ~/bioinf-computing-ch03/read_counts_before.tsv
+cp results/read_counts.tsv ch03/read_counts_before.tsv
 rm -r results
 pixi run bash src/01_count_reads.sh
-cmp ~/bioinf-computing-ch03/read_counts_before.tsv results/read_counts.tsv # <1>
+cmp ch03/read_counts_before.tsv results/read_counts.tsv # <1>
 ls logs
 ```
 1. `cmp` compares two files byte by byte and prints nothing if they are

@@ -36,20 +36,21 @@ script ends in `2>&1 | tee "$log"`; @sec-shell-basics used
 those commands and write your own.
 
 Commands run on your laptop, from the project folder. You only **read**
-the project's files here. Everything you write goes to a scratch folder,
-`~/bioinf-computing-ch06`, never into `data/`; the one exception is your
-notes in `NOTEBOOK.md`, as in earlier chapters. Make the scratch folder
-and go to the project:
+the project's files here. Everything you write goes to this chapter's
+practice folder, `~/bioinf-computing/ch06`, never into `data/`; the one
+exception is your notes in `NOTEBOOK.md`, as in earlier chapters. Make
+the practice folder and go to the project:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch06
+mkdir -p ~/bioinf-computing/ch06
 cd ~/bioinf-computing
 ```
 
-Stay in `~/bioinf-computing` for the whole chapter: `pixi run` finds the
-book's environment from there, and the commands use paths such as
-`data/raw/…` that start from it. Every file the chapter writes is named
-with its full scratch path, `~/bioinf-computing-ch06/…`.
+Stay in `~/bioinf-computing` for the whole chapter: the commands use
+paths such as `data/raw/…` that start from there. Every file the chapter
+writes is named with its full path, `~/bioinf-computing/ch06/…`.
+(`pixi run` would also work from inside `ch06`: it looks for
+`pixi.toml` in the current folder and in the folders above it.)
 
 The outputs shown were captured with GNU grep 3.12, GNU sed 4.10, GNU
 Awk 5.4.1, GNU coreutils 9.11, GNU gzip 1.15, and seqkit 2.14.0, in the
@@ -197,13 +198,13 @@ rest of the file.
 ## Redirection and the `>` trap {#sec-text-tools-redirection}
 
 @sec-orientation saved a read count with `>` and added the second file's
-count with `>>`. Do the same into the scratch folder, running the `>`
+count with `>>`. Do the same into the practice folder, running the `>`
 line **twice**:
 
 ```{.bash filename="Terminal (laptop)"}
-echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing-ch06/fastq_summary.txt
-echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing-ch06/fastq_summary.txt
-cat ~/bioinf-computing-ch06/fastq_summary.txt
+echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing/ch06/fastq_summary.txt
+echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing/ch06/fastq_summary.txt
+cat ~/bioinf-computing/ch06/fastq_summary.txt
 ```
 
 ```{.console}
@@ -214,9 +215,9 @@ One line: the second `>` replaced the first. Now the R2 line, with
 `>>`, also twice:
 
 ```{.bash filename="Terminal (laptop)"}
-echo "SRR6357070_2 reads: $(( $(gunzip -c data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))" >> ~/bioinf-computing-ch06/fastq_summary.txt
-echo "SRR6357070_2 reads: $(( $(gunzip -c data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))" >> ~/bioinf-computing-ch06/fastq_summary.txt
-cat ~/bioinf-computing-ch06/fastq_summary.txt
+echo "SRR6357070_2 reads: $(( $(gunzip -c data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))" >> ~/bioinf-computing/ch06/fastq_summary.txt
+echo "SRR6357070_2 reads: $(( $(gunzip -c data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))" >> ~/bioinf-computing/ch06/fastq_summary.txt
+cat ~/bioinf-computing/ch06/fastq_summary.txt
 ```
 
 ```{.console}
@@ -233,12 +234,12 @@ it does not exist.
 `<` goes the other way: it connects a file to a program's stdin.
 
 ```{.bash filename="Terminal (laptop)"}
-wc -l ~/bioinf-computing-ch06/fastq_summary.txt
-wc -l < ~/bioinf-computing-ch06/fastq_summary.txt
+wc -l ~/bioinf-computing/ch06/fastq_summary.txt
+wc -l < ~/bioinf-computing/ch06/fastq_summary.txt
 ```
 
 ```{.console}
-3 /home/you/bioinf-computing-ch06/fastq_summary.txt
+3 /home/you/bioinf-computing/ch06/fastq_summary.txt
 3
 ```
 
@@ -250,17 +251,17 @@ name to print. That makes `<` handy when you want only the number.
 Make a three-line toy file and try to sort it "in place":
 
 ```{.bash filename="Terminal (laptop)"}
-printf 'b\na\nc\n' > ~/bioinf-computing-ch06/toy.txt
-cat ~/bioinf-computing-ch06/toy.txt
-sort ~/bioinf-computing-ch06/toy.txt > ~/bioinf-computing-ch06/toy.txt
-wc -c ~/bioinf-computing-ch06/toy.txt
+printf 'b\na\nc\n' > ~/bioinf-computing/ch06/toy.txt
+cat ~/bioinf-computing/ch06/toy.txt
+sort ~/bioinf-computing/ch06/toy.txt > ~/bioinf-computing/ch06/toy.txt
+wc -c ~/bioinf-computing/ch06/toy.txt
 ```
 
 ```{.console}
 b
 a
 c
-0 /home/you/bioinf-computing-ch06/toy.txt
+0 /home/you/bioinf-computing/ch06/toy.txt
 ```
 
 Zero bytes: the file is empty, with no error and no warning. The reason
@@ -283,10 +284,10 @@ The fix is the route in the figure: write to a **new** name, check it,
 then move it into place.
 
 ```{.bash filename="Terminal (laptop)"}
-printf 'b\na\nc\n' > ~/bioinf-computing-ch06/toy.txt
-sort ~/bioinf-computing-ch06/toy.txt > ~/bioinf-computing-ch06/toy.sorted.txt
-cat ~/bioinf-computing-ch06/toy.sorted.txt
-mv ~/bioinf-computing-ch06/toy.sorted.txt ~/bioinf-computing-ch06/toy.txt
+printf 'b\na\nc\n' > ~/bioinf-computing/ch06/toy.txt
+sort ~/bioinf-computing/ch06/toy.txt > ~/bioinf-computing/ch06/toy.sorted.txt
+cat ~/bioinf-computing/ch06/toy.sorted.txt
+mv ~/bioinf-computing/ch06/toy.sorted.txt ~/bioinf-computing/ch06/toy.txt
 ```
 
 ```{.console}
@@ -317,12 +318,12 @@ refuses to overwrite. Bash has the same idea for `>`. Try it inside
 setting goes away afterwards:
 
 ```{.bash filename="Terminal (laptop)"}
-( set -o noclobber; echo x > ~/bioinf-computing-ch06/toy.txt )
+( set -o noclobber; echo x > ~/bioinf-computing/ch06/toy.txt )
 echo $?
 ```
 
 ```{.console}
-bash: /home/you/bioinf-computing-ch06/toy.txt: cannot overwrite existing file
+bash: /home/you/bioinf-computing/ch06/toy.txt: cannot overwrite existing file
 1
 ```
 
@@ -357,7 +358,7 @@ copies its stdin to a file and to its stdout:
 pixi run seqkit stats -T \
   data/raw/SRR6357070_1.fastq.gz \
   data/raw/SRR6357070_2.fastq.gz \
-  | tee ~/bioinf-computing-ch06/counts.tsv \
+  | tee ~/bioinf-computing/ch06/counts.tsv \
   | cut -f1,4
 ```
 
@@ -407,7 +408,7 @@ Send the seqkit table into a file:
 
 ```{.bash filename="Terminal (laptop)"}
 pixi run seqkit stats -T data/raw/SRR6357070_1.fastq.gz \
-  data/raw/SRR6357070_2.fastq.gz > ~/bioinf-computing-ch06/counts.tsv
+  data/raw/SRR6357070_2.fastq.gz > ~/bioinf-computing/ch06/counts.tsv
 ```
 
 ```{.console}
@@ -440,21 +441,21 @@ skips `wc` and goes straight to the screen.
 
 To send stderr somewhere, put its number in front of `>`. Stdin is
 stream 0, stdout 1, and stderr 2, so `2>` redirects stderr. Go back to
-@sec-getting-help's truncated file. Make a copy in the scratch folder
+@sec-getting-help's truncated file. Make a copy in the practice folder
 and run seqkit on it, with each stream to its own file:
 
 ```{.bash filename="Terminal (laptop)"}
-head -c 1000000 data/raw/SRR6357070_1.fastq.gz > ~/bioinf-computing-ch06/broken.fastq.gz
-pixi run seqkit stats -T ~/bioinf-computing-ch06/broken.fastq.gz \
-  > ~/bioinf-computing-ch06/out.tsv \
-  2> ~/bioinf-computing-ch06/err.txt
-cat ~/bioinf-computing-ch06/out.tsv
-cat ~/bioinf-computing-ch06/err.txt
+head -c 1000000 data/raw/SRR6357070_1.fastq.gz > ~/bioinf-computing/ch06/broken.fastq.gz
+pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz \
+  > ~/bioinf-computing/ch06/out.tsv \
+  2> ~/bioinf-computing/ch06/err.txt
+cat ~/bioinf-computing/ch06/out.tsv
+cat ~/bioinf-computing/ch06/err.txt
 ```
 
 ```{.console}
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
-[ERRO] /home/you/bioinf-computing-ch06/broken.fastq.gz: unexpected EOF
+[ERRO] /home/you/bioinf-computing/ch06/broken.fastq.gz: unexpected EOF
 [ERRO]
 ```
 
@@ -463,11 +464,11 @@ Nothing reached the screen. `cat` shows `[ERRO]` in red, as seqkit
 printed it. `cat -A`, which shows every invisible character, reveals how:
 
 ```{.bash filename="Terminal (laptop)"}
-cat -A ~/bioinf-computing-ch06/err.txt
+cat -A ~/bioinf-computing/ch06/err.txt
 ```
 
 ```{.console}
-^[[31m[ERRO]^[[0m /home/you/bioinf-computing-ch06/broken.fastq.gz: unexpected EOF$
+^[[31m[ERRO]^[[0m /home/you/bioinf-computing/ch06/broken.fastq.gz: unexpected EOF$
 ^[[31m[ERRO]^[[0m $
 ```
 
@@ -481,8 +482,8 @@ it for Windows line endings.)
 stdout is going **now**". So the order matters:
 
 ```{.bash filename="Terminal (laptop)"}
-pixi run seqkit stats -T ~/bioinf-computing-ch06/broken.fastq.gz \
-  > ~/bioinf-computing-ch06/both.txt 2>&1
+pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz \
+  > ~/bioinf-computing/ch06/both.txt 2>&1
 ```
 
 puts both streams in `both.txt`. Written the other way round,
@@ -502,13 +503,13 @@ a screen of errors look clean.
 **The pipe carries stdout only.** Count the lines of the broken file:
 
 ```{.bash filename="Terminal (laptop)"}
-gunzip -c ~/bioinf-computing-ch06/broken.fastq.gz | wc -l
+gunzip -c ~/bioinf-computing/ch06/broken.fastq.gz | wc -l
 echo $?
 ```
 
 ```{.console}
 
-gzip: /home/you/bioinf-computing-ch06/broken.fastq.gz: unexpected end of file
+gzip: /home/you/bioinf-computing/ch06/broken.fastq.gz: unexpected end of file
 89515
 0
 ```
@@ -557,7 +558,7 @@ redirects only stdout.
 
 Start with a table small enough to check by eye: the practice sample
 table from @sec-shell-basics. If you built Chapter 5's practice folder,
-it is `~/bioinf-computing-ch05/share/meta/samples.tsv`. Either way, make
+it is `~/bioinf-computing/practice/share/meta/samples.tsv`. Either way, make
 the chapter's own copy with this block (the same lines Chapter 5 used;
 the list and `printf` are explained in @sec-shell-scripts):
 
@@ -569,23 +570,23 @@ rows=(sample run_folder condition reads
   sample_E run5 treated 105
   sample_B run2 control 30
   sample_D run4 control 8)
-printf '%s\t%s\t%s\t%s\n' "${rows[@]}" > ~/bioinf-computing-ch06/samples.tsv
-md5sum ~/bioinf-computing-ch06/samples.tsv
+printf '%s\t%s\t%s\t%s\n' "${rows[@]}" > ~/bioinf-computing/ch06/samples.tsv
+md5sum ~/bioinf-computing/ch06/samples.tsv
 ```
 
 ```{.console}
-971d8f742cb76a8d181d3bdc3dcbceaa  /home/you/bioinf-computing-ch06/samples.tsv
+971d8f742cb76a8d181d3bdc3dcbceaa  /home/you/bioinf-computing/ch06/samples.tsv
 ```
 
 If you have Chapter 5's file, `md5sum` on it gives the same checksum.
-From here on the chapter uses the copy in `~/bioinf-computing-ch06`. (It
+From here on the chapter uses the copy in `~/bioinf-computing/ch06`. (It
 is not the project's `data/meta/samples.tsv`, which has different
 columns.) Look at it:
 
 ```{.bash filename="Terminal (laptop)"}
-cat ~/bioinf-computing-ch06/samples.tsv
-wc -l ~/bioinf-computing-ch06/samples.tsv
-cat -A ~/bioinf-computing-ch06/samples.tsv | head -n 3
+cat ~/bioinf-computing/ch06/samples.tsv
+wc -l ~/bioinf-computing/ch06/samples.tsv
+cat -A ~/bioinf-computing/ch06/samples.tsv | head -n 3
 ```
 
 ```{.console}
@@ -596,7 +597,7 @@ sample_B	run2	control	30
 sample_E	run5	treated	105
 sample_B	run2	control	30
 sample_D	run4	control	8
-7 /home/you/bioinf-computing-ch06/samples.tsv
+7 /home/you/bioinf-computing/ch06/samples.tsv
 sample^Irun_folder^Icondition^Ireads$
 sample_C^IRun 3 final^Itreated^I12$
 sample_A^Irun1^Icontrol^I9$
@@ -610,7 +611,7 @@ tools find that?
 counts repeated lines:
 
 ```{.bash filename="Terminal (laptop)"}
-cut -f1 ~/bioinf-computing-ch06/samples.tsv | uniq -c
+cut -f1 ~/bioinf-computing/ch06/samples.tsv | uniq -c
 ```
 
 ```{.console}
@@ -628,8 +629,8 @@ only with the line before it, and the two `sample_B` lines are not next
 to each other. Sort first, so equal values become neighbors:
 
 ```{.bash filename="Terminal (laptop)"}
-cut -f1 ~/bioinf-computing-ch06/samples.tsv | sort | uniq -c
-cut -f1 ~/bioinf-computing-ch06/samples.tsv | sort | uniq -d
+cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
+cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -d
 ```
 
 ```{.console}
@@ -655,8 +656,8 @@ other. Sort first: `sort | uniq -c`.
 **Skip the header.** Count the conditions:
 
 ```{.bash filename="Terminal (laptop)"}
-cut -f3 ~/bioinf-computing-ch06/samples.tsv | sort | uniq -c
-tail -n +2 ~/bioinf-computing-ch06/samples.tsv | cut -f3 | sort | uniq -c
+cut -f3 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
+tail -n +2 ~/bioinf-computing/ch06/samples.tsv | cut -f3 | sort | uniq -c
 ```
 
 ```{.console}
@@ -675,8 +676,8 @@ print the last two lines.)
 and then as numbers:
 
 ```{.bash filename="Terminal (laptop)"}
-tail -n +2 ~/bioinf-computing-ch06/samples.tsv | sort -t$'\t' -k4,4
-tail -n +2 ~/bioinf-computing-ch06/samples.tsv | sort -t$'\t' -k4,4n
+tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4
+tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4n
 ```
 
 ```{.console}
@@ -705,7 +706,7 @@ character in bash); `-k4,4` sorts on field 4 only, from field 4 to field
 line:
 
 ```{.bash filename="Terminal (laptop)"}
-tail -n +2 ~/bioinf-computing-ch06/samples.tsv | sort -u
+tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -u
 ```
 
 ```{.console}
@@ -858,9 +859,9 @@ positions. Take the first 12 transcript starts and sort them both ways:
 
 ```{.bash filename="Terminal (laptop)"}
 gunzip -c data/ref/genes.gtf.gz | grep -w transcript | cut -f4 | head -n 12 \
-  > ~/bioinf-computing-ch06/starts.txt
-sort ~/bioinf-computing-ch06/starts.txt | tr '\n' ' '; echo
-sort -n ~/bioinf-computing-ch06/starts.txt | tr '\n' ' '; echo
+  > ~/bioinf-computing/ch06/starts.txt
+sort ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
+sort -n ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
 ```
 
 ```{.console}
@@ -1017,17 +1018,17 @@ But `@` **is** a valid quality character (a base quality of 31,
 Here is a two-read toy file where one does:
 
 ```{.bash filename="Terminal (laptop)"}
-printf '@r1\nACGT\n+\n@III\n@r2\nTTGA\n+\nIIII\n' > ~/bioinf-computing-ch06/at_quality.fastq
-grep -c '^@' ~/bioinf-computing-ch06/at_quality.fastq
-awk 'NR % 4 == 1' ~/bioinf-computing-ch06/at_quality.fastq | wc -l
-pixi run seqkit stats -T ~/bioinf-computing-ch06/at_quality.fastq
+printf '@r1\nACGT\n+\n@III\n@r2\nTTGA\n+\nIIII\n' > ~/bioinf-computing/ch06/at_quality.fastq
+grep -c '^@' ~/bioinf-computing/ch06/at_quality.fastq
+awk 'NR % 4 == 1' ~/bioinf-computing/ch06/at_quality.fastq | wc -l
+pixi run seqkit stats -T ~/bioinf-computing/ch06/at_quality.fastq
 ```
 
 ```{.console}
 3
 2
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
-/home/you/bioinf-computing-ch06/at_quality.fastq	FASTQ	DNA	2	8	4	4.0	4
+/home/you/bioinf-computing/ch06/at_quality.fastq	FASTQ	DNA	2	8	4	4.0	4
 ```
 
 Two reads; `grep` says 3. Counting header lines by **position**
@@ -1402,9 +1403,9 @@ Chromosome names differ between sources: `chr1` in one, `1` in another
 the `chr`:
 
 ```{.bash filename="Terminal (laptop)"}
-printf 'chr1\t100\t200\nchr2\t300\t400\n' > ~/bioinf-computing-ch06/toy.bed
-sed 's/^chr//' ~/bioinf-computing-ch06/toy.bed
-cat ~/bioinf-computing-ch06/toy.bed
+printf 'chr1\t100\t200\nchr2\t300\t400\n' > ~/bioinf-computing/ch06/toy.bed
+sed 's/^chr//' ~/bioinf-computing/ch06/toy.bed
+cat ~/bioinf-computing/ch06/toy.bed
 ```
 
 ```{.console}
@@ -1494,8 +1495,8 @@ Use `seqkit fq2fa` on real files.
 Start with a mistake. Print column 3 of the practice table:
 
 ```{.bash filename="Terminal (laptop)"}
-awk '{print $3}' ~/bioinf-computing-ch06/samples.tsv
-awk -F'\t' '{print $3}' ~/bioinf-computing-ch06/samples.tsv
+awk '{print $3}' ~/bioinf-computing/ch06/samples.tsv
+awk -F'\t' '{print $3}' ~/bioinf-computing/ch06/samples.tsv
 ```
 
 ```{.console}
@@ -1529,8 +1530,8 @@ from @sec-text-tools-pipes has a pattern and no action, which means
 "print the line". Add up the `reads` column:
 
 ```{.bash filename="Terminal (laptop)"}
-awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing-ch06/samples.tsv
-tail -n +2 ~/bioinf-computing-ch06/samples.tsv | sort -u | awk -F'\t' '{s += $4} END {print s}'
+awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing/ch06/samples.tsv
+tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -u | awk -F'\t' '{s += $4} END {print s}'
 ```
 
 ```{.console}
@@ -1546,8 +1547,8 @@ it, as promised in @sec-text-tools-counting.
 A filter with a condition, and output with tabs:
 
 ```{.bash filename="Terminal (laptop)"}
-awk -F'\t' 'NR > 1 && $4 > 20' ~/bioinf-computing-ch06/samples.tsv
-awk -F'\t' -v OFS='\t' 'NR > 1 {print $1, $4}' ~/bioinf-computing-ch06/samples.tsv
+awk -F'\t' 'NR > 1 && $4 > 20' ~/bioinf-computing/ch06/samples.tsv
+awk -F'\t' -v OFS='\t' 'NR > 1 {print $1, $4}' ~/bioinf-computing/ch06/samples.tsv
 ```
 
 ```{.console}
@@ -1623,7 +1624,7 @@ coordinates are @sec-intervals-variants.
 seqkit table you saved with `tee`:
 
 ```{.bash filename="Terminal (laptop)"}
-awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing-ch06/counts.tsv
+awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing/ch06/counts.tsv
 ```
 
 ```{.console}
@@ -1695,9 +1696,9 @@ them too, and as a filter it compresses whatever arrives on stdin. Save
 the first 100 reads of R1 as a small compressed file, then check it:
 
 ```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 400 | gzip > ~/bioinf-computing-ch06/small_R1.fastq.gz
-gunzip -c ~/bioinf-computing-ch06/small_R1.fastq.gz | wc -l
-gzip -t ~/bioinf-computing-ch06/small_R1.fastq.gz
+gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 400 | gzip > ~/bioinf-computing/ch06/small_R1.fastq.gz
+gunzip -c ~/bioinf-computing/ch06/small_R1.fastq.gz | wc -l
+gzip -t ~/bioinf-computing/ch06/small_R1.fastq.gz
 ```
 
 ```{.console}
@@ -1711,12 +1712,12 @@ gzip -t ~/bioinf-computing-ch06/small_R1.fastq.gz
 Compress a stream you made yourself, the 50,000 sequence lines:
 
 ```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | gzip -c > ~/bioinf-computing-ch06/seqs.txt.gz
-ls -l ~/bioinf-computing-ch06/seqs.txt.gz
+gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | gzip -c > ~/bioinf-computing/ch06/seqs.txt.gz
+ls -l ~/bioinf-computing/ch06/seqs.txt.gz
 ```
 
 ```{.console}
--rw-r--r-- 1 you you 853893 Nov 17 20:49 /home/you/bioinf-computing-ch06/seqs.txt.gz
+-rw-r--r-- 1 you you 853893 Nov 17 20:49 /home/you/bioinf-computing/ch06/seqs.txt.gz
 ```
 
 About 850 KB for 5.1 MB of text (the exact size depends on the gzip
@@ -1850,7 +1851,7 @@ Use text tools to look and to check; use format-aware tools to process.
 ## Exercises {#sec-text-tools-exercises}
 
 Run every exercise from `~/bioinf-computing`, and write outputs to
-`~/bioinf-computing-ch06`.
+`~/bioinf-computing/ch06`.
 
 ::: {.check}
 **Exercise 1. Build a pipeline step by step.** Start from
@@ -1882,7 +1883,7 @@ build makes each check instant.
 table to work on:
 
 ```{.bash filename="Terminal (laptop)"}
-cp ~/bioinf-computing-ch06/counts.tsv ~/bioinf-computing-ch06/counts_copy.tsv
+cp ~/bioinf-computing/ch06/counts.tsv ~/bioinf-computing/ch06/counts_copy.tsv
 ```
 
 Each of the four lines below has a redirection problem. Say what goes wrong,
@@ -1890,17 +1891,17 @@ then write a fixed version. Run them only after you have predicted the
 result.
 
 ```{.bash filename="Terminal (laptop)"}
-cut -f1,4 ~/bioinf-computing-ch06/counts_copy.tsv
-pixi run seqkit stats -T ~/bioinf-computing-ch06/broken.fastq.gz > ~/bioinf-computing-ch06/stats.tsv 2>&1
-sort -t$'\t' -k4,4n ~/bioinf-computing-ch06/counts_copy.tsv > ~/bioinf-computing-ch06/counts_copy.tsv
+cut -f1,4 ~/bioinf-computing/ch06/counts_copy.tsv
+pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz > ~/bioinf-computing/ch06/stats.tsv 2>&1
+sort -t$'\t' -k4,4n ~/bioinf-computing/ch06/counts_copy.tsv > ~/bioinf-computing/ch06/counts_copy.tsv
 ```
 
 The third line empties the copy, so make it again before the fourth,
 and run the fourth line **twice**:
 
 ```{.bash filename="Terminal (laptop)"}
-cp ~/bioinf-computing-ch06/counts.tsv ~/bioinf-computing-ch06/counts_copy.tsv
-cut -f1 ~/bioinf-computing-ch06/counts_copy.tsv >> ~/bioinf-computing-ch06/files.txt
+cp ~/bioinf-computing/ch06/counts.tsv ~/bioinf-computing/ch06/counts_copy.tsv
+cut -f1 ~/bioinf-computing/ch06/counts_copy.tsv >> ~/bioinf-computing/ch06/files.txt
 ```
 
 The goal: the per-file read counts saved in a file, seqkit's table in
@@ -1912,11 +1913,11 @@ however often you run the line.
 ## Answer
 
 1. The counts only go to the screen. Fix: add
-   `> ~/bioinf-computing-ch06/reads_per_file.tsv`.
+   `> ~/bioinf-computing/ch06/reads_per_file.tsv`.
 2. `2>&1` puts the `[ERRO]` lines, with their color codes, into the
    results file, ahead of the header. Fix: `> …/stats.tsv 2> …/stats.log`.
 3. The input is emptied before `sort` reads it (`wc -c` shows 0 bytes).
-   Fix: `> ~/bioinf-computing-ch06/counts_sorted.tsv`, check it, and only
+   Fix: `> ~/bioinf-computing/ch06/counts_sorted.tsv`, check it, and only
    then `mv` if you want to replace the original.
 4. `>>` adds the names again on every run, so after two runs each name is
    there twice. Fix: `>`.
@@ -1924,11 +1925,11 @@ however often you run the line.
 Start the fixed versions from a fresh copy, since line 3 emptied it:
 
 ```{.bash filename="Terminal (laptop)"}
-cp ~/bioinf-computing-ch06/counts.tsv ~/bioinf-computing-ch06/counts_copy.tsv
-cut -f1,4 ~/bioinf-computing-ch06/counts_copy.tsv > ~/bioinf-computing-ch06/reads_per_file.tsv
-pixi run seqkit stats -T ~/bioinf-computing-ch06/broken.fastq.gz > ~/bioinf-computing-ch06/stats.tsv 2> ~/bioinf-computing-ch06/stats.log
-sort -t$'\t' -k4,4n ~/bioinf-computing-ch06/counts_copy.tsv > ~/bioinf-computing-ch06/counts_sorted.tsv
-cut -f1 ~/bioinf-computing-ch06/counts_copy.tsv > ~/bioinf-computing-ch06/files.txt
+cp ~/bioinf-computing/ch06/counts.tsv ~/bioinf-computing/ch06/counts_copy.tsv
+cut -f1,4 ~/bioinf-computing/ch06/counts_copy.tsv > ~/bioinf-computing/ch06/reads_per_file.tsv
+pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz > ~/bioinf-computing/ch06/stats.tsv 2> ~/bioinf-computing/ch06/stats.log
+sort -t$'\t' -k4,4n ~/bioinf-computing/ch06/counts_copy.tsv > ~/bioinf-computing/ch06/counts_sorted.tsv
+cut -f1 ~/bioinf-computing/ch06/counts_copy.tsv > ~/bioinf-computing/ch06/files.txt
 ```
 
 The fixed `stats.tsv` holds only the header, because the file is broken;
@@ -1948,20 +1949,20 @@ when two files are identical:
 
 ```{.bash filename="Terminal (laptop)"}
 gunzip -c data/raw/SRR6357070_1.fastq.gz \
-  | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing-ch06/ids_R1.txt
+  | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing/ch06/ids_R1.txt
 gunzip -c data/raw/SRR6357070_2.fastq.gz \
-  | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing-ch06/ids_R2.txt
-wc -l ~/bioinf-computing-ch06/ids_R1.txt ~/bioinf-computing-ch06/ids_R2.txt
-head -n 3 ~/bioinf-computing-ch06/ids_R1.txt
-cmp ~/bioinf-computing-ch06/ids_R1.txt ~/bioinf-computing-ch06/ids_R2.txt
+  | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing/ch06/ids_R2.txt
+wc -l ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2.txt
+head -n 3 ~/bioinf-computing/ch06/ids_R1.txt
+cmp ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2.txt
 echo $?
 ```
 
 Then make a copy of `ids_R2.txt` with line 3 changed, and compare again:
 
 ```{.bash filename="Terminal (laptop)"}
-sed '3s/$/x/' ~/bioinf-computing-ch06/ids_R2.txt > ~/bioinf-computing-ch06/ids_R2_bad.txt
-cmp ~/bioinf-computing-ch06/ids_R1.txt ~/bioinf-computing-ch06/ids_R2_bad.txt
+sed '3s/$/x/' ~/bioinf-computing/ch06/ids_R2.txt > ~/bioinf-computing/ch06/ids_R2_bad.txt
+cmp ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2_bad.txt
 echo $?
 ```
 
@@ -1971,8 +1972,8 @@ Why are both the line count and `cmp` needed?
 ## Answer
 
 ```{.console}
-  50000 /home/you/bioinf-computing-ch06/ids_R1.txt
-  50000 /home/you/bioinf-computing-ch06/ids_R2.txt
+  50000 /home/you/bioinf-computing/ch06/ids_R1.txt
+  50000 /home/you/bioinf-computing/ch06/ids_R2.txt
  100000 total
 @SRR6357070.25017281
 @SRR6357070.6710070
@@ -1981,7 +1982,7 @@ Why are both the line count and `cmp` needed?
 ```
 
 ```{.console}
-/home/you/bioinf-computing-ch06/ids_R1.txt /home/you/bioinf-computing-ch06/ids_R2_bad.txt differ: char 61, line 3
+/home/you/bioinf-computing/ch06/ids_R1.txt /home/you/bioinf-computing/ch06/ids_R2_bad.txt differ: char 61, line 3
 1
 ```
 
@@ -2079,10 +2080,10 @@ only the **reverse complement** of the motif, and run both tools on it,
 and seqkit once more without `-P`:
 
 ```{.bash filename="Terminal (laptop)"}
-printf '@rc\nGCTCTTCCGATCT\n+\nIIIIIIIIIIIII\n' > ~/bioinf-computing-ch06/revcomp.fastq
-awk 'NR % 4 == 2' ~/bioinf-computing-ch06/revcomp.fastq | grep -c AGATCGGAAGAGC
-pixi run seqkit grep -s -P -C -p AGATCGGAAGAGC ~/bioinf-computing-ch06/revcomp.fastq
-pixi run seqkit grep -s -C -p AGATCGGAAGAGC ~/bioinf-computing-ch06/revcomp.fastq
+printf '@rc\nGCTCTTCCGATCT\n+\nIIIIIIIIIIIII\n' > ~/bioinf-computing/ch06/revcomp.fastq
+awk 'NR % 4 == 2' ~/bioinf-computing/ch06/revcomp.fastq | grep -c AGATCGGAAGAGC
+pixi run seqkit grep -s -P -C -p AGATCGGAAGAGC ~/bioinf-computing/ch06/revcomp.fastq
+pixi run seqkit grep -s -C -p AGATCGGAAGAGC ~/bioinf-computing/ch06/revcomp.fastq
 ```
 
 ::: {.callout-tip collapse="true" appearance="minimal"}

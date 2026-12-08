@@ -207,7 +207,7 @@ if [ -n "$old" ]; then
   printf '%s\n' "$old" | sed "s|^$HOME|    ~|"
   hint "The book now keeps chapter folders inside ~/bioinf-computing (ch01/, ch02/, …) and"
   hint "the shared reference in ~/$SHARED_SUB. Move them yourself if you want"
-  hint "them (for example: mv ~/bioinf-computing-ch05 ~/bioinf-computing/ch05). This script moves nothing."
+  hint "them (for example: mv ~/bioinf-computing-ch07 ~/bioinf-computing/ch07). This script moves nothing."
 fi
 
 # --- The book folder ---------------------------------------------------------

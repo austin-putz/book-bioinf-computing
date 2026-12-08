@@ -29,7 +29,7 @@ small editors that work on any server.
 
 You will finish with:
 
-- the **book environment**, installed with **pixi**, in a folder called
+- the **book environment**, installed with **pixi**, in the book folder
   `~/bioinf-computing`;
 - **VS Code**, the book's editor, with its built-in terminal;
 - a first login to a cluster with `ssh`, and VS Code running there by your
@@ -99,11 +99,12 @@ pixi {{< var pixi-version >}}
 This book was tested with pixi {{< var pixi-version >}}; a newer version
 is fine. If you see `pixi: command not found`, you did not open a new
 terminal. The installer also sends the pixi developers an anonymous note
-of the version and operating system; set `PIXI_NO_TELEMETRY=1` before
-installing if you prefer not to
-([pixi installation docs](https://pixi.prefix.dev/latest/installation/)).
+of the version and operating system; to turn that off, install with
+`curl -fsSL https://pixi.sh/install.sh | PIXI_NO_TELEMETRY=1 sh` instead
+([pixi telemetry](https://pixi.prefix.dev/latest/reference/telemetry/)).
+pixi sends nothing when you use it.
 
-**Step 2. Make the book folder and download its two setup files.**
+**Step 2. Download the book's two setup files into the book folder.**
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing && cd ~/bioinf-computing
@@ -111,8 +112,10 @@ curl -fLO {{< var setup-url >}}/pixi.toml
 curl -fLO {{< var setup-url >}}/pixi.lock
 ```
 
-`~/bioinf-computing` is the book's project folder from now on. Unlike
-`~/bioinf-computing-ch01`, you keep it; @sec-organizing-projects organizes it.
+`~/bioinf-computing` is the book folder from @sec-orientation (`mkdir -p`
+makes it if it is missing). pixi's files go at its top, beside `ch01/`:
+from now on the book folder is also the book's project, which
+@sec-organizing-projects organizes.
 
 **Step 3. Install the environment.**
 
@@ -152,18 +155,18 @@ seqkit v2.14.0
 
 Then use a real tool on real data. [SeqKit](https://bioinf.shenwei.me/seqkit/)
 [@shen2016seqkit; @shen2024seqkit2] summarizes FASTA and FASTQ files; run it on the file you
-downloaded in @sec-orientation. (If you deleted `~/bioinf-computing-ch01`, which
+downloaded in @sec-orientation. (If you deleted `~/bioinf-computing/ch01`, which
 Chapter 1 said you could, download the file again first:
-`mkdir -p ~/bioinf-computing-ch01`, then the `curl` command from
+`mkdir -p ~/bioinf-computing/ch01`, then the `curl` command from
 @sec-orientation-first-session, step 2, run inside that folder.)
 
 ```{.bash filename="Terminal (laptop)"}
-pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_1.fastq.gz
+pixi run seqkit stats ~/bioinf-computing/ch01/SRR6357070_1.fastq.gz
 ```
 
 ```{.console}
 file                                                   format  type  num_seqs    sum_len  min_len  avg_len  max_len
-/home/you/bioinf-computing-ch01/SRR6357070_1.fastq.gz  FASTQ   DNA     50,000  5,050,000      101      101      101
+/home/you/bioinf-computing/ch01/SRR6357070_1.fastq.gz  FASTQ   DNA     50,000  5,050,000      101      101      101
 ```
 
 `num_seqs` is 50,000, the read count you worked out by hand in Chapter 1;
@@ -389,7 +392,7 @@ so 0.12 could change its behavior. `<0.12` allows bug-fix releases of
 :::
 :::
 
-### On a cluster
+### On a cluster {#sec-book-setup-cluster}
 
 Each cluster has its own storage, so install the environment on the
 cluster where you will use it; your laptop's copy is not shared. (SCINet's
@@ -409,6 +412,37 @@ Ceres and Atlas do not share project storage either.) Three rules:
   (measured 2026-11-16). A first install can take several minutes and is
   not stuck. It happens once; later `pixi run` commands start at once.
 
+On a cluster the book folder lives in project storage, and
+`~/bioinf-computing` in your home folder is a link to it, so every
+command in the book reads the same on your laptop and on the cluster.
+In a compute session, make the folder and the link, and give pixi a
+cache beside them (the pitfall below says why). Replace `<storage>`
+with your own folder in project storage: `/project/<your-project>/<you>`
+on Ceres and Atlas, `/work/<your-group>/<netid>` on Nova
+(@sec-cluster-sites-storage).
+
+```{.bash filename="Terminal (compute node)"}
+mkdir -p <storage>/bioinf-computing
+ln -s <storage>/bioinf-computing ~/bioinf-computing
+echo 'export PIXI_CACHE_DIR=<storage>/pixi-cache' >> ~/.bashrc
+export PIXI_CACHE_DIR=<storage>/pixi-cache
+```
+
+The `echo` line sets the cache for every new terminal; the `export`
+line sets it in this one. Then do Steps 1–4 above in the same
+terminal; where Step 1 says to open a new terminal, run
+`source ~/.bashrc` instead, which keeps your compute session. If you
+did @sec-orientation on this cluster, `~/bioinf-computing` is already
+a real folder in home: move it with `mv ~/bioinf-computing <storage>/`
+in place of the `mkdir` line.
+
+Through the link, `pwd` in the book folder prints
+`/home/<you>/bioinf-computing`, the path you went through, and `pwd -P`
+prints the real place in project storage (links are explained in
+@sec-organizing-projects-shared). Commands run with `pixi run` see the
+real place, so their output can show `/project/…` or `/work/…` where the
+book shows `/home/you/bioinf-computing`.
+
 ::: {.callout-warning}
 ## Pitfall: pixi's cache fills your home folder
 pixi keeps every download in a cache in your home folder, and on Linux it
@@ -416,9 +450,9 @@ links the installed files to the cached copies so they are stored once.
 That only works when the cache and the project are on the same storage.
 With the cache in a small home folder and the project in `/project` or
 `/work`, every file is copied: twice the space, with the copy counted
-against your home quota. Put the cache in the same project storage, for
-example with `export PIXI_CACHE_DIR=/project/<your-project>/pixi-cache`
-before installing ([pixi environment
+against your home quota. Put the cache in the same project storage
+before installing, as the `PIXI_CACHE_DIR` lines above do ([pixi
+environment
 variables](https://pixi.prefix.dev/latest/reference/environment_variables/);
 site paths in @sec-cluster-sites).
 :::
@@ -1150,8 +1184,9 @@ being written.
 
 - pixi installs the book environment into `~/bioinf-computing/.pixi/` from two
   files: `pixi.toml` (what the project needs) and `pixi.lock` (the exact
-  packages). `pixi install --locked` installs it; on a cluster, install in
-  project storage, with the cache there too, from a compute session.
+  packages). `pixi install --locked` installs it; on a cluster, the book
+  folder lives in project storage, with the cache there too, and
+  `~/bioinf-computing` links to it; install from a compute session.
 - Tools in the environment run with `pixi run` (or inside `pixi shell`),
   not on their own. `pixi run seqkit stats` counted 50,000 reads, as you
   did by hand in Chapter 1.
@@ -1212,11 +1247,11 @@ The version is part of the package's address.
 ::: {.check}
 **Exercise 2. Read 2.** Run `pixi run seqkit stats` on the read-2 file
 from Chapter 1's exercise (change `_1` to `_2`). If you skipped that
-exercise, or deleted `~/bioinf-computing-ch01`, download the file first:
+exercise, or deleted `~/bioinf-computing/ch01`, download the file first:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch01
-curl -fL -o ~/bioinf-computing-ch01/SRR6357070_2.fastq.gz {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
+mkdir -p ~/bioinf-computing/ch01
+curl -fL -o ~/bioinf-computing/ch01/SRR6357070_2.fastq.gz {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
 ```
 
 Do the two files have the same `num_seqs`?
@@ -1225,7 +1260,7 @@ Do the two files have the same `num_seqs`?
 ## Answer
 Yes: 50,000 reads in each, as Chapter 1's exercise found by counting
 lines. seqkit can take both files at once:
-`pixi run seqkit stats ~/bioinf-computing-ch01/SRR6357070_*.fastq.gz`.
+`pixi run seqkit stats ~/bioinf-computing/ch01/SRR6357070_*.fastq.gz`.
 :::
 :::
 

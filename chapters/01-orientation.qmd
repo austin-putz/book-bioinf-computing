@@ -267,13 +267,37 @@ there (Ceres, Atlas, and Nova do not); ask your research computing
 office where to download. @sec-hpc-slurm explains all of this properly.
 :::
 
-**Step 1. Make a scratch folder and move into it.**
+::: {.callout-tip}
+## The book folder can live somewhere else
+Step 1 makes the book's folder, `~/bioinf-computing`, in your home
+folder, the best place for it. To keep it elsewhere, such as on a
+second disk, make it there and link `~/bioinf-computing` to it first,
+while `~/bioinf-computing` does not exist yet:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch01 && cd ~/bioinf-computing-ch01
+mkdir -p <folder>/bioinf-computing
+ln -s <folder>/bioinf-computing ~/bioinf-computing
+```
+
+Avoid synced folders (iCloud's *Desktop & Documents*, OneDrive,
+Dropbox), which try to sync thousands of files, and `/mnt/c/` on WSL,
+which is slow. @sec-organizing-projects-shared explains links; on a
+cluster, @sec-book-setup-cluster puts the book folder in project
+storage.
+:::
+
+**Step 1. Make the book folder, a practice folder inside it, and move
+into it.**
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ~/bioinf-computing/ch01 && cd ~/bioinf-computing/ch01
 ```
 
 This prints nothing. In the shell, silence usually means success.
+`~/bioinf-computing` is the **book folder**: everything you make while
+reading this book goes in it, with one practice folder per chapter
+(`ch01`, `ch02`, …) beside the project you start in
+@sec-organizing-projects.
 
 **Step 2. Download one FASTQ file.**
 
@@ -299,7 +323,7 @@ page]({{< var testdata-page >}}/testdata/GSE110004/SRR6357070_1.fastq.gz)
 ::: {.panel-tabset group="os"}
 ## macOS
 ```{.bash filename="Terminal (laptop)"}
-mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing-ch01/
+mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/
 ```
 ## Windows (WSL2)
 Replace `<your-windows-name>` with the name of your folder under
@@ -308,11 +332,11 @@ in with). Keep the quotes: they keep a folder name with a space, such as
 `First Last`, in one piece.
 
 ```{.bash filename="Terminal (laptop)"}
-cp "/mnt/c/Users/<your-windows-name>/Downloads/SRR6357070_1.fastq.gz" ~/bioinf-computing-ch01/
+cp "/mnt/c/Users/<your-windows-name>/Downloads/SRR6357070_1.fastq.gz" ~/bioinf-computing/ch01/
 ```
 ## Linux
 ```{.bash filename="Terminal (laptop)"}
-mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing-ch01/
+mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/
 ```
 :::
 
@@ -408,7 +432,7 @@ separator, and one quality character per base. The full format, including
 files that break the four-line pattern, is in @sec-fasta-fastq.
 :::
 
-`~/bioinf-computing-ch01` is a scratch folder: you can delete it whenever you like.
+`~/bioinf-computing/ch01` is a practice folder: you can delete it whenever you like.
 @sec-organizing-projects starts the book's real project and brings this file, and the
 address you downloaded it from, into it.
 
@@ -826,7 +850,7 @@ into its folder. A new terminal or a new `srun` session starts in your
 home folder, so repeat this each time:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch01
+cd ~/bioinf-computing/ch01
 ```
 
 ::: {.check}

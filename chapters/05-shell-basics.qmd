@@ -91,11 +91,12 @@ Commands run on your laptop. In the book's project, `~/bioinf-computing`,
 you only **look** at files in this chapter; the one thing you write
 there is your own notes in `NOTEBOOK.md`, as in @sec-organizing-projects
 and @sec-getting-help. Everything that creates, moves, or deletes
-happens in a scratch folder, `~/bioinf-computing-ch05`, so a mistake
-cannot touch the project.
+happens in practice folders, so a mistake cannot touch the project:
+this chapter's `~/bioinf-computing/ch05`, and `~/bioinf-computing/practice`
+for files that later chapters reuse.
 
 **Build the practice folder.** Paste the block below into your terminal
-in one go. It makes `~/bioinf-computing-ch05/share/`, a stand-in for
+in one go. It makes `~/bioinf-computing/practice/share/`, a stand-in for
 the kind of folder a former lab member leaves behind: reads in three
 run folders, one with spaces in its name; plots and a counts file; two
 sample tables; a stray temporary file; and a link that points nowhere.
@@ -103,8 +104,8 @@ sample tables; a stray temporary file; and a link that points nowhere.
 folder, so keep it.
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch05
-mkdir ~/bioinf-computing-ch05/share && cd ~/bioinf-computing-ch05/share && {
+mkdir -p ~/bioinf-computing/practice
+mkdir ~/bioinf-computing/practice/share && cd ~/bioinf-computing/practice/share && {
 mkdir run1 run2 "Run 3 final" analysis meta
 printf '@A.%s\nACGTACGTAC\n+\nIIIIIIIIII\n' 1 2 | gzip > run1/sample_A_R1.fastq.gz
 printf '@A.%s\nGTACGTACGT\n+\nIIIIIIIIII\n' 1 2 | gzip > run1/sample_A_R2.fastq.gz
@@ -129,7 +130,7 @@ printf 'color=on\n' > .old_settings
 touch -d 2025-03-01 notes.txt .old_settings
 ln -s /no/such/genome ref
 printf 'pwd\nls data/raw\n' > ../where.sh
-cd ~/bioinf-computing-ch05 && ls -A share
+cd ~/bioinf-computing/practice && ls -A share
 }
 ```
 
@@ -148,8 +149,8 @@ from @sec-orientation's setup.
 Pasting the block a second time is safe: `mkdir` stops with `File
 exists` and nothing else runs, so it cannot undo changes you made. To
 rebuild the folder on purpose, rename the old one first and paste again:
-`mv ~/bioinf-computing-ch05/share ~/bioinf-computing-ch05/share_old`.
-The book never deletes a scratch folder for you.
+`mv ~/bioinf-computing/practice/share ~/bioinf-computing/practice/share_old`.
+The book never deletes a practice folder for you.
 
 ## What a shell is {#sec-shell-basics-shell}
 
@@ -164,8 +165,7 @@ type mkdir
 ```
 
 ```{.console}
-bioinf-computing       bioinf-computing-ch03  bioinf-computing-ch05
-bioinf-computing-ch01  bioinf-computing-ch04  bioinf-shared
+bioinf-computing  bioinf-computing-shared
 bash: lss: command not found
 cd is a shell builtin
 mkdir is /usr/bin/mkdir
@@ -288,8 +288,8 @@ pwd
 ```{.console}
 /home/you
 /home/you/bioinf-computing
-data  NOTEBOOK.md  pixi.lock  README.md  src
-logs  notes.txt    pixi.toml  results
+ch01  ch04  logs         notes.txt  pixi.toml  README.md  src
+ch03  data  NOTEBOOK.md  pixi.lock  practice   results
 /home/you/bioinf-computing/data/raw
 /home/you/bioinf-computing/data
 /home/you
@@ -329,8 +329,8 @@ it. A **path** names a place in the tree:
 ::: {#fig-filesystem-tree}
 {{< svg ../figures/filesystem-tree.svg >}}
 
-One tree from `/`. The book's project and the scratch folder are in your
-home folder; programs live under `/usr/bin`; a cluster adds project and
+One tree from `/`. The book folder and the shared reference folder are
+in your home folder; programs live under `/usr/bin`; a cluster adds project and
 scratch areas outside home. The absolute path to `meta` starts at the
 root; the relative path from `raw` goes up one folder (`..`) and down
 again. On a Mac, home is `/Users/you`.
@@ -342,7 +342,7 @@ again. On a Mac, home is `/Users/you`.
 | Symbol | Means | Example | `pwd` afterwards |
 |:-------|:------|:--------|:-----------------|
 | `/` (at the start) | the root: an absolute path | `cd /home/you/bioinf-computing` | `/home/you/bioinf-computing` |
-| `~` | your home folder | `cd ~/bioinf-computing-ch05` | `/home/you/bioinf-computing-ch05` |
+| `~` | your home folder | `cd ~/bioinf-computing-shared` | `/home/you/bioinf-computing-shared` |
 | `.` | the current folder | `ls .` (same as `ls`) | unchanged |
 | `..` | the folder above | `cd ../..` | `/home/you/bioinf-computing` |
 | `-` (with `cd`) | the previous folder | `cd -` | wherever you were before |
@@ -364,15 +364,15 @@ Names are case-sensitive, as @sec-organizing-projects said: `Data` and
 
 **Relative to what?** A relative path always means "from where I am
 now", even inside a script. The setup block made a two-line script,
-`~/bioinf-computing-ch05/where.sh`, that prints the current folder and
+`~/bioinf-computing/practice/where.sh`, that prints the current folder and
 lists `data/raw`:
 
 ```{.bash filename="Terminal (laptop)"}
-cat ~/bioinf-computing-ch05/where.sh
+cat ~/bioinf-computing/practice/where.sh
 cd ~/bioinf-computing
-bash ~/bioinf-computing-ch05/where.sh
+bash ~/bioinf-computing/practice/where.sh
 cd ~
-bash ~/bioinf-computing-ch05/where.sh
+bash ~/bioinf-computing/practice/where.sh
 ```
 
 ```{.console}
@@ -416,8 +416,8 @@ the `~`.
 ::: {.callout-tip}
 ## Press Tab
 Type `cd ~/bioi` and press {{< kbd Tab >}}. Bash completes as far as
-the name is certain, here `~/bioinf-`, because several folders start
-that way (`bioinf-computing…`, `bioinf-shared`). Press {{< kbd Tab >}}
+the name is certain, here `~/bioinf-computing`, because two folders
+start that way (`bioinf-computing` and `bioinf-computing-shared`). Press {{< kbd Tab >}}
 twice to list the choices, type a few more letters, and press it again.
 Tab saves typing and catches typos: more in @sec-shell-basics-wildcards.
 :::
@@ -473,21 +473,22 @@ ls -lt logs
 ```
 
 ```{.console}
-.   .pixi  logs         notes.txt  pixi.toml  results
-..  data   NOTEBOOK.md  pixi.lock  README.md  src
-data/  NOTEBOOK.md  pixi.lock  README.md  src/
-logs/  notes.txt    pixi.toml  results/
+.      ch01  data         notes.txt  practice   src
+..     ch03  logs         pixi.lock  README.md
+.pixi  ch04  NOTEBOOK.md  pixi.toml  results
+ch01/  data/        notes.txt  practice/  src/
+ch03/  logs/        pixi.lock  README.md
+ch04/  NOTEBOOK.md  pixi.toml  results/
 total 4.3M
 -r--r--r-- 1 you you  112 Nov 17 11:22 checksums.md5
 -r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_1.fastq.gz
 -r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_2.fastq.gz
 dr-xr-xr-x 2 you you 4096 Nov 17 11:22 data/raw
--rw-r--r-- 1 you you 369 Nov 17 12:28 01_count_reads_2026-11-17T122821_jlSC.log
 -rw-r--r-- 1 you you 399 Nov 17 12:24 01_count_reads_2026-11-17T122453_7WFs.log
 ```
 
 Your dates, sizes of logs, and log names will differ, and you may have
-more logs. What each option did:
+more logs (Exercise 4 of @sec-organizing-projects made a second one). What each option did:
 
 - **`-a`** (all) shows names starting with a dot. `.pixi` is the hidden
   folder where @sec-book-setup's environment lives: do not edit it by
@@ -536,11 +537,11 @@ start with a dot, such as `.pixi`.
 
 ## Creating, copying, moving, and deleting {#sec-shell-basics-files}
 
-Work in a new `practice` folder inside the scratch folder:
+Work in this chapter's practice folder:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch05/practice
-cd ~/bioinf-computing-ch05/practice
+mkdir -p ~/bioinf-computing/ch05
+cd ~/bioinf-computing/ch05
 mkdir notes
 mkdir p/q
 mkdir -p p/q # <1>
@@ -658,7 +659,7 @@ Go to the practice tree and list what a wildcard would hand to `rm`
 "names starting with `run`"):
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 ls run*
 ls -d -- run*
 ```
@@ -686,7 +687,7 @@ as one argument, but they do not stop a name that starts with `-` from
 being read as an option. Try it on a throw-away file named `-n`:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/practice
+cd ~/bioinf-computing/ch05
 touch -- -n
 rm -n
 rm -i -- -n
@@ -766,10 +767,10 @@ realpath data/raw/../ref
 ```
 
 ```{.console}
-lrwxrwxrwx 1 you you 53 Nov 17 11:22 data/ref -> /home/you/bioinf-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-shared/references/yeast_R64-1-1_test
+lrwxrwxrwx 1 you you 63 Nov 17 11:22 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ```
 
 `readlink` prints the path the link **stores**; `readlink -f` and
@@ -782,7 +783,7 @@ path. (For reference: you will rarely need `readlink -f` and
 does not exist:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 ls -l ref
 cat ref
 find . -xtype l
@@ -803,10 +804,10 @@ comes back in @sec-shell-basics-find.
 one, and a relative one is read from **the link's own folder**, not from
 the folder where you ran `ln -s`. This is the most common way to make a
 broken link (@fig-link-targets). Try it from `share`, making links in a
-new folder `tidy` next to it:
+new folder `tidy` next to it, in `practice/`:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 mkdir -p ../tidy
 ln -s run1/sample_A_R1.fastq.gz ../tidy/wrong.fastq.gz
 ln -s ../share/run1/sample_A_R1.fastq.gz ../tidy/right.fastq.gz
@@ -881,7 +882,7 @@ looked up there, and there is no `results/raw/`. Use
 (it prints its arguments), then run it:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share/run1
+cd ~/bioinf-computing/practice/share/run1
 echo *
 echo *.fastq.gz
 echo *_R1*
@@ -960,7 +961,7 @@ two. `printf '<%s>\n'` prints each argument on its own line, between
 `<` and `>`:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 echo analysis/*
 printf '<%s>\n' analysis/*
 ```
@@ -983,8 +984,8 @@ expansion looks similar but is different: it **makes** words, whether
 or not files exist.
 
 ::: {.wide-table}
-: Wildcard patterns, tried in `~/bioinf-computing-ch05/share` (before
-Exercise 3 tidies it). {#tbl-glob-patterns}
+: Wildcard patterns, tried in `~/bioinf-computing/practice/share`.
+{#tbl-glob-patterns}
 
 | Pattern | Matches | Example | Result |
 |:--------|:--------|:--------|:-------|
@@ -1069,8 +1070,8 @@ that (the `/` still separates folders). Leave `~` outside the quotes,
 or use `$HOME`, which double quotes do expand:
 
 ```{.bash filename="Terminal (laptop)"}
-ls ~/"bioinf-computing-ch05/share/Run 3 final"
-ls "$HOME/bioinf-computing-ch05/share/Run 3 final"
+ls ~/"bioinf-computing/practice/share/Run 3 final"
+ls "$HOME/bioinf-computing/practice/share/Run 3 final"
 ```
 
 ```{.console}
@@ -1173,7 +1174,7 @@ convention so that people and tools find them first: `README.md`,
 tests. Start with no tests:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05
+cd ~/bioinf-computing/practice
 find share
 ```
 
@@ -1285,8 +1286,8 @@ run and miss files.
 Both cases, on throw-away files:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch05/practice/findtest/deep
-cd ~/bioinf-computing-ch05/practice/findtest
+mkdir -p ~/bioinf-computing/ch05/findtest/deep
+cd ~/bioinf-computing/ch05/findtest
 touch a_1.fastq.gz a_2.fastq.gz deep/b_1.fastq.gz
 find . -name *.fastq.gz
 rm -i -- a_2.fastq.gz
@@ -1432,7 +1433,7 @@ file data/raw/SRR6357070_1.fastq.gz data/meta/samples.tsv data/raw data/ref
 data/raw/SRR6357070_1.fastq.gz: gzip compressed data, last modified: Mon Apr 12 16:55:05 2021, from Unix, original size modulo 2^32 12776642
 data/meta/samples.tsv:          ASCII text
 data/raw:                       directory
-data/ref:                       symbolic link to /home/you/bioinf-shared/references/yeast_R64-1-1_test
+data/ref:                       symbolic link to /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ```
 
 `file` looks at the content, not the name: a `.txt` that is really
@@ -1651,12 +1652,12 @@ genome.fa.gz  README.md`).
 :::
 
 ::: {.check}
-**Exercise 2. Predict the wildcard.** Do this before Exercise 3, which
-changes the folder. In `~/bioinf-computing-ch05/share`, write down what
-each line prints, then run them:
+**Exercise 2. Predict the wildcard.** In
+`~/bioinf-computing/practice/share`, write down what each line prints,
+then run them:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 echo */*_R1*
 echo run?/*
 echo */*.f*q.gz
@@ -1690,58 +1691,67 @@ differ slightly.
 ::: {.check}
 **Exercise 3. Tidy a lab share.** You inherit `share/` and want a clean
 folder of read files to work from, without moving or copying the
-originals.
+originals. Do it on your own copy in this chapter's folder, so that
+`practice/share/` stays as the setup block made it for the chapters that
+reuse it:
 
-1. From `~/bioinf-computing-ch05`, use `find` to list every read file,
+```{.bash filename="Terminal (laptop)"}
+cp -a ~/bioinf-computing/practice/share ~/bioinf-computing/ch05/share
+```
+
+(`-a` copies the folder and everything in it, and copies links as
+links.)
+
+1. From `~/bioinf-computing/ch05`, use `find` to list every read file,
    both `.fastq.gz` and `.fq.gz`, including those in the folder with
    spaces.
-2. Make `~/bioinf-computing-ch05/tidy/fastq/` and, from inside it, link
+2. Make `~/bioinf-computing/ch05/tidy/fastq/` and, from inside it, link
    each read file there **with an absolute target**, renaming `.fq.gz`
    to `.fastq.gz` so all six names are consistent. Two links, given
    complete; adapt them for the other four:
 
    ```{.bash filename="Terminal (laptop)"}
-   mkdir -p ~/bioinf-computing-ch05/tidy/fastq
-   cd ~/bioinf-computing-ch05/tidy/fastq
-   ln -s ~/bioinf-computing-ch05/share/run1/sample_A_R1.fastq.gz .
-   ln -s ~/bioinf-computing-ch05/share/"Run 3 final"/sample_C_R1.fq.gz sample_C_R1.fastq.gz
+   mkdir -p ~/bioinf-computing/ch05/tidy/fastq
+   cd ~/bioinf-computing/ch05/tidy/fastq
+   ln -s ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .
+   ln -s ~/bioinf-computing/ch05/share/"Run 3 final"/sample_C_R1.fq.gz sample_C_R1.fastq.gz
    ```
 
    (With `.` as the name, the link takes the target's own name.)
-3. In `share`, remove the broken link `ref` with `unlink` (no slash),
+3. In `ch05/share`, remove the broken link `ref` with `unlink` (no slash),
    and delete the leftover `.tmp` file: preview with
    `ls -d -- run2/*.tmp`, then `rm -i -- run2/*.tmp`.
 4. Check, with these four commands (the `| sort` puts the lines in
    order; @sec-text-tools):
 
    ```{.bash filename="Terminal (laptop)"}
-   find ~/bioinf-computing-ch05/tidy -type l -printf '%f -> %l\n' | sort
-   find ~/bioinf-computing-ch05/tidy -xtype l
-   find ~/bioinf-computing-ch05/tidy -type f
-   find ~/bioinf-computing-ch05/share \( -xtype l -o -name '*.tmp' \) -print
+   find ~/bioinf-computing/ch05/tidy -type l -printf '%f -> %l\n' | sort
+   find ~/bioinf-computing/ch05/tidy -xtype l
+   find ~/bioinf-computing/ch05/tidy -type f
+   find ~/bioinf-computing/ch05/share \( -xtype l -o -name '*.tmp' \) -print
    ```
 
    The first lists each link and its target (`%f` the link's name, `%l`
    the stored target); the second lists broken links; the third,
    ordinary files that should not be in `tidy`; the fourth, a broken
-   link or `.tmp` file left in `share`. Only the first should print
+   link or `.tmp` file left in `ch05/share`. Only the first should print
    anything.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05
+cd ~/bioinf-computing/ch05
 find share -type f \( -name "*.fastq.gz" -o -name "*.fq.gz" \)
-mkdir -p ~/bioinf-computing-ch05/tidy/fastq
-cd ~/bioinf-computing-ch05/tidy/fastq
-ln -s ~/bioinf-computing-ch05/share/run1/sample_A_R1.fastq.gz .
-ln -s ~/bioinf-computing-ch05/share/run1/sample_A_R2.fastq.gz .
-ln -s ~/bioinf-computing-ch05/share/run2/sample_B_R1.fastq.gz .
-ln -s ~/bioinf-computing-ch05/share/run2/sample_B_R2.fastq.gz .
-ln -s ~/bioinf-computing-ch05/share/"Run 3 final"/sample_C_R1.fq.gz sample_C_R1.fastq.gz
-ln -s ~/bioinf-computing-ch05/share/"Run 3 final"/sample_C_R2.fq.gz sample_C_R2.fastq.gz
-cd ~/bioinf-computing-ch05/share
+mkdir -p ~/bioinf-computing/ch05/tidy/fastq
+cd ~/bioinf-computing/ch05/tidy/fastq
+ln -s ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .
+ln -s ~/bioinf-computing/ch05/share/run1/sample_A_R2.fastq.gz .
+ln -s ~/bioinf-computing/ch05/share/run2/sample_B_R1.fastq.gz .
+ln -s ~/bioinf-computing/ch05/share/run2/sample_B_R2.fastq.gz .
+ln -s ~/bioinf-computing/ch05/share/"Run 3 final"/sample_C_R1.fq.gz sample_C_R1.fastq.gz
+ln -s ~/bioinf-computing/ch05/share/"Run 3 final"/sample_C_R2.fq.gz sample_C_R2.fastq.gz
+cd ~/bioinf-computing/ch05/share
 unlink ref
 ls -d -- run2/*.tmp
 rm -i -- run2/*.tmp
@@ -1751,12 +1761,12 @@ The first check prints these six lines, with your own home folder in
 place of `/home/you` (compare everything after it):
 
 ```{.console}
-sample_A_R1.fastq.gz -> /home/you/bioinf-computing-ch05/share/run1/sample_A_R1.fastq.gz
-sample_A_R2.fastq.gz -> /home/you/bioinf-computing-ch05/share/run1/sample_A_R2.fastq.gz
-sample_B_R1.fastq.gz -> /home/you/bioinf-computing-ch05/share/run2/sample_B_R1.fastq.gz
-sample_B_R2.fastq.gz -> /home/you/bioinf-computing-ch05/share/run2/sample_B_R2.fastq.gz
-sample_C_R1.fastq.gz -> /home/you/bioinf-computing-ch05/share/Run 3 final/sample_C_R1.fq.gz
-sample_C_R2.fastq.gz -> /home/you/bioinf-computing-ch05/share/Run 3 final/sample_C_R2.fq.gz
+sample_A_R1.fastq.gz -> /home/you/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz
+sample_A_R2.fastq.gz -> /home/you/bioinf-computing/ch05/share/run1/sample_A_R2.fastq.gz
+sample_B_R1.fastq.gz -> /home/you/bioinf-computing/ch05/share/run2/sample_B_R1.fastq.gz
+sample_B_R2.fastq.gz -> /home/you/bioinf-computing/ch05/share/run2/sample_B_R2.fastq.gz
+sample_C_R1.fastq.gz -> /home/you/bioinf-computing/ch05/share/Run 3 final/sample_C_R1.fq.gz
+sample_C_R2.fastq.gz -> /home/you/bioinf-computing/ch05/share/Run 3 final/sample_C_R2.fq.gz
 ```
 
 The other three print nothing. Six working links that all point to the
@@ -1766,7 +1776,7 @@ the first lists every target. Read a link to be sure it works:
 the first record, `@C.1`.
 
 The most common mistake is a relative target, such as
-`ln -s run1/sample_A_R1.fastq.gz ~/bioinf-computing-ch05/tidy/fastq/`
+`ln -s run1/sample_A_R1.fastq.gz ~/bioinf-computing/ch05/tidy/fastq/`
 run from `share`: the link stores `run1/…`, which is read from
 `tidy/fastq/`, and the second check lists it as broken. Remove it with
 `unlink` and make it again with the absolute path.
@@ -1776,16 +1786,16 @@ run from `share`: the link stores `run1/…`, which is read from
 ::: {.check}
 **Exercise 4. Read a log without opening it.** In `~/bioinf-computing`,
 list the logs newest first with `ls -t logs`. Find the newest log of a
-run that **finished**: @sec-getting-help made a run fail on purpose, and
-its log, probably the newest, has no `finished:` line. Check each
+run that **finished**: a run that fails, like the one in
+@sec-getting-help, leaves a log with no `finished:` line. Check each
 candidate with `tail -n 3`. In the finished log, show the first 3 lines
 with `head`, then open it in `less` and use `/finished` to jump to the
 last line. Which seqkit version did the run use?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-The failed run's log ends with the `md5sum` lines, with no `finished:`.
-A finished log ends like this (the book's, from @sec-organizing-projects):
+A failed run's log ends where the run stopped, with no `finished:`
+line. A finished log ends like this (the book's, from @sec-organizing-projects):
 
 ```{.console}
 command:  seqkit stats -T data/raw/*.fastq.gz

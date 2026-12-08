@@ -43,19 +43,19 @@ the startup files that set them. The second is about **the running
 system**: processes, disk space, the differences between Linux and
 macOS tools, Linux distributions, and Windows line endings.
 
-Commands run on your laptop. Everything that changes files happens in a
-scratch folder, `~/bioinf-computing-ch07`; in the project,
-`~/bioinf-computing`, you only look (`ls -l`, `du`). Two things you will
-deliberately change outside scratch: a few lines in your `~/.bashrc`
+Commands run on your laptop. Everything that changes files happens in
+this chapter's practice folder, `~/bioinf-computing/ch07`; in the
+project, `~/bioinf-computing`, you only look (`ls -l`, `du`). Two things
+you will deliberately change outside it: a few lines in your `~/.bashrc`
 (@sec-linux-system-startup, with a backup first) and your notes in
-`NOTEBOOK.md`. Make the scratch folder:
+`NOTEBOOK.md`. Make the practice folder:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch07 && cd ~/bioinf-computing-ch07
+mkdir -p ~/bioinf-computing/ch07 && cd ~/bioinf-computing/ch07
 ```
 
 Two sections and the first exercise also read the practice folder
-`~/bioinf-computing-ch05/share/` from @sec-shell-basics, without
+`~/bioinf-computing/practice/share/` from @sec-shell-basics, without
 changing it. If you do not have it, paste the setup block from
 @sec-shell-basics-intro first.
 
@@ -116,11 +116,11 @@ something different (below).
 On a file the letters mean what you would guess: read its contents,
 change its contents, run it as a program. On a **folder** they mean
 something else, and that is where most surprises come from. Try it in
-scratch, on a folder `d` holding one readable file, with the owner's
+the practice folder, on a folder `d` holding one readable file, with the owner's
 `x` removed:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch07/perm && cd ~/bioinf-computing-ch07/perm
+mkdir -p ~/bioinf-computing/ch07/perm && cd ~/bioinf-computing/ch07/perm
 mkdir d && echo hello > d/f
 chmod u-x d # <1>
 ls -ld d
@@ -291,7 +291,7 @@ might want it back. Two more details for whole trees:
 
 - `-R` applies a change to a folder and everything inside it. `chmod -R
   a+x folder` makes every data file "executable" too (try it on a
-  scratch folder and `ls -l` shows `-rwxr-xr-x` on plain files).
+  practice folder and `ls -l` shows `-rwxr-xr-x` on plain files).
 - A capital `X` adds `x` only to folders and to files that are already
   executable for someone, and leaves ordinary data files alone. That is
   why `g+rX` in the table is safe on a tree of data.
@@ -496,11 +496,11 @@ folder you can list the names but not reach the entries.
 
 @sec-organizing-projects ran its script as `pixi run bash
 src/01_count_reads.sh`: `bash` read the file. Scripts can also run as
-commands of their own. Make a one-line script in scratch (with nano or
+commands of their own. Make a one-line script in the practice folder (with nano or
 VS Code, or paste this) and try four ways to run it:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch07
+cd ~/bioinf-computing/ch07
 printf 'echo "hello from $0"\n' > hello.sh # <1>
 bash hello.sh
 ./hello.sh
@@ -1299,14 +1299,15 @@ first column will differ: `/dev/nvme0n1p2` on a Linux laptop,
 `/dev/disk3s1` on a Mac.) `df -h ~ /tmp` shows whether two folders sit
 on the same filesystem. For the second question, `du` adds up what is
 inside folders. Ask it about the project, including the hidden `.pixi`
-folder:
+folder and leaving out the practice folders:
 
 ```{.bash filename="Terminal (laptop)"}
-du -sh ~/bioinf-computing/* ~/bioinf-computing/.pixi | sort -h # <1>
+du -sh --exclude='ch[0-9][0-9]' --exclude=practice ~/bioinf-computing/* ~/bioinf-computing/.pixi | sort -h # <1>
 ```
-1. `-s` one total per name, `-h` human units. `sort -h` is like
-   @sec-text-tools's `sort -n`, but understands sizes such as `512K`
-   and `1.2G` (with `-n`, `1.2G` would sort before `512K`).
+1. `-s` one total per name, `-h` human units, `--exclude` skips names
+   that match a pattern. `sort -h` is like @sec-text-tools's `sort -n`,
+   but understands sizes such as `512K` and `1.2G` (with `-n`, `1.2G`
+   would sort before `512K`).
 
 ```{.console}
 4.0K	/home/you/bioinf-computing/NOTEBOOK.md
@@ -1332,7 +1333,7 @@ than it looks:
   of its contents (@sec-shell-basics); `du` measures the contents.
 - `du` reports space **used on disk**, rounded up to whole blocks, so a
   folder of small files uses more than the file sizes add up to:
-  `du -sh ~/bioinf-computing-ch05/share/run1` says `12K` for files
+  `du -sh ~/bioinf-computing/practice/share/run1` says `12K` for files
   totalling 86 bytes (`du -sh --apparent-size` gives the sum of sizes).
 - Files can share space. pixi keeps downloaded packages in a **cache**
   (`~/.cache/rattler` on Linux) and links the environment's files to
@@ -1717,7 +1718,7 @@ The practice folder from @sec-shell-basics has the same table twice:
 how many rows have 30 reads?
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 grep -c $'\t30$' meta/samples.tsv # <1>
 grep -c ',30$' meta/samples_from_excel.csv
 ```
@@ -1789,10 +1790,10 @@ different
 
 The value is `9\r`, so a comparison with `9` is silently false. When
 the last column holds file names, the result is a "missing" file that
-is plainly there. A two-line sheet in scratch shows it:
+is plainly there. A two-line sheet in the practice folder shows it:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch07
+cd ~/bioinf-computing/ch07
 printf 'sample,fastq_1\r\nWT_REP1,SRR6357070_1.fastq.gz\r\n' > sheet.csv
 ls ~/bioinf-computing/data/raw/$(tail -n 1 sheet.csv | cut -d, -f2)
 ```
@@ -1853,7 +1854,7 @@ removes it; R's and Python's CSV readers handle it.
 first and check it:
 
 ```{.bash filename="Terminal (laptop)"}
-sed 's/\r$//' ~/bioinf-computing-ch05/share/meta/samples_from_excel.csv > samples_lf.csv
+sed 's/\r$//' ~/bioinf-computing/practice/share/meta/samples_from_excel.csv > samples_lf.csv
 grep -c $'\r' samples_lf.csv
 echo $?
 grep -c ',30$' samples_lf.csv
@@ -1973,7 +1974,7 @@ samples_lf.csv` (prints `0`), then use the new file.
 
 ## Exercises {#sec-linux-system-exercises}
 
-Do these in `~/bioinf-computing-ch07`. Exercise 4 is the only one that
+Do these in `~/bioinf-computing/ch07`. Exercise 4 is the only one that
 changes a file outside it (your `~/.bashrc`, after a backup).
 
 ::: {.check}
@@ -1984,17 +1985,17 @@ arrived from a Windows laptop with a sample sheet. Set up the copy (the
 makes sure it starts out not executable):
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch07/bin && cd ~/bioinf-computing-ch07
+mkdir -p ~/bioinf-computing/ch07/bin && cd ~/bioinf-computing/ch07
 printf '%s\r\n' '#!/usr/bin/env bash' \
   '# count_lines.sh: print a file name and its number of lines' \
   'printf "%s: %s lines\n" "$(basename "$1")" "$(wc -l < "$1")"' \
   > bin/count_lines.sh
 chmod 644 bin/count_lines.sh
-cp ~/bioinf-computing-ch05/share/meta/samples_from_excel.csv samples.csv
+cp ~/bioinf-computing/practice/share/meta/samples_from_excel.csv samples.csv
 ```
 
 The goal: from any folder, `count_lines.sh
-~/bioinf-computing-ch07/samples.csv` prints `samples.csv: 7 lines`.
+~/bioinf-computing/ch07/samples.csv` prints `samples.csv: 7 lines`.
 Fix one fault at a time, using only the message, and run the script
 **by its path** until the last step:
 
@@ -2002,7 +2003,7 @@ Fix one fault at a time, using only the message, and run the script
 2. Run the same command again. Fix what the new message says.
 3. Run it once more: it should work.
 4. `cd ~` and run it **by name**: `count_lines.sh
-   ~/bioinf-computing-ch07/samples.csv`. Make that work for this
+   ~/bioinf-computing/ch07/samples.csv`. Make that work for this
    terminal.
 
 Then the sample sheet: count its rows with 30 reads (`grep -c ',30$'`)
@@ -2025,10 +2026,10 @@ $ sed -i 's/\r$//' bin/count_lines.sh
 $ ./bin/count_lines.sh samples.csv
 samples.csv: 7 lines
 $ cd ~
-$ count_lines.sh ~/bioinf-computing-ch07/samples.csv
+$ count_lines.sh ~/bioinf-computing/ch07/samples.csv
 bash: count_lines.sh: command not found
-$ export PATH="$HOME/bioinf-computing-ch07/bin:$PATH"
-$ count_lines.sh ~/bioinf-computing-ch07/samples.csv
+$ export PATH="$HOME/bioinf-computing/ch07/bin:$PATH"
+$ count_lines.sh ~/bioinf-computing/ch07/samples.csv
 samples.csv: 7 lines
 ```
 
@@ -2039,14 +2040,14 @@ folder is not on `PATH` (127): add it, for this terminal only.
 The sheet:
 
 ```{.console}
-$ grep -c ',30$' ~/bioinf-computing-ch07/samples.csv
+$ grep -c ',30$' ~/bioinf-computing/ch07/samples.csv
 0
-$ grep -c $'\r' ~/bioinf-computing-ch07/samples.csv
+$ grep -c $'\r' ~/bioinf-computing/ch07/samples.csv
 7
-$ sed -i 's/\r$//' ~/bioinf-computing-ch07/samples.csv
-$ grep -c ',30$' ~/bioinf-computing-ch07/samples.csv
+$ sed -i 's/\r$//' ~/bioinf-computing/ch07/samples.csv
+$ grep -c ',30$' ~/bioinf-computing/ch07/samples.csv
 2
-$ grep -c $'\r' ~/bioinf-computing-ch07/samples.csv
+$ grep -c $'\r' ~/bioinf-computing/ch07/samples.csv
 0
 ```
 
@@ -2059,7 +2060,7 @@ count shows that the fix worked. (`echo $?` after the last `grep` gives
 
 ::: {.check}
 **Exercise 2. Read and set permissions.** In
-`~/bioinf-computing-ch07/perm2/`, make `notes.txt`, `run.sh`, and a
+`~/bioinf-computing/ch07/perm2/`, make `notes.txt`, `run.sh`, and a
 folder `private/`. Set them to `-rw-r--r--`, `-rwxr-xr-x`, and
 `drwx------`: once with symbolic `chmod`, then again from the start
 with octal. Check with `ls -l` and `stat -c '%A %a %n'`. Then explain,
@@ -2070,7 +2071,7 @@ fails.
 ## Answer
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch07/perm2 && cd ~/bioinf-computing-ch07/perm2
+mkdir -p ~/bioinf-computing/ch07/perm2 && cd ~/bioinf-computing/ch07/perm2
 touch notes.txt run.sh && mkdir private
 chmod u+x,go+rx run.sh              # from -rw-r--r--: add x for all, r for group and other
 chmod go-rx private                 # from drwxr-xr-x
@@ -2096,10 +2097,10 @@ a version, put its folder first on `PATH` in this terminal, and see
 which copy each command finds:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch07/fakebin
-printf '%s\n' '#!/usr/bin/env bash' 'echo "seqkit v0.0.1 (fake)"' > ~/bioinf-computing-ch07/fakebin/seqkit
-chmod u+x ~/bioinf-computing-ch07/fakebin/seqkit
-export PATH="$HOME/bioinf-computing-ch07/fakebin:$PATH"
+mkdir -p ~/bioinf-computing/ch07/fakebin
+printf '%s\n' '#!/usr/bin/env bash' 'echo "seqkit v0.0.1 (fake)"' > ~/bioinf-computing/ch07/fakebin/seqkit
+chmod u+x ~/bioinf-computing/ch07/fakebin/seqkit
+export PATH="$HOME/bioinf-computing/ch07/fakebin:$PATH"
 type -a seqkit
 seqkit version
 cd ~/bioinf-computing
@@ -2113,10 +2114,10 @@ undo the `PATH` change. (Do not put this in `~/.bashrc`.)
 ## Answer
 
 ```{.console}
-seqkit is /home/you/bioinf-computing-ch07/fakebin/seqkit
+seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
 seqkit v0.0.1 (fake)
 seqkit is /home/you/bioinf-computing/.pixi/envs/default/bin/seqkit
-seqkit is /home/you/bioinf-computing-ch07/fakebin/seqkit
+seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
 seqkit v2.14.0
 ```
 

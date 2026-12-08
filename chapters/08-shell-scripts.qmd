@@ -53,19 +53,20 @@ marked in the text:
   @sec-organizing-projects's script line by line, chaining scripts into
   a small pipeline, finding bugs, and saving scripts with git.
 
-Practice happens in a scratch folder, `~/bioinf-computing-ch08`. Make it
-now, with a `bin/` folder inside for the exercise scripts:
+Practice happens in this chapter's practice folder,
+`~/bioinf-computing/ch08`. Make it now, with a `bin/` folder inside for
+the exercise scripts:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch08/bin && cd ~/bioinf-computing-ch08
+mkdir -p ~/bioinf-computing/ch08/bin && cd ~/bioinf-computing/ch08
 ```
 
 Most examples in sitting A **read** the practice folder
-`~/bioinf-computing-ch05/share/` from @sec-shell-basics: the run
+`~/bioinf-computing/practice/share/` from @sec-shell-basics: the run
 folders, the one with spaces in its name, the stray `.tmp` file, and
 the two sample tables. Nothing in this chapter changes, renames, or
 deletes anything there, so later chapters still find it as they expect.
-Scripts that write files write them in `~/bioinf-computing-ch08`. If you
+Scripts that write files write them in `~/bioinf-computing/ch08`. If you
 do not have the practice folder, paste the setup block from
 @sec-shell-basics-intro first.
 
@@ -103,15 +104,15 @@ instead. Open a new file in VS Code (or `nano` if you prefer, as in
 @sec-book-setup):
 
 ```{.bash filename="Terminal (laptop)"}
-code ~/bioinf-computing-ch08/gtf_types.sh
+code ~/bioinf-computing/ch08/gtf_types.sh
 ```
 
 Paste these lines and save:
 
-```{.bash filename="~/bioinf-computing-ch08/gtf_types.sh"}
+```{.bash filename="~/bioinf-computing/ch08/gtf_types.sh"}
 #!/usr/bin/env bash
 # gtf_types.sh: count the feature types (column 3) in the book's GTF file.
-# Run:     bash gtf_types.sh   (from ~/bioinf-computing-ch08)
+# Run:     bash gtf_types.sh   (from ~/bioinf-computing/ch08)
 # Input:   ~/bioinf-computing/data/ref/genes.gtf.gz
 # Output:  counts on the screen, most common first
 gunzip -c ~/bioinf-computing/data/ref/genes.gtf.gz | cut -f3 | sort | uniq -c | sort -k1,1nr
@@ -126,7 +127,7 @@ writes is worth the four lines in every script you keep.
 Run it, first with `bash`, then as a command of its own:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08
+cd ~/bioinf-computing/ch08
 bash gtf_types.sh
 ./gtf_types.sh
 chmod u+x gtf_types.sh
@@ -149,12 +150,12 @@ or a variable set inside the script is gone when the script ends.
 **Relative paths are read from where you run it.** A script does not
 run "from its own folder". Every relative path in it is read from the
 folder you are in when you start it. @sec-shell-basics left a two-line
-script for exactly this, `~/bioinf-computing-ch05/where.sh`, which runs
+script for exactly this, `~/bioinf-computing/practice/where.sh`, which runs
 `pwd` and then `ls data/raw`. Run it from your home folder:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~
-bash ~/bioinf-computing-ch05/where.sh
+bash ~/bioinf-computing/practice/where.sh
 ```
 
 ```{.console}
@@ -162,7 +163,7 @@ bash ~/bioinf-computing-ch05/where.sh
 ls: cannot access 'data/raw': No such file or directory
 ```
 
-The script is stored in `~/bioinf-computing-ch05`, but `pwd` says it
+The script is stored in `~/bioinf-computing/practice`, but `pwd` says it
 runs in `~`, and `data/raw` is looked up there. `gtf_types.sh` does not
 have this problem because its one path starts with `~`, which is
 absolute. Project scripts use relative paths on purpose, so a project
@@ -212,7 +213,7 @@ Go to the practice folder and store a folder name in a **variable**,
 then list that folder twice, once without quotes and once with them:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 d="Run 3 final"
 ls $d
 ls "$d"
@@ -276,7 +277,7 @@ single quotes when you want the text exactly as typed.
 then use it with a typo, through `echo` so nothing happens:
 
 ```{.bash filename="Terminal (laptop)"}
-outdir=~/bioinf-computing-ch08/out
+outdir=~/bioinf-computing/ch08/out
 echo "would delete: $outdri/"
 ```
 
@@ -469,7 +470,7 @@ version most people write first. It has two bugs; run it and look for
 them in the output:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 for f in */*_R1*; do n=$(gunzip -c $f | wc -l); echo "$f $((n/4))"; done
 ```
 
@@ -546,13 +547,13 @@ repeated too. Before a loop that changes files, put `echo` in front of
 the command and read what it would do:
 
 ```{.bash filename="Terminal (laptop)"}
-for f in */*_R1.f*q.gz; do echo cp "$f" ~/bioinf-computing-ch08/; done
+for f in */*_R1.f*q.gz; do echo cp "$f" ~/bioinf-computing/ch08/; done
 ```
 
 ```{.console}
-cp Run 3 final/sample_C_R1.fq.gz /home/you/bioinf-computing-ch08/
-cp run1/sample_A_R1.fastq.gz /home/you/bioinf-computing-ch08/
-cp run2/sample_B_R1.fastq.gz /home/you/bioinf-computing-ch08/
+cp Run 3 final/sample_C_R1.fq.gz /home/you/bioinf-computing/ch08/
+cp run1/sample_A_R1.fastq.gz /home/you/bioinf-computing/ch08/
+cp run2/sample_B_R1.fastq.gz /home/you/bioinf-computing/ch08/
 ```
 
 This is @sec-shell-basics's habit with `rm`, now for loops. The list is
@@ -820,7 +821,7 @@ of failure. `grep` uses three (@sec-text-tools): 0 found a match, 1
 found none, 2 something went wrong. Check them in the practice folder:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
+cd ~/bioinf-computing/practice/share
 grep -q sample_E meta/samples.tsv; echo "status $?"
 grep -q sample_F meta/samples.tsv; echo "status $?"
 grep -q sample_E nope.tsv; echo "status $?"
@@ -983,16 +984,16 @@ unquoted `$n` is not the problem: `[[ ]]` does not split its contents
 files you give it. @sec-linux-system's exercise 1 left you a script that
 does: `count_lines.sh`. Run it again on the practice table (if you
 skipped that exercise, the script is the one-line file below; save it as
-`~/bioinf-computing-ch07/bin/count_lines.sh` and `chmod u+x` it):
+`~/bioinf-computing/ch07/bin/count_lines.sh` and `chmod u+x` it):
 
-```{.bash filename="~/bioinf-computing-ch07/bin/count_lines.sh"}
+```{.bash filename="~/bioinf-computing/ch07/bin/count_lines.sh"}
 #!/usr/bin/env bash
 # count_lines.sh: print a file name and its number of lines
 printf "%s: %s lines\n" "$(basename "$1")" "$(wc -l < "$1")"
 ```
 
 ```{.bash filename="Terminal (laptop)"}
-~/bioinf-computing-ch07/bin/count_lines.sh ~/bioinf-computing-ch05/share/meta/samples.tsv
+~/bioinf-computing/ch07/bin/count_lines.sh ~/bioinf-computing/practice/share/meta/samples.tsv
 ```
 
 ```{.console}
@@ -1006,10 +1007,10 @@ word after the script's name: here the path to `samples.tsv`. `"$(wc -l
 fills its two `%s` with the two values. The quotes inside the `$( )`
 are separate from the ones outside, so both sets are needed.
 
-**What a script receives.** Save this script in your scratch folder. It
+**What a script receives.** Save this script in your practice folder. It
 prints what it was given, in two ways:
 
-```{.bash filename="~/bioinf-computing-ch08/args.sh"}
+```{.bash filename="~/bioinf-computing/ch08/args.sh"}
 #!/usr/bin/env bash
 # args.sh: show what a script receives as arguments.
 if [[ $# -lt 1 ]]; then # <1>
@@ -1032,7 +1033,7 @@ for a in $*; do echo "  [$a]"; done # <3>
 Run it with two arguments, one with spaces in it:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08
+cd ~/bioinf-computing/ch08
 chmod u+x args.sh
 ./args.sh a.fq.gz "Run 3 final/c.fq.gz"
 ```
@@ -1150,11 +1151,11 @@ quoting, loops, tests, and arguments. The second is about **making them
 dependable**: stopping when something fails, keeping results and
 messages apart, reading a real script line by line, chaining steps into
 a small pipeline, finding bugs, and saving each working version with
-git. If you are starting a new sitting, go back to your scratch folder
+git. If you are starting a new sitting, go back to your practice folder
 first:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08
+cd ~/bioinf-computing/ch08
 ```
 
 ## Stopping on errors: `set -euo pipefail` {#sec-shell-scripts-strict}
@@ -1177,7 +1178,7 @@ as it is), make the script executable, and run it three ways: on the
 copy, on a file that does not exist, and with no argument at all.
 
 ```{.bash filename="Terminal (laptop)"}
-cp ~/bioinf-computing-ch05/share/run1/sample_A_R1.fastq.gz .
+cp ~/bioinf-computing/practice/share/run1/sample_A_R1.fastq.gz .
 chmod u+x count.sh
 ./count.sh sample_A_R1.fastq.gz; echo "exit $?"
 ./count.sh missing.fastq.gz; echo "exit $?"
@@ -1263,7 +1264,7 @@ own demonstration (all are small scripts you can make the same way as
   ```{.bash filename="typo.sh"}
   #!/usr/bin/env bash
   set -u
-  outdir=~/bioinf-computing-ch08/out
+  outdir=~/bioinf-computing/ch08/out
   echo "would delete: $outdri/"
   ```
 
@@ -1493,11 +1494,11 @@ sent to two different files: results (stdout) to `counts.tsv`, messages
 (stderr) to `run.log`.
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
-~/bioinf-computing-ch08/bin/count_reads.sh */*_R1.f*q.gz > ~/bioinf-computing-ch08/counts.tsv 2> ~/bioinf-computing-ch08/run.log
+cd ~/bioinf-computing/practice/share
+~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
 echo "exit $?"
-cat ~/bioinf-computing-ch08/counts.tsv
-cat ~/bioinf-computing-ch08/run.log
+cat ~/bioinf-computing/ch08/counts.tsv
+cat ~/bioinf-computing/ch08/run.log
 ```
 
 ```{.console}
@@ -1511,10 +1512,10 @@ The table is clean, and the log is empty. Now give it one good file and
 one missing one, with the same redirections:
 
 ```{.bash filename="Terminal (laptop)"}
-~/bioinf-computing-ch08/bin/count_reads.sh run1/sample_A_R1.fastq.gz missing.fastq.gz > ~/bioinf-computing-ch08/counts.tsv 2> ~/bioinf-computing-ch08/run.log
+~/bioinf-computing/ch08/bin/count_reads.sh run1/sample_A_R1.fastq.gz missing.fastq.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
 echo "exit $?"
-cat ~/bioinf-computing-ch08/counts.tsv
-cat ~/bioinf-computing-ch08/run.log
+cat ~/bioinf-computing/ch08/counts.tsv
+cat ~/bioinf-computing/ch08/run.log
 ```
 
 ```{.console}
@@ -1699,12 +1700,12 @@ log="$(mktemp "logs/01_count_reads_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")" # <5>
 
 **Then break it on purpose.** Never in `data/raw/`, which stays
 read-only (@sec-organizing-projects). Copy the inputs, their checksums,
-and the script to a scratch folder, make the copied reads writable,
+and the script to the practice folder, make the copied reads writable,
 and append one byte to one of them:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch08/proj-copy/data/raw ~/bioinf-computing-ch08/proj-copy/src
-cd ~/bioinf-computing-ch08/proj-copy
+mkdir -p ~/bioinf-computing/ch08/proj-copy/data/raw ~/bioinf-computing/ch08/proj-copy/src
+cd ~/bioinf-computing/ch08/proj-copy
 cp ~/bioinf-computing/data/raw/*.fastq.gz ~/bioinf-computing/data/raw/checksums.md5 data/raw/
 cp ~/bioinf-computing/src/01_count_reads.sh src/
 chmod u+w data/raw/*
@@ -1940,13 +1941,13 @@ exit status 1.
 
 **A failed rerun.** @sec-shell-scripts-logging promised that a failed
 step publishes no new result, but that an older one may still be
-there. See it in the scratch copy: give it `02`, the GTF, and the
+there. See it in the practice copy: give it `02`, the GTF, and the
 project's `pixi.toml`, run `02` once, then swap in a damaged GTF (cut
 to its first 5,000 bytes, on a copy, as in @sec-getting-help) and run
 it again.
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08/proj-copy
+cd ~/bioinf-computing/ch08/proj-copy
 mkdir -p data/ref
 cp ~/bioinf-computing/pixi.toml .
 cp ~/bioinf-computing/src/02_gtf_summary.sh src/
@@ -2044,12 +2045,12 @@ deliberate, so check `run_all.sh` whenever you add a step.
 Two tools find most bugs in short scripts: `bash -x`, which shows each
 command as bash runs it, and ShellCheck, which reads a script without
 running it. Save this script, which has two bugs from earlier sections,
-as `~/bioinf-computing-ch08/broken.sh`:
+as `~/bioinf-computing/ch08/broken.sh`:
 
 ```{.bash filename="broken.sh"}
 #!/usr/bin/env bash
 # broken.sh: count the reads in each R1 file and save the counts.
-outdir=~/bioinf-computing-ch08/out
+outdir=~/bioinf-computing/ch08/out
 mkdir -p "$outdir"
 for f in */*_R1.f*q.gz; do
   n=$(gunzip -c $f | wc -l)
@@ -2060,25 +2061,25 @@ done
 Run it from the practice folder with `bash -x`:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
-bash -x ~/bioinf-computing-ch08/broken.sh
+cd ~/bioinf-computing/practice/share
+bash -x ~/bioinf-computing/ch08/broken.sh
 ```
 
 ```{.console}
-+ outdir=/home/you/bioinf-computing-ch08/out
-+ mkdir -p /home/you/bioinf-computing-ch08/out
++ outdir=/home/you/bioinf-computing/ch08/out
++ mkdir -p /home/you/bioinf-computing/ch08/out
 + for f in */*_R1.f*q.gz
 ++ gunzip -c Run 3 final/sample_C_R1.fq.gz
 ++ wc -l
 + n=0
 + echo 'Run 3 final/sample_C_R1.fq.gz 0'
-/home/you/bioinf-computing-ch08/broken.sh: line 7: /counts.txt: Permission denied
+/home/you/bioinf-computing/ch08/broken.sh: line 7: /counts.txt: Permission denied
 + for f in */*_R1.f*q.gz
 ++ gunzip -c run1/sample_A_R1.fastq.gz
 ++ wc -l
 + n=8
 + echo 'run1/sample_A_R1.fastq.gz 2'
-/home/you/bioinf-computing-ch08/broken.sh: line 7: /counts.txt: Permission denied
+/home/you/bioinf-computing/ch08/broken.sh: line 7: /counts.txt: Permission denied
 …
 ```
 
@@ -2096,7 +2097,7 @@ line on.
 Now ask ShellCheck, which is in the book environment:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08
+cd ~/bioinf-computing/ch08
 pixi run --manifest-path ~/bioinf-computing/pixi.toml shellcheck broken.sh
 ```
 
@@ -2209,13 +2210,20 @@ data/
 results/
 logs/
 .pixi/
+/ch[0-9][0-9]/
+/practice/
 ```
 
 Each line is a folder git will ignore: `data/` because the raw data are
 large, read-only, and backed up elsewhere (@sec-organizing-projects);
 `results/` and `logs/` because the scripts rebuild them; `.pixi/`
 because `pixi install --locked` rebuilds the environment from
-`pixi.lock`. @sec-git covers `.gitignore` rules in full.
+`pixi.lock`; and the book's practice folders, which are not part of the
+project. `[0-9]` matches one digit, as in a shell wildcard, so
+`ch[0-9][0-9]/` matches `ch01/` to `ch99/`. The leading `/` matches only
+at the top of the project, so a folder such as `src/ch02/` or
+`src/practice/` would still be saved. @sec-git covers `.gitignore`
+rules in full.
 
 **The routine.** Make the project a repository, look, add, commit, and
 look at the history:
@@ -2247,7 +2255,7 @@ A  src/01_count_reads.sh
 A  src/02_gtf_summary.sh
 A  src/run_all.sh
 [main (root-commit) 447c010] Add read-count and GTF summary scripts
- 8 files changed, 4605 insertions(+)
+ 8 files changed, 4607 insertions(+)
  create mode 100644 .gitignore
  …
 447c010 Add read-count and GTF summary scripts
@@ -2485,8 +2493,8 @@ log "wrote $out"
 
 ## Exercises {#sec-shell-scripts-exercises}
 
-Do exercises 1–3 in `~/bioinf-computing-ch08`, reading the practice
-folder `~/bioinf-computing-ch05/share/` without changing it. Exercises 4
+Do exercises 1–3 in `~/bioinf-computing/ch08`, reading the practice
+folder `~/bioinf-computing/practice/share/` without changing it. Exercises 4
 and 5 change your project, `~/bioinf-computing`.
 
 ::: {.check}
@@ -2494,11 +2502,11 @@ and 5 change your project, `~/bioinf-computing`.
 @sec-shell-scripts-arguments; part B after @sec-shell-scripts-strict.
 
 A labmate's script counts the reads in each FASTQ file it is given.
-Save it as `~/bioinf-computing-ch08/bin/count_reads.sh` (`code
-~/bioinf-computing-ch08/bin/count_reads.sh`, paste, save) and make it
-executable with `chmod u+x ~/bioinf-computing-ch08/bin/count_reads.sh`:
+Save it as `~/bioinf-computing/ch08/bin/count_reads.sh` (`code
+~/bioinf-computing/ch08/bin/count_reads.sh`, paste, save) and make it
+executable with `chmod u+x ~/bioinf-computing/ch08/bin/count_reads.sh`:
 
-```{.bash filename="~/bioinf-computing-ch08/bin/count_reads.sh"}
+```{.bash filename="~/bioinf-computing/ch08/bin/count_reads.sh"}
 #!/usr/bin/env bash
 # count_reads.sh: print each FASTQ file's name and its number of reads.
 # Usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]
@@ -2512,9 +2520,9 @@ Run it from the practice folder on every R1 file, and on a file that
 does not exist:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch05/share
-~/bioinf-computing-ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
-~/bioinf-computing-ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
+cd ~/bioinf-computing/practice/share
+~/bioinf-computing/ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
+~/bioinf-computing/ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
 ```
 
 Write down what is wrong. Then fix it one change at a time, rerunning
@@ -2528,10 +2536,10 @@ after each, and record each change in `NOTEBOOK.md`.
 - **Part B.** Add `set -euo pipefail` and run the missing file again.
   What changed, and why?
 
-The goal, from `~/bioinf-computing-ch05/share`:
+The goal, from `~/bioinf-computing/practice/share`:
 
 ```{.console}
-$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1.f*q.gz
+$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz
 sample_C_R1.fq.gz	4
 sample_A_R1.fastq.gz	2
 sample_B_R1.fastq.gz	3
@@ -2547,7 +2555,7 @@ The script as supplied (captured on macOS; on Linux, GNU gzip words
 each error as `gzip: Run.gz: No such file or directory`):
 
 ```{.console}
-$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
 gunzip: can't stat: Run (Run.gz): No such file or directory
 Run 0
 gunzip: can't stat: 3 (3.gz): No such file or directory
@@ -2569,7 +2577,7 @@ error, then `missing.fastq.gz 0`, and still exits 0.
 
 The finished script:
 
-```{.bash filename="~/bioinf-computing-ch08/bin/count_reads.sh"}
+```{.bash filename="~/bioinf-computing/ch08/bin/count_reads.sh"}
 #!/usr/bin/env bash
 # count_reads.sh: print each FASTQ file's name and its number of reads.
 # Usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]
@@ -2587,15 +2595,15 @@ done
 ```
 
 ```{.console}
-$ ~/bioinf-computing-ch08/bin/count_reads.sh */*_R1.f*q.gz; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz; echo "exit $?"
 sample_C_R1.fq.gz	4
 sample_A_R1.fastq.gz	2
 sample_B_R1.fastq.gz	3
 exit 0
-$ ~/bioinf-computing-ch08/bin/count_reads.sh; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh; echo "exit $?"
 usage: count_reads.sh FILE.fastq.gz [MORE.fastq.gz ...]
 exit 2
-$ ~/bioinf-computing-ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
+$ ~/bioinf-computing/ch08/bin/count_reads.sh missing.fastq.gz; echo "exit $?"
 gzip: missing.fastq.gz: No such file or directory
 exit 1
 ```
@@ -2621,11 +2629,11 @@ nothing.
 @sec-shell-scripts-strict.
 
 The sample table `meta/samples.tsv` lists a run folder for each
-sample. Save this script as `~/bioinf-computing-ch08/bin/check_samples.sh`.
+sample. Save this script as `~/bioinf-computing/ch08/bin/check_samples.sh`.
 It is the loop from @sec-shell-scripts-loops that reads the table with
 `<` instead of a pipe, so the `bad` flag survives the loop:
 
-```{.bash filename="~/bioinf-computing-ch08/bin/check_samples.sh"}
+```{.bash filename="~/bioinf-computing/ch08/bin/check_samples.sh"}
 #!/usr/bin/env bash
 # check_samples.sh: check that each sample in a table has its run folder.
 # Usage:  check_samples.sh TABLE
@@ -2656,8 +2664,8 @@ bad=0
 exit "$bad"
 ```
 
-Run it from `~/bioinf-computing-ch05/share` with `bash
-~/bioinf-computing-ch08/bin/check_samples.sh meta/samples.tsv; echo
+Run it from `~/bioinf-computing/practice/share` with `bash
+~/bioinf-computing/ch08/bin/check_samples.sh meta/samples.tsv; echo
 "exit $?"`. It already reports missing folders on stderr, keeps going
 after a bad row, and exits 1 if any row failed. Add the R1 check: when
 the folder exists, look for that sample's R1 file, report it the same
@@ -2678,7 +2686,7 @@ Add `shopt -s nullglob` under `set -euo pipefail`, so a pattern that
 matches nothing gives an empty list, and replace the `fi` and the
 comment with an `else` branch:
 
-```{.bash filename="~/bioinf-computing-ch08/bin/check_samples.sh (the loop)"}
+```{.bash filename="~/bioinf-computing/ch08/bin/check_samples.sh (the loop)"}
     if [[ ! -d "$folder" ]]; then
       printf '%s: missing folder %s\n' "$sample" "$folder" >&2
       bad=1
@@ -2694,7 +2702,7 @@ comment with an `else` branch:
 ```
 
 ```{.console}
-$ bash ~/bioinf-computing-ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"
+$ bash ~/bioinf-computing/ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"
 sample_C	Run 3 final/sample_C_R1.fq.gz
 sample_A	run1/sample_A_R1.fastq.gz
 sample_B	run2/sample_B_R1.fastq.gz
@@ -2707,7 +2715,7 @@ exit 1
 With `2>/dev/null` only the four found rows remain: results and
 problems go to different streams (@sec-shell-scripts-logging). Every
 bad row is reported, not just the first. To see the R1 check fire, copy
-the table to `~/bioinf-computing-ch08/`, add a row `sample_Z`, tab,
+the table to `~/bioinf-computing/ch08/`, add a row `sample_Z`, tab,
 `run1`, and run on the copy: the output gains `sample_Z: no R1 file in
 run1`. The supplied version printed only the two `missing folder` lines.
 A follow-up worth thinking about: `sample_B` is listed twice. The table
@@ -2716,7 +2724,7 @@ has a duplicate row, which this script does not look for.
 The CSV copy (captured with bash 5.3):
 
 ```{.console}
-$ bash ~/bioinf-computing-ch08/bin/check_samples_csv.sh meta/samples_from_excel.csv
+$ bash ~/bioinf-computing/ch08/bin/check_samples_csv.sh meta/samples_from_excel.csv
 …check_samples_csv.sh: line 22: ((: 12: arithmetic syntax error: invalid arithmetic operator (error token is "")
 sample_C: reads is not a positive number: 12
 sample_C	Run 3 final/sample_C_R1.fq.gz
@@ -2740,9 +2748,9 @@ handles quoted commas (@sec-tabular-data).
 ::: {.check}
 **Exercise 3. What strict mode misses.** After @sec-shell-scripts-strict.
 
-Save this script as `~/bioinf-computing-ch08/ex3/count_ok.sh`:
+Save this script as `~/bioinf-computing/ch08/ex3/count_ok.sh`:
 
-```{.bash filename="~/bioinf-computing-ch08/ex3/count_ok.sh"}
+```{.bash filename="~/bioinf-computing/ch08/ex3/count_ok.sh"}
 #!/usr/bin/env bash
 # count_ok.sh: count the reads in one FASTQ file, then report OK.
 # Usage: count_ok.sh FILE.fastq.gz
@@ -2756,8 +2764,8 @@ a gzip file that is valid but holds nothing (`missing.fastq.gz` you do
 not make at all):
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch08/ex3
-cp ~/bioinf-computing-ch05/share/run2/sample_B_R1.fastq.gz good.fastq.gz
+cd ~/bioinf-computing/ch08/ex3
+cp ~/bioinf-computing/practice/share/run2/sample_B_R1.fastq.gz good.fastq.gz
 head -c 30 good.fastq.gz > trunc.fastq.gz
 gzip < /dev/null > empty.fastq.gz
 for f in good missing trunc empty; do bash count_ok.sh "$f.fastq.gz"; echo "exit $?"; done
@@ -2795,7 +2803,7 @@ unexpected end of file`.) The empty file is a **valid** gzip stream with
 no content: `gunzip` succeeds, `wc -l` prints `0`, and nothing has
 reported a failure. Only a check of the result catches it:
 
-```{.bash filename="~/bioinf-computing-ch08/ex3/count_ok.sh"}
+```{.bash filename="~/bioinf-computing/ch08/ex3/count_ok.sh"}
 #!/usr/bin/env bash
 # count_ok.sh: count the reads in one FASTQ file, then report OK.
 # Usage: count_ok.sh FILE.fastq.gz

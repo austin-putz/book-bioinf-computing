@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · not started"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–5 done"
 date: 2026-11-27
 ---
 
@@ -552,13 +552,51 @@ Placed at the end of the chapter, before the Summary (decided
 5. **Chapters 1–10 in the new layout, in order**: paths, captured
    outputs (re-captured where the shape changes), Ch 8's `.gitignore`
    and Ch 9's rsync lines, Ch 10's pitfall and cluster-only route.
-   Then shrink Appendix B's setup step 2.
+   Then shrink Appendix B's setup step 2. **Done 2026-12-07**:
+   - Paths: `~/bioinf-computing-chNN` → `~/bioinf-computing/chNN`
+     (same length, so most captured outputs only change in the path);
+     `share/` → `practice/share/`, `where.sh` → `practice/where.sh`,
+     Ch 5's `tidy/` beside it in `practice/`; `bioinf-shared` →
+     `bioinf-computing-shared` (link size 53 → 63). Ch 3's and Ch 5's
+     inner `practice/` subfolders dropped (`ch03/locked`, `ch05/findtest`)
+     so the name means one thing.
+   - Ch 1: book folder made in step 1, with a tip (before it) on keeping
+     it elsewhere through a link. Ch 2: `{#sec-book-setup-cluster}` with
+     the cluster link, `PIXI_CACHE_DIR` made permanent in `~/.bashrc`,
+     `pwd`/`pwd -P` and `pixi run` real-path sentences, the telemetry
+     line as an install command. Ch 3: `tree -I 'ch[0-9][0-9]|practice'`
+     and one sentence that practice folders are a book convenience.
+     Ch 7: `du --exclude` for the same. Re-captured listings (`ls`, `ls
+     -a`, `ls -F`, home folder) from a mock of the state, GNU ls 9.11.
+   - Findings fixed: Ch 5 ex. 3 works on a copy in `ch05/` (so
+     `practice/share` keeps `ref` and the `.tmp` for Ch 8); the `jlSC`
+     log is described as made in a copy (Ch 4) and dropped from Ch 5's
+     listing and ex. 4; Ch 3 L978 reworded; Ch 9 and 10 install and run
+     in a compute session; Ch 9 has *Updating the cluster copy later*
+     (`--exclude /.git/ --exclude /data/ref`), used by Ch 10's re-sync;
+     Ch 10 records the new runs in `data/README.md`, commits with a
+     command (script, `jobs/`, notebook), and has the two-machine label
+     and cluster-only route; Ch 9's cluster paths go through the link
+     (`nova-dtn:bioinf-computing/`), the shared reference beside the
+     book folder, as the script puts it.
+   - Figures redrawn: `cd-steps`, `filesystem-tree` (home holds the book
+     folder and `bioinf-computing-shared`), `link-targets`,
+     `shell-steps`, `word-splitting`, `symlink`, `ls-long`.
+   - Appendix A's storage note and Appendix B's step 2 (one sentence).
+     `make check` now runs `check-setup` (passes); the book renders
+     without warnings.
 6. **Chapter 2's "Skipping ahead" section** (with its layout figure and
    the misconception), then the Before-you-start callouts in Ch 3–10,
    and their script lines checked against `tests/catchup/`.
 7. **Plans for Chapters 11–13**: old paths updated before drafting.
 8. **Hand checks**: one real cluster run of the script (transfer and
    job paths, `book_folder_setup_checks.md` round 2); WSL if wanted.
+   From step 5, check on a cluster: rsync to `nova-dtn:bioinf-computing/`
+   (a relative remote path through the link) and `ssh nova 'mkdir -p
+   ~/bioinf-computing/…'`; which path Ch 10's staging job prints through
+   the link (L526 shows the old `/work/…` capture; `project=$PWD` may
+   now give `/home/<netid>/bioinf-computing`); the `typo` job's message
+   with `project=~/bioinf-computing`.
 9. **Austin's own machines and cluster accounts** move to the new
    layout (notes in `_private/`, not here).
 10. **Book `CLAUDE.md`**: drop "chapters 1–10 not yet updated".

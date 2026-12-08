@@ -108,23 +108,37 @@ in @sec-hpc-slurm-arrays runs with test values, the staging script in
 captured sessions, with a no-cluster version of every required
 exercise.
 
-**Where you work.** Practice happens in your cluster project, the one
-@sec-book-setup installed and @sec-working-remotely-move-project filled:
-`/project/<project>/<user>/bioinf-computing` on SCINet and
+**Where you work.** Practice happens in the book folder on the
+cluster, the one @sec-book-setup-cluster made and
+@sec-working-remotely-move-project filled: `~/bioinf-computing`, a link
+to `/project/<project>/<user>/bioinf-computing` on SCINet or
 `/work/<group>/<netid>/bioinf-computing` on Nova. Two things are new.
 Job scripts go in a new `jobs/` folder in the project; `logs/` exists
-from @sec-organizing-projects. And a scratch folder for this chapter,
-`bioinf-computing-ch10`, sits **beside** the project, not in your home
-(@sec-hpc-slurm-storage says why):
+from @sec-organizing-projects. And this chapter's practice folder,
+`ch10`, sits in the book folder as usual, which on the cluster means in
+project storage, not in your home (@sec-hpc-slurm-storage says why):
 
 ```{.bash filename="Terminal (login node)"}
-cd /work/<group>/<netid>/bioinf-computing      # SCINet: /project/<project>/<user>/bioinf-computing
-mkdir -p jobs logs ../bioinf-computing-ch10/logs
+cd ~/bioinf-computing
+mkdir -p jobs logs ch10/logs
 ```
+
+::: {.callout-warning}
+## Pitfall: the book folder is not in your home
+On the cluster, `~/bioinf-computing` is only a link. The files live in
+project storage, so its quota, purge, and backup rules apply to them,
+not your home folder's (@tbl-sites-storage). `du -sh ~` does not count
+them, and `pwd -P` in the book folder shows where they really are.
+Removing the link (`rm ~/bioinf-computing`, no slash) leaves them in
+place, but `rm -r ~/bioinf-computing/`, with the slash, follows the link
+and deletes the files themselves (the pitfall in
+@sec-organizing-projects-shared).
+:::
 
 You can write the job scripts in two places. On the laptop, in VS Code,
 in `~/bioinf-computing/jobs/`, test them there with `bash`, and send
-them with the `rsync` line from @sec-working-remotely-move-project; or
+them with the update command from @sec-working-remotely-move-project
+(*Updating the cluster copy later*); or
 on the login node with nano or vim (@sec-book-setup-terminal-editors).
 The first route is how this chapter's scripts were tested.
 
@@ -319,7 +333,7 @@ count the files in the book environment, in your cluster project:
 ```{.bash filename="Terminal (login node)"}
 my_quotas                                  # SCINet
 cat /work/<group>/group_storage_usage      # Nova: find your own row
-cd /work/<group>/<netid>/bioinf-computing  # SCINet: /project/<project>/<user>/bioinf-computing
+cd ~/bioinf-computing
 find .pixi -type f | wc -l
 du -sh .pixi
 ```
@@ -354,7 +368,7 @@ different job (@fig-storage-tiers, @tbl-storage-tiers):
 - **Project or group** (`/project/<project>` on SCINet, `/work/<group>`
   on Nova): large, shared with your lab, quota per project. Your
   project folder lives here, and so does the
-  `bioinf-shared/references` folder from
+  `bioinf-computing-shared/references` folder from
   @sec-working-remotely-move-project that `data/ref` links to.
 - **Scratch** (`/90daydata` on SCINet, `/ptmp` on Nova): large and
   free, but **purged**: SCINet deletes files 90 days after last access;
@@ -738,13 +752,13 @@ a shell on an Atlas node, use `srun --pty bash -l`.
 :::
 
 **What interactive jobs are for.** Trying commands, short tests, and
-setup work too heavy for a login node. @sec-working-remotely-move-project
-promised one such job: if `pixi install --locked` is slow on your site
-(it took 25 to 40 minutes on Nova in November 2026), run it inside a
-session:
+setup work too heavy for a login node. Installing the environment is
+one: @sec-book-setup-cluster and @sec-working-remotely-move-project ran
+`pixi install --locked` in a session like this, because it can take a
+long time (25 to 40 minutes on Nova in November 2026):
 
 ```{.bash filename="Terminal (compute node)"}
-cd /work/<group>/<netid>/bioinf-computing   # SCINet: /project/<project>/<user>/bioinf-computing
+cd ~/bioinf-computing
 pixi install --locked
 exit
 ```
@@ -1024,7 +1038,7 @@ every job, interactive or batch. `local` appears only outside any job.
 **Submit it.** Back on the login node, from the project folder:
 
 ```{.bash filename="Terminal (login node)"}
-cd /work/<group>/<netid>/bioinf-computing   # SCINet: /project/<project>/<user>/bioinf-computing
+cd ~/bioinf-computing
 mkdir -p logs
 sbatch jobs/01_count_reads.sbatch
 squeue -u $USER
@@ -1488,11 +1502,10 @@ raise `-j` to match the request, written as `-j
 ## When jobs wait or fail {#sec-hpc-slurm-failures}
 
 **Start hands-on: break it on purpose.** Four small job scripts go in
-the chapter's scratch folder, `bioinf-computing-ch10/`, beside your
-project. Each one starts by naming your project folder, and runs
-tools through `pixi run --manifest-path "$project/pixi.toml"`: the
-scratch folder is outside the project, and pixi would not find the
-environment otherwise. The environment is already installed
+the chapter's practice folder, `ch10/`. Each one starts by naming your
+project folder, and runs tools through `pixi run --manifest-path
+"$project/pixi.toml"`, which names the environment outright, so the job
+does not depend on the folder it starts in. The environment is already installed
 (@sec-book-setup), so no job installs anything under a small memory
 limit. Make each file with nano or VS Code; they differ only in the
 lines marked.
@@ -1501,7 +1514,7 @@ lines marked.
 
 ## ok
 
-```{.bash filename="bioinf-computing-ch10/ok.sbatch"}
+```{.bash filename="ch10/ok.sbatch"}
 #!/usr/bin/env bash
 #SBATCH --job-name=ok
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
@@ -1509,7 +1522,7 @@ lines marked.
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=/work/<group>/<netid>/bioinf-computing   # your project folder
+project=~/bioinf-computing                       # your project folder
 echo "start $(hostname) $(date)"
 pixi run --manifest-path "$project/pixi.toml" python -c 'print("ok")'
 echo "end $(date)"
@@ -1517,7 +1530,7 @@ echo "end $(date)"
 
 ## oom
 
-```{.bash filename="bioinf-computing-ch10/oom.sbatch"}
+```{.bash filename="ch10/oom.sbatch"}
 #!/usr/bin/env bash
 #SBATCH --job-name=oom
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
@@ -1525,7 +1538,7 @@ echo "end $(date)"
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=/work/<group>/<netid>/bioinf-computing   # your project folder
+project=~/bioinf-computing                       # your project folder
 echo "start $(hostname) $(date)"
 pixi run --manifest-path "$project/pixi.toml" python -c 'x = bytearray(2 * 1024**3); print("allocated")'  # 2 GB
 echo "end $(date)"
@@ -1533,7 +1546,7 @@ echo "end $(date)"
 
 ## timeout
 
-```{.bash filename="bioinf-computing-ch10/timeout.sbatch"}
+```{.bash filename="ch10/timeout.sbatch"}
 #!/usr/bin/env bash
 #SBATCH --job-name=timeout
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
@@ -1541,7 +1554,7 @@ echo "end $(date)"
 #SBATCH --time=00:01:00           # one minute
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=/work/<group>/<netid>/bioinf-computing   # your project folder
+project=~/bioinf-computing                       # your project folder
 echo "start $(hostname) $(date)"
 sleep 300                         # five minutes
 echo "end $(date)"
@@ -1549,7 +1562,7 @@ echo "end $(date)"
 
 ## typo
 
-```{.bash filename="bioinf-computing-ch10/typo.sbatch"}
+```{.bash filename="ch10/typo.sbatch"}
 #!/usr/bin/env bash
 #SBATCH --job-name=typo
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
@@ -1557,7 +1570,7 @@ echo "end $(date)"
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=/work/<group>/<netid>/bioinf-computing   # your project folder
+project=~/bioinf-computing                       # your project folder
 echo "start $(hostname) $(date)"
 bash "$project/src/01_count_raeds.sh"            # misspelled on purpose
 echo "end $(date)"
@@ -1567,12 +1580,12 @@ echo "end $(date)"
 
 `ok` proves that the route works. `oom` asks for 500 MB and then takes
 2 GB; `timeout` asks for one minute and sleeps for five; `typo` runs a
-script whose name is misspelled. Submit all four from the scratch
+script whose name is misspelled. Submit all four from the practice
 folder, wait about three minutes (the timeout job needs its minute plus
 SLURM's grace time), and read the records:
 
 ```{.bash filename="Terminal (login node)"}
-cd /work/<group>/<netid>/bioinf-computing-ch10   # SCINet: /project/<project>/<user>/bioinf-computing-ch10
+cd ~/bioinf-computing/ch10
 for name in ok oom timeout typo; do sbatch "$name.sbatch"; done
 squeue -u $USER
 sacct -u $USER -S today --name=ok,oom,timeout,typo --format=JobID%20,JobName,State%15,ExitCode,Elapsed,ReqMem,MaxRSS
@@ -1623,7 +1636,7 @@ start nova18-wide-25 Mon Nov 23 12:43:03 PM CST 2026
 
 ==> logs/typo_17706659.out <==
 start nova18-wide-25 Mon Nov 23 12:43:03 PM CST 2026
-bash: /work/<group>/<netid>/bioinf-computing/src/01_count_raeds.sh: No such file or directory
+bash: /home/<netid>/bioinf-computing/src/01_count_raeds.sh: No such file or directory
 ```
 
 (`<n>` is the line number of the `pixi run` line in your script.) Ceres
@@ -1852,8 +1865,13 @@ nf-core test set, so `reads.tsv` has four rows. This changes the
 project, so do it the careful way, with @sec-organizing-projects-raw's
 routine: open `data/raw/` for writing, download from the book's pinned
 source, add the checksums the book recorded, check, and close it again.
-Do it in the **laptop** project, then send it to the cluster with
-@sec-working-remotely-move-project's `rsync` and check there:
+
+This is a **two-machine step**: do it in the **laptop** project, then
+send the changes to the cluster and check them there (the end of this
+section). If you work only on the cluster, run the same commands in the
+cluster's book folder instead, in a compute session (the downloads are
+small, and the clusters' compute nodes reach the internet), and skip
+the sending.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
@@ -1883,8 +1901,17 @@ cd data/raw && md5sum -c checksums.md5 && cd ~/bioinf-computing
 chmod a-w data/raw/* data/raw
 ```
 
-All eight lines should say `OK`. Then one row per new run in each
-table. The `sample` labels are the test set's; the GEO samples and
+All eight lines should say `OK`. Record the new files in the project's
+`data/README.md` too, under its raw-reads section (they share the
+source, license, and citation already there):
+
+```{.markdown filename="data/README.md (add to the raw-reads section)"}
+- Added (Chapter 10): SRR6357071, SRR6357072, SRR6357076, _1 and _2 each
+  (GEO GSM2879619, GSM2879620, GSM2879624); checksums in data/raw/checksums.md5
+- Downloaded: 2026-11-23 (write your own date)
+```
+
+Then one row per new run in each table. The `sample` labels are the test set's; the GEO samples and
 conditions come from the ENA records in @sec-organizing-projects's
 exercise 3:
 
@@ -1942,14 +1969,25 @@ lines (a header and eight 50,000-read rows), and the log's `script:`
 line shows a new checksum (`8398b37e…` on the book's copy), which is
 what that line is for. A damaged file still stops it: a truncated
 FASTQ gave `expected a header and 8 rows` and kept the previous table.
-Commit the change and note it in `NOTEBOOK.md` with the new data
-(@sec-shell-scripts-git). The first job's numbers earlier in this
+Note the change and the new data in `NOTEBOOK.md`, then commit the
+script, the job scripts so far, and the notebook
+(@sec-shell-scripts-git; `data/` is not tracked, which is why the
+notebook records what changed there):
+
+```{.bash filename="Terminal (laptop)"}
+git add src/01_count_reads.sh jobs/ NOTEBOOK.md
+git commit -m "Count reads for any number of runs; add job scripts"
+```
+
+(If you wrote the job scripts on the cluster, leave out `jobs/` here
+and commit them there.) The first job's numbers earlier in this
 chapter, two rows, were from before this step.
 
-Then send the project to the cluster with the `rsync` line from
-@sec-working-remotely-move-project (only the new and changed files
-travel), and run `md5sum -c checksums.md5` in `data/raw/` there: on
-Nova all eight said `OK`.
+Then send the changes to the cluster with the update command from
+@sec-working-remotely-move-project (*Updating the cluster copy later*),
+which leaves the cluster's `data/ref` and `.git/` alone; only the new
+and changed files travel. Run `md5sum -c checksums.md5` in
+`~/bioinf-computing/data/raw/` there: on Nova all eight said `OK`.
 
 ### The array script
 
@@ -2326,7 +2364,7 @@ a few minutes.
 
 Exercises 1–4 are core; 5 and 6 are optional. Each has a route without a
 cluster. Record what you did and saw in `NOTEBOOK.md`, in the project
-for the cluster parts and in `~/bioinf-computing-ch10` for the rest.
+for the cluster parts and in `~/bioinf-computing/ch10` for the rest.
 
 ::: {.check}
 **Exercise 1. Know your cluster.** After @sec-hpc-slurm-layout and
@@ -2441,7 +2479,7 @@ far more memory than it used?
 (`.batch` `CANCELLED 0:15`), log `CANCELLED AT … DUE TO TIME LIMIT`.
 `typo`: `FAILED 127:0`, log `No such file or directory`. With the
 spelling fixed, `typo` fails with `run from the project folder`: the
-job starts in the scratch folder, and Chapter 8's guard stops the
+job starts in the practice folder, and Chapter 8's guard stops the
 script there, as it should. A path to the script finds the script; it
 does not change the folder the script runs in, nor start the book
 environment that `seqkit` needs. The full fix replaces the `bash` line

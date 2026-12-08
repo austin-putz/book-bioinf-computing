@@ -60,16 +60,19 @@ storage, so files sent to the DTN appear in your folder on the login
 node. Jobs on compute nodes are @sec-hpc-slurm.
 :::
 
-Practice happens in a scratch folder on the laptop. Make it now:
+Practice happens in this chapter's practice folder on the laptop. Make
+it now:
 
 ```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing-ch09 && cd ~/bioinf-computing-ch09
+mkdir -p ~/bioinf-computing/ch09 && cd ~/bioinf-computing/ch09
 ```
 
 The cluster steps use your own cluster folder: `/work/<group>/<netid>`
-on Nova, `/project/<project>/<you>` on SCINet. What those storage
-areas are, and why this is the right place, comes in @sec-hpc-slurm.
-Two things outside the scratch folder change: your `~/.ssh` folder
+on Nova, `/project/<project>/<you>` on SCINet, where the book folder
+lives, with `~/bioinf-computing` in your cluster home linking to it
+(@sec-book-setup-cluster). What those storage areas are, and why this
+is the right place, comes in @sec-hpc-slurm. Two things outside the
+practice folder change: your `~/.ssh` folder
 (keys and config, in @sec-working-remotely-keys and
 @sec-working-remotely-config) and, at the end, a copy of your project
 on the cluster.
@@ -172,7 +175,7 @@ one welcome line and then runs the command on your own laptop, and a
 quiet version that does not print:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch09
+cd ~/bioinf-computing/ch09
 printf '%s\n' '#!/usr/bin/env bash' \
   '# fakessh: stands in for ssh in a local demo. rsync runs it as' \
   '#   fakessh HOST COMMAND ...; it skips HOST and runs COMMAND here.' \
@@ -590,7 +593,7 @@ ls -l ~/.ssh
 (If `cp` says there is no such file, you have no config yet; carry on.)
 **No cluster account?** Do the same work in a practice file instead, so
 your real config gets no made-up hosts: `code
-~/bioinf-computing-ch09/sample-config`, and add `-F sample-config` to
+~/bioinf-computing/ch09/sample-config`, and add `-F sample-config` to
 every `ssh -G` below.
 
 **Ask ssh what it will do.** `ssh -G host` prints the settings ssh would
@@ -870,7 +873,7 @@ Try it on the laptop first. Make a small script that prints the time
 every five seconds:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch09
+cd ~/bioinf-computing/ch09
 printf '%s\n' '#!/usr/bin/env bash' \
   '# ticker.sh: print the time every 5 seconds until stopped (Ctrl-C).' \
   'while true; do date +%T; sleep 5; done' > ticker.sh
@@ -1064,7 +1067,7 @@ nothing, using the `src/` folder from @sec-working-remotely-command.
 Delete the demo copy first:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch09
+cd ~/bioinf-computing/ch09
 rm -r dst-fake
 find src | sort
 ```
@@ -1314,7 +1317,7 @@ said to check it "after every download or transfer". Here is why, first
 on the laptop. Make a checksum list in `src/`, copy, and check the copy:
 
 ```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing-ch09/src && md5sum a.txt sub/b.txt > checksums.md5 && cd ..
+cd ~/bioinf-computing/ch09/src && md5sum a.txt sub/b.txt > checksums.md5 && cd ..
 rsync -a src/ dst3
 cd dst3 && md5sum -c checksums.md5; echo "status $?"
 ```
@@ -1346,14 +1349,25 @@ it from the copy (a list made from a damaged copy agrees with the
 damage).
 
 **This chapter's check.** Copy the book's raw reads and their checksum
-list from your laptop to your cluster folder, and verify them there.
-Four steps, all typed on the laptop:
+list from your laptop to the book folder on the cluster, and verify them
+there. First check that `~/bioinf-computing` on the cluster is the link
+from @sec-book-setup-cluster: `ssh nova 'ls -ld ~/bioinf-computing'`
+should print a line that starts with `l` and ends with
+`-> /work/<group>/<netid>/bioinf-computing` (your own folder). If it
+says `No such file or directory`, make the link first: copying into a
+real folder in your cluster home would fill its small quota.
+
+Then four steps, all typed on the laptop. A remote path that does not
+start with `/`, such as `nova-dtn:bioinf-computing/data/raw/`, is read
+from your home folder on that machine, so it goes through the link
+(rsync writes into the folder the link points to and leaves the link as
+it is):
 
 ```{.bash filename="Terminal (laptop)"}
-ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-computing/data/raw'
-rsync -avn --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:/work/<group>/<netid>/bioinf-computing/data/raw/
-rsync -av  --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:/work/<group>/<netid>/bioinf-computing/data/raw/
-ssh nova 'cd /work/<group>/<netid>/bioinf-computing/data/raw && md5sum -c checksums.md5'
+ssh nova 'mkdir -p ~/bioinf-computing/data/raw'
+rsync -avn --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
+rsync -av  --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
+ssh nova 'cd ~/bioinf-computing/data/raw && md5sum -c checksums.md5'
 ```
 
 ```{.console}
@@ -1378,9 +1392,9 @@ SRR6357070_2.fastq.gz: OK
 ```
 
 Make the folder, dry-run, copy, verify on the cluster: two `OK` lines,
-the same on Nova, Atlas, and Ceres. On SCINet, use `atlas-dtn` or
-`ceres-dtn` (your short names), `/project/<project>/<you>/…`, and
-`-avz`.
+the same on Nova, Atlas, and Ceres. On SCINet, use `atlas` or `ceres`
+and `atlas-dtn` or `ceres-dtn` (your short names), and `-avz`; the paths
+stay the same, because they go through the link.
 
 **What the tools check already.** rsync checks each file it sends
 against a checksum of the whole file, so a file damaged on the way is
@@ -1419,67 +1433,75 @@ copy the files, reinstall the environment, recreate the links. Now you
 have the commands. The reference genome adds a fourth piece, because it
 lives **outside** the project (@sec-organizing-projects-shared).
 
-**1. Files.** Make the destination, dry-run, then copy the project
-without its environment, results, and logs:
+**1. Files.** The destination is the book folder on the cluster, which
+the check above already used. Dry-run, then copy the project without
+its environment, results, logs, and the book's practice folders:
 
 ```{.bash filename="Terminal (laptop)"}
-ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-computing'
 rsync -avn --no-p --no-g --exclude .pixi --exclude results --exclude logs \
-  ~/bioinf-computing/ nova-dtn:/work/<group>/<netid>/bioinf-computing/
+  --exclude '/ch[0-9][0-9]/' --exclude /practice/ \
+  ~/bioinf-computing/ nova-dtn:bioinf-computing/
 rsync -av  --no-p --no-g --exclude .pixi --exclude results --exclude logs \
-  ~/bioinf-computing/ nova-dtn:/work/<group>/<netid>/bioinf-computing/
-ssh nova 'cd /work/<group>/<netid>/bioinf-computing/data/raw && md5sum -c checksums.md5'
+  --exclude '/ch[0-9][0-9]/' --exclude /practice/ \
+  ~/bioinf-computing/ nova-dtn:bioinf-computing/
+ssh nova 'cd ~/bioinf-computing/data/raw && md5sum -c checksums.md5'
 ```
 
 `.pixi/` stays behind because it is large, built for your laptop's
 system, and made of thousands of small files, which count against the
 cluster's file limits (@sec-hpc-slurm); step 2 rebuilds it. `results/`
 and `logs/` stay behind so that step 4 has to make them again, which is
-the point of the test. Your project's `.git/` (@sec-shell-scripts-git)
-comes along, so the cluster copy has the same history.
+the point of the test. The practice folders are not part of the
+project. Their patterns are the ones in the project's `.gitignore`
+(@sec-shell-scripts-git): the leading `/` matches only folders at the
+top of the project, and the quotes stop your shell from reading
+`[0-9]` as a wildcard itself. Your project's `.git/` comes along, so
+the cluster copy has the same history.
 @sec-github shows the usual route for code from then on: push to
 GitHub, clone on the cluster. Data still moves with rsync.
 
-**2. Environment.** On the cluster, in the copied project, rebuild the
-environment from `pixi.lock`, with pixi and its cache set up as in
-@sec-book-setup:
+**2. Environment.** On the cluster, in a compute session (`srun`, as in
+@sec-book-setup-cluster), rebuild the environment from `pixi.lock`, with
+pixi and its cache set up as in @sec-book-setup-cluster. If you
+installed it there from the same `pixi.lock`, pixi finds nothing to
+change:
 
-```{.bash filename="Terminal (login node)"}
-cd /work/<group>/<netid>/bioinf-computing
+```{.bash filename="Terminal (compute node)"}
+cd ~/bioinf-computing
 pixi install --locked
 ```
 
-On Atlas this took 18 seconds and on Ceres 48. On Nova it took 25 to 40
-minutes in November 2026, much longer than the first install, for
-reasons the site is looking into. If it is slow for you, let it run, or
-run it in an interactive job (@sec-hpc-slurm).
+A full reinstall took 18 seconds on Atlas and 48 on Ceres. On Nova it
+took 25 to 40 minutes in November 2026, much longer than the first
+install, for reasons the site is looking into. If it is slow for you,
+let it run.
 
 **3. Reference data, then the link.** rsync copies `data/ref` as a link,
 not as the files it points to, so on the cluster it points at a laptop
 folder that does not exist:
 
-```{.bash filename="Terminal (login node)"}
+```{.bash filename="Terminal (compute node)"}
 ls -l data/ref
 ls data/ref/
 ```
 
 ```{.console}
-lrwxrwxrwx. 1 <netid> <group> 95 Nov 22 21:26 data/ref -> /home/you/bioinf-shared/references/yeast_R64-1-1_test
+lrwxrwxrwx. 1 <netid> <group> 63 Nov 22 21:26 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ls: cannot access 'data/ref/': No such file or directory
 ```
 
 The reference needs its own copy. If your lab or site already keeps
 this exact reference, you can link to theirs, **after** checking that
 its checksums match your `checksums.md5`. Otherwise copy your small
-folder through the DTN into a reference area in your own cluster folder,
-with the same name as on the laptop (not in your cluster home, which is
+folder through the DTN into `bioinf-computing-shared`, beside the book
+folder in your project storage (not in your cluster home, which is
 small), and check it there:
 
 ```{.bash filename="Terminal (laptop)"}
-ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-shared/references'
-rsync -av --no-p --no-g ~/bioinf-shared/references/yeast_R64-1-1_test \
-  nova-dtn:/work/<group>/<netid>/bioinf-shared/references/
-ssh nova 'cd /work/<group>/<netid>/bioinf-shared/references/yeast_R64-1-1_test && md5sum -c checksums.md5'
+ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-computing-shared/references'
+rsync -av --no-p --no-g ~/bioinf-computing-shared/references/yeast_R64-1-1_test \
+  nova-dtn:/work/<group>/<netid>/bioinf-computing-shared/references/
+ssh nova 'cd /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test && md5sum -c checksums.md5'
 ```
 
 ```{.console}
@@ -1491,11 +1513,11 @@ genes.gtf.gz: OK
 replace the link with the rule from @sec-organizing-projects-shared:
 look, `unlink` without a trailing slash, link, look again:
 
-```{.bash filename="Terminal (login node)"}
-cd /work/<group>/<netid>/bioinf-computing
+```{.bash filename="Terminal (compute node)"}
+cd ~/bioinf-computing
 ls -l data/ref
 unlink data/ref
-ln -s /work/<group>/<netid>/bioinf-shared/references/yeast_R64-1-1_test data/ref
+ln -s /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref
 ls data/ref/
 ```
 
@@ -1516,7 +1538,7 @@ would quietly have made the new link **inside** that folder instead.
 on the cluster, check its exit status, and compare its results with the
 laptop's:
 
-```{.bash filename="Terminal (login node)"}
+```{.bash filename="Terminal (compute node)"}
 pixi run bash src/run_all.sh; echo "run_all status $?"
 md5sum results/*.tsv
 ```
@@ -1539,6 +1561,25 @@ when all of these pass: the destination exists, both checksum lists say
 `OK`, the new link lists the reference, the environment installed, and
 the pipeline exits 0 with the same results.
 
+**Updating the cluster copy later.** The commands above are for the
+first copy. Later, when you have changed scripts on the laptop and want
+the same on the cluster, two things there must not be overwritten: its
+`data/ref`, which now points at the cluster's reference, and its
+`.git/`, if the cluster copy has a history of its own, because two
+repositories must never be mixed. Leave both out, and dry-run first to
+read what would change:
+
+```{.bash filename="Terminal (laptop)"}
+rsync -avn --no-p --no-g --exclude .pixi --exclude results --exclude logs \
+  --exclude '/ch[0-9][0-9]/' --exclude /practice/ --exclude /.git/ --exclude /data/ref \
+  ~/bioinf-computing/ nova-dtn:bioinf-computing/
+```
+
+If the list is what you expect, run the same command without `-n`.
+The cluster's history then stops following the laptop's: commit on the
+laptop, and note commit IDs from there. @sec-github shows the better
+route for code: commit on the laptop, push, and pull on the cluster.
+
 : What happens to each part of the project in a move. {#tbl-move-project}
 
 | Part | Copy it? | How | Why |
@@ -1548,7 +1589,8 @@ the pipeline exits 0 with the same results.
 | `.pixi/` | no | `pixi install --locked` on the cluster | large, built for one system, many files |
 | reference folder (outside the project) | yes, or use a site copy | `rsync` through the DTN, `md5sum -c`; a site copy only if its checksums match | the link points to it |
 | `data/ref` link | it arrives broken | `unlink`, then `ln -s` to the cluster copy | it points at a laptop path |
-| `.git/` | comes along | (@sec-github: clone instead) | the history |
+| `.git/` | comes along the first time; left out after that (`--exclude /.git/`) | (@sec-github: clone instead) | the history |
+| practice folders `ch01/` …, `practice/` | no | `--exclude '/ch[0-9][0-9]/' --exclude /practice/` | not part of the project |
 | `results/`, `logs/` | no | `--exclude`; rerun the pipeline | the cluster run must make its own |
 
 ::: {.check}
@@ -1593,7 +1635,7 @@ from the source just now cannot. For these files it costs seconds.
   or many files.
 - Prove a copy with `md5sum -c` on the receiving machine, against the
   original list. Move a project in four parts: files (without `.pixi`,
-  `results`, `logs`), environment (`pixi install --locked`), reference
+  `results`, `logs`, and the practice folders), environment (`pixi install --locked`), reference
   data and a replaced link, and a pipeline run that exits 0 with the
   same results.
 
@@ -1624,14 +1666,14 @@ from the source just now cannot. For these files it costs seconds.
 Exercises 1–4 work on the laptop alone (exercise 3 and 4 go further
 with a cluster); exercise 5 is the chapter's check on a cluster, with a
 laptop version; exercise 6 is optional. Practice in
-`~/bioinf-computing-ch09` and record what you did and saw in a
+`~/bioinf-computing/ch09` and record what you did and saw in a
 `NOTEBOOK.md` there.
 
 ::: {.check}
 **Exercise 1. The slash and the dry run (laptop).** After
 @sec-working-remotely-transfer.
 
-In a new folder, `~/bioinf-computing-ch09/ex1`, make a tree with
+In a new folder, `~/bioinf-computing/ch09/ex1`, make a tree with
 `mkdir -p tree/sub && printf '1\n' > tree/one.txt && printf '2\n' >
 tree/sub/two.txt`. Before running each command, write down what you
 expect `find … | sort` to show: `rsync -a tree t1`, `rsync -a tree/ t2`,
@@ -1653,7 +1695,7 @@ copy to `t2` lists only `./` and `three.txt`.
 **Exercise 2. Catch a damaged copy, and a stale one (laptop).** After
 @sec-working-remotely-move.
 
-In `~/bioinf-computing-ch09/ex2`, make `orig/s.txt` containing `AAAA`,
+In `~/bioinf-computing/ch09/ex2`, make `orig/s.txt` containing `AAAA`,
 make a checksum list in `orig/`, and copy with `rsync -a orig/ copy/`.
 
 1. Check the copy with `md5sum -c` inside `copy/`. Append one byte to
@@ -1742,15 +1784,17 @@ in to the node you noted, by name.
 Move `~/bioinf-computing` to your cluster folder as in
 @sec-working-remotely-move-project: make the destination; dry-run, then
 copy through the transfer node with `--no-p --no-g`, leaving out
-`.pixi/`, `results/`, and `logs/`; verify `data/raw` with `md5sum -c`
+`.pixi/`, `results/`, `logs/`, and the practice folders; verify `data/raw` with `md5sum -c`
 on the cluster; copy (or find and check) the reference folder and verify
 it; replace `data/ref`; run `pixi install --locked`; run `pixi run bash
 src/run_all.sh`, check that it exits 0, and compare `md5sum
 results/*.tsv` with your laptop's.
 
 **No cluster?** Do it in a **copy** on the laptop, never your real
-project: `rsync -a --exclude .pixi ~/bioinf-computing/
-~/bioinf-computing-ch09/fake-cluster/`. Its `data/ref` still points at
+project: `rsync -a --exclude .pixi --exclude '/ch[0-9][0-9]/' --exclude
+/practice/ ~/bioinf-computing/ ~/bioinf-computing/ch09/fake-cluster/`
+(without the practice-folder patterns, rsync would also copy `ch09`,
+the folder it is copying into). Its `data/ref` still points at
 your real reference, so it works and hides the problem. Point the copy's
 link at a folder that does not exist (`unlink data/ref && ln -s
 /no/such/folder data/ref` inside `fake-cluster`), see `ls data/ref/`

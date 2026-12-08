@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–5 done"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–6 done"
 date: 2026-11-27
 ---
 
@@ -587,7 +587,19 @@ Placed at the end of the chapter, before the Summary (decided
      without warnings.
 6. **Chapter 2's "Skipping ahead" section** (with its layout figure and
    the misconception), then the Before-you-start callouts in Ch 3–10,
-   and their script lines checked against `tests/catchup/`.
+   and their script lines checked against `tests/catchup/`. **Done
+   2026-12-07**: `{#sec-book-setup-skipping}` before Chapter 2's Summary
+   (book folder, `figures/book-folder.svg`, the callout explained, get /
+   read / run the script, a report excerpt from a real run, the marks
+   table, what it never does, what it adds per starting chapter, the
+   cluster `--dir` run and the own-cluster checklist, the misconception
+   `skip-copy-commands-later`); a line in Chapter 2's intro list and
+   Summary. Callouts in Ch 2 (Know and Have, no script line) and Ch 3–10;
+   Ch 10's names the cluster and `--dir`. `check-setup.R` checks that
+   Ch 3–10 each have one callout whose script line names their own
+   number, link `@sec-book-setup-skipping`, and have
+   `tests/catchup/chNN.sh`. Appendix A's own-cluster checklist already
+   exists (`@sec-cluster-sites-other`), so it was not added again.
 7. **Plans for Chapters 11–13**: old paths updated before drafting.
 8. **Hand checks**: one real cluster run of the script (transfer and
    job paths, `book_folder_setup_checks.md` round 2); WSL if wanted.

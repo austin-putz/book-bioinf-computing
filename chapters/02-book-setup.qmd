@@ -18,6 +18,17 @@ By the end of this chapter you should be able to:
 5. Edit and save a file in nano, and leave vim without saving.
 :::
 
+::: {.callout-note .before-start icon=false}
+## Before you start
+
+**Know:** opening a terminal and pasting into it (@sec-orientation-terminal)
+· the guided first session (@sec-orientation-first-session)
+
+**Have:** on your laptop, a terminal running bash (on a Mac, with the
+current bash and GNU tools from @sec-orientation-terminal), and the
+FASTQ file from @sec-orientation in `~/bioinf-computing/ch01/`.
+:::
+
 ## What this chapter does {#sec-book-setup-intro}
 
 In @sec-orientation you ran commands that came with every system: `curl`,
@@ -34,7 +45,9 @@ You will finish with:
 - **VS Code**, the book's editor, with its built-in terminal;
 - a first login to a cluster with `ssh`, and VS Code running there by your
   site's supported route (if you have an account);
-- enough **nano** and **vim** to edit a file on a bare server.
+- enough **nano** and **vim** to edit a file on a bare server;
+- a way to **skip ahead**: the book folder's layout and a catch-up
+  script that builds what any later chapter needs.
 
 Container and pipeline tools, and the software your cluster provides, come
 later with their own setup (@sec-containers, @sec-nf-core). Other ways to
@@ -1180,6 +1193,148 @@ get is not always the one you think (@sec-linux-system-path).
 @sec-environments compares these tools in depth; that chapter is still
 being written.
 
+## Skipping ahead {#sec-book-setup-skipping}
+
+Every chapter from @sec-organizing-projects on builds on files that
+earlier chapters made: the reads from @sec-orientation, the project from
+@sec-organizing-projects, the scripts from @sec-shell-scripts. Skip a
+chapter, or start again on a new machine, and sooner or later a command
+says `No such file or directory`. This section shows where the book
+keeps its files and gives you one command that builds what a chapter
+needs.
+
+**The book folder.** Everything you make while reading goes in
+`~/bioinf-computing` (@fig-book-folder): the project, which
+@sec-organizing-projects organizes and later chapters build on; one
+practice folder per chapter (`ch01`, `ch03`, …) for files only that
+chapter uses; and `practice/` for practice files that several chapters
+reuse, such as @sec-shell-basics's `share/`. The reference genome lives
+outside the book folder, in `~/bioinf-computing-shared`, and the project
+links to it (@sec-organizing-projects-shared says why). The book folder
+can live somewhere else through a link (the tip before step 1 in
+@sec-orientation-first-session); on a cluster it always does
+(@sec-book-setup-cluster), so every command reads the same on both
+machines.
+
+::: {#fig-book-folder}
+{{< svg ../figures/book-folder.svg >}}
+
+The book folder. The project's files (blue) are what git saves and
+rsync copies to a cluster; the practice folders sit beside them and are
+left out. The reference lives outside, and `data/ref` links to it.
+:::
+
+**Before you start.** Every chapter from @sec-organizing-projects on
+opens with a *Before you start* box, right after its learning goals.
+*Know* links the sections whose ideas the chapter assumes; follow any
+that are new to you. *Have* says, in plain words and for which machine,
+what must already be on disk. Its last line is the command that builds
+the *Have* list for you if you skipped ahead.
+
+**The catch-up script.** `bioinf-computing-setup.sh` builds the state at
+the start of a chapter: the book folder, pixi and the book environment,
+the data (checked against the book's checksums), the project files as
+the earlier chapters left them, and any results the chapter reads.
+Download it, read it, then run it with the number of the chapter you
+are about to start:
+
+```{.bash filename="Terminal (laptop)"}
+curl -fL -o ~/bioinf-computing-setup.sh {{< var setup-url >}}/bioinf-computing-setup.sh
+less ~/bioinf-computing-setup.sh
+bash ~/bioinf-computing-setup.sh 4
+```
+
+`less` shows the script before anything runs (press `q` to quit); the
+comment at the top says what it changes. Never pipe a script from the
+internet straight into `bash`: you would run it unread. When you come
+back to the book after a while, download the script again, so that it
+matches the book you are reading. To skip this chapter's install, run
+it with `3`.
+
+It prints one line per item, and a verdict at the end (an excerpt of a
+first run on a Mac, 2026-12-07):
+
+```{.console}
+Getting ready for Chapter 4, on this laptop.
+
++ ~/bioinf-computing
++ pixi.toml (the book's)
++ pixi.lock (the book's)
++ book environment (pixi install --locked)
+…
++ data/raw/SRR6357070_1.fastq.gz  downloaded, checksum OK
+…
++ results/read_counts.tsv made by running src/01_count_reads.sh
+
+Ready for Chapter 4.
+```
+
+: The marks in the catch-up script's report. {#tbl-setup-marks}
+
+| Mark | Means | What to do |
+|:-----|:------|:-----------|
+| `✓` | already there | nothing |
+| `+` | made, downloaded, or installed now | nothing |
+| `!` | your file differs from the book's; yours is kept | nothing, or get the book's copy with the command it prints |
+| `○` | advice: needed later, or on another machine | read the section it names |
+| `✗` | blocked: the chapter cannot start | do what the line says, then run the script again |
+
+The last line says `Ready for Chapter 4.` or `Blocked: fix the ✗ lines
+above`. Run the script as often as you like: a second run finds
+everything in place (`✓`) and changes nothing.
+
+**What it never does.** It never overwrites or moves your files. A file
+you changed is kept, with a `!` line; a file you never touched, still as
+an earlier chapter left it, is brought up to date. Outside the book
+folders it changes only `~/.bashrc`, and only inside one marked block
+(`# >>> bioinf-computing >>>` … `# <<< bioinf-computing <<<`) that holds
+pixi's `PATH` line and, on a cluster, `PIXI_CACHE_DIR`; delete the block
+to undo it. It never touches your SSH settings or keys, Homebrew, or
+accounts: for those, a `○` line names the section to read.
+
+: What the catch-up script builds for each starting chapter, on top of
+the rows above it. {#tbl-setup-by-chapter}
+
+| Starting chapter | Adds |
+|:-----------------|:-----|
+| 3 | the book folder, pixi and the book environment, both FASTQ files in `ch01/` |
+| 4 and 5 | the project as @sec-organizing-projects leaves it: the reads in `data/raw/` (checked, read-only), the tables in `data/meta/`, the shared reference and the `data/ref` link, `src/01_count_reads.sh` and its result, the README, notebook, and data record |
+| 6 and 7 | @sec-shell-basics's practice folder, `practice/share/` |
+| 8 | @sec-linux-system's `ch07/bin/count_lines.sh` |
+| 9 | @sec-shell-scripts's scripts and `.gitignore`, their results, and a git repository with one commit (if git knows your name) |
+| 10 | the same, on the cluster |
+| 11 | @sec-hpc-slurm's three extra runs, the four-run tables, its version of `src/01_count_reads.sh`, and the job scripts |
+
+**On a cluster.** The script knows it is on a cluster when it finds the
+scheduler (`sbatch`). Download it there with the same `curl` line. The
+first run needs `--dir`, the folder in project storage that will hold
+the book folder (@sec-book-setup-cluster); on SCINet that is
+`/project/<project>/<you>`:
+
+```{.bash filename="Terminal (login node)"}
+bash ~/bioinf-computing-setup.sh 10 --dir /work/<group>/<netid>
+```
+
+It makes `bioinf-computing` there, links `~/bioinf-computing` to it,
+puts pixi's cache and the shared reference beside it, and installs.
+Later runs need no `--dir`. Without it, the first run stops and says
+what to look for. If installing is slow on the login node, run the
+script again in a compute session. On a cluster other than the book's
+three, look up first where its large project storage is (not purged;
+never scratch or `$TMPDIR`), its quota command, how to start an
+interactive session, and what it allows on login nodes
+(@sec-cluster-sites-other lists the rest).
+
+::: {.callout-caution .misconception}
+## Misconception: "If I skip a chapter, I can just copy its commands later"
+**Reality.** Later chapters use files that earlier chapters made and
+then changed: @sec-working-remotely needs the read-count script as
+@sec-shell-scripts revised it, not as @sec-organizing-projects wrote
+it, plus its results and a git repository. Copying commands out of
+order misses the changes. Run the catch-up script for the chapter you
+start, or read the chapters in order.
+:::
+
 ## Summary {#sec-book-setup-summary}
 
 - pixi installs the book environment into `~/bioinf-computing/.pixi/` from two
@@ -1211,6 +1366,11 @@ being written.
   the session.
 - nano edits a file ({{< kbd Ctrl-O >}} saves, {{< kbd Ctrl-X >}} quits);
   in vim, {{< kbd Esc >}} then `:q!` gets you out.
+- Everything you make lives in the book folder, `~/bioinf-computing`:
+  the project, a practice folder per chapter, and `practice/`. Skipped
+  ahead? `bash ~/bioinf-computing-setup.sh N` builds what Chapter N
+  needs and never overwrites your files; read it first, and read its
+  report (`✓ + ! ○ ✗`).
 
 ## Exercises {#sec-book-setup-exercises}
 

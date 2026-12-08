@@ -19,7 +19,9 @@
 #   3. every file under setup/snapshots/ and setup/practice/ has a row in
 #      the index, and every row's file exists; the catch-up script's
 #      SETUP_URL, TESTDATA_URL, and PIXI_VERSION match _variables.yml, and
-#      it knows every download source in the manifest.
+#      it knows every download source in the manifest; chapters 3-10 each
+#      have a Before-you-start callout whose script line names their own
+#      chapter, and a tests/catchup/chNN.sh.
 #
 # Code: MIT (LICENSE-CODE).
 
@@ -192,6 +194,23 @@ for (src in unique(man$source)) {
   if (!any(grepl(sprintf("^\\s+%s\\) base=", src), script))) {
     fail("setup/bioinf-computing-setup.sh: no download base for manifest source '", src, "'")
   }
+}
+
+# --- 3c. Before-you-start callouts ----------------------------------------
+# Chapters 3 to LAST_KNOWN-1 each have one, whose script line names the
+# chapter's own number and links the explanation; a test exists for it.
+last_known <- as.integer(sub("^LAST_KNOWN=([0-9]+).*", "\\1",
+                          grep("^LAST_KNOWN=", script, value = TRUE)))
+for (n in 3:(last_known - 1)) {
+  where <- sprintf("chapter %d: ", n)
+  text <- readLines(chapter_file(sprintf("%02d", n)), warn = FALSE)
+  if (sum(grepl(".before-start", text, fixed = TRUE)) != 1) { fail(where, "needs one Before-you-start callout"); next }
+  cmds <- regmatches(text, regexpr("bash ~/bioinf-computing-setup\\.sh [0-9]+", text))
+  if (!identical(unique(cmds), sprintf("bash ~/bioinf-computing-setup.sh %d", n))) {
+    fail(where, "its script line should be `bash ~/bioinf-computing-setup.sh ", n, "`")
+  }
+  if (!any(grepl("@sec-book-setup-skipping", text, fixed = TRUE))) fail(where, "callout does not link @sec-book-setup-skipping")
+  if (!file.exists(sprintf("tests/catchup/ch%02d.sh", n))) fail(where, "no tests/catchup/ch", sprintf("%02d", n), ".sh")
 }
 
 # --- 3. no orphans, no missing files --------------------------------------

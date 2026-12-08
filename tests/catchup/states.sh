@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# states.sh: the catch-up script on readers' existing states, not just
+# clean installs (plan: "Separate state tests"). Each case runs in a fresh
+# fake home under one temporary folder, sharing one pixi cache.
+#   bash tests/catchup/states.sh        (from the book repository)
+# Code: MIT (LICENSE-CODE).
+set -uo pipefail
+repo=$(cd "$(dirname "$0")/../.." && pwd)
+setup="$repo/setup/bioinf-computing-setup.sh"
+root=$(mktemp -d)
+export PIXI_CACHE_DIR=${PIXI_CACHE_DIR:-$root/pixi-cache}
+failures=0
+
+new_home() { HOME="$root/$1"; export HOME; mkdir -p "$HOME"; B="$HOME/bioinf-computing"; echo "== $1"; }
+run() { "$BASH" "$setup" "$@" > "$HOME/out.txt" 2>&1; echo $? > "$HOME/status"; }
+fail() { echo "  FAIL: $*"; sed 's/^/    | /' "$HOME/out.txt"; failures=$((failures + 1)); }
+ok() { echo "  ok: $*"; }
+expect_status() {
+  if [ "$(cat "$HOME/status")" = "$1" ]; then ok "exit status $1"; else fail "exit status $(cat "$HOME/status"), expected $1"; fi
+}
+expect_line() {
+  if grep -qF -- "$1" "$HOME/out.txt"; then ok "line: $1"; else fail "no line: $1"; fi
+}
+
+new_home moved-reads   # Chapter 3 moved the reads out of ch01/
+run 3; expect_status 0
+mkdir -p "$B/data/raw" && mv "$B"/ch01/*.fastq.gz "$B/data/raw/"
+run 3; expect_status 0; expect_line "(already moved to data/raw/SRR6357070_1.fastq.gz)"
+run 4; expect_status 0
+if ls "$B"/ch01/*.fastq.gz >/dev/null 2>&1; then fail "reads downloaded into ch01/ again"; else ok "ch01/ not refilled"; fi
+
+new_home edited-script   # Chapter 8 to 9 with the reader's own edit
+run 8; expect_status 0
+echo "# my change" >> "$B/src/01_count_reads.sh"
+run 9; expect_status 0; expect_line "! src/01_count_reads.sh differs from the book's copy (kept yours)"
+if grep -q "# my change" "$B/src/01_count_reads.sh"; then ok "edited script kept"; else fail "edited script replaced"; fi
+
+new_home older-version   # Chapter 3's script, untouched, brought up to Chapter 8's
+run 4; expect_status 0
+run 9; expect_status 0; expect_line "+ src/01_count_reads.sh (updated to the book's Chapter 8 version)"
+
+new_home corrupt-and-partial   # a damaged file blocks; a leftover .part is retried
+run 4; expect_status 0
+chmod u+w "$B/data/raw" "$B/data/raw/SRR6357070_1.fastq.gz"
+echo junk >> "$B/data/raw/SRR6357070_1.fastq.gz"
+before=$(md5sum < "$B/data/raw/SRR6357070_1.fastq.gz")
+run 4; expect_status 1; expect_line "✗ data/raw/SRR6357070_1.fastq.gz: checksum does not match the book's"
+if [ "$(md5sum < "$B/data/raw/SRR6357070_1.fastq.gz")" = "$before" ]; then ok "damaged file left as it was"; else fail "damaged file changed"; fi
+chmod u+w "$B/data/raw"; rm -f "$B/data/raw/SRR6357070_1.fastq.gz"
+echo partial > "$B/data/raw/SRR6357070_1.fastq.gz.part"
+run 4; expect_status 0; expect_line "+ data/raw/SRR6357070_1.fastq.gz  downloaded, checksum OK"
+if [ ! -e "$B/data/raw/SRR6357070_1.fastq.gz.part" ]; then ok ".part gone after the retry"; else fail ".part left behind"; fi
+
+new_home old-gitignore   # a .gitignore from before the one-folder layout
+mkdir -p "$B" && printf 'data/\nresults/\nlogs/\n.pixi/\n' > "$B/.gitignore"
+run 9; expect_status 0; expect_line "! .gitignore lacks lines the book uses"; expect_line "    /practice/"
+if grep -qx '/practice/' "$B/.gitignore"; then fail ".gitignore was edited"; else ok ".gitignore left alone"; fi
+
+new_home cluster-link   # first cluster run with --dir; ~/.bashrc returns early
+mkdir -p "$root/work-cluster-link"
+printf 'case $- in\n  *i*) ;;\n    *) return;;\nesac\n' > "$HOME/.bashrc"
+run 4 --cluster; expect_status 1; expect_line "✗ on a cluster the first run needs --dir"
+run 4 --cluster --dir "$root/work-cluster-link"; expect_status 0
+expect_line "+ ~/bioinf-computing (a link to"
+run 4 --cluster; expect_status 0; expect_line "✓ ~/bioinf-computing (a link to"
+
+new_home early-return   # the marked block lands below an early return
+mkdir -p "$HOME/.pixi/bin"
+pixi_bin=$(command -v pixi || find "$root" -path "*/.pixi/bin/pixi" -print -quit)
+ln -s "$pixi_bin" "$HOME/.pixi/bin/pixi"
+printf 'case $- in\n  *i*) ;;\n    *) return;;\nesac\n' > "$HOME/.bashrc"
+PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '\.pixi' | paste -sd: -) run 4
+expect_status 0; expect_line "+ ~/.bashrc: export PATH=\"\$HOME/.pixi/bin:\$PATH\""
+expect_line "○ ~/.bashrc returns early for non-interactive shells (line 3)"
+
+new_home refusals   # a clone as the book folder; a dangling link
+mkdir -p "$B" && touch "$B/_quarto.yml"
+run 4; expect_status 1; expect_line "it is a clone of the book repository"
+rm -rf "$B" && ln -s "$root/no-such-folder" "$B"
+run 4; expect_status 1; expect_line "is a link to a folder that does not exist"
+
+chmod -R u+w "$root" 2>/dev/null; rm -rf "$root"
+echo
+if [ "$failures" -gt 0 ]; then echo "states.sh: $failures failure(s)"; exit 1; fi
+echo "states.sh: all cases passed"

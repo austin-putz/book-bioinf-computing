@@ -6,6 +6,7 @@ Files readers download, and the inputs of the catch-up script
 | Path | What |
 |:-----|:-----|
 | `pixi.toml`, `pixi.lock` | the book environment (Chapter 2) |
+| `bioinf-computing-setup.sh` | the catch-up script: `bash ~/bioinf-computing-setup.sh N` builds what chapter N needs (from a clone: `bash setup/bioinf-computing-setup.sh N`, which uses these files instead of downloading them) |
 | `manifest.tsv` | every file the script downloads: where it lands, its URL, its MD5, and the first chapter that needs it there |
 | `snapshots/chNN/` | the files a chapter writes or changes, as they are at the end of chapter NN; in place from the start of the next chapter. Paths are relative to `~/bioinf-computing`; `_shared/` is `~/bioinf-computing-shared/references/yeast_R64-1-1_test/` |
 | `snapshots/index.tsv` | every snapshot and practice file, its target, and how it is checked against the chapter that writes it |
@@ -19,7 +20,16 @@ read 2; Chapter 7, exercise 1: `ch07/bin/count_lines.sh`, from Chapter
 
 Checks, from the book folder:
 
-    make check-setup        # Rscript tests/check-setup.R
+    make check-setup                    # Rscript tests/check-setup.R
+    HOME=$(mktemp -d) bash tests/catchup/run.sh 9   # one chapter, in a throwaway home
+    bash tests/catchup/states.sh        # readers' existing states
+
+`run.sh N` runs the script, then `tests/catchup/chNN.sh` (chapter N's
+commands that use what the script built), then the script again, which
+must change nothing. CI (`.github/workflows/catchup.yml`) runs every
+chapter on Ubuntu, the state tests, and chapters 3 and 10 with macOS's
+`/bin/bash` 3.2. The script's `SETUP_URL`, `TESTDATA_URL`, and
+`PIXI_VERSION` must match `_variables.yml` (`make check-setup` checks).
 
 Each snapshot must equal the chapter's code block with the same
 `filename=`, or (for files the chapters change only in part) match the

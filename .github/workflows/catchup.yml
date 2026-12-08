@@ -1,0 +1,76 @@
+# Tests the catch-up script, setup/bioinf-computing-setup.sh
+# (plan: plans/book_folder_setup.md, "Testing (CI)").
+#   chapters:  fresh Ubuntu, one job per chapter: setup N, the chapter's
+#              commands (tests/catchup/chNN.sh), setup N again unchanged
+#   states:    readers' existing states (tests/catchup/states.sh)
+#   macos:     macOS's built-in /bin/bash 3.2, chapters 3 and 10
+#   shellcheck the scripts
+#   web:       (by hand only) the script as readers get it, downloading
+#              setup/ files from the published branch instead of the clone
+name: Catch-up script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "setup/**"
+      - "tests/catchup/**"
+      - ".github/workflows/catchup.yml"
+  pull_request:
+    paths:
+      - "setup/**"
+      - "tests/catchup/**"
+      - ".github/workflows/catchup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -s bash setup/bioinf-computing-setup.sh setup/practice/share.sh tests/catchup/*.sh
+
+  chapters:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/catchup/run.sh ${{ matrix.chapter }}
+
+  states:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tests/catchup/states.sh
+
+  macos:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: [3, 10]
+    steps:
+      - uses: actions/checkout@v4
+      - name: run with /bin/bash 3.2
+        run: |
+          /bin/bash --version | head -n 1
+          /bin/bash tests/catchup/run.sh ${{ matrix.chapter }}
+
+  web:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: the script as readers download it
+        run: |
+          curl -fL -o ~/bioinf-computing-setup.sh \
+            https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/main/setup/bioinf-computing-setup.sh
+          bash ~/bioinf-computing-setup.sh 9 | tee out.txt
+          grep -q "Files from: https://" out.txt
+          BOOK_REPO=$PWD bash tests/catchup/ch09.sh

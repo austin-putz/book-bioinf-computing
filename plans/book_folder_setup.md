@@ -174,7 +174,13 @@ bash ~/bioinf-computing-setup.sh 10 --dir /work/<group>/<netid>   # first run el
   only what is not there. Safe to run again (idempotent).
 - **Never overwrite the reader's files.** A file that exists but differs
   from the book's copy is kept, with a warning and the command to fetch
-  the book's version beside it (e.g. `src/01_count_reads.sh.book`).
+  the book's version beside it (e.g. `src/01_count_reads.sh.book`). A file
+  identical to an **older book version** of the same file (e.g. Chapter
+  3's `src/01_count_reads.sh`, untouched, when catching up to Chapter
+  9) is not the reader's: it is brought up to date (`+ … (updated to the
+  book's Chapter 8 version)`). Only a file that matches no book version
+  is "yours" (decided while building, 2026-12-07). `README.md`,
+  `NOTEBOOK.md`, and `data/README.md` are the reader's once they exist.
 - **Blockers vs advisories.** A difference the chapter can live with
   (an edited script) is `!`. One it cannot (bad checksum, broken
   `data/ref` link, `pixi.toml` and `pixi.lock` that do not match, a
@@ -513,7 +519,36 @@ Placed at the end of the chapter, before the Summary (decided
      truncated copy).
 4. **The script and its tests**: `setup/bioinf-computing-setup.sh`,
    `tests/catchup/chNN.sh`, the CI workflow (Ubuntu matrix N = 3 … 10,
-   the state tests, the macOS bash 3.2 runner).
+   the state tests, the macOS bash 3.2 runner). **Done 2026-12-07** (CI
+   not yet run: it starts on the first push):
+   - `setup/bioinf-computing-setup.sh` (bash 3.2, shellcheck-clean):
+     book folder in every starting state, cluster detection and
+     `--dir`, pixi (pinned, installer telemetry off), the marked
+     `~/.bashrc` block with the early-`return` warning, the environment,
+     verified downloads, snapshots, `practice/share/`, `data/ref`,
+     read-only `data/raw` and shared folder, results by running the
+     book's scripts, git init and the first commit, check-and-point
+     advisories. Chapters past 11 get Chapter 11's state, with a note.
+   - On a cluster the shared reference goes **beside the book folder**,
+     `<dir>/bioinf-computing-shared/references/…` (home is small);
+     `~/bioinf-computing-shared/…` on a laptop. Ch 9's rsync of the
+     shared folder (step 5) must use the same place.
+   - `tests/catchup/`: `chNN.sh` for N = 3 … 11, `run.sh N` (setup,
+     chapter commands, setup again with no change), `states.sh` (moved
+     reads, an edited script, an older book version, a corrupt file and a
+     leftover `.part`, an old `.gitignore`, a cluster link, the early
+     `return`, a clone and a dangling link as the book folder).
+   - `.github/workflows/catchup.yml`: shellcheck; Ubuntu, one job per
+     chapter 3 … 11; the state tests; macOS `/bin/bash` 3.2 for chapters
+     3 and 10; a `web` job (by hand) that runs the script as readers
+     download it.
+   - `tests/check-setup.R` also checks that the script's `SETUP_URL`,
+     `TESTDATA_URL`, and `PIXI_VERSION` match `_variables.yml`.
+   - Checked on the Mac (fake homes, warm pixi cache): all nine chapters
+     pass `run.sh` with Homebrew bash, chapter 10 with `/bin/bash` 3.2;
+     `states.sh` passes (36 checks). The results the script builds have
+     the MD5s Chapter 9 prints (`3b9c2b4c…`, `e1d81de7…`), and the
+     first commit holds the same 8 files as Chapter 8's.
 5. **Chapters 1–10 in the new layout, in order**: paths, captured
    outputs (re-captured where the shape changes), Ch 8's `.gitignore`
    and Ch 9's rsync lines, Ch 10's pitfall and cluster-only route.

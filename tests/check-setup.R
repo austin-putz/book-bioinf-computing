@@ -17,7 +17,9 @@
 #      blocks are compared as the book renders them: {{< var … >}}
 #      replaced from _variables.yml, `# <n>` annotation markers removed.
 #   3. every file under setup/snapshots/ and setup/practice/ has a row in
-#      the index, and every row's file exists.
+#      the index, and every row's file exists; the catch-up script's
+#      SETUP_URL, TESTDATA_URL, and PIXI_VERSION match _variables.yml, and
+#      it knows every download source in the manifest.
 #
 # Code: MIT (LICENSE-CODE).
 
@@ -169,6 +171,26 @@ for (k in seq_len(nrow(idx))) {
     unlink(tmp, recursive = TRUE)
   } else {
     fail(where, "unknown check '", r$check, "'")
+  }
+}
+
+# --- 3b. the script's built-in values match _variables.yml ----------------
+script <- readLines("setup/bioinf-computing-setup.sh", warn = FALSE)
+script_value <- function(name) {
+  line <- grep(sprintf('^%s="[^"]*"$', name), script, value = TRUE)
+  if (length(line) != 1) return(NA)
+  sub('^[A-Z_]+="([^"]*)"$', "\\1", line)
+}
+for (pair in list(c("SETUP_URL", "setup-url"), c("TESTDATA_URL", "testdata-url"),
+                  c("PIXI_VERSION", "pixi-version"))) {
+  got <- script_value(pair[1])
+  if (is.na(got) || got != vars[[pair[2]]]) {
+    fail("setup/bioinf-computing-setup.sh: ", pair[1], " is '", got, "', _variables.yml ", pair[2], " is '", vars[[pair[2]]], "'")
+  }
+}
+for (src in unique(man$source)) {
+  if (!any(grepl(sprintf("^\\s+%s\\) base=", src), script))) {
+    fail("setup/bioinf-computing-setup.sh: no download base for manifest source '", src, "'")
   }
 }
 

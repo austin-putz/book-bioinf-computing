@@ -26,7 +26,61 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -53,6 +107,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -86,7 +141,7 @@ ul.task-list li input[type="checkbox"] {
 
 </head>
 
-<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -649,12 +704,23 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#planned-topics" id="toc-planned-topics" class="nav-link active" data-scroll-target="#planned-topics"><span class="header-section-number">11.1</span> Planned topics</a></li>
+  <li><a href="#sec-language-landscape-intro" id="toc-sec-language-landscape-intro" class="nav-link active" data-scroll-target="#sec-language-landscape-intro"><span class="header-section-number">11.1</span> What this chapter does</a></li>
+  <li><a href="#sec-language-landscape-what-runs" id="toc-sec-language-landscape-what-runs" class="nav-link" data-scroll-target="#sec-language-landscape-what-runs"><span class="header-section-number">11.2</span> What runs when you type a command?</a></li>
+  <li><a href="#sec-language-landscape-platforms" id="toc-sec-language-landscape-platforms" class="nav-link" data-scroll-target="#sec-language-landscape-platforms"><span class="header-section-number">11.3</span> Platforms: why a program built here may not run there</a></li>
+  <li><a href="#sec-language-landscape-glue" id="toc-sec-language-landscape-glue" class="nav-link" data-scroll-target="#sec-language-landscape-glue"><span class="header-section-number">11.4</span> Bash as glue</a></li>
+  <li><a href="#sec-language-landscape-r-python" id="toc-sec-language-landscape-r-python" class="nav-link" data-scroll-target="#sec-language-landscape-r-python"><span class="header-section-number">11.5</span> R and Python: who uses which, and for what</a></li>
+  <li><a href="#sec-language-landscape-tools" id="toc-sec-language-landscape-tools" class="nav-link" data-scroll-target="#sec-language-landscape-tools"><span class="header-section-number">11.6</span> What your tools are written in, and what it means for you</a></li>
+  <li><a href="#sec-language-landscape-build" id="toc-sec-language-landscape-build" class="nav-link" data-scroll-target="#sec-language-landscape-build"><span class="header-section-number">11.7</span> Building a tool from source (briefly)</a></li>
+  <li><a href="#sec-language-landscape-others" id="toc-sec-language-landscape-others" class="nav-link" data-scroll-target="#sec-language-landscape-others"><span class="header-section-number">11.8</span> Julia, Perl, and the rest</a></li>
+  <li><a href="#sec-language-landscape-summary" id="toc-sec-language-landscape-summary" class="nav-link" data-scroll-target="#sec-language-landscape-summary"><span class="header-section-number">11.9</span> Summary</a></li>
+  <li><a href="#sec-language-landscape-check" id="toc-sec-language-landscape-check" class="nav-link" data-scroll-target="#sec-language-landscape-check"><span class="header-section-number">11.10</span> Check your understanding</a></li>
+  <li><a href="#sec-language-landscape-exercises" id="toc-sec-language-landscape-exercises" class="nav-link" data-scroll-target="#sec-language-landscape-exercises"><span class="header-section-number">11.11</span> Exercises</a></li>
+  <li><a href="#sec-language-landscape-reading" id="toc-sec-language-landscape-reading" class="nav-link" data-scroll-target="#sec-language-landscape-reading"><span class="header-section-number">11.12</span> Further reading</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/11-language-landscape.html">Languages</a></li><li class="breadcrumb-item"><a href="../chapters/11-language-landscape.html"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">The language landscape</span></a></li></ol></nav>
@@ -676,33 +742,1633 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<div class="callout callout-style-default callout-important no-icon callout-titled">
+<p><strong>Overview.</strong> Read for understanding; no required exercises.</p>
+<div class="goals callout callout-style-default callout-note no-icon callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Important</span>Under construction
+<span class="screen-reader-only">Note</span>Learning goals
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>This chapter is a placeholder. The topics below are the current plan and will change as the chapter is written.</p>
+<p>By the end of this chapter you should be able to:</p>
+<ol type="1">
+<li>Find which file a command runs, say whether it is a script or a native executable, and say what that does and does not tell you.</li>
+<li>Explain why a native executable runs only where the operating system, CPU, and libraries fit, and why the book environment is reinstalled on each machine, not copied.</li>
+<li>Say which language each part of a typical analysis uses (the shell for running tools, R or Python for statistics and plots, compiled languages inside many tools) and where each language’s packages come from.</li>
+<li>Say what a tool’s runtime means for you when you run it, with Java’s <code>-Xmx</code> as the example.</li>
+<li>Describe the stages of building a tool from source, and choose a package, module, or container first.</li>
+</ol>
 </div>
 </div>
-<p><strong>Overview.</strong> Read for understanding; no required exercises.</p>
-<section id="planned-topics" class="level2" data-number="11.1">
-<h2 data-number="11.1" class="anchored" data-anchor-id="planned-topics"><span class="header-section-number">11.1</span> Planned topics</h2>
+<div class="before-start callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Before you start
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Know:</strong> the shebang line (<a href="07-linux-system.html#sec-linux-system-scripts" class="quarto-xref"><span>Section 7.3</span></a>) · how the shell finds a command (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>) · Chapter 8’s scripts (<a href="08-shell-scripts.html#sec-shell-scripts-pipeline" class="quarto-xref"><span>Section 8.10</span></a>) · reinstalling the environment on the cluster (<a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>) · resource requests (<a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a>)</p>
+<p><strong>Have:</strong> on the laptop, the book folder as <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> leaves it: the book environment, <code>data/raw/SRR6357070_1.fastq.gz</code>, and Chapter 8’s <code>src/01_count_reads.sh</code>. Nothing in this chapter adds to the project.</p>
+<p>Skipped ahead? On the laptop: <code>bash ~/bioinf-computing-setup.sh 11</code> (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
+</div>
+</div>
+<section id="sec-language-landscape-intro" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="sec-language-landscape-intro"><span class="header-section-number">11.1</span> What this chapter does</h2>
+<p>So far you have run programs without asking what they are made of: <code>seqkit</code>, <code>nano</code>, <code>shellcheck</code>, and bash itself. Bioinformatics uses many programming languages, and it is easy to feel you must learn all of them. You do not. Most of the time you <strong>drive</strong> programs that someone else wrote, in a language you never see, and you <strong>write</strong> small amounts of bash, R, or Python to connect them and analyze what they produce.</p>
+<p>This chapter is a map, not a course. It shows what is behind a command when you type it, why a program built on one machine may not run on another, which language does which job in a typical analysis, and what it means to build a tool from its source code. <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a> then teach R and Python. The goal for Part III is to recognize and adapt a small script in either language; practicing one of them in depth is a fine first pass.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Key idea
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>You mostly drive programs written in other languages. The language you write in is chosen by your field’s packages and by your lab.</p>
+</div>
+</div>
+<p><strong>Where you work.</strong> Everything here runs on the laptop, in the book folder <code>~/bioinf-computing</code>, and works the same on a cluster login node (nothing is heavy). The optional build in <a href="#sec-language-landscape-build" class="quarto-xref"><span>Section 11.7</span></a> uses the practice folder <code>~/bioinf-computing/ch11</code>. Outputs were captured on an Intel Mac (macOS, Homebrew bash and GNU tools) on 2026-12-08 unless a caption says otherwise; Linux outputs come from Nova, WSL (Ubuntu 26.04), and Ceres, captured between 2026-11-30 and 2026-12-08. User names and groups are replaced by <code>&lt;user&gt;</code>, <code>&lt;netid&gt;</code>, and <code>&lt;group&gt;</code>.</p>
+<p><strong>In a hurry?</strong> The shortest path is <a href="#sec-language-landscape-what-runs" class="quarto-xref"><span>Section 11.2</span></a> (what runs when you type a command), the first part of <a href="#sec-language-landscape-platforms" class="quarto-xref"><span>Section 11.3</span></a> (platforms, and one failure), <a href="#sec-language-landscape-r-python" class="quarto-xref"><span>Section 11.5</span></a> (R and Python, with <a href="#fig-language-layers" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>), and <a href="#tbl-tool-languages" class="quarto-xref">Table&nbsp;<span>11.7</span></a> in <a href="#sec-language-landscape-tools" class="quarto-xref"><span>Section 11.6</span></a>. The rest is for recognition and can wait until you meet it.</p>
+</section>
+<section id="sec-language-landscape-what-runs" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="sec-language-landscape-what-runs"><span class="header-section-number">11.2</span> What runs when you type a command?</h2>
+<p><strong>Start hands-on.</strong> From the book folder, ask <code>file</code> what three of the environment’s programs are, then look at one of your own scripts:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-1-1"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
+<span id="annotated-cell-1-3"><a href="#annotated-cell-1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> src/01_count_reads.sh</span>
+<span id="annotated-cell-1-4"><a href="#annotated-cell-1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 1 src/01_count_reads.sh</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="1"><code>pixi run bash -c '…'</code> runs the quoted line inside the book environment, so <code>command -v</code> finds the environment’s programs, not any others on your system. <code>command -v seqkit</code> prints the path of the file that runs for <code>seqkit</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>); <code>file -L</code> reports what kind of file that is, following links (the <code>-L</code>).</span>
+</dd>
+</dl>
+<p>On the Intel Mac (paths shortened to <code>…/bin/</code>):</p>
+<pre class="console"><code>…/bin/seqkit: Mach-O 64-bit executable x86_64
+…/bin/R:      POSIX shell script text executable, ASCII text
+…/bin/python: Mach-O 64-bit executable x86_64
+src/01_count_reads.sh: Bourne-Again shell script text executable, ASCII text
+#!/usr/bin/env bash</code></pre>
+<p>Two kinds of file appear. <code>seqkit</code> and <code>python</code> are <strong>native executables</strong>: files of machine code (<code>Mach-O</code> is macOS’s format for them, <code>x86_64</code> the Intel CPU). Your <code>01_count_reads.sh</code> is a <strong>script</strong>: a text file, with a shebang line naming the program that reads it. The surprise is <code>R</code>: the command you type is a small shell script, not R itself.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'head -n 1 "$(command -v R)"; grep -n "^ *exec" "$(command -v R)" | tail -n 2'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>#!/bin/sh
+298:    exec ${debugger} ${debugger_args} "${R_binary}"
+300:    exec ${debugger} ${debugger_args} "${R_binary}" ${args} "${@}"</code></pre>
+<p>The 307-line script sets up paths and options, then hands over (<code>exec</code>) to <code>R_binary</code>, the real R program, a native executable deep inside the environment (<code>lib/R/bin/exec/R</code>). A command can be a <strong>launcher</strong> for something else.</p>
+<p>On Linux (Nova, 2026-12-08; WSL and Ceres print the same kinds) the native lines are longer:</p>
+<pre class="console"><code>…/bin/seqkit: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, Go BuildID=…, stripped
+…/bin/R:      POSIX shell script, ASCII text executable
+…/bin/python: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, with debug_info, not stripped
+src/01_count_reads.sh: Bourne-Again shell script, ASCII text executable</code></pre>
+<p><code>ELF</code> is Linux’s format for native executables, and <code>x86-64</code> the same Intel/AMD CPU family. Read the first few words of each line; the rest varies with the version of <a href="https://www.darwinsys.com/file/"><code>file</code></a>. <a href="#tbl-file-output" class="quarto-xref">Table&nbsp;<span>11.1</span></a> lists what you are likely to see.</p>
+<div id="tbl-file-output" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-file-output-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.1: What <code>file</code> prints, and what it means. Wording from <code>file</code> 5.39–5.46 on Linux and macOS.
+</figcaption>
+<div aria-describedby="tbl-file-output-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 58%">
+<col style="width: 20%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>file</code> prints (start of the line)</th>
+<th style="text-align: left;">What it is</th>
+<th style="text-align: left;">How it runs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>ELF 64-bit LSB executable</code>, <code>ELF 64-bit LSB pie executable</code></td>
+<td style="text-align: left;">native executable for Linux</td>
+<td style="text-align: left;">directly, on a matching CPU</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Mach-O 64-bit executable</code></td>
+<td style="text-align: left;">native executable for macOS</td>
+<td style="text-align: left;">directly, on a matching CPU</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Bourne-Again shell script</code></td>
+<td style="text-align: left;">bash script</td>
+<td style="text-align: left;">by bash (shebang, or <code>bash script.sh</code>)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>POSIX shell script</code></td>
+<td style="text-align: left;"><code>sh</code> script</td>
+<td style="text-align: left;">by <code>sh</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Python script</code></td>
+<td style="text-align: left;">Python script</td>
+<td style="text-align: left;">by <code>python</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Perl script</code></td>
+<td style="text-align: left;">Perl script</td>
+<td style="text-align: left;">by <code>perl</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Java archive data (JAR)</code></td>
+<td style="text-align: left;">Java bytecode in a <code>.jar</code> file</td>
+<td style="text-align: left;">by Java: <code>java -jar file.jar</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>symbolic link to …</code></td>
+<td style="text-align: left;">a link; you asked about the link</td>
+<td style="text-align: left;">run <code>file -L</code> to see the target</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Then name it: three questions.</strong> The four lines above answer only one of three questions you can ask about any command (<a href="#tbl-three-questions" class="quarto-xref">Table&nbsp;<span>11.2</span></a>).</p>
+<div id="tbl-three-questions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-three-questions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.2: Three questions about a command, and what answers each.
+</figcaption>
+<div aria-describedby="tbl-three-questions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 47%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">What answers it</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Which file runs?</td>
+<td style="text-align: left;"><code>pixi run bash -c 'command -v &lt;name&gt;'</code>, or <code>type -a</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>), inside the environment you mean</td>
+<td style="text-align: left;">the book’s <code>R</code>, not another one on your system</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">What kind of file is it?</td>
+<td style="text-align: left;"><code>file -L</code>; <code>head -n 1</code> when it is text</td>
+<td style="text-align: left;"><code>R</code> is a shell script; <code>seqkit</code> is a native executable</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">What is the tool written in?</td>
+<td style="text-align: left;">its documentation and source code</td>
+<td style="text-align: left;"><code>seqkit</code>: Go; R: mostly C and R</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A <strong>script</strong> is a text file run by an <strong>interpreter</strong>, a program that reads code and carries it out (bash, <code>python</code>, <code>Rscript</code>, <code>perl</code>). Run directly (<code>./script.sh</code>), the script’s shebang names the interpreter; <code>#!/usr/bin/env python3</code> finds the first <code>python3</code> on <code>PATH</code>, while an absolute shebang such as <code>#!/bin/sh</code> names one fixed file. Run as <code>bash script.sh</code>, bash reads it whatever the first line says (<a href="07-linux-system.html#sec-linux-system-scripts" class="quarto-xref"><span>Section 7.3</span></a>).</p>
+<p>A <strong>native executable</strong> contains machine code for one <strong>target platform</strong>, an operating system plus a CPU type. A <strong>compiler</strong> produced it from source code, usually long before you installed it, by whoever built the package.</p>
+<p>Two limits, said plainly. First, <code>file</code> does not, in general, tell you the source language. C, C++, Go, Rust, and Haskell programs all show up as <code>ELF</code> or <code>Mach-O</code> executables. Sometimes a hint slips through (the Linux <code>seqkit</code> line carries a <code>Go BuildID</code>), but the answer to the third question is in the tool’s documentation, not in <code>file</code>. Second, a native <code>python</code> does not mean your Python <strong>script</strong> has become machine code: <code>python</code> <em>is</em> the interpreter, itself a compiled program, and it still reads your script every time you run it. <a href="#fig-launch-routes" class="quarto-xref">Figure&nbsp;<span>11.1</span></a> shows the three routes from code to a running program.</p>
+<div id="fig-launch-routes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-launch-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 470" role="img" aria-labelledby="launch-routes-title">
+  <title id="launch-routes-title">Three ways a program is run. Script: a text file such as 01_count_reads.sh stays text; the interpreter named by its shebang, bash, itself a native program, reads it and runs it; file says Bourne-Again shell script. Native executable: source code such as count_lines.c is turned by a compiler, once, by whoever builds it, into count_lines, machine code for one platform such as osx-64, which runs directly on the CPU; file says Mach-O or ELF executable, and does not say which language it came from. Runtime: Java or Groovy source is compiled into bytecode in a .jar file; the Java virtual machine, a runtime, runs the bytecode and compiles it to machine code as it goes; file says Java archive data.</title>
+  <defs>
+    <marker id="launch-routes-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"></path>
+    </marker>
+  </defs>
+  <!-- Column headings -->
+  <g font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">
+    <text x="20" y="22">YOU HAVE</text>
+    <text x="215" y="22">MADE BEFOREHAND</text>
+    <text x="400" y="22">WHAT RUNS IT</text>
+    <text x="595" y="22">THEN</text>
+  </g>
+  <!-- Lane 1: script -->
+  <text x="20" y="50" font-size="14" font-weight="700">Script</text>
+  <rect x="20" y="60" width="165" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="32" y="82" font-size="12" class="mono">#!/usr/bin/env bash</text>
+  <text x="32" y="100" font-size="12" class="mono">seqkit stats …</text>
+  <text x="32" y="116" font-size="12" class="fill-muted">01_count_reads.sh (text)</text>
+  <rect x="215" y="72" width="150" height="38" rx="6" fill="none" class="stroke-line" stroke-dasharray="5 4"></rect>
+  <text x="290" y="96" font-size="13" text-anchor="middle" class="fill-muted">nothing: stays text</text>
+  <rect x="400" y="60" width="165" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="412" y="84" font-size="13" font-weight="700">interpreter: <tspan class="mono">bash</tspan></text>
+  <text x="412" y="104" font-size="12" class="fill-muted">named by the shebang;</text>
+  <text x="412" y="118" font-size="12" class="fill-muted">itself a native program</text>
+  <text x="595" y="88" font-size="13">reads the lines</text>
+  <text x="595" y="106" font-size="13">and runs them</text>
+  <line x1="185" y1="91" x2="213" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="365" y1="91" x2="398" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="565" y1="91" x2="590" y2="91" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <text x="20" y="142" font-size="12" class="fill-muted"><tspan class="mono">file</tspan> says: Bourne-Again shell script</text>
+  <!-- Lane 2: native executable -->
+  <text x="20" y="190" font-size="14" font-weight="700">Native executable</text>
+  <rect x="20" y="200" width="165" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="32" y="224" font-size="12" class="mono">int main(void) {</text>
+  <text x="32" y="242" font-size="12" class="mono">  …</text>
+  <text x="32" y="256" font-size="12" class="fill-muted">count_lines.c (source)</text>
+  <rect x="215" y="200" width="150" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="227" y="224" font-size="13" font-weight="700">compiler</text>
+  <text x="227" y="242" font-size="12" class="fill-muted">once, by whoever</text>
+  <text x="227" y="256" font-size="12" class="fill-muted">builds or packages it</text>
+  <rect x="400" y="200" width="165" height="62" rx="6" class="fill-muted-soft stroke-ink" stroke-width="1.25"></rect>
+  <text x="412" y="222" font-size="12" class="mono">01001000 11101011</text>
+  <text x="412" y="240" font-size="12" class="mono">count_lines</text>
+  <text x="412" y="256" font-size="12" class="fill-muted">machine code for osx-64</text>
+  <text x="595" y="228" font-size="13">runs directly</text>
+  <text x="595" y="246" font-size="13">on the CPU</text>
+  <line x1="185" y1="231" x2="213" y2="231" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="365" y1="231" x2="398" y2="231" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="565" y1="231" x2="590" y2="231" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <text x="400" y="282" font-size="12" class="fill-muted"><tspan class="mono">file</tspan> says: Mach-O or ELF executable</text>
+  <text x="400" y="298" font-size="12" class="fill-muted">(not which language it came from)</text>
+  <!-- Lane 3: runtime -->
+  <text x="20" y="346" font-size="14" font-weight="700">Runtime (Java, Nextflow)</text>
+  <rect x="20" y="356" width="165" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="32" y="380" font-size="12" class="mono">class Main { … }</text>
+  <text x="32" y="412" font-size="12" class="fill-muted">Java or Groovy source</text>
+  <rect x="215" y="356" width="150" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="227" y="380" font-size="13" font-weight="700">bytecode</text>
+  <text x="227" y="398" font-size="12" class="fill-muted">compiled once, into</text>
+  <text x="227" y="412" font-size="12" class="fill-muted">a <tspan class="mono">.jar</tspan> file</text>
+  <rect x="400" y="356" width="165" height="62" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="412" y="380" font-size="13" font-weight="700">runtime: the JVM</text>
+  <text x="412" y="398" font-size="12" class="fill-muted">compiles to machine</text>
+  <text x="412" y="412" font-size="12" class="fill-muted">code as it runs</text>
+  <text x="595" y="384" font-size="13">runs on any</text>
+  <text x="595" y="402" font-size="13">supported Java</text>
+  <line x1="185" y1="387" x2="213" y2="387" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="365" y1="387" x2="398" y2="387" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <line x1="565" y1="387" x2="590" y2="387" class="stroke-muted" stroke-width="1.5" marker-end="url(#launch-routes-arrow)"></line>
+  <text x="215" y="438" font-size="12" class="fill-muted"><tspan class="mono">file</tspan> says: Java archive data (JAR)</text>
+</svg>
+
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-launch-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.1: Three ways a program is run. A script stays text, and the interpreter its shebang names runs it. A native executable was compiled once, for one platform, and runs directly on the CPU. Java and Nextflow ship bytecode that a runtime, the Java virtual machine (JVM), runs. Under each file, what <code>file</code> says about it.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Background: “interpreted or compiled” is a spectrum
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Most interpreters first compile your code to an internal <strong>bytecode</strong>, a compact form that is easier to run than the text (CPython, the usual Python, does this invisibly and keeps the result in <code>__pycache__</code> folders; see <a href="https://docs.python.org/3/glossary.html#term-bytecode">bytecode</a> in Python’s glossary). Java and Nextflow ship bytecode that a <strong>runtime</strong>, the Java virtual machine, runs and compiles to machine code as it goes. <a href="https://docs.julialang.org/en/v1/">Julia</a> compiles code just before running it (<strong>just-in-time</strong>). So the useful question is not “interpreted or compiled?” but “what must be installed to run it?”.</p>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> <code>file</code> says a program is <code>ELF 64-bit LSB pie executable, x86-64</code>. What have you learned, and what have you <strong>not</strong> learned?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Learned: it is a native program for Linux on an x86-64 CPU. Not learned: what language it was written in, and whether the libraries it needs are present on this machine.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> A script starts with <code>#!/usr/bin/env python3</code>. You run it as <code>./tool.py</code>, then as <code>bash tool.py</code>. What runs it each time?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The first time, the first <code>python3</code> found on <code>PATH</code>, as the shebang says. The second time, bash, which ignores the shebang and fails on the first line of Python it cannot read as a shell command.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-platforms" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-language-landscape-platforms"><span class="header-section-number">11.3</span> Platforms: why a program built here may not run there</h2>
+<p><strong>Start hands-on.</strong> Ask the laptop what it is:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-sm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>Darwin x86_64</code></pre>
+<p><code>Darwin</code> is macOS’s kernel and <code>x86_64</code> the CPU. On a cluster login node the same command printed <code>Linux x86_64</code> (Nova and Ceres, 2026-11-30). Now look at one line of the book environment’s <code>pixi.toml</code> (<a href="02-book-setup.html#sec-book-setup-pixi" class="quarto-xref"><span>Section 2.2</span></a>):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pixi.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="pixi.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">platforms</span> <span class="op">=</span> <span class="op">[</span><span class="st">"linux-64"</span><span class="op">,</span> <span class="st">"osx-arm64"</span><span class="op">,</span> <span class="st">"osx-64"</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>These are the three <strong>platforms</strong> the book environment is built for. <a href="#tbl-platform-names" class="quarto-xref">Table&nbsp;<span>11.3</span></a> connects them to what <code>uname</code> and <code>file</code> print.</p>
+<div id="tbl-platform-names" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-platform-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.3: What <code>uname -sm</code> and <code>file</code> show, and pixi’s name for the platform.
+</figcaption>
+<div aria-describedby="tbl-platform-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 31%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><code>uname -sm</code></th>
+<th style="text-align: left;"><code>file</code> says</th>
+<th style="text-align: left;">pixi platform</th>
+<th style="text-align: left;">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>Linux x86_64</code></td>
+<td style="text-align: left;"><code>ELF 64-bit …, x86-64</code></td>
+<td style="text-align: left;"><code>linux-64</code></td>
+<td style="text-align: left;">clusters, WSL, most Linux PCs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Darwin x86_64</code></td>
+<td style="text-align: left;"><code>Mach-O 64-bit executable x86_64</code></td>
+<td style="text-align: left;"><code>osx-64</code></td>
+<td style="text-align: left;">Intel Macs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>Darwin arm64</code></td>
+<td style="text-align: left;"><code>Mach-O 64-bit executable arm64</code></td>
+<td style="text-align: left;"><code>osx-arm64</code></td>
+<td style="text-align: left;">Apple silicon Macs (M1 and later)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Linux aarch64</code></td>
+<td style="text-align: left;"><code>ELF 64-bit …, ARM aarch64</code></td>
+<td style="text-align: left;"><code>linux-aarch64</code></td>
+<td style="text-align: left;">some newer clusters and cloud machines; not in the book environment</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Then name it.</strong> A native executable needs a <strong>compatible</strong> machine:</p>
 <ul>
-<li>What runs when you type a command: script or native executable (<code>file</code>, the shebang); launcher vs runtime vs implementation</li>
-<li>Platforms: OS, CPU, and libraries; why the environment is reinstalled, not copied (pixi’s <code>platforms</code>)</li>
-<li>Bash as glue for running tools</li>
-<li>R and Python: who uses which, and for what; one read count in three languages (on one known file); tools, packages, and runtimes; where packages come from; the series’ division of labor</li>
-<li>What your tools are written in (C/C++, Java, Rust, Go) and what it means for running them (Java’s <code>-Xmx</code> vs the job’s <code>--mem</code>)</li>
-<li>Building tools from source (<code>make</code>, <code>cmake</code>) briefly: a captured tiny build (optional to run); package, module, or container first</li>
-<li>Julia (brief) and Perl as history; Groovy, SQL, Fortran in passing</li>
+<li>the same <strong>operating system</strong> family: Linux runs <code>ELF</code> files, macOS runs <code>Mach-O</code> files;</li>
+<li>the same <strong>CPU architecture</strong>: x86-64 (Intel and AMD), or ARM (<code>arm64</code> on Apple silicon Macs, <code>aarch64</code> on Linux);</li>
+<li>the <strong>runtime libraries</strong> it was linked against, in versions at least as new as it expects.</li>
+</ul>
+<p>OS and CPU are the first check, not proof that a program will run. That is why a package is built once for each platform, and pixi downloads the one that matches your machine (<a href="02-book-setup.html#fig-pixi-parts" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>). For Linux, the lockfile also records the oldest system the packages accept: <code>__glibc=2.28</code> in the book’s <code>pixi.lock</code>, where glibc is Linux’s main system library. Packages built against that old baseline run on newer systems too, which is how one Linux build serves many clusters. And it is the platform reason behind <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>’s rule: copy <code>pixi.toml</code> and <code>pixi.lock</code> to the cluster and <strong>reinstall</strong>, never copy <code>.pixi/</code> itself.</p>
+<p><strong>What happens if you copy anyway.</strong> Here is a program built on the Intel Mac (the one you can build in <a href="#sec-language-landscape-build" class="quarto-xref"><span>Section 11.7</span></a>), copied to Nova and run there (2026-11-30):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (login node)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> count_lines_mac</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./count_lines_mac</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>count_lines_mac: Mach-O 64-bit x86_64 executable, flags:&lt;NOUNDEFS|DYLDLINK|TWOLEVEL|PIE&gt;
+-bash: ./count_lines_mac: cannot execute binary file: Exec format error
+126</code></pre>
+<p>Same CPU family, different operating system: Linux cannot load a macOS file. Exit status 126 is “found but cannot run”, as in <a href="07-linux-system.html#tbl-run-attempts" class="quarto-xref">Table&nbsp;<span>7.4</span></a>. The fix is not to copy programs at all: install the environment on each machine. <a href="#tbl-platform-errors" class="quarto-xref">Table&nbsp;<span>11.4</span></a> lists this message and three others you may meet, for reference.</p>
+<div id="tbl-platform-errors" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-platform-errors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.4: Messages that mean a program does not fit the machine.
+</figcaption>
+<div aria-describedby="tbl-platform-errors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 51%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Message</th>
+<th style="text-align: left;">What happened</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>cannot execute binary file: Exec format error</code></td>
+<td style="text-align: left;">built for another OS or CPU</td>
+<td style="text-align: left;">install the program for this platform (the environment, a module)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>version 'GLIBC_2.xx' not found</code></td>
+<td style="text-align: left;">built for a newer Linux than this one</td>
+<td style="text-align: left;">use a package built for an older baseline (Bioconda’s are), a module, or a container</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>error while loading shared libraries: libz.so.1: cannot open shared object file</code></td>
+<td style="text-align: left;">a library the program needs is missing</td>
+<td style="text-align: left;">install the program with its environment or module, which bring its libraries</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>bad interpreter: No such file or directory</code></td>
+<td style="text-align: left;">the shebang names an interpreter that is not there, e.g.&nbsp;a script copied from another machine, or saved with Windows line endings</td>
+<td style="text-align: left;">fix the shebang, or run it with the right interpreter (<a href="07-linux-system.html#sec-linux-system-line-endings" class="quarto-xref"><span>Section 7.11</span></a>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The exact wording of these messages varies by system; look for the key phrase. The rule behind the <code>GLIBC</code> row is stated in Python’s packaging standard for Linux, <a href="https://peps.python.org/pep-0513/">PEP 513</a>: programs built against an older glibc run on systems with a newer one, but the opposite is generally not true.</p>
+<p>Two more points, for recognition. Even on the same OS and CPU family, a program built to use newer CPU instructions can fail on older cluster nodes. And on an Apple silicon Mac, macOS can run Intel (<code>osx-64</code>) programs through its Rosetta 2 translator; pixi documents this as an option when a package is not built for <code>osx-arm64</code>: its <a href="https://pixi.sh/latest/reference/pixi_manifest/">platform table</a> says <code>osx-64</code> “runs on Apple Silicon via Rosetta”. How fast depends on the program.</p>
+<p><strong>Scripts travel more easily.</strong> A script’s source is often portable, provided the machine has its interpreter, the packages it uses, the commands it calls, the paths it expects, and Linux line endings (<a href="07-linux-system.html#sec-linux-system-line-endings" class="quarto-xref"><span>Section 7.11</span></a>). Java bytecode likewise runs on any platform with a supported Java version; Nextflow, for example, documents the range of Java versions it supports (Java 17 up to 26 when this was written; see its <a href="https://docs.seqera.io/nextflow/install">installation page</a>). Windows readers: this is also why the book uses WSL2, which runs Linux programs, and why <code>pixi.toml</code> has no <code>win-64</code>.</p>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “A program that runs on my laptop will run on the cluster if I copy it over”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> A native executable needs a compatible operating system, CPU, and libraries. Copy the environment’s files (<code>pixi.toml</code>, <code>pixi.lock</code>) or the source, and install there. Script source often travels, but its interpreter, packages, and tools must be installed on each machine.</p>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> You copy <code>.pixi/envs/default/bin/seqkit</code> from your Mac to the cluster and run it. What happens, and what do you do instead?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>Exec format error</code>: it is a macOS (<code>Mach-O</code>) program, and the cluster runs Linux. Install the environment on the cluster from <code>pixi.toml</code> and <code>pixi.lock</code> (<a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>), which downloads the <code>linux-64</code> build of the same seqkit.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-glue" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="sec-language-landscape-glue"><span class="header-section-number">11.4</span> Bash as glue</h2>
+<p><strong>Start with what you have.</strong> Open Chapter 8’s <code>src/run_all.sh</code> and <code>src/01_count_reads.sh</code> (<a href="08-shell-scripts.html#sec-shell-scripts-pipeline" class="quarto-xref"><span>Section 8.10</span></a>). Look at what they do line by line: check that files exist, loop over samples, run <code>seqkit</code>, write a table, log what happened. They compute almost nothing themselves. The counting is done by <code>seqkit</code>, a native program written in Go; the scripts decide what runs, in what order, on which files.</p>
+<p><strong>Then name it.</strong> The shell is the language for <strong>running programs and connecting them</strong>: pipes, loops over files, checks before a step, and job scripts on a cluster (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>). That is where it is strong, and where the book uses it.</p>
+<p>Some signs that a task has outgrown bash: arithmetic on columns or decimal numbers; joining two tables by a key; plots; nested data such as JSON; a script that keeps growing past a page (a reason to look again, not a rule); or many steps that should rerun only when their inputs change. The analysis then moves to R or Python (<a href="#sec-language-landscape-r-python" class="quarto-xref"><span>Section 11.5</span></a>), and the running of many steps to a workflow manager (<a href="25-workflow-managers.html" class="quarto-xref"><span>Chapter 25</span></a>). AWK (<a href="06-text-tools.html#sec-text-tools-sed-awk" class="quarto-xref"><span>Section 6.8</span></a>) sits in between: a small language of its own, good for one pass over a text table.</p>
+</section>
+<section id="sec-language-landscape-r-python" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="sec-language-landscape-r-python"><span class="header-section-number">11.5</span> R and Python: who uses which, and for what</h2>
+<p><strong>Start hands-on: one task, three languages.</strong> Count the reads in <code>data/raw/SRR6357070_1.fastq.gz</code> three ways, each from the book folder:</p>
+<div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Bash/AWK</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Python</a></li></ul>
+<div class="tab-content" data-group="language">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="op">&lt;</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'END { print NR / 4 }'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>50000</code></pre>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz"))) / 4, "\n")'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>50000</code></pre>
+</div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt")) / 4)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>50000.0</code></pre>
+<p>In Python, <code>/</code> always gives a decimal number (a <em>float</em>), even when the division is exact; <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a> explains why.</p>
+</div>
+</div>
+</div>
+<p>All three agree with what you already know from <code>seqkit</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> data/raw/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<pre class="console"><code>file    format  type    num_seqs    sum_len min_len avg_len max_len
+data/raw/SRR6357070_1.fastq.gz  FASTQ   DNA 50000   5050000 101 101.0   101</code></pre>
+<p>Each line counts the lines of the decompressed file and divides by four, because a FASTQ record has four lines (<a href="01-orientation.html#fig-fastq-record" class="quarto-xref">Figure&nbsp;<span>1.1</span></a>). Each uses <code>/</code>, not a division that drops the remainder, so a file whose line count is not a multiple of four shows a fraction instead of being silently rounded.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pitfall: these are not FASTQ readers
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Dividing lines by four works only because this file is known, complete, and has exactly four lines per read. None of the three lines checks that; they are not FASTQ parsers or validators. The format-aware way is the one you already use, <code>seqkit stats</code>, and <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> explains the format properly. Also, the R line reads the whole file into memory, which is fine for this small file and not for a large one; the AWK and Python lines read it a line at a time.</p>
+</div>
+</div>
+<p>The lesson is narrow on purpose: different languages can do the same task. What decides which one you use is mostly the <strong>packages</strong> you need and the <strong>people</strong> you work with. Language choice can still matter for memory, numbers, and speed; <a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a> and <a href="36-numbers-encodings.html" class="quarto-xref"><span>Chapter 36</span></a> come back to that. (No timings here: on the laptop, starting <code>pixi run</code> and the R or Python interpreter took 2–3 seconds, longer than the counting.)</p>
+<p><strong>Tools, packages, and runtimes.</strong> The three lines also show four different kinds of thing that are easy to blur:</p>
+<ul>
+<li><code>seqkit</code> is a <strong>command-line tool</strong>: a program you start from bash.</li>
+<li><code>gzip</code>, in the Python line, is a <strong>module</strong> from Python’s standard library: code you load inside Python.</li>
+<li>DESeq2 is an R <strong>package</strong>: code you load inside R with <code>library()</code>.</li>
+<li><code>Rscript</code> and <code>python</code> are the <strong>runtimes</strong>: the programs that run R and Python code.</li>
+</ul>
+<p>A package can also install command-line tools: MultiQC is a Python package whose <code>multiqc</code> command you run from bash. And the caller’s language does not change what the called program needs: bash can start a Python tool, an R script can start <code>seqkit</code>, and in each case the called program still needs its own runtime and libraries.</p>
+<p><strong>Who uses which.</strong> <a href="#tbl-r-vs-python" class="quarto-xref">Table&nbsp;<span>11.5</span></a> lists common tasks and the packages people use for them. Both languages cover the everyday work; the table shows where each has the most-used packages.</p>
+<div id="tbl-r-vs-python" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-r-vs-python-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.5: Common tasks in R and Python, and the book in this series that teaches each.
+</figcaption>
+<div aria-describedby="tbl-r-vs-python-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 10%">
+<col style="width: 28%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Task</th>
+<th style="text-align: left;">R</th>
+<th style="text-align: left;">Python</th>
+<th style="text-align: left;">Taught in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bulk RNA-seq differential expression</td>
+<td style="text-align: left;">DESeq2, edgeR, limma (Bioconductor)</td>
+<td style="text-align: left;">(mostly called from R)</td>
+<td style="text-align: left;">Transcriptomics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Genomic ranges (genes, peaks, intervals)</td>
+<td style="text-align: left;">GenomicRanges</td>
+<td style="text-align: left;">pyranges</td>
+<td style="text-align: left;">this book (<a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>), Genomics</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Single-cell RNA-seq</td>
+<td style="text-align: left;">Seurat, Bioconductor (SingleCellExperiment)</td>
+<td style="text-align: left;">Scanpy</td>
+<td style="text-align: left;">Transcriptomics</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reading BAM or VCF in code</td>
+<td style="text-align: left;">Rsamtools, VariantAnnotation</td>
+<td style="text-align: left;">pysam</td>
+<td style="text-align: left;">this book (<a href="16-sam-bam-cram.html" class="quarto-xref"><span>Chapter 16</span></a>), Genomics</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Machine learning, deep learning</td>
+<td style="text-align: left;">tidymodels</td>
+<td style="text-align: left;">scikit-learn, PyTorch</td>
+<td style="text-align: left;">this book (Part VIII, optional)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Plots</td>
+<td style="text-align: left;">ggplot2</td>
+<td style="text-align: left;">matplotlib, seaborn</td>
+<td style="text-align: left;"><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>, <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Reports</td>
+<td style="text-align: left;">Quarto</td>
+<td style="text-align: left;">Quarto</td>
+<td style="text-align: left;"><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>, <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “I have to find the best language before I start”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> The languages here can all do the everyday tasks (the same read count in AWK, R, and Python). Choose by the packages your field uses and what your lab writes, and learn the other well enough to read it.</p>
+</div>
+</div>
+<p><strong>Where packages come from.</strong> A <strong>repository</strong> (or <strong>channel</strong>) is an online collection of packages; an <strong>installer</strong> is the program that fetches packages from it and puts them in place. They are separate things (<a href="#tbl-package-sources" class="quarto-xref">Table&nbsp;<span>11.6</span></a>).</p>
+<div id="tbl-package-sources" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-package-sources-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.6: Where each language’s packages come from, and the installer this book uses. <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> covers installing and conflicts.
+</figcaption>
+<div aria-describedby="tbl-package-sources-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">For</th>
+<th style="text-align: left;">Main repository</th>
+<th style="text-align: left;">Bioinformatics repository</th>
+<th style="text-align: left;">Usual installer</th>
+<th style="text-align: left;">In this book</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">R packages</td>
+<td style="text-align: left;"><a href="https://cran.r-project.org">CRAN</a></td>
+<td style="text-align: left;"><a href="https://bioconductor.org">Bioconductor</a></td>
+<td style="text-align: left;"><code>install.packages()</code>, <code>BiocManager::install()</code></td>
+<td style="text-align: left;">pixi</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Python packages</td>
+<td style="text-align: left;"><a href="https://pypi.org">PyPI</a></td>
+<td style="text-align: left;">(PyPI)</td>
+<td style="text-align: left;"><code>pip</code></td>
+<td style="text-align: left;">pixi</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R, Python, and command-line tools</td>
+<td style="text-align: left;"><a href="https://conda-forge.org">conda-forge</a></td>
+<td style="text-align: left;"><a href="https://bioconda.github.io">Bioconda</a></td>
+<td style="text-align: left;">conda, mamba, pixi</td>
+<td style="text-align: left;">pixi</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Three cautions. Many packages contain compiled code, so a Python or R package is not automatically “pure” Python or R, and it is built per platform like any native program. Not every version of every package is in every channel for every platform. And a tool documents which versions of R, Python, or Java it supports; to see what you have, run <code>pixi run python --version</code> (<code>Python 3.12.16</code> in the book environment), <code>pixi run Rscript --version</code> (<code>R version 4.4.3</code>), and, where Java is installed, <code>java -version</code>. <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a> resolves version conflicts.</p>
+<p>Both languages hand much of their heavy work to compiled code: R’s internals and many of its packages are written in C, C++, and Fortran, and NumPy’s arrays are handled by C code. So many whole-column and statistical operations run at compiled speed, and code is slow mainly when it loops over each element where a library operation exists (<a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a> measures this).</p>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “R and Python are too slow for real genomic data”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> The heavy steps usually run in compiled tools, and many R and Python operations run optimized compiled code underneath. They get slow mainly when code loops over each element where a library operation exists.</p>
+</div>
+</div>
+<p><strong>The series’ division of labor.</strong> <a href="#fig-language-layers" class="quarto-xref">Figure&nbsp;<span>11.2</span></a> shows how the books in this series split the work on the running bulk RNA-seq example: the shell and Nextflow run the tools, the tools themselves are mostly compiled programs (with MultiQC, in Python, as a reminder of exceptions), and R does the statistics and plots. This is a <strong>teaching convention</strong>, not a rule for each field: single-cell work, machine learning, and much of proteomics are done in Python (<a href="#tbl-r-vs-python" class="quarto-xref">Table&nbsp;<span>11.5</span></a>). Side-by-side R and Python versions of the same code appear only in this book.</p>
+<div id="fig-language-layers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-language-layers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 330" role="img" aria-labelledby="language-layers-title">
+  <title id="language-layers-title">The languages behind the book's running bulk RNA-seq example. The steps run left to right: FASTQ reads, quality control, quantification, a table of counts, differential expression, and a plot. You drive the first steps with bash, and later with Nextflow and nf-core/rnaseq. The tools themselves are written in other languages: FastQC in Java and MultiQC in Python for quality control; STAR in C++ and Salmon in Rust, from version 2, for quantification. You analyze the counts in R, with DESeq2 for differential expression and ggplot2 for the plot.</title>
+  <defs>
+    <marker id="language-layers-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"></path>
+    </marker>
+  </defs>
+  <!-- The pipeline -->
+  <g font-size="13" text-anchor="middle">
+    <rect x="10" y="20" width="96" height="44" rx="6" class="fill-given-soft stroke-given" stroke-width="1.25"></rect>
+    <text x="58" y="47">FASTQ reads</text>
+    <rect x="128" y="20" width="96" height="44" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="176" y="47">QC</text>
+    <rect x="246" y="20" width="110" height="44" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="301" y="47">quantification</text>
+    <rect x="378" y="20" width="96" height="44" rx="6" class="fill-given-soft stroke-given" stroke-width="1.25"></rect>
+    <text x="426" y="47">counts</text>
+    <rect x="496" y="20" width="108" height="44" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="550" y="39">differential</text>
+    <text x="550" y="56">expression</text>
+    <rect x="626" y="20" width="84" height="44" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="668" y="47">plot</text>
+  </g>
+  <g class="stroke-muted" stroke-width="1.5">
+    <line x1="106" y1="42" x2="126" y2="42" marker-end="url(#language-layers-arrow)"></line>
+    <line x1="224" y1="42" x2="244" y2="42" marker-end="url(#language-layers-arrow)"></line>
+    <line x1="356" y1="42" x2="376" y2="42" marker-end="url(#language-layers-arrow)"></line>
+    <line x1="474" y1="42" x2="494" y2="42" marker-end="url(#language-layers-arrow)"></line>
+    <line x1="604" y1="42" x2="624" y2="42" marker-end="url(#language-layers-arrow)"></line>
+  </g>
+  <!-- Band 1: you drive it with -->
+  <text x="10" y="104" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">YOU DRIVE IT WITH</text>
+  <rect x="128" y="114" width="228" height="40" rx="6" class="fill-surface stroke-line"></rect>
+  <text x="242" y="139" font-size="13" text-anchor="middle"><tspan class="mono">bash</tspan>, then Nextflow / nf-core</text>
+  <!-- Band 2: the tool is written in -->
+  <text x="10" y="186" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">THE TOOL IS WRITTEN IN</text>
+  <rect x="118" y="196" width="122" height="58" rx="6" class="fill-surface stroke-line"></rect>
+  <text x="130" y="220" font-size="13">FastQC: Java</text>
+  <text x="130" y="241" font-size="13">MultiQC: Python</text>
+  <rect x="252" y="196" width="140" height="58" rx="6" class="fill-surface stroke-line"></rect>
+  <text x="264" y="220" font-size="13">STAR: C++</text>
+  <text x="264" y="241" font-size="13">Salmon: Rust (2.x)</text>
+  <!-- Band 3: you analyze in -->
+  <text x="10" y="286" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">YOU ANALYZE IN</text>
+  <rect x="496" y="268" width="214" height="44" rx="6" class="fill-surface stroke-line"></rect>
+  <text x="603" y="295" font-size="13" text-anchor="middle">R: DESeq2, ggplot2</text>
+  <!-- Guides from bands to steps -->
+  <g class="stroke-line" stroke-width="1" stroke-dasharray="3 4">
+    <line x1="176" y1="64" x2="176" y2="114"></line>
+    <line x1="301" y1="64" x2="301" y2="114"></line>
+    <line x1="301" y1="160" x2="301" y2="196"></line>
+    <line x1="550" y1="64" x2="550" y2="268"></line>
+    <line x1="668" y1="64" x2="668" y2="268"></line>
+  </g>
+</svg>
+
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-language-layers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.2: The languages behind the running bulk RNA-seq example. You drive the tools with bash, later with Nextflow and nf-core (Part VI); the tools are written in Java, Python, C++, and Rust; you analyze the counts in R. Single-cell and machine learning work, mostly in Python, is in <a href="#tbl-r-vs-python" class="quarto-xref">Table&nbsp;<span>11.5</span></a> rather than here, because it does not start from these counts.
+</figcaption>
+</figure>
+</div>
+<p><strong>Advice, not a verdict.</strong> Start with the language your lab and your field’s main packages use. Learn the other well enough to read it. <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a> do both.</p>
+<div class="check">
+<p><strong>Check yourself.</strong> Your lab’s bulk RNA-seq code is in R, and a collaborator sends you a Scanpy notebook. Which language do you learn first?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The one your daily work uses: R here. Learn enough Python to follow the notebook (<a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>).</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> On a new file, the Python counting line prints <code>1250.25</code>. What does that tell you?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The number of lines is not a multiple of four, so the file is not plain four-line FASTQ, or it was cut short. Check it with <code>seqkit stats</code> (and <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a>) before trusting any count from it.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-tools" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="sec-language-landscape-tools"><span class="header-section-number">11.6</span> What your tools are written in, and what it means for you</h2>
+<p><strong>Start with a guess.</strong> What do you think these are written in? Make a guess for each, then open the answer.</p>
+<ul>
+<li><code>seqkit</code>, which you have used since <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a></li>
+<li><code>shellcheck</code>, which checked your scripts in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a></li>
+<li><code>samtools</code>, the standard tool for BAM files</li>
+<li>STAR, an RNA-seq aligner</li>
+<li>GATK, a variant caller</li>
+<li>sourmash, for comparing genomes</li>
+</ul>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>seqkit</code>: Go. <code>shellcheck</code>: Haskell. <code>samtools</code>: C. STAR: C++. GATK: Java. sourmash: Python on the outside, with a core in Rust.</p>
+<p>Did you need a Go compiler to run <code>seqkit</code>, or to know any Haskell to use <code>shellcheck</code>? No: the packages you installed were already built.</p>
+</div>
+</div>
+</div>
+<p><strong>Then the facts that matter.</strong> <a href="#tbl-tool-languages" class="quarto-xref">Table&nbsp;<span>11.7</span></a> lists tools you meet in this series, what they are written in, and what you need to run them. Each language was checked against the tool’s own documentation and build files, not GitHub’s language bar, which can mislead (STAR’s repository shows “C” first because it bundles a C library).</p>
+<div class="wide-table">
+<div id="tbl-tool-languages" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-tool-languages-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.7: Tools in this series, what they are written in, and what running them needs. Checked 2026-11-30 to 2026-12-08 against each tool’s documentation and source.
+</figcaption>
+<div aria-describedby="tbl-tool-languages-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 27%">
+<col style="width: 45%">
+<col style="width: 13%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Written in</th>
+<th style="text-align: left;">To run it you need</th>
+<th style="text-align: left;">Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>seqkit</code></td>
+<td style="text-align: left;">Go</td>
+<td style="text-align: left;">the package for your platform</td>
+<td style="text-align: left;">its authors’ own downloads are single, statically linked files; the Bioconda build pixi installs links system libraries</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>shellcheck</code></td>
+<td style="text-align: left;">Haskell</td>
+<td style="text-align: left;">the package</td>
+<td style="text-align: left;">you have used it without knowing Haskell</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>samtools</code>, <code>minimap2</code></td>
+<td style="text-align: left;">C</td>
+<td style="text-align: left;">the package (it brings htslib and its libraries)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">STAR</td>
+<td style="text-align: left;">C++</td>
+<td style="text-align: left;">the package</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Salmon</td>
+<td style="text-align: left;">Rust from 2.0; C++ up to 1.x</td>
+<td style="text-align: left;">the package</td>
+<td style="text-align: left;">rewritten in another language; 2.x cannot read 1.x indexes</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GATK, FastQC</td>
+<td style="text-align: left;">Java</td>
+<td style="text-align: left;">the package and a supported Java</td>
+<td style="text-align: left;">heap size set with <code>-Xmx</code> (below)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nextflow</td>
+<td style="text-align: left;">Groovy and Java, on the JVM</td>
+<td style="text-align: left;">a supported Java</td>
+<td style="text-align: left;"><a href="26-nf-core.html" class="quarto-xref"><span>Chapter 26</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">MultiQC</td>
+<td style="text-align: left;">Python</td>
+<td style="text-align: left;">Python and its packages</td>
+<td style="text-align: left;">a package that installs a command</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">sourmash</td>
+<td style="text-align: left;">Python, with a Rust core</td>
+<td style="text-align: left;">Python and its packages</td>
+<td style="text-align: left;">one tool, two languages</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<p><strong>Then name it.</strong> Each family of languages shows up for a reason:</p>
+<ul>
+<li><strong>C and C++</strong> give speed and close control of memory, which is why most aligners and file tools use them.</li>
+<li><strong>Java</strong> compiles once to bytecode that runs on any supported JVM, so one build serves every platform.</li>
+<li><strong>Rust</strong> (memory safety without slowing down) and <strong>Go</strong> (simple distribution) appear in newer tools. Go makes single-file programs easy, which is why seqkit’s own downloads are statically linked; that is a packaging choice, not something every Go program does.</li>
+</ul>
+<p>You install and run these programs; you do not write them. One more thing belongs to the <strong>tool</strong>, not to its language: whether it can use several cores, the option’s name, and its default. seqkit’s is <code>-j</code>; others say <code>--threads</code>, <code>-t</code>, or <code>-p</code>. <a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a> showed how to pass your job’s CPU count to the tool; check each tool’s help for its own option.</p>
+<p><strong>Java memory: <code>-Xmx</code>.</strong> One runtime detail matters as soon as you run a Java tool in a job. The JVM keeps most of the tool’s data in an area called the <strong>heap</strong>, and <code>-Xmx</code> sets the <strong>maximum heap size</strong>. It does not set how much memory Java uses in total: the JVM also needs memory outside the heap, and anything else in the job needs its share. Your job’s <code>--mem</code> (<a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a>) must cover all of it. GATK passes Java options with <code>--java-options</code> (its <a href="https://github.com/broadinstitute/gatk">README</a> shows the same form):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-13"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-13" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-13-1" class="code-annotation-target"><a href="#annotated-cell-13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gatk</span> <span class="at">--java-options</span> <span class="st">"-Xmx6g"</span> ToolName [tool arguments]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-13" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-13" data-code-lines="1" data-code-annotation="1"><code>-Xmx6g</code> caps the heap at 6 GB. <code>ToolName</code> and <code>[tool arguments]</code> are placeholders, not something to type; <a href="#tbl-tool-languages" class="quarto-xref">Table&nbsp;<span>11.7</span></a>’s GATK is covered in the Genomics book.</span>
+</dd>
+</dl>
+<p>An 8 GB job with a 6 GB heap is an illustration of leaving room, not a safe rule; how much room a tool needs depends on the tool. Two different failures can follow from getting it wrong:</p>
+<ul>
+<li>the heap fills: the tool stops with an error that mentions <code>Java heap space</code> (<code>java.lang.OutOfMemoryError</code>). Raise <code>-Xmx</code>, and <code>--mem</code> with it;</li>
+<li>the whole job passes <code>--mem</code>: the scheduler stops it, and <code>sacct</code> shows <code>OUT_OF_MEMORY</code> (<a href="10-hpc-slurm.html#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>). Lower <code>-Xmx</code> or raise <code>--mem</code>.</li>
+</ul>
+<p>If you set no <code>-Xmx</code>, the default “is chosen at runtime based on system configuration” (<a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html"><code>java</code> manual page</a>), so do not count on one default.</p>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “If my job asks for 8 GB, my Java tool can safely use an 8 GB heap”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> <code>-Xmx</code> sets only the maximum Java heap. The JVM needs memory beyond the heap, and the job’s limit covers everything in the job, so give the heap less than the request (how much less depends on the tool).</p>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> A job has <code>--mem=8G</code> and runs GATK with <code>-Xmx8g</code>. What can go wrong?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The heap may grow to 8 GB, and the JVM needs memory beyond the heap, so the job can pass its 8 GB limit and be stopped by the scheduler (<code>OUT_OF_MEMORY</code>). Give the heap less than the request, for example <code>-Xmx6g</code>, or ask for more memory.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-build" class="level2" data-number="11.7">
+<h2 data-number="11.7" class="anchored" data-anchor-id="sec-language-landscape-build"><span class="header-section-number">11.7</span> Building a tool from source (briefly)</h2>
+<p>Almost every tool you use comes as a package someone else built. To see what “building from source” means, here is the smallest real case: a C program that counts reads the way <a href="#sec-language-landscape-r-python" class="quarto-xref"><span>Section 11.5</span></a> did, and a one-rule <code>Makefile</code> that builds it. The output below was captured on the Intel Mac. Running it yourself is <strong>optional</strong>: it needs a C compiler, which the book environment has on all three platforms (installed along with R, which uses it to build R packages), plus, on a Mac, Apple’s developer files (below).</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>count_lines.c</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="count_lines.c"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* count_lines.c: count the reads in uncompressed FASTQ on standard input.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">   Assumes exactly 4 lines per read; stops with a warning otherwise. */</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> <span class="dt">long</span> <span class="dt">long</span> lines <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c<span class="op">;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">((</span>c <span class="op">=</span> getchar<span class="op">())</span> <span class="op">!=</span> EOF<span class="op">)</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c <span class="op">==</span> <span class="ch">'</span><span class="sc">\n</span><span class="ch">'</span><span class="op">)</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>            lines<span class="op">++;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>lines <span class="op">%</span> <span class="dv">4</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>        fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"count_lines: </span><span class="sc">%llu</span><span class="st"> lines is not a multiple of 4</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> lines<span class="op">);</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"</span><span class="sc">%llu\n</span><span class="st">"</span><span class="op">,</span> lines <span class="op">/</span> <span class="dv">4</span><span class="op">);</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The program reads characters from standard input, counts newlines, and prints the count divided by four. If the count is not a multiple of four, it says so on standard error and exits with status 1 instead of rounding.</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Makefile</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-15" data-filename="Makefile"><pre class="sourceCode makefile code-annotation-code code-with-copy code-annotated"><code class="sourceCode makefile"><a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-15-1" class="code-annotation-target"><a href="#annotated-cell-15-1" aria-hidden="true" tabindex="-1"></a><span class="dv">count_lines:</span><span class="dt"> count_lines.c</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-15-2" class="code-annotation-target"><a href="#annotated-cell-15-2" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> -O2 -o count_lines count_lines.c</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-15" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="1" data-code-annotation="1">A <strong>rule</strong>: the <strong>target</strong> <code>count_lines</code> (the file to make), a colon, and the file it needs, <code>count_lines.c</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-15" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-15" data-code-lines="2" data-code-annotation="2">The <strong>recipe</strong>, the command that makes the target. The line must start with a real <strong>tab</strong>, not spaces. <code>$(CC)</code> is the C compiler; <code>pixi run</code> sets it to the environment’s. <code>-O2</code> asks for optimized code, and <code>-o count_lines</code> names the output file.</span>
+</dd>
+</dl>
+<p><strong>To run it</strong> (optional): make the practice folder, save the two files above into it (in VS Code, or <code>pixi run nano</code>), then build, inspect, run, and build again:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-16-1"><a href="#annotated-cell-16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch11</span>
+<span id="annotated-cell-16-2"><a href="#annotated-cell-16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch11</span>
+<span id="annotated-cell-16-3"><a href="#annotated-cell-16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># save count_lines.c and Makefile here, then:</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-16-4" class="code-annotation-target"><a href="#annotated-cell-16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run make</span>
+<span id="annotated-cell-16-5"><a href="#annotated-cell-16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> count_lines</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-16-6" class="code-annotation-target"><a href="#annotated-cell-16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="op">&lt;</span> ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="ex">./count_lines</span></span>
+<span id="annotated-cell-16-7"><a href="#annotated-cell-16-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run make</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-16" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-16" data-code-lines="4" data-code-annotation="1"><code>ch11/</code> is inside the book folder, so <code>pixi run</code> finds <code>~/bioinf-computing/pixi.toml</code> by looking upward, and the command still runs here in <code>ch11/</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-16" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-16" data-code-lines="6" data-code-annotation="2">The program reads <strong>uncompressed</strong> text; <code>zcat</code> does the decompressing.</span>
+</dd>
+</dl>
+<pre class="console"><code>x86_64-apple-darwin13.4.0-clang -O2 -o count_lines count_lines.c
+count_lines: Mach-O 64-bit executable x86_64
+50000
+make: 'count_lines' is up to date.</code></pre>
+<p><code>make</code> printed the command it ran: <code>$(CC)</code> became the environment’s clang compiler for Intel Macs. The result is a native executable of 8,584 bytes for <code>osx-64</code> (on Apple silicon the same source gives a 33,576-byte <code>arm64</code> program, and on Linux a 22,640-byte <code>ELF</code> one). It needs only the system’s own C library, so <code>./count_lines</code> runs without <code>pixi run</code>. It prints 50000, like every other count in this chapter. And the second <code>make</code> did nothing, because <code>count_lines</code> is newer than <code>count_lines.c</code>: <code>make</code> rebuilds a target only when what it needs has changed. Edit <code>count_lines.c</code> (or <code>touch</code> it) and <code>make</code> compiles it again. <a href="25-workflow-managers.html" class="quarto-xref"><span>Chapter 25</span></a> builds on exactly that idea. <a href="#fig-build-steps" class="quarto-xref">Figure&nbsp;<span>11.3</span></a> steps through it.</p>
+<div id="fig-build-steps" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-build-steps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 222" role="img" aria-labelledby="build-steps-title" data-step-labels="Files|The rule|Compile|Run|Up to date">
+  <title id="build-steps-title">Building count_lines from source with make, in five steps. Step 1: the practice folder ch11 holds two text files, count_lines.c and Makefile. Step 2: make reads the Makefile's rule: the target count_lines, the file it needs, count_lines.c, and on the next line, after a real tab, the recipe that builds it, $(CC) -O2 -o count_lines count_lines.c. Step 3: the compiler turns the source into a new file, count_lines, machine code for this platform. Step 4: the decompressed FASTQ file piped into ./count_lines prints 50000. Step 5: running make again prints make: 'count_lines' is up to date, because the program is newer than its source; editing the source makes make rebuild it.</title>
+  <desc data-caption="1">The practice folder holds two text files: the C source and a Makefile.</desc>
+  <desc data-caption="2">make reads the rule: the target, the file it needs, and, after a real tab, the recipe that builds it.</desc>
+  <desc data-caption="3">The recipe runs the compiler, which turns the source into count_lines: machine code for this platform.</desc>
+  <desc data-caption="4">The new program runs directly: the decompressed reads go in, the read count comes out.</desc>
+  <desc data-caption="5">make again does nothing: the program is newer than its source. Edit the source and make rebuilds it.</desc>
+  <defs>
+    <marker id="build-steps-arrow" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="7" markerheight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"></path>
+    </marker>
+  </defs>
+  <!-- The practice folder -->
+  <rect x="10" y="10" width="220" height="200" rx="12" fill="none" class="stroke-line" stroke-width="1.5" stroke-dasharray="6 5"></rect>
+  <text x="24" y="34" font-size="13" font-weight="700" class="mono">~/bioinf-computing/ch11/</text>
+  <rect x="26" y="50" width="188" height="32" rx="5" class="fill-surface stroke-ink"></rect>
+  <text x="38" y="71" font-size="13" class="mono">count_lines.c</text>
+  <text x="200" y="71" font-size="12" text-anchor="end" class="fill-muted">source</text>
+  <rect x="26" y="92" width="188" height="32" rx="5" class="fill-surface stroke-ink"></rect>
+  <text x="38" y="113" font-size="13" class="mono">Makefile</text>
+  <text x="200" y="113" font-size="12" text-anchor="end" class="fill-muted">the rule</text>
+  <g data-show="3">
+    <rect x="26" y="158" width="188" height="32" rx="5" class="fill-muted-soft stroke-ink"></rect>
+    <text x="38" y="179" font-size="13" class="mono">count_lines</text>
+    <text x="200" y="179" font-size="12" text-anchor="end" class="fill-muted">program</text>
+  </g>
+  <!-- The Makefile, always shown on the right -->
+  <rect x="250" y="10" width="460" height="74" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+  <text x="262" y="30" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">MAKEFILE</text>
+  <text x="262" y="52" font-size="13" class="mono">count_lines: count_lines.c</text>
+  <text x="262" y="74" font-size="13" class="mono"><tspan class="fill-muted">→|</tspan>    $(CC) -O2 -o count_lines count_lines.c</text>
+  <!-- Step 2: label the rule -->
+  <g data-show="2" data-hide="3" font-size="12" class="fill-muted">
+    <text x="478" y="52">← target : the file it needs</text>
+    <text x="262" y="116"><tspan class="mono">→|</tspan> is a real tab, not spaces: <tspan class="mono">make</tspan> needs it.</text>
+    <text x="262" y="138">After the tab, the recipe: the command that builds the target.</text>
+    <text x="262" y="160"><tspan class="mono">$(CC)</tspan> is the C compiler; <tspan class="mono">pixi run</tspan> sets it.</text>
+  </g>
+  <!-- Step 3: compile -->
+  <g data-show="3" data-hide="4">
+    <rect x="250" y="104" width="130" height="40" rx="6" class="fill-surface stroke-line"></rect>
+    <text x="315" y="129" font-size="13" text-anchor="middle" class="mono">count_lines.c</text>
+    <line x1="380" y1="124" x2="420" y2="124" class="stroke-muted" stroke-width="1.5" marker-end="url(#build-steps-arrow)"></line>
+    <rect x="422" y="104" width="110" height="40" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="477" y="129" font-size="13" text-anchor="middle" font-weight="700">compiler</text>
+    <line x1="532" y1="124" x2="572" y2="124" class="stroke-muted" stroke-width="1.5" marker-end="url(#build-steps-arrow)"></line>
+    <rect x="574" y="104" width="136" height="40" rx="6" class="fill-muted-soft stroke-ink"></rect>
+    <text x="642" y="129" font-size="13" text-anchor="middle" class="mono">count_lines</text>
+    <text x="574" y="166" font-size="12" class="fill-muted">machine code for</text>
+    <text x="574" y="182" font-size="12" class="fill-muted">this platform only</text>
+  </g>
+  <!-- Step 4: run -->
+  <g data-show="4" data-hide="5">
+    <rect x="250" y="104" width="460" height="80" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="262" y="124" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ch11/</text>
+    <text x="262" y="146" font-size="13" class="mono">zcat &lt; …/SRR6357070_1.fastq.gz | ./count_lines</text>
+    <rect x="262" y="154" width="62" height="22" rx="4" class="fill-given-soft stroke-given"></rect>
+    <text x="270" y="170" font-size="13" class="mono">50000</text>
+    <text x="336" y="170" font-size="13" class="fill-good">✓ the same as seqkit stats</text>
+  </g>
+  <!-- Step 5: up to date -->
+  <g data-show="5">
+    <rect x="250" y="104" width="460" height="104" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"></rect>
+    <text x="262" y="124" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ch11/</text>
+    <text x="262" y="146" font-size="13" class="mono">pixi run make</text>
+    <text x="262" y="166" font-size="13" class="mono fill-muted">make: 'count_lines' is up to date.</text>
+    <text x="262" y="196" font-size="12" class="fill-muted">program newer than its source: nothing to do. Edit the source and it rebuilds.</text>
+  </g>
+</svg>
+
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-build-steps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.3: Building <code>count_lines</code> with <code>make</code>. The Makefile’s rule names the target, the file it needs, and the recipe; the compiler turns the source into a program for this platform only; <code>make</code> again does nothing until the source changes. Use <em>Next</em> to step through.
+</figcaption>
+</figure>
+</div>
+<p>The program also shows the platform lesson from <a href="#sec-language-landscape-platforms" class="quarto-xref"><span>Section 11.3</span></a> in miniature: it is machine code for <strong>this</strong> platform. Copied from the Mac to Nova it failed with <code>Exec format error</code>; rebuilt on Nova from the same two files, it runs there. And the four-lines-per-read assumption from the pitfall above still applies: this is a demonstration, not a FASTQ reader.</p>
+<p><strong>If it does not build.</strong> Two messages you may meet:</p>
+<ul>
+<li><code>Makefile:2: *** missing separator (did you mean TAB instead of 8 spaces?).  Stop.</code> The recipe line starts with spaces, usually because the tab became spaces when you pasted. Delete the spaces and type one tab. VS Code keeps real tabs in files named <code>Makefile</code>.</li>
+<li>On a Mac, an error that the compiler cannot find the system’s headers or SDK, or a window offering to install developer tools. The compiler in the environment uses Apple’s SDK (the system headers and libraries), which comes with Xcode or the smaller Command Line Tools. Install the Command Line Tools with <code>xcode-select --install</code> (<a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools">Apple’s instructions</a>), or skip the build: the output above is what you would see. On Linux the environment’s <code>make</code> and compiler are all you need; Ubuntu under WSL has no compiler of its own, and the build still works (captured 2026-12-01).</li>
+</ul>
+<p><strong>Real tools: three stages.</strong> A real project builds the same way, only bigger, in three stages:</p>
+<ul>
+<li><strong>configure</strong>: check the system, find the libraries, and choose options, such as the folder to install into (the <strong>prefix</strong>);</li>
+<li><strong>build</strong>: compile and link;</li>
+<li><strong>install</strong>: copy the results into the prefix.</li>
+</ul>
+<p>Each build system spells the stages its own way (<a href="#tbl-build-systems" class="quarto-xref">Table&nbsp;<span>11.8</span></a>; the <a href="https://www.gnu.org/software/make/manual/">GNU Make manual</a>, the <a href="https://cmake.org/cmake/help/latest/manual/cmake.1.html">CMake command-line manual</a>, and the <a href="https://doc.rust-lang.org/cargo/">Cargo book</a> have the details). You can tell which one a project uses from the files at its top level.</p>
+<div id="tbl-build-systems" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-build-systems-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.8: Build systems, the file that gives each away, and how each spells the three stages. Shown, not run.
+</figcaption>
+<div aria-describedby="tbl-build-systems-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 56%">
+<col style="width: 17%">
+<col style="width: 11%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Build system (file that shows it)</th>
+<th style="text-align: left;">Configure</th>
+<th style="text-align: left;">Build</th>
+<th style="text-align: left;">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">autotools (<code>configure</code>)</td>
+<td style="text-align: left;"><code>./configure --prefix="$PWD/install"</code></td>
+<td style="text-align: left;"><code>make</code></td>
+<td style="text-align: left;"><code>make install</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">CMake (<code>CMakeLists.txt</code>)</td>
+<td style="text-align: left;"><code>cmake -S . -B build</code></td>
+<td style="text-align: left;"><code>cmake --build build</code></td>
+<td style="text-align: left;"><code>cmake --install build --prefix "$PWD/install"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">plain Make (<code>Makefile</code> only)</td>
+<td style="text-align: left;">(none, or edit the Makefile)</td>
+<td style="text-align: left;"><code>make</code></td>
+<td style="text-align: left;"><code>make install</code>, if the Makefile has that target</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cargo, for Rust (<code>Cargo.toml</code>)</td>
+<td style="text-align: left;">(none)</td>
+<td style="text-align: left;"><code>cargo build --release</code></td>
+<td style="text-align: left;"><code>cargo install --path .</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Go (<code>go.mod</code>)</td>
+<td style="text-align: left;">(none)</td>
+<td style="text-align: left;"><code>go build</code></td>
+<td style="text-align: left;"><code>go install</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A few points behind the table:</p>
+<ul>
+<li>The prefix goes to the configure step, not to <code>make install</code>. With autotools, the programs land in <code>install/bin</code>, which you run by path or add to <code>PATH</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>); samtools’ install page <a href="https://www.htslib.org/download/">install page</a> shows exactly this pattern.</li>
+<li>CMake’s configure step writes a build system (often Makefiles), and <code>cmake --build</code> runs it.</li>
+<li>A Makefile runs whatever recipes it contains. Not every recipe compiles, and a Makefile may choose its own compiler instead of <code>$(CC)</code>.</li>
+<li><strong>Build-time</strong> needs (a compiler, and the library <strong>headers</strong>, files such as <code>zlib.h</code> that describe a library to the compiler) are separate from <strong>run-time</strong> needs (the libraries themselves). When you use a packaged tool you only ever meet the second.</li>
+</ul>
+<p>The first build error most people see is a missing header:</p>
+<pre class="console"><code>fatal error: zlib.h: No such file or directory</code></pre>
+<p>The compiler could not find the description of the zlib compression library. The fix is the library’s development package in your environment (for conda packages, <code>zlib</code>), not copying files by hand. The book environment does not include it, because nothing here builds real tools.</p>
+<p><strong>When to build at all: almost never first.</strong> Try the routes in <a href="#tbl-install-routes" class="quarto-xref">Table&nbsp;<span>11.9</span></a> in order, and build from source only when the tool, or the version you need, is not packaged.</p>
+<div id="tbl-install-routes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-install-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.9: Ways to get a tool, in the order to try them.
+</figcaption>
+<div aria-describedby="tbl-install-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 37%">
+<col style="width: 35%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Route</th>
+<th style="text-align: left;">Who keeps it updated</th>
+<th style="text-align: left;">Laptop and cluster?</th>
+<th style="text-align: left;">Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">The book environment, or Bioconda through <code>pixi add</code></td>
+<td style="text-align: left;">the Bioconda and conda-forge communities</td>
+<td style="text-align: left;">yes, same versions on both</td>
+<td style="text-align: left;"><a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The site’s module</td>
+<td style="text-align: left;">the cluster’s staff</td>
+<td style="text-align: left;">cluster only; versions vary by site</td>
+<td style="text-align: left;"><a href="10-hpc-slurm.html#sec-hpc-slurm-modules" class="quarto-xref"><span>Section 10.4</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A container</td>
+<td style="text-align: left;">the tool’s authors or BioContainers</td>
+<td style="text-align: left;">yes, with a container runtime</td>
+<td style="text-align: left;"><a href="24-containers.html" class="quarto-xref"><span>Chapter 24</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Build from source</td>
+<td style="text-align: left;">you</td>
+<td style="text-align: left;">you rebuild on each platform</td>
+<td style="text-align: left;">this section</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>If you do build, record what you built: the repository, the exact commit or release, and the commands (provenance, <a href="03-organizing-projects.html#sec-organizing-projects-provenance" class="quarto-xref"><span>Section 3.8</span></a>).</p>
+<div class="misconception callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Misconception: “Installing a tool means downloading its source and compiling it”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Reality.</strong> For almost every bioinformatics tool, a package (Bioconda via pixi), a module, or a container is faster and easier to reproduce. Build from source only when no package exists, and record the commit you built.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>If you must build on a cluster
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Build in an interactive session on a compute node, not on the login node; install into a folder in project storage (<code>--prefix</code>); and write the commit and the commands in your <code>NOTEBOOK.md</code>.</p>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> A README says <code>cmake -S . -B build</code>, then <code>cmake --build build</code>. Which file tells you this is a CMake project, and what do you try before building it?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>CMakeLists.txt</code> at the project’s top level. Before building, look for it in Bioconda (<code>pixi search &lt;name&gt;</code>, or the Bioconda website), then your site’s modules (<code>module spider &lt;name&gt;</code>), then a container.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-others" class="level2 page-columns page-full" data-number="11.8">
+<h2 data-number="11.8" class="anchored" data-anchor-id="sec-language-landscape-others"><span class="header-section-number">11.8</span> Julia, Perl, and the rest</h2>
+<p><strong>Start with something to read.</strong> Older pipelines and methods sections are full of scripts like this one. Read it and say what it does before opening the notes:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>count_headers.pl</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-19" data-filename="count_headers.pl"><pre class="sourceCode perl code-annotation-code code-with-copy code-annotated"><code class="sourceCode perl"><span id="annotated-cell-19-1"><a href="#annotated-cell-19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">#!/usr/bin/perl</span></span>
+<span id="annotated-cell-19-2"><a href="#annotated-cell-19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_headers.pl: count the records in FASTA files</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-19-3" class="code-annotation-target"><a href="#annotated-cell-19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">strict</span>;</span>
+<span id="annotated-cell-19-4"><a href="#annotated-cell-19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">warnings</span>;</span>
+<span id="annotated-cell-19-5"><a href="#annotated-cell-19-5" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-19-6" class="code-annotation-target"><a href="#annotated-cell-19-6" aria-hidden="true" tabindex="-1"></a><span class="kw">my</span> <span class="dt">$n</span> = <span class="dv">0</span>;</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-19-7" class="code-annotation-target"><a href="#annotated-cell-19-7" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> (<span class="kw">my</span> <span class="dt">$line</span> = &lt;&gt;) {</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-19-8" class="code-annotation-target"><a href="#annotated-cell-19-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">$n</span>++ <span class="cf">if</span> <span class="dt">$line</span> =~ <span class="ot">/</span><span class="ch">^</span><span class="ot">&gt;/</span>;</span>
+<span id="annotated-cell-19-9"><a href="#annotated-cell-19-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="annotated-cell-19-10"><a href="#annotated-cell-19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span> <span class="ot">"</span><span class="dt">$n</span><span class="st"> records</span><span class="ch">\n</span><span class="ot">"</span>;</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<dl class="code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-19" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-19" data-code-lines="3" data-code-annotation="1"><code>use strict</code> and <code>use warnings</code> make Perl stop on common mistakes, like strict mode in bash (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>).</span>
+</dd>
+<dt data-target-cell="annotated-cell-19" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-19" data-code-lines="6" data-code-annotation="2"><code>my</code> declares a variable; Perl variables start with <code>$</code>.</span>
+</dd>
+<dt data-target-cell="annotated-cell-19" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-19" data-code-lines="7" data-code-annotation="3"><code>&lt;&gt;</code> reads the files named on the command line, or standard input, one line at a time.</span>
+</dd>
+<dt data-target-cell="annotated-cell-19" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-19" data-code-lines="8" data-code-annotation="4">Add one to <code>$n</code> if the line matches the regular expression <code>^&gt;</code>, a <code>&gt;</code> at the start (<a href="06-text-tools.html#sec-text-tools-regex" class="quarto-xref"><span>Section 6.7</span></a>).</span>
+</dd>
+</dl>
+<p>On a three-record FASTA file it prints <code>3 records</code>. If you know <code>grep -c '^&gt;'</code> from <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>, you already know what it does.</p>
+<p><strong>Perl</strong> was the main scripting language of bioinformatics in the 1990s and 2000s, with BioPerl as its toolkit <span class="citation" data-cites="stajich2002bioperl">(<a href="../references.html#ref-stajich2002bioperl" role="doc-biblioref">Stajich et al. 2002</a>)</span>. You still meet it in maintained tools, older pipelines, and helper scripts in methods sections, and it is installed on most Linux systems (<code>perl --version</code> on Nova printed 5.32.1). To run a Perl script you need Perl and any modules it <code>use</code>s. Some tools have moved on: Trim Galore, long a Perl wrapper, was rewritten in Rust for version 2. The book uses R and Python for new analysis scripts.</p>
+<div class="no-row-height column-margin column-container"></div><p><strong>Julia</strong> is a language for numerical work that compiles code just before running it, with its own bioinformatics packages (<a href="https://biojulia.dev">BioJulia</a>); see <a href="https://julialang.org">julialang.org</a>. It is not in the book environment.</p>
+<p>Others you will meet, each owned by a later chapter:</p>
+<ul>
+<li><strong>Groovy</strong>, the language Nextflow pipelines are written in (<a href="27-writing-nextflow.html" class="quarto-xref"><span>Chapter 27</span></a>);</li>
+<li><strong>SQL</strong>, for asking questions of databases (<a href="19-databases.html" class="quarto-xref"><span>Chapter 19</span></a>);</li>
+<li><strong>WDL</strong> and <strong>CWL</strong>, workflow languages used on some platforms (<a href="28-other-workflows.html" class="quarto-xref"><span>Chapter 28</span></a>);</li>
+<li><strong>Fortran</strong>, still inside R’s and NumPy’s linear algebra, out of sight;</li>
+<li><strong>MATLAB</strong>, in some imaging and older proteomics code.</li>
+</ul>
+<div class="check">
+<p><strong>Check yourself.</strong> A methods section lists <code>fix_headers.pl</code> among its scripts. What do you need to run it?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Perl, usually already installed on Linux, plus any modules the script loads with <code>use</code>. Check its first lines: <code>use strict;</code> and <code>use warnings;</code> come with Perl, but a line such as <code>use Bio::SeqIO;</code> needs BioPerl installed.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-summary" class="level2" data-number="11.9">
+<h2 data-number="11.9" class="anchored" data-anchor-id="sec-language-landscape-summary"><span class="header-section-number">11.9</span> Summary</h2>
+<ul>
+<li>Three questions about any command: which file runs (<code>command -v</code>, inside the right environment), what kind of file it is (<code>file -L</code>, <code>head -n 1</code>), and what it is written in (its documentation).</li>
+<li>A script is text run by an interpreter; a native executable is machine code for one platform. <code>R</code> is a launcher script for a native program.</li>
+<li>A native program needs a compatible OS, CPU, and libraries. Install the environment on each machine; never copy <code>.pixi/</code>.</li>
+<li>Bash runs and connects programs; R and Python analyze. Choose between R and Python by your field’s packages and your lab.</li>
+<li>Tools are written in C, C++, Java, Rust, Go, Python, and more; you need what each needs <strong>to run</strong>, not its language. For Java, <code>-Xmx</code> caps the heap, and <code>--mem</code> must cover more than that.</li>
+<li>Building from source is configure, build, install. Try a package, a module, or a container first.</li>
+</ul>
+<p><a href="#tbl-language-summary" class="quarto-xref">Table&nbsp;<span>11.10</span></a> is the chapter on one page.</p>
+<div class="wide-table">
+<div id="tbl-language-summary" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-language-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;11.10: The languages in this chapter.
+</figcaption>
+<div aria-describedby="tbl-language-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 29%">
+<col style="width: 22%">
+<col style="width: 25%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Language</th>
+<th style="text-align: left;">How you normally run it</th>
+<th style="text-align: left;">Where you meet it</th>
+<th style="text-align: left;">What you do with it</th>
+<th style="text-align: left;">Chapter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bash</td>
+<td style="text-align: left;"><code>bash script.sh</code>, or <code>./script.sh</code></td>
+<td style="text-align: left;">everywhere: scripts, job scripts</td>
+<td style="text-align: left;">write: glue, loops, jobs</td>
+<td style="text-align: left;"><a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>–<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AWK</td>
+<td style="text-align: left;"><code>awk '…' file</code></td>
+<td style="text-align: left;">one-line table work</td>
+<td style="text-align: left;">write short programs</td>
+<td style="text-align: left;"><a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: left;"><code>Rscript script.R</code>, or R in VS Code</td>
+<td style="text-align: left;">statistics, Bioconductor, plots</td>
+<td style="text-align: left;">write analyses</td>
+<td style="text-align: left;"><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Python</td>
+<td style="text-align: left;"><code>python script.py</code>, or Jupyter</td>
+<td style="text-align: left;">single-cell, machine learning, scripting</td>
+<td style="text-align: left;">write analyses</td>
+<td style="text-align: left;"><a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perl</td>
+<td style="text-align: left;"><code>perl script.pl</code></td>
+<td style="text-align: left;">older tools and scripts</td>
+<td style="text-align: left;">read, run</td>
+<td style="text-align: left;">this chapter</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Julia</td>
+<td style="text-align: left;"><code>julia script.jl</code></td>
+<td style="text-align: left;">some numerical work</td>
+<td style="text-align: left;">recognize</td>
+<td style="text-align: left;">this chapter</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C, C++</td>
+<td style="text-align: left;">run the compiled tool</td>
+<td style="text-align: left;">inside aligners and file tools</td>
+<td style="text-align: left;">run tools</td>
+<td style="text-align: left;">this chapter</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Java, Groovy</td>
+<td style="text-align: left;">run the tool or Nextflow (a JVM underneath)</td>
+<td style="text-align: left;">GATK, FastQC, Nextflow</td>
+<td style="text-align: left;">run tools, set <code>-Xmx</code></td>
+<td style="text-align: left;"><a href="26-nf-core.html" class="quarto-xref"><span>Chapter 26</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rust, Go</td>
+<td style="text-align: left;">run the compiled tool</td>
+<td style="text-align: left;">newer tools (Salmon 2, seqkit)</td>
+<td style="text-align: left;">run tools</td>
+<td style="text-align: left;">this chapter</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SQL</td>
+<td style="text-align: left;">inside a database program</td>
+<td style="text-align: left;">databases</td>
+<td style="text-align: left;">query</td>
+<td style="text-align: left;"><a href="19-databases.html" class="quarto-xref"><span>Chapter 19</span></a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<p><strong>Where Part III goes next.</strong> <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a> teaches R and <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a> teaches Python. You may do either one first.</p>
+</section>
+<section id="sec-language-landscape-check" class="level2" data-number="11.10">
+<h2 data-number="11.10" class="anchored" data-anchor-id="sec-language-landscape-check"><span class="header-section-number">11.10</span> Check your understanding</h2>
+<p>Record what you find in <code>NOTEBOOK.md</code>. From the book folder, run the check from <a href="#sec-language-landscape-what-runs" class="quarto-xref"><span>Section 11.2</span></a> again:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> src/01_count_reads.sh</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 1 src/01_count_reads.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For each of the four, write one line with three fields: <strong>launcher kind</strong> (script or native executable), <strong>interpreter or runtime</strong>, if known, and <strong>OS and CPU</strong>, if shown. “Not shown by this command” is a correct answer, for example for what language <code>seqkit</code> is written in.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>On an Intel Mac: <code>seqkit</code>: native executable; none needed; macOS, x86-64. <code>R</code>: script; <code>sh</code> (its first line is <code>#!/bin/sh</code>), which starts the native R program; OS and CPU not shown for a script. <code>python</code>: native executable (the interpreter itself); macOS, x86-64. <code>01_count_reads.sh</code>: script; bash, through <code>#!/usr/bin/env bash</code>; not shown. On Linux the native lines say <code>ELF</code> and <code>x86-64</code>; on an Apple silicon Mac, <code>arm64</code>.</p>
+</div>
+</div>
+</div>
+<p>Then two questions to apply the chapter:</p>
+<ol type="1">
+<li>Your lab uses DESeq2. Which chapter do you start with?</li>
+<li>You have a tool’s source code and a <code>Makefile</code>, but the tool is a common one. Which install route do you check first?</li>
+</ol>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>: DESeq2 is an R package (Bioconductor).</li>
+<li>Bioconda, through pixi (<a href="#tbl-install-routes" class="quarto-xref">Table&nbsp;<span>11.9</span></a>); then your site’s modules, then a container. Build only if none has it.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-exercises" class="level2" data-number="11.11">
+<h2 data-number="11.11" class="anchored" data-anchor-id="sec-language-landscape-exercises"><span class="header-section-number">11.11</span> Exercises</h2>
+<p>This is an overview chapter: no exercises are required. Two optional ones:</p>
+<div class="check">
+<p><strong>Exercise 1 (optional). Inspect your own tools.</strong> For every program the book has used so far (<code>seqkit</code>, <code>shellcheck</code>, <code>nano</code>, <code>tree</code>, <code>python</code>, <code>Rscript</code>, <code>R</code>), record the three fields from <a href="#sec-language-landscape-check" class="quarto-xref"><span>Section 11.10</span></a> in <code>NOTEBOOK.md</code>. On a cluster, add one tool you load with <code>module load</code> (<a href="10-hpc-slurm.html#sec-hpc-slurm-modules" class="quarto-xref"><span>Section 10.4</span></a>). Then look up in each tool’s documentation what it is written in, and add that.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In the book environment on an Intel Mac, everything except <code>R</code> is a native <code>Mach-O … x86_64</code> executable, including <code>Rscript</code>; <code>R</code> is the <code>sh</code> launcher script. Languages: <code>seqkit</code> Go, <code>shellcheck</code> Haskell, <code>nano</code> and <code>tree</code> C, Python’s interpreter (CPython) C, R mostly C, R, and Fortran. A <code>module load</code>ed <code>samtools</code> on a cluster is an <code>ELF … x86-64</code> executable written in C.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 2 (optional). Build, change, rebuild.</strong> Run the build in <a href="#sec-language-landscape-build" class="quarto-xref"><span>Section 11.7</span></a>. Then change <code>count_lines.c</code> to print the number of <strong>lines</strong> instead of reads (print <code>lines</code> instead of <code>lines / 4</code>). Before you run <code>make</code>, predict what it will do. Run it, and check the new number. On a cluster, rebuild the program there with <code>pixi run make</code>, and compare <code>file</code> on the two programs.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>make</code> rebuilds, because <code>count_lines.c</code> is now newer than <code>count_lines</code>, and prints the compiler line again. The new count is 200000 (50,000 reads × 4 lines). On the cluster, <code>file</code> says <code>ELF 64-bit LSB pie executable, x86-64</code>, where the laptop’s says <code>Mach-O</code>: the same source, two platforms.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-language-landscape-reading" class="level2 page-columns page-full" data-number="11.12">
+<h2 data-number="11.12" class="anchored" data-anchor-id="sec-language-landscape-reading"><span class="header-section-number">11.12</span> Further reading</h2>
+<ul>
+<li><span class="citation" data-cites="huber2015orchestrating">Huber et al. (<a href="../references.html#ref-huber2015orchestrating" role="doc-biblioref">2015</a>)</span>, “Orchestrating high-throughput genomic analysis with Bioconductor” — what Bioconductor is, how its packages fit together, and why so much genomics statistics lives in R.</li>
+<li><span class="citation" data-cites="cock2009biopython">Cock et al. (<a href="../references.html#ref-cock2009biopython" role="doc-biblioref">2009</a>)</span>, “Biopython: freely available Python tools for computational molecular biology and bioinformatics” — the long-standing Python toolkit for sequences and file formats; a good first look at bioinformatics in Python.</li>
+<li><span class="citation" data-cites="gruning2018bioconda">Grüning et al. (<a href="../references.html#ref-gruning2018bioconda" role="doc-biblioref">2018</a>)</span>, “Bioconda: sustainable and comprehensive software distribution for the life sciences” — how thousands of tools are packaged for each platform, and why you rarely need to build anything yourself.</li>
+<li><span class="citation" data-cites="stajich2002bioperl">Stajich et al. (<a href="../references.html#ref-stajich2002bioperl" role="doc-biblioref">2002</a>)</span>, “The Bioperl toolkit: Perl modules for the life sciences” — the toolkit behind a generation of bioinformatics scripts; useful context when you meet Perl in older pipelines.</li>
+<li><span class="citation" data-cites="perkel2020why">Perkel (<a href="../references.html#ref-perkel2020why" role="doc-biblioref">2020</a>)</span>, “Why scientists are turning to Rust” — a short, readable feature on why newer scientific tools are written in Rust.</li>
 </ul>
 
 
+<div class="no-row-height column-margin column-container"><div id="ref-huber2015orchestrating" class="csl-entry" role="listitem">
+Huber, Wolfgang, Vincent J Carey, Robert Gentleman, et al. 2015. <span>“Orchestrating High-Throughput Genomic Analysis with <span>Bioconductor</span>.”</span> <em>Nature Methods</em> 12 (2): 115–21. <a href="https://doi.org/10.1038/nmeth.3252">https://doi.org/10.1038/nmeth.3252</a>.
+</div><div id="ref-cock2009biopython" class="csl-entry" role="listitem">
+Cock, Peter J. A., Tiago Antao, Jeffrey T. Chang, et al. 2009. <span>“<span>Biopython</span>: Freely Available <span>Python</span> Tools for Computational Molecular Biology and Bioinformatics.”</span> <em>Bioinformatics</em> 25 (11): 1422–23. <a href="https://doi.org/10.1093/bioinformatics/btp163">https://doi.org/10.1093/bioinformatics/btp163</a>.
+</div><div id="ref-gruning2018bioconda" class="csl-entry" role="listitem">
+Grüning, Björn, Ryan Dale, Andreas Sjödin, et al. 2018. <span>“Bioconda: Sustainable and Comprehensive Software Distribution for the Life Sciences.”</span> <em>Nature Methods</em> 15 (7): 475–76. <a href="https://doi.org/10.1038/s41592-018-0046-7">https://doi.org/10.1038/s41592-018-0046-7</a>.
+</div><div id="ref-stajich2002bioperl" class="csl-entry" role="listitem">
+Stajich, Jason E., David Block, Kris Boulez, et al. 2002. <span>“The <span>Bioperl</span> Toolkit: <span>Perl</span> Modules for the Life Sciences.”</span> <em>Genome Research</em> 12 (10): 1611–18. <a href="https://doi.org/10.1101/gr.361602">https://doi.org/10.1101/gr.361602</a>.
+</div><div id="ref-perkel2020why" class="csl-entry" role="listitem">
+Perkel, Jeffrey M. 2020. <span>“Why Scientists Are Turning to <span>Rust</span>.”</span> <em>Nature</em> 588 (7836): 185–86. <a href="https://doi.org/10.1038/d41586-020-03382-2">https://doi.org/10.1038/d41586-020-03382-2</a>.
+</div></div>
 </section>
 
 </main> <!-- /main -->

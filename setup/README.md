@@ -37,4 +37,26 @@ MD5 the chapter prints, or what its `printf` lines write. Every MD5 in
 `manifest.tsv` must match `data/README.md`. Edit a chapter block and
 its snapshot together.
 
+## Adding a chapter
+
+When chapter N is drafted (the script knows up to `LAST_KNOWN` = N):
+
+1. Give chapter N its Before-you-start callout, ending "Skipped ahead?
+   On the laptop: `bash ~/bioinf-computing-setup.sh N`
+   (@sec-book-setup-skipping)".
+2. Put the files chapter N writes or changes in `snapshots/chNN/` (and
+   rows in `snapshots/index.tsv`); add any new downloads to
+   `manifest.tsv` (and `data/README.md`). A chapter that adds nothing
+   needs no snapshot.
+3. Raise `LAST_KNOWN` to N+1. Snapshots and manifest rows are picked
+   up by number; add a `[ "$STATE" -ge N+1 ]` step only for what a copy
+   cannot do (a new folder, making one read-only, running a script).
+4. Add `tests/catchup/chNN+1.sh`: commands from chapter N+1 that use
+   what the script built. Add it to CI's chapter list in
+   `.github/workflows/catchup.yml`.
+5. `make check-setup`, then `HOME=$(mktemp -d) bash tests/catchup/run.sh N+1`.
+
+`tests/check-setup.R` fails when a chapter below `LAST_KNOWN` has no
+callout or no `tests/catchup/` file.
+
 Code: MIT (`LICENSE-CODE`).

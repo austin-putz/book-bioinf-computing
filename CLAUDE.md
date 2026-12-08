@@ -134,9 +134,11 @@ missing (another clone), carry on without it.
   `testdata-page` for browser links) in `_variables.yml`, never the
   branch URL (decided 2026-11-17).
 - `setup/`: `pixi.toml` + `pixi.lock`, the book environment readers
-  download in Chapter 2. Its download URL is `setup-url` in
+  download in Chapter 2, and the catch-up script with its manifest and
+  chapter snapshots (`setup/README.md`). Its download URL is `setup-url` in
   `_variables.yml` (used in chapters as `{{< var setup-url >}}`); point
   it at a release tag, not `main`, once the environment is tagged.
+  Tests: `make check-setup`, `tests/catchup/` (CI: `catchup.yml`).
 - `scripts/`: code that produces numbers or files shown in the book, named
   by chapter (e.g., `ch01_file_sizes.R` measures Chapter 1's file sizes).
   Code, so MIT. The chapter names the script beside the result.
@@ -236,13 +238,16 @@ file beside the source (`embed-resources: true`: no `_files/` folder).
   book in the series gets its own `~/bioinf-<topic>` folder, matching its
   repo suffix, so books never share one folder.
 - **One book folder** (decided 2026-11-27, replaces the separate
-  `~/bioinf-computing-chNN` scratch folders of 2026-11-17; chapters 1–10
-  not yet updated, plan in `plans/`): everything lives in
+  `~/bioinf-computing-chNN` scratch folders of 2026-11-17; in place in
+  chapters 1–10 since 2026-12-07, plan `plans/book_folder_setup.md`):
+  everything lives in
   `~/bioinf-computing/`: the project (`data/`, `src/`, …), practice
   folders `ch01/` … `chNN/` (two-digit), and `practice/` for practice
   files several chapters reuse (e.g. Chapter 5's `share/`). The project's
-  `.gitignore` and the rsync to the cluster leave out `ch??/` and
-  `practice/`.
+  `.gitignore` and the rsync to the cluster leave out `/ch[0-9][0-9]/`
+  and `/practice/` (anchored at the top). On a cluster the book folder
+  sits in project storage and `~/bioinf-computing` is a link to it
+  (Chapter 2), with `bioinf-computing-shared` beside it.
 - Stand-in shared reference folder: `~/bioinf-computing-shared/` (was
   `~/bioinf-shared/`), outside the book folder on purpose: references
   live outside any one project.
@@ -250,7 +255,10 @@ file beside the source (`embed-resources: true`: no `_files/` folder).
   Chapter N needs (check first; create, download, or install only what
   is missing; never overwrite the reader's files). Chapter 2 explains it;
   every chapter from 3 on has a "Before you start" callout (Know / Have)
-  ending with the script line.
+  ending with the script line. **Drafting a chapter also updates the
+  script** (checklist in `setup/README.md`, *Adding a chapter*): its
+  callout, a snapshot of what it adds, `LAST_KNOWN`, and
+  `tests/catchup/chNN.sh`; `make check-setup` fails if one is missing.
 - **Every reader-facing name carries `-computing-`** (folders, scripts,
   env vars, aliases): `bioinf-computing`, `bioinf-computing-shared`,
   `bioinf-computing-setup.sh`. Never a bare `bioinf-…` name: other books

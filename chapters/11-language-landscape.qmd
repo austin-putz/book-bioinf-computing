@@ -1,26 +1,1141 @@
 # The language landscape {#sec-language-landscape}
 
-::: {.callout-important icon=false}
-## Under construction
-
-This chapter is a placeholder. The topics below are the current plan and
-will change as the chapter is written.
-:::
-
 **Overview.** Read for understanding; no required exercises.
 
-## Planned topics
+::: {.callout-note .goals icon=false}
+## Learning goals
 
-- What runs when you type a command: script or native executable
-  (`file`, the shebang); launcher vs runtime vs implementation
-- Platforms: OS, CPU, and libraries; why the environment is
-  reinstalled, not copied (pixi's `platforms`)
-- Bash as glue for running tools
-- R and Python: who uses which, and for what; one read count in three
-  languages (on one known file); tools, packages, and runtimes;
-  where packages come from; the series' division of labor
-- What your tools are written in (C/C++, Java, Rust, Go) and what it
-  means for running them (Java's `-Xmx` vs the job's `--mem`)
-- Building tools from source (`make`, `cmake`) briefly: a captured
-  tiny build (optional to run); package, module, or container first
-- Julia (brief) and Perl as history; Groovy, SQL, Fortran in passing
+By the end of this chapter you should be able to:
+
+1. Find which file a command runs, say whether it is a script or a
+   native executable, and say what that does and does not tell you.
+2. Explain why a native executable runs only where the operating
+   system, CPU, and libraries fit, and why the book environment is
+   reinstalled on each machine, not copied.
+3. Say which language each part of a typical analysis uses (the shell
+   for running tools, R or Python for statistics and plots, compiled
+   languages inside many tools) and where each language's packages come
+   from.
+4. Say what a tool's runtime means for you when you run it, with Java's
+   `-Xmx` as the example.
+5. Describe the stages of building a tool from source, and choose a
+   package, module, or container first.
+:::
+
+::: {.callout-note .before-start icon=false}
+## Before you start
+
+**Know:** the shebang line (@sec-linux-system-scripts) · how the shell
+finds a command (@sec-linux-system-path) · Chapter 8's scripts
+(@sec-shell-scripts-pipeline) · reinstalling the environment on the
+cluster (@sec-working-remotely-move-project) · resource requests
+(@sec-hpc-slurm-resources)
+
+**Have:** on the laptop, the book folder as @sec-hpc-slurm leaves it:
+the book environment, `data/raw/SRR6357070_1.fastq.gz`, and Chapter 8's
+`src/01_count_reads.sh`. Nothing in this chapter adds to the project.
+
+Skipped ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 11`
+(@sec-book-setup-skipping).
+:::
+
+## What this chapter does {#sec-language-landscape-intro}
+
+So far you have run programs without asking what they are made of:
+`seqkit`, `nano`, `shellcheck`, and bash itself. Bioinformatics uses many
+programming languages, and it is easy to feel you must learn all of
+them. You do not. Most of the time you **drive** programs that someone
+else wrote, in a language you never see, and you **write** small amounts
+of bash, R, or Python to connect them and analyze what they produce.
+
+This chapter is a map, not a course. It shows what is behind a command
+when you type it, why a program built on one machine may not run on
+another, which language does which job in a typical analysis, and what
+it means to build a tool from its source code. @sec-r-essentials and
+@sec-python-essentials then teach R and Python. The goal for Part III
+is to recognize and adapt a small script in either language; practicing
+one of them in depth is a fine first pass.
+
+::: {.callout-important}
+## Key idea
+You mostly drive programs written in other languages. The language you
+write in is chosen by your field's packages and by your lab.
+:::
+
+**Where you work.** Everything here runs on the laptop, in the book
+folder `~/bioinf-computing`, and works the same on a cluster login node
+(nothing is heavy). The optional build in
+@sec-language-landscape-build uses the practice folder
+`~/bioinf-computing/ch11`. Outputs were captured on an Intel Mac
+(macOS, Homebrew bash and GNU tools) on 2026-12-08 unless a caption says
+otherwise; Linux outputs come from Nova, WSL (Ubuntu 26.04), and Ceres,
+captured between 2026-11-30 and 2026-12-08. User names and groups are
+replaced by `<user>`, `<netid>`, and `<group>`.
+
+**In a hurry?** The shortest path is @sec-language-landscape-what-runs
+(what runs when you type a command), the first part of
+@sec-language-landscape-platforms (platforms, and one failure),
+@sec-language-landscape-r-python (R and Python, with
+@fig-language-layers), and @tbl-tool-languages in
+@sec-language-landscape-tools. The rest is for recognition and can wait
+until you meet it.
+
+## What runs when you type a command? {#sec-language-landscape-what-runs}
+
+**Start hands-on.** From the book folder, ask `file` what three of the
+environment's programs are, then look at one of your own scripts:
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"' # <1>
+file src/01_count_reads.sh
+head -n 1 src/01_count_reads.sh
+```
+1. `pixi run bash -c '…'` runs the quoted line inside the book
+   environment, so `command -v` finds the environment's programs, not
+   any others on your system. `command -v seqkit` prints the path of the
+   file that runs for `seqkit` (@sec-linux-system-path); `file -L`
+   reports what kind of file that is, following links (the `-L`).
+
+On the Intel Mac (paths shortened to `…/bin/`):
+
+```{.console}
+…/bin/seqkit: Mach-O 64-bit executable x86_64
+…/bin/R:      POSIX shell script text executable, ASCII text
+…/bin/python: Mach-O 64-bit executable x86_64
+src/01_count_reads.sh: Bourne-Again shell script text executable, ASCII text
+#!/usr/bin/env bash
+```
+
+Two kinds of file appear. `seqkit` and `python` are **native
+executables**: files of machine code (`Mach-O` is macOS's format for
+them, `x86_64` the Intel CPU). Your `01_count_reads.sh` is a **script**:
+a text file, with a shebang line naming the program that reads it. The
+surprise is `R`: the command you type is a small shell script, not R
+itself.
+
+```{.bash filename="Terminal (laptop)"}
+pixi run bash -c 'head -n 1 "$(command -v R)"; grep -n "^ *exec" "$(command -v R)" | tail -n 2'
+```
+
+```{.console}
+#!/bin/sh
+298:    exec ${debugger} ${debugger_args} "${R_binary}"
+300:    exec ${debugger} ${debugger_args} "${R_binary}" ${args} "${@}"
+```
+
+The 307-line script sets up paths and options, then hands over (`exec`)
+to `R_binary`, the real R program, a native executable deep inside the
+environment (`lib/R/bin/exec/R`). A command can be a **launcher** for
+something else.
+
+On Linux (Nova, 2026-12-08; WSL and Ceres print the same kinds) the
+native lines are longer:
+
+```{.console}
+…/bin/seqkit: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, Go BuildID=…, stripped
+…/bin/R:      POSIX shell script, ASCII text executable
+…/bin/python: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, with debug_info, not stripped
+src/01_count_reads.sh: Bourne-Again shell script, ASCII text executable
+```
+
+`ELF` is Linux's format for native executables, and `x86-64` the same
+Intel/AMD CPU family. Read the first few words of each line; the rest
+varies with the version of [`file`](https://www.darwinsys.com/file/).
+@tbl-file-output lists what you are
+likely to see.
+
+: What `file` prints, and what it means. Wording from `file` 5.39–5.46 on Linux and macOS. {#tbl-file-output}
+
+| `file` prints (start of the line) | What it is | How it runs |
+|:----------------------------------|:-----------|:------------|
+| `ELF 64-bit LSB executable`, `ELF 64-bit LSB pie executable` | native executable for Linux | directly, on a matching CPU |
+| `Mach-O 64-bit executable` | native executable for macOS | directly, on a matching CPU |
+| `Bourne-Again shell script` | bash script | by bash (shebang, or `bash script.sh`) |
+| `POSIX shell script` | `sh` script | by `sh` |
+| `Python script` | Python script | by `python` |
+| `Perl script` | Perl script | by `perl` |
+| `Java archive data (JAR)` | Java bytecode in a `.jar` file | by Java: `java -jar file.jar` |
+| `symbolic link to …` | a link; you asked about the link | run `file -L` to see the target |
+
+**Then name it: three questions.** The four lines above answer only one
+of three questions you can ask about any command (@tbl-three-questions).
+
+: Three questions about a command, and what answers each. {#tbl-three-questions}
+
+| Question | What answers it | Example |
+|:---------|:----------------|:--------|
+| Which file runs? | `pixi run bash -c 'command -v <name>'`, or `type -a` (@sec-linux-system-path), inside the environment you mean | the book's `R`, not another one on your system |
+| What kind of file is it? | `file -L`; `head -n 1` when it is text | `R` is a shell script; `seqkit` is a native executable |
+| What is the tool written in? | its documentation and source code | `seqkit`: Go; R: mostly C and R |
+
+A **script** is a text file run by an **interpreter**, a program that
+reads code and carries it out (bash, `python`, `Rscript`, `perl`). Run
+directly (`./script.sh`), the script's shebang names the interpreter;
+`#!/usr/bin/env python3` finds the first `python3` on `PATH`, while an
+absolute shebang such as `#!/bin/sh` names one fixed file. Run as
+`bash script.sh`, bash reads it whatever the first line says
+(@sec-linux-system-scripts).
+
+A **native executable** contains machine code for one **target
+platform**, an operating system plus a CPU type. A **compiler** produced
+it from source code, usually long before you installed it, by whoever
+built the package.
+
+Two limits, said plainly. First, `file` does not, in general, tell you
+the source language. C, C++, Go, Rust, and Haskell programs all show up
+as `ELF` or `Mach-O` executables. Sometimes a hint slips through (the
+Linux `seqkit` line carries a `Go BuildID`), but the answer to the third
+question is in the tool's documentation, not in `file`. Second, a native
+`python` does not mean your Python **script** has become machine code:
+`python` *is* the interpreter, itself a compiled program, and it still
+reads your script every time you run it. @fig-launch-routes shows the
+three routes from code to a running program.
+
+::: {#fig-launch-routes}
+{{< svg ../figures/launch-routes.svg >}}
+
+Three ways a program is run. A script stays text, and the interpreter
+its shebang names runs it. A native executable was compiled once, for
+one platform, and runs directly on the CPU. Java and Nextflow ship
+bytecode that a runtime, the Java virtual machine (JVM), runs. Under
+each file, what `file` says about it.
+:::
+
+::: {.callout-note}
+## Background: "interpreted or compiled" is a spectrum
+Most interpreters first compile your code to an internal **bytecode**,
+a compact form that is easier to run than the text (CPython, the usual
+Python, does this invisibly and keeps the result in `__pycache__`
+folders; see [bytecode](https://docs.python.org/3/glossary.html#term-bytecode)
+in Python's glossary). Java and Nextflow ship bytecode that a **runtime**, the Java
+virtual machine, runs and compiles to machine code as it goes. [Julia](https://docs.julialang.org/en/v1/)
+compiles code just before running it (**just-in-time**). So the useful
+question is not "interpreted or compiled?" but "what must be installed
+to run it?".
+:::
+
+::: {.check}
+**Check yourself.** `file` says a program is `ELF 64-bit LSB pie
+executable, x86-64`. What have you learned, and what have you **not**
+learned?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Learned: it is a native program for Linux on an x86-64 CPU. Not
+learned: what language it was written in, and whether the libraries it
+needs are present on this machine.
+:::
+:::
+
+::: {.check}
+**Check yourself.** A script starts with `#!/usr/bin/env python3`. You
+run it as `./tool.py`, then as `bash tool.py`. What runs it each time?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The first time, the first `python3` found on `PATH`, as the shebang
+says. The second time, bash, which ignores the shebang and fails on
+the first line of Python it cannot read as a shell command.
+:::
+:::
+
+## Platforms: why a program built here may not run there {#sec-language-landscape-platforms}
+
+**Start hands-on.** Ask the laptop what it is:
+
+```{.bash filename="Terminal (laptop)"}
+uname -sm
+```
+
+```{.console}
+Darwin x86_64
+```
+
+`Darwin` is macOS's kernel and `x86_64` the CPU. On a cluster login node
+the same command printed `Linux x86_64` (Nova and Ceres, 2026-11-30).
+Now look at one line of the book environment's `pixi.toml`
+(@sec-book-setup-pixi):
+
+```{.toml filename="pixi.toml"}
+platforms = ["linux-64", "osx-arm64", "osx-64"]
+```
+
+These are the three **platforms** the book environment is built for.
+@tbl-platform-names connects them to what `uname` and `file` print.
+
+: What `uname -sm` and `file` show, and pixi's name for the platform. {#tbl-platform-names}
+
+| `uname -sm` | `file` says | pixi platform | Where |
+|:------------|:------------|:--------------|:------|
+| `Linux x86_64` | `ELF 64-bit …, x86-64` | `linux-64` | clusters, WSL, most Linux PCs |
+| `Darwin x86_64` | `Mach-O 64-bit executable x86_64` | `osx-64` | Intel Macs |
+| `Darwin arm64` | `Mach-O 64-bit executable arm64` | `osx-arm64` | Apple silicon Macs (M1 and later) |
+| `Linux aarch64` | `ELF 64-bit …, ARM aarch64` | `linux-aarch64` | some newer clusters and cloud machines; not in the book environment |
+
+**Then name it.** A native executable needs a **compatible** machine:
+
+- the same **operating system** family: Linux runs `ELF` files, macOS
+  runs `Mach-O` files;
+- the same **CPU architecture**: x86-64 (Intel and AMD), or ARM (`arm64`
+  on Apple silicon Macs, `aarch64` on Linux);
+- the **runtime libraries** it was linked against, in versions at least
+  as new as it expects.
+
+OS and CPU are the first check, not proof that a program will run.
+That is why a package is built once for each platform, and pixi
+downloads the one that matches your machine (@fig-pixi-parts). For
+Linux, the lockfile also records the oldest system the packages accept:
+`__glibc=2.28` in the book's `pixi.lock`, where glibc is Linux's main
+system library. Packages built against that old baseline run on newer
+systems too, which is how one Linux build serves many clusters. And it
+is the platform reason behind @sec-working-remotely-move-project's rule:
+copy `pixi.toml` and `pixi.lock` to the cluster and **reinstall**, never
+copy `.pixi/` itself.
+
+**What happens if you copy anyway.** Here is a program built on the
+Intel Mac (the one you can build in @sec-language-landscape-build),
+copied to Nova and run there (2026-11-30):
+
+```{.bash filename="Terminal (login node)"}
+file count_lines_mac
+./count_lines_mac
+echo $?
+```
+
+```{.console}
+count_lines_mac: Mach-O 64-bit x86_64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+-bash: ./count_lines_mac: cannot execute binary file: Exec format error
+126
+```
+
+Same CPU family, different operating system: Linux cannot load a
+macOS file. Exit status 126 is "found but cannot run", as in
+@tbl-run-attempts. The fix is not to copy programs at all: install the
+environment on each machine. @tbl-platform-errors lists this message
+and three others you may meet, for reference.
+
+: Messages that mean a program does not fit the machine. {#tbl-platform-errors}
+
+| Message | What happened | Fix |
+|:--------|:--------------|:----|
+| `cannot execute binary file: Exec format error` | built for another OS or CPU | install the program for this platform (the environment, a module) |
+| `version 'GLIBC_2.xx' not found` | built for a newer Linux than this one | use a package built for an older baseline (Bioconda's are), a module, or a container |
+| `error while loading shared libraries: libz.so.1: cannot open shared object file` | a library the program needs is missing | install the program with its environment or module, which bring its libraries |
+| `bad interpreter: No such file or directory` | the shebang names an interpreter that is not there, e.g. a script copied from another machine, or saved with Windows line endings | fix the shebang, or run it with the right interpreter (@sec-linux-system-line-endings) |
+
+The exact wording of these messages varies by system; look for the
+key phrase. The rule behind the `GLIBC` row is stated in Python's
+packaging standard for Linux, [PEP 513](https://peps.python.org/pep-0513/):
+programs built against an older glibc run on systems with a newer one,
+but the opposite is generally not true.
+
+Two more points, for recognition. Even on the same OS and CPU family, a
+program built to use newer CPU instructions can fail on older cluster
+nodes. And on an Apple silicon Mac, macOS can run Intel (`osx-64`)
+programs through its Rosetta 2 translator; pixi documents this as an
+option when a package is not built for `osx-arm64`: its [platform
+table](https://pixi.sh/latest/reference/pixi_manifest/) says `osx-64`
+"runs on Apple Silicon via Rosetta". How fast depends on the program.
+
+**Scripts travel more easily.** A script's source is often portable,
+provided the machine has its interpreter, the packages it uses, the
+commands it calls, the paths it expects, and Linux line endings
+(@sec-linux-system-line-endings). Java bytecode likewise runs on any
+platform with a supported Java version; Nextflow, for example, documents
+the range of Java versions it supports (Java 17 up to 26 when this was
+written; see its [installation
+page](https://docs.seqera.io/nextflow/install)).
+Windows readers: this is also why the book uses WSL2, which runs Linux
+programs, and why `pixi.toml` has no `win-64`.
+
+::: {.callout-caution .misconception}
+## Misconception: "A program that runs on my laptop will run on the cluster if I copy it over"
+**Reality.** A native executable needs a compatible operating system,
+CPU, and libraries. Copy the environment's files (`pixi.toml`,
+`pixi.lock`) or the source, and install there. Script source often
+travels, but its interpreter, packages, and tools must be installed on
+each machine.
+:::
+
+::: {.check}
+**Check yourself.** You copy `.pixi/envs/default/bin/seqkit` from your
+Mac to the cluster and run it. What happens, and what do you do
+instead?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`Exec format error`: it is a macOS (`Mach-O`) program, and the cluster
+runs Linux. Install the environment on the cluster from `pixi.toml` and
+`pixi.lock` (@sec-working-remotely-move-project), which downloads the
+`linux-64` build of the same seqkit.
+:::
+:::
+
+## Bash as glue {#sec-language-landscape-glue}
+
+**Start with what you have.** Open Chapter 8's `src/run_all.sh` and
+`src/01_count_reads.sh` (@sec-shell-scripts-pipeline). Look at what they
+do line by line: check that files exist, loop over samples, run
+`seqkit`, write a table, log what happened. They compute almost nothing
+themselves. The counting is done by `seqkit`, a native program written
+in Go; the scripts decide what runs, in what order, on which files.
+
+**Then name it.** The shell is the language for **running programs and
+connecting them**: pipes, loops over files, checks before a step, and
+job scripts on a cluster (@sec-hpc-slurm). That is where it is strong,
+and where the book uses it.
+
+Some signs that a task has outgrown bash: arithmetic on columns or
+decimal numbers; joining two tables by a key; plots; nested data such
+as JSON; a script that keeps growing past a page (a reason to look
+again, not a rule); or many steps that should rerun only when their
+inputs change. The analysis then moves to R or Python
+(@sec-language-landscape-r-python), and the running of many steps to a
+workflow manager (@sec-workflow-managers). AWK (@sec-text-tools-sed-awk)
+sits in between: a small language of its own, good for one pass over a
+text table.
+
+## R and Python: who uses which, and for what {#sec-language-landscape-r-python}
+
+**Start hands-on: one task, three languages.** Count the reads in
+`data/raw/SRR6357070_1.fastq.gz` three ways, each from the book folder:
+
+::: {.panel-tabset group="language"}
+
+## Bash/AWK
+
+```{.bash filename="Terminal (laptop)"}
+zcat < data/raw/SRR6357070_1.fastq.gz | awk 'END { print NR / 4 }'
+```
+
+```{.console}
+50000
+```
+
+## R
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript -e 'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz"))) / 4, "\n")'
+```
+
+```{.console}
+50000
+```
+
+## Python
+
+```{.bash filename="Terminal (laptop)"}
+pixi run python -c 'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt")) / 4)'
+```
+
+```{.console}
+50000.0
+```
+
+In Python, `/` always gives a decimal number (a *float*), even when the
+division is exact; @sec-python-essentials explains why.
+
+:::
+
+All three agree with what you already know from `seqkit`:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run seqkit stats -T data/raw/SRR6357070_1.fastq.gz
+```
+
+```{.console}
+file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+data/raw/SRR6357070_1.fastq.gz	FASTQ	DNA	50000	5050000	101	101.0	101
+```
+
+Each line counts the lines of the decompressed file and divides by
+four, because a FASTQ record has four lines (@fig-fastq-record). Each
+uses `/`, not a division that drops the remainder, so a file whose line
+count is not a multiple of four shows a fraction instead of being
+silently rounded.
+
+::: {.callout-warning}
+## Pitfall: these are not FASTQ readers
+Dividing lines by four works only because this file is known, complete,
+and has exactly four lines per read. None of the three lines checks
+that; they are not FASTQ parsers or validators. The format-aware way is
+the one you already use, `seqkit stats`, and @sec-fasta-fastq explains
+the format properly. Also, the R line reads the whole file into memory,
+which is fine for this small file and not for a large one; the AWK and
+Python lines read it a line at a time.
+:::
+
+The lesson is narrow on purpose: different languages can do the same
+task. What decides which one you use is mostly the **packages** you
+need and the **people** you work with. Language choice can still matter
+for memory, numbers, and speed; @sec-performance and
+@sec-numbers-encodings come back to that. (No timings here: on the
+laptop, starting `pixi run` and the R or Python interpreter took 2–3
+seconds, longer than the counting.)
+
+**Tools, packages, and runtimes.** The three lines also show four
+different kinds of thing that are easy to blur:
+
+- `seqkit` is a **command-line tool**: a program you start from bash.
+- `gzip`, in the Python line, is a **module** from Python's standard
+  library: code you load inside Python.
+- DESeq2 is an R **package**: code you load inside R with `library()`.
+- `Rscript` and `python` are the **runtimes**: the programs that run R
+  and Python code.
+
+A package can also install command-line tools: MultiQC is a Python
+package whose `multiqc` command you run from bash. And the caller's
+language does not change what the called program needs: bash can start
+a Python tool, an R script can start `seqkit`, and in each case the
+called program still needs its own runtime and libraries.
+
+**Who uses which.** @tbl-r-vs-python lists common tasks and the packages
+people use for them. Both languages cover the everyday work; the table
+shows where each has the most-used packages.
+
+: Common tasks in R and Python, and the book in this series that teaches each. {#tbl-r-vs-python}
+
+| Task | R | Python | Taught in |
+|:-----|:--|:-------|:----------|
+| Bulk RNA-seq differential expression | DESeq2, edgeR, limma (Bioconductor) | (mostly called from R) | Transcriptomics |
+| Genomic ranges (genes, peaks, intervals) | GenomicRanges | pyranges | this book (@sec-intervals-variants), Genomics |
+| Single-cell RNA-seq | Seurat, Bioconductor (SingleCellExperiment) | Scanpy | Transcriptomics |
+| Reading BAM or VCF in code | Rsamtools, VariantAnnotation | pysam | this book (@sec-sam-bam-cram), Genomics |
+| Machine learning, deep learning | tidymodels | scikit-learn, PyTorch | this book (Part VIII, optional) |
+| Plots | ggplot2 | matplotlib, seaborn | @sec-r-essentials, @sec-python-essentials |
+| Reports | Quarto | Quarto | @sec-r-essentials, @sec-python-essentials |
+
+::: {.callout-caution .misconception}
+## Misconception: "I have to find the best language before I start"
+**Reality.** The languages here can all do the everyday tasks (the same
+read count in AWK, R, and Python). Choose by the packages your field
+uses and what your lab writes, and learn the other well enough to read
+it.
+:::
+
+**Where packages come from.** A **repository** (or **channel**) is an
+online collection of packages; an **installer** is the program that
+fetches packages from it and puts them in place. They are separate
+things (@tbl-package-sources).
+
+: Where each language's packages come from, and the installer this book uses. @sec-environments covers installing and conflicts. {#tbl-package-sources}
+
+| For | Main repository | Bioinformatics repository | Usual installer | In this book |
+|:----|:----------------|:--------------------------|:----------------|:-------------|
+| R packages | [CRAN](https://cran.r-project.org) | [Bioconductor](https://bioconductor.org) | `install.packages()`, `BiocManager::install()` | pixi |
+| Python packages | [PyPI](https://pypi.org) | (PyPI) | `pip` | pixi |
+| R, Python, and command-line tools | [conda-forge](https://conda-forge.org) | [Bioconda](https://bioconda.github.io) | conda, mamba, pixi | pixi |
+
+Three cautions. Many packages contain compiled code, so a Python or R
+package is not automatically "pure" Python or R, and it is built per
+platform like any native program. Not every version of every package is
+in every channel for every platform. And a tool documents which
+versions of R, Python, or Java it supports; to see what you have, run
+`pixi run python --version` (`Python 3.12.16` in the book environment),
+`pixi run Rscript --version` (`R version 4.4.3`), and, where Java is
+installed, `java -version`. @sec-environments resolves version
+conflicts.
+
+Both languages hand much of their heavy work to compiled code: R's
+internals and many of its packages are written in C, C++, and Fortran,
+and NumPy's arrays are handled by C code. So many whole-column and
+statistical operations run at compiled speed, and code is slow mainly
+when it loops over each element where a library operation exists
+(@sec-performance measures this).
+
+::: {.callout-caution .misconception}
+## Misconception: "R and Python are too slow for real genomic data"
+**Reality.** The heavy steps usually run in compiled tools, and many R
+and Python operations run optimized compiled code underneath. They get
+slow mainly when code loops over each element where a library operation
+exists.
+:::
+
+**The series' division of labor.** @fig-language-layers shows how the
+books in this series split the work on the running bulk RNA-seq
+example: the shell and Nextflow run the tools, the tools themselves are
+mostly compiled programs (with MultiQC, in Python, as a reminder of
+exceptions), and R does the statistics and plots. This is a **teaching
+convention**, not a rule for each field: single-cell work, machine
+learning, and much of proteomics are done in Python
+(@tbl-r-vs-python). Side-by-side R and Python versions of the same code
+appear only in this book.
+
+::: {#fig-language-layers}
+{{< svg ../figures/language-layers.svg >}}
+
+The languages behind the running bulk RNA-seq example. You drive the
+tools with bash, later with Nextflow and nf-core (Part VI); the tools are
+written in Java, Python, C++, and Rust; you analyze the counts in R.
+Single-cell and machine learning work, mostly in Python, is in
+@tbl-r-vs-python rather than here, because it does not start from these
+counts.
+:::
+
+**Advice, not a verdict.** Start with the language your lab and your
+field's main packages use. Learn the other well enough to read it.
+@sec-r-essentials and @sec-python-essentials do both.
+
+::: {.check}
+**Check yourself.** Your lab's bulk RNA-seq code is in R, and a
+collaborator sends you a Scanpy notebook. Which language do you learn
+first?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The one your daily work uses: R here. Learn enough Python to follow the
+notebook (@sec-python-essentials).
+:::
+:::
+
+::: {.check}
+**Check yourself.** On a new file, the Python counting line prints
+`1250.25`. What does that tell you?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The number of lines is not a multiple of four, so the file is not plain
+four-line FASTQ, or it was cut short. Check it with `seqkit stats`
+(and @sec-fasta-fastq) before trusting any count from it.
+:::
+:::
+
+## What your tools are written in, and what it means for you {#sec-language-landscape-tools}
+
+**Start with a guess.** What do you think these are written in? Make a
+guess for each, then open the answer.
+
+- `seqkit`, which you have used since @sec-orientation
+- `shellcheck`, which checked your scripts in @sec-shell-scripts
+- `samtools`, the standard tool for BAM files
+- STAR, an RNA-seq aligner
+- GATK, a variant caller
+- sourmash, for comparing genomes
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`seqkit`: Go. `shellcheck`: Haskell. `samtools`: C. STAR: C++. GATK:
+Java. sourmash: Python on the outside, with a core in Rust.
+
+Did you need a Go compiler to run `seqkit`, or to know any Haskell to
+use `shellcheck`? No: the packages you installed were already built.
+:::
+
+**Then the facts that matter.** @tbl-tool-languages lists tools you
+meet in this series, what they are written in, and what you need to run
+them. Each language was checked against the tool's own documentation and
+build files, not GitHub's language bar, which can mislead (STAR's
+repository shows "C" first because it bundles a C library).
+
+::: {.wide-table}
+: Tools in this series, what they are written in, and what running them needs. Checked 2026-11-30 to 2026-12-08 against each tool's documentation and source. {#tbl-tool-languages}
+
+| Tool | Written in | To run it you need | Note |
+|:-----|:-----------|:-------------------|:-----|
+| `seqkit` | Go | the package for your platform | its authors' own downloads are single, statically linked files; the Bioconda build pixi installs links system libraries |
+| `shellcheck` | Haskell | the package | you have used it without knowing Haskell |
+| `samtools`, `minimap2` | C | the package (it brings htslib and its libraries) | |
+| STAR | C++ | the package | |
+| Salmon | Rust from 2.0; C++ up to 1.x | the package | rewritten in another language; 2.x cannot read 1.x indexes |
+| GATK, FastQC | Java | the package and a supported Java | heap size set with `-Xmx` (below) |
+| Nextflow | Groovy and Java, on the JVM | a supported Java | @sec-nf-core |
+| MultiQC | Python | Python and its packages | a package that installs a command |
+| sourmash | Python, with a Rust core | Python and its packages | one tool, two languages |
+:::
+
+**Then name it.** Each family of languages shows up for a reason:
+
+- **C and C++** give speed and close control of memory, which is why
+  most aligners and file tools use them.
+- **Java** compiles once to bytecode that runs on any supported JVM, so
+  one build serves every platform.
+- **Rust** (memory safety without slowing down) and **Go** (simple
+  distribution) appear in newer tools. Go makes single-file programs
+  easy, which is why seqkit's own downloads are statically linked; that
+  is a packaging choice, not something every Go program does.
+
+You install and run these programs; you do not write them. One more
+thing belongs to the **tool**, not to its language: whether it can use
+several cores, the option's name, and its default. seqkit's is `-j`;
+others say `--threads`, `-t`, or `-p`. @sec-hpc-slurm-resources showed
+how to pass your job's CPU count to the tool; check each tool's help for
+its own option.
+
+**Java memory: `-Xmx`.** One runtime detail matters as soon as you run
+a Java tool in a job. The JVM keeps most of the tool's data in an area
+called the **heap**, and `-Xmx` sets the **maximum heap size**. It does
+not set how much memory Java uses in total: the JVM also needs memory
+outside the heap, and anything else in the job needs its share. Your
+job's `--mem` (@sec-hpc-slurm-resources) must cover all of it. GATK
+passes Java options with `--java-options` (its
+[README](https://github.com/broadinstitute/gatk) shows the same form):
+
+```bash
+gatk --java-options "-Xmx6g" ToolName [tool arguments] # <1>
+```
+1. `-Xmx6g` caps the heap at 6 GB. `ToolName` and `[tool arguments]`
+   are placeholders, not something to type; @tbl-tool-languages's GATK
+   is covered in the Genomics book.
+
+An 8 GB job with a 6 GB heap is an illustration of leaving room, not a
+safe rule; how much room a tool needs depends on the tool. Two different
+failures can follow from getting it wrong:
+
+- the heap fills: the tool stops with an error that mentions `Java heap
+  space` (`java.lang.OutOfMemoryError`). Raise `-Xmx`, and `--mem` with
+  it;
+- the whole job passes `--mem`: the scheduler stops it, and `sacct`
+  shows `OUT_OF_MEMORY` (@sec-hpc-slurm-failures). Lower `-Xmx` or raise
+  `--mem`.
+
+If you set no `-Xmx`, the default "is chosen at runtime based on
+system configuration" ([`java` manual
+page](https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html)),
+so do not count on one default.
+
+::: {.callout-caution .misconception}
+## Misconception: "If my job asks for 8 GB, my Java tool can safely use an 8 GB heap"
+**Reality.** `-Xmx` sets only the maximum Java heap. The JVM needs
+memory beyond the heap, and the job's limit covers everything in the
+job, so give the heap less than the request (how much less depends on
+the tool).
+:::
+
+::: {.check}
+**Check yourself.** A job has `--mem=8G` and runs GATK with `-Xmx8g`.
+What can go wrong?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The heap may grow to 8 GB, and the JVM needs memory beyond the heap, so
+the job can pass its 8 GB limit and be stopped by the scheduler
+(`OUT_OF_MEMORY`). Give the heap less than the request, for example
+`-Xmx6g`, or ask for more memory.
+:::
+:::
+
+## Building a tool from source (briefly) {#sec-language-landscape-build}
+
+Almost every tool you use comes as a package someone else built. To see
+what "building from source" means, here is the smallest real case: a C
+program that counts reads the way @sec-language-landscape-r-python did,
+and a one-rule `Makefile` that builds it. The output below was captured
+on the Intel Mac. Running it yourself is **optional**: it needs a C
+compiler, which the book environment has on all three platforms
+(installed along with R, which uses it to build R packages), plus, on a
+Mac, Apple's developer files (below).
+
+```{.c filename="count_lines.c"}
+/* count_lines.c: count the reads in uncompressed FASTQ on standard input.
+   Assumes exactly 4 lines per read; stops with a warning otherwise. */
+#include <stdio.h>
+
+int main(void) {
+    unsigned long long lines = 0;
+    int c;
+    while ((c = getchar()) != EOF)
+        if (c == '\n')
+            lines++;
+    if (lines % 4 != 0) {
+        fprintf(stderr, "count_lines: %llu lines is not a multiple of 4\n", lines);
+        return 1;
+    }
+    printf("%llu\n", lines / 4);
+    return 0;
+}
+```
+
+The program reads characters from standard input, counts newlines, and
+prints the count divided by four. If the count is not a multiple of
+four, it says so on standard error and exits with status 1 instead of
+rounding.
+
+```{.makefile filename="Makefile"}
+count_lines: count_lines.c # <1>
+	$(CC) -O2 -o count_lines count_lines.c # <2>
+```
+1. A **rule**: the **target** `count_lines` (the file to make), a
+   colon, and the file it needs, `count_lines.c`.
+2. The **recipe**, the command that makes the target. The line must
+   start with a real **tab**, not spaces. `$(CC)` is the C compiler;
+   `pixi run` sets it to the environment's. `-O2` asks for optimized
+   code, and `-o count_lines` names the output file.
+
+**To run it** (optional): make the practice folder, save the two files
+above into it (in VS Code, or `pixi run nano`), then build, inspect,
+run, and build again:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ~/bioinf-computing/ch11
+cd ~/bioinf-computing/ch11
+# save count_lines.c and Makefile here, then:
+pixi run make # <1>
+file count_lines
+zcat < ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | ./count_lines # <2>
+pixi run make
+```
+1. `ch11/` is inside the book folder, so `pixi run` finds
+   `~/bioinf-computing/pixi.toml` by looking upward, and the command
+   still runs here in `ch11/`.
+2. The program reads **uncompressed** text; `zcat` does the
+   decompressing.
+
+```{.console}
+x86_64-apple-darwin13.4.0-clang -O2 -o count_lines count_lines.c
+count_lines: Mach-O 64-bit executable x86_64
+50000
+make: 'count_lines' is up to date.
+```
+
+`make` printed the command it ran: `$(CC)` became the environment's
+clang compiler for Intel Macs. The result is a native executable of
+8,584 bytes for `osx-64` (on Apple silicon the same source gives a
+33,576-byte `arm64` program, and on Linux a 22,640-byte `ELF` one). It
+needs only the system's own C library, so `./count_lines` runs without
+`pixi run`. It prints 50000, like every other count in this chapter. And
+the second `make` did nothing, because `count_lines` is newer than
+`count_lines.c`: `make` rebuilds a target only when what it needs has
+changed. Edit `count_lines.c` (or `touch` it) and `make` compiles it
+again. @sec-workflow-managers builds on exactly that idea.
+@fig-build-steps steps through it.
+
+::: {#fig-build-steps}
+{{< svg ../figures/build-steps.svg >}}
+
+Building `count_lines` with `make`. The Makefile's rule names the
+target, the file it needs, and the recipe; the compiler turns the source
+into a program for this platform only; `make` again does nothing until
+the source changes. Use *Next* to step through.
+:::
+
+The program also shows the platform lesson from
+@sec-language-landscape-platforms in miniature: it is machine code for
+**this** platform. Copied from the Mac to Nova it failed with `Exec
+format error`; rebuilt on Nova from the same two files, it runs there.
+And the four-lines-per-read assumption from the pitfall above still
+applies: this is a demonstration, not a FASTQ reader.
+
+**If it does not build.** Two messages you may meet:
+
+- `Makefile:2: *** missing separator (did you mean TAB instead of 8
+  spaces?).  Stop.` The recipe line starts with spaces, usually because
+  the tab became spaces when you pasted. Delete the spaces and type one
+  tab. VS Code keeps real tabs in files named `Makefile`.
+- On a Mac, an error that the compiler cannot find the system's headers
+  or SDK, or a window offering to install developer tools. The
+  compiler in the environment uses Apple's SDK (the system headers and
+  libraries), which comes with Xcode or the smaller Command Line Tools.
+  Install the Command Line Tools with `xcode-select --install`
+  ([Apple's
+  instructions](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)),
+  or skip the build: the output above is what you
+  would see. On Linux the environment's `make` and compiler are all you
+  need; Ubuntu under WSL has no compiler of its own, and the build still
+  works (captured 2026-12-01).
+
+**Real tools: three stages.** A real project builds the same way,
+only bigger, in three stages:
+
+- **configure**: check the system, find the libraries, and choose
+  options, such as the folder to install into (the **prefix**);
+- **build**: compile and link;
+- **install**: copy the results into the prefix.
+
+Each build system spells the stages its own way (@tbl-build-systems;
+the [GNU Make manual](https://www.gnu.org/software/make/manual/), the
+[CMake command-line
+manual](https://cmake.org/cmake/help/latest/manual/cmake.1.html), and
+the [Cargo book](https://doc.rust-lang.org/cargo/) have the details).
+You can tell which one a project uses from the files at its top level.
+
+: Build systems, the file that gives each away, and how each spells the three stages. Shown, not run. {#tbl-build-systems}
+
+| Build system (file that shows it) | Configure | Build | Install |
+|:----------------------------------|:----------|:------|:--------|
+| autotools (`configure`) | `./configure --prefix="$PWD/install"` | `make` | `make install` |
+| CMake (`CMakeLists.txt`) | `cmake -S . -B build` | `cmake --build build` | `cmake --install build --prefix "$PWD/install"` |
+| plain Make (`Makefile` only) | (none, or edit the Makefile) | `make` | `make install`, if the Makefile has that target |
+| Cargo, for Rust (`Cargo.toml`) | (none) | `cargo build --release` | `cargo install --path .` |
+| Go (`go.mod`) | (none) | `go build` | `go install` |
+
+A few points behind the table:
+
+- The prefix goes to the configure step, not to `make install`. With
+  autotools, the programs land in `install/bin`, which you run by path
+  or add to `PATH` (@sec-linux-system-path); samtools' install page
+  [install page](https://www.htslib.org/download/) shows exactly this
+  pattern.
+- CMake's configure step writes a build system (often Makefiles), and
+  `cmake --build` runs it.
+- A Makefile runs whatever recipes it contains. Not every recipe
+  compiles, and a Makefile may choose its own compiler instead of
+  `$(CC)`.
+- **Build-time** needs (a compiler, and the library **headers**, files
+  such as `zlib.h` that describe a library to the compiler) are
+  separate from **run-time** needs (the libraries themselves). When you
+  use a packaged tool you only ever meet the second.
+
+The first build error most people see is a missing header:
+
+```{.console}
+fatal error: zlib.h: No such file or directory
+```
+
+The compiler could not find the description of the zlib compression
+library. The fix is the library's development package in your
+environment (for conda packages, `zlib`), not copying files by hand.
+The book environment does not include it, because nothing here builds
+real tools.
+
+**When to build at all: almost never first.** Try the routes in
+@tbl-install-routes in order, and build from source only when the tool,
+or the version you need, is not packaged.
+
+: Ways to get a tool, in the order to try them. {#tbl-install-routes}
+
+| Route | Who keeps it updated | Laptop and cluster? | Chapter |
+|:------|:---------------------|:--------------------|:--------|
+| The book environment, or Bioconda through `pixi add` | the Bioconda and conda-forge communities | yes, same versions on both | @sec-environments |
+| The site's module | the cluster's staff | cluster only; versions vary by site | @sec-hpc-slurm-modules |
+| A container | the tool's authors or BioContainers | yes, with a container runtime | @sec-containers |
+| Build from source | you | you rebuild on each platform | this section |
+
+If you do build, record what you built: the repository, the exact
+commit or release, and the commands (provenance,
+@sec-organizing-projects-provenance).
+
+::: {.callout-caution .misconception}
+## Misconception: "Installing a tool means downloading its source and compiling it"
+**Reality.** For almost every bioinformatics tool, a package (Bioconda
+via pixi), a module, or a container is faster and easier to reproduce.
+Build from source only when no package exists, and record the commit
+you built.
+:::
+
+::: {.callout-tip}
+## If you must build on a cluster
+Build in an interactive session on a compute node, not on the login
+node; install into a folder in project storage (`--prefix`); and write
+the commit and the commands in your `NOTEBOOK.md`.
+:::
+
+::: {.check}
+**Check yourself.** A README says `cmake -S . -B build`, then `cmake
+--build build`. Which file tells you this is a CMake project, and what
+do you try before building it?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`CMakeLists.txt` at the project's top level. Before building, look for
+it in Bioconda (`pixi search <name>`, or the Bioconda website), then
+your site's modules (`module spider <name>`), then a container.
+:::
+:::
+
+## Julia, Perl, and the rest {#sec-language-landscape-others}
+
+**Start with something to read.** Older pipelines and methods sections
+are full of scripts like this one. Read it and say what it does before
+opening the notes:
+
+```{.perl filename="count_headers.pl"}
+#!/usr/bin/perl
+# count_headers.pl: count the records in FASTA files
+use strict; # <1>
+use warnings;
+
+my $n = 0; # <2>
+while (my $line = <>) { # <3>
+    $n++ if $line =~ /^>/; # <4>
+}
+print "$n records\n";
+```
+1. `use strict` and `use warnings` make Perl stop on common mistakes,
+   like strict mode in bash (@sec-shell-scripts-strict).
+2. `my` declares a variable; Perl variables start with `$`.
+3. `<>` reads the files named on the command line, or standard input,
+   one line at a time.
+4. Add one to `$n` if the line matches the regular expression `^>`, a
+   `>` at the start (@sec-text-tools-regex).
+
+On a three-record FASTA file it prints `3 records`. If you know `grep -c
+'^>'` from @sec-text-tools, you already know what it does.
+
+**Perl** was the main scripting language of bioinformatics in the 1990s
+and 2000s, with BioPerl as its toolkit [@stajich2002bioperl]. You still
+meet it in maintained tools, older pipelines, and helper scripts in
+methods sections, and it is installed on most Linux systems (`perl
+--version` on Nova printed 5.32.1). To run a Perl script you need Perl
+and any modules it `use`s. Some tools have moved on: Trim Galore, long a
+Perl wrapper, was rewritten in Rust for version 2. The book uses R and
+Python for new analysis scripts.
+
+**Julia** is a language for numerical work that compiles code just
+before running it, with its own bioinformatics packages ([BioJulia](https://biojulia.dev)); see [julialang.org](https://julialang.org).
+It is not in the book environment.
+
+Others you will meet, each owned by a later chapter:
+
+- **Groovy**, the language Nextflow pipelines are written in
+  (@sec-writing-nextflow);
+- **SQL**, for asking questions of databases (@sec-databases);
+- **WDL** and **CWL**, workflow languages used on some platforms
+  (@sec-other-workflows);
+- **Fortran**, still inside R's and NumPy's linear algebra, out of sight;
+- **MATLAB**, in some imaging and older proteomics code.
+
+::: {.check}
+**Check yourself.** A methods section lists `fix_headers.pl` among its
+scripts. What do you need to run it?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Perl, usually already installed on Linux, plus any modules the script
+loads with `use`. Check its first lines: `use strict;` and `use
+warnings;` come with Perl, but a line such as `use Bio::SeqIO;` needs
+BioPerl installed.
+:::
+:::
+
+## Summary {#sec-language-landscape-summary}
+
+- Three questions about any command: which file runs (`command -v`,
+  inside the right environment), what kind of file it is (`file -L`,
+  `head -n 1`), and what it is written in (its documentation).
+- A script is text run by an interpreter; a native executable is
+  machine code for one platform. `R` is a launcher script for a native
+  program.
+- A native program needs a compatible OS, CPU, and libraries. Install
+  the environment on each machine; never copy `.pixi/`.
+- Bash runs and connects programs; R and Python analyze. Choose between
+  R and Python by your field's packages and your lab.
+- Tools are written in C, C++, Java, Rust, Go, Python, and more; you
+  need what each needs **to run**, not its language. For Java, `-Xmx`
+  caps the heap, and `--mem` must cover more than that.
+- Building from source is configure, build, install. Try a package, a
+  module, or a container first.
+
+@tbl-language-summary is the chapter on one page.
+
+::: {.wide-table}
+: The languages in this chapter. {#tbl-language-summary}
+
+| Language | How you normally run it | Where you meet it | What you do with it | Chapter |
+|:---------|:------------------------|:------------------|:--------------------|:--------|
+| bash | `bash script.sh`, or `./script.sh` | everywhere: scripts, job scripts | write: glue, loops, jobs | @sec-shell-basics–@sec-hpc-slurm |
+| AWK | `awk '…' file` | one-line table work | write short programs | @sec-text-tools |
+| R | `Rscript script.R`, or R in VS Code | statistics, Bioconductor, plots | write analyses | @sec-r-essentials |
+| Python | `python script.py`, or Jupyter | single-cell, machine learning, scripting | write analyses | @sec-python-essentials |
+| Perl | `perl script.pl` | older tools and scripts | read, run | this chapter |
+| Julia | `julia script.jl` | some numerical work | recognize | this chapter |
+| C, C++ | run the compiled tool | inside aligners and file tools | run tools | this chapter |
+| Java, Groovy | run the tool or Nextflow (a JVM underneath) | GATK, FastQC, Nextflow | run tools, set `-Xmx` | @sec-nf-core |
+| Rust, Go | run the compiled tool | newer tools (Salmon 2, seqkit) | run tools | this chapter |
+| SQL | inside a database program | databases | query | @sec-databases |
+:::
+
+**Where Part III goes next.** @sec-r-essentials teaches R and
+@sec-python-essentials teaches Python. You may do either one first.
+
+## Check your understanding {#sec-language-landscape-check}
+
+Record what you find in `NOTEBOOK.md`. From the book folder, run the
+check from @sec-language-landscape-what-runs again:
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'
+file src/01_count_reads.sh
+head -n 1 src/01_count_reads.sh
+```
+
+For each of the four, write one line with three fields: **launcher
+kind** (script or native executable), **interpreter or runtime**, if
+known, and **OS and CPU**, if shown. "Not shown by this command" is a
+correct answer, for example for what language `seqkit` is written in.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+On an Intel Mac: `seqkit`: native executable; none needed; macOS, x86-64.
+`R`: script; `sh` (its first line is `#!/bin/sh`), which starts the
+native R program; OS and CPU not shown for a script. `python`: native
+executable (the interpreter itself); macOS, x86-64.
+`01_count_reads.sh`: script; bash, through `#!/usr/bin/env bash`; not
+shown. On Linux the native lines say `ELF` and `x86-64`; on an Apple
+silicon Mac, `arm64`.
+:::
+
+Then two questions to apply the chapter:
+
+1. Your lab uses DESeq2. Which chapter do you start with?
+2. You have a tool's source code and a `Makefile`, but the tool is a
+   common one. Which install route do you check first?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1. @sec-r-essentials: DESeq2 is an R package (Bioconductor).
+2. Bioconda, through pixi (@tbl-install-routes); then your site's
+   modules, then a container. Build only if none has it.
+:::
+
+## Exercises {#sec-language-landscape-exercises}
+
+This is an overview chapter: no exercises are required. Two optional
+ones:
+
+::: {.check}
+**Exercise 1 (optional). Inspect your own tools.** For every program
+the book has used so far (`seqkit`, `shellcheck`, `nano`, `tree`,
+`python`, `Rscript`, `R`), record the three fields from
+@sec-language-landscape-check in `NOTEBOOK.md`. On a cluster, add one
+tool you load with `module load` (@sec-hpc-slurm-modules). Then look up
+in each tool's documentation what it is written in, and add that.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+In the book environment on an Intel Mac, everything except `R` is a
+native `Mach-O … x86_64` executable, including `Rscript`; `R` is the
+`sh` launcher script. Languages: `seqkit` Go, `shellcheck` Haskell,
+`nano` and `tree` C, Python's interpreter (CPython) C, R mostly C, R,
+and Fortran. A `module load`ed `samtools` on a cluster is an `ELF …
+x86-64` executable written in C.
+:::
+:::
+
+::: {.check}
+**Exercise 2 (optional). Build, change, rebuild.** Run the build in
+@sec-language-landscape-build. Then change `count_lines.c` to print the
+number of **lines** instead of reads (print `lines` instead of `lines /
+4`). Before you run `make`, predict what it will do. Run it, and check
+the new number. On a cluster, rebuild the program there with `pixi run
+make`, and compare `file` on the two programs.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`make` rebuilds, because `count_lines.c` is now newer than
+`count_lines`, and prints the compiler line again. The new count is
+200000 (50,000 reads × 4 lines). On the cluster, `file` says `ELF 64-bit
+LSB pie executable, x86-64`, where the laptop's says `Mach-O`: the same
+source, two platforms.
+:::
+:::
+
+## Further reading {#sec-language-landscape-reading}
+
+- @huber2015orchestrating, "Orchestrating high-throughput genomic
+  analysis with Bioconductor" --- what Bioconductor is, how its
+  packages fit together, and why so much genomics statistics lives in R.
+- @cock2009biopython, "Biopython: freely available Python tools for
+  computational molecular biology and bioinformatics" --- the
+  long-standing Python toolkit for sequences and file formats; a good
+  first look at bioinformatics in Python.
+- @gruning2018bioconda, "Bioconda: sustainable and comprehensive
+  software distribution for the life sciences" --- how thousands of
+  tools are packaged for each platform, and why you rarely need to build
+  anything yourself.
+- @stajich2002bioperl, "The Bioperl toolkit: Perl modules for the life
+  sciences" --- the toolkit behind a generation of bioinformatics
+  scripts; useful context when you meet Perl in older pipelines.
+- @perkel2020why, "Why scientists are turning to Rust" --- a short,
+  readable feature on why newer scientific tools are written in Rust.

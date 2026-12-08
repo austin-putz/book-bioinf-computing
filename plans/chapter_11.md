@@ -4,17 +4,23 @@ subtitle: "Chapter plan · overview · agreed"
 date: 2026-11-24
 ---
 
-**Part:** III — Languages · **Label:** overview · **Status:** agreed
+**Part:** III — Languages · **Label:** overview · **Status:** drafted
+2026-12-08 (`chapters/11-language-landscape.qmd`; *Drafting notes* at the
+end) · agreed
 2026-11-24 (open questions decided by Austin, *Decisions*); misconceptions
 added to `misconceptions.yml`, topics updated in `PLAN_CHAPTERS.md` and
 the chapter stub; the *Checks to capture* come before drafting.
 Drafted 2026-11-24; revised the same day after
 `chapter_11_codex_review.md` (what changed and why: *Review response*
 at the end). Laptop facts marked *observed* were run on the Intel Mac
-(osx-64, Xcode installed) in `~/bioinf-computing` on 2026-11-24;
-everything on Linux, WSL, Apple silicon, or a cluster is still *to
-check* (*Checks to capture*). What a tool is written in is *to verify*
-against the tool's own documentation and build files before drafting.
+(osx-64, Xcode installed) in `~/bioinf-computing` on 2026-11-24.
+Linux, WSL, Apple silicon, and cluster output was captured
+2026-11-30 to 2026-12-01 (`chapter_11_checks.md`, results table);
+only check 4 (a Mac without developer tools) could not be run and is
+worded from documentation (Decision 8). Final review 2026-12-08
+(Decisions 7–8, status and spelling fixes). What a tool is written in
+is verified in `appendix_b_tool_facts.md` except ShellCheck, sourmash,
+and Nextflow's Java range, which are checked at drafting.
 
 ## From `PLAN_CHAPTERS.md`
 
@@ -24,7 +30,7 @@ against the tool's own documentation and build files before drafting.
 - Perl as history
 - Compiled languages (C/C++, Rust, Java): what your tools are written in
 - Building tools from source (`make`, `cmake`) briefly
-- The series' division of labour
+- The series' division of labor
 
 **Proposed additions** (small; inside existing topics, no new
 chapter; `PLAN_CHAPTERS.md` to be updated once agreed):
@@ -81,7 +87,7 @@ chapter; `PLAN_CHAPTERS.md` to be updated once agreed):
 **Boundaries.** Chapters 12–13 teach R and Python (this chapter shows
 a few lines of each, run but not explained line by line). Chapter 15
 owns parsing FASTQ properly (here: a line count on one known file,
-labelled as such). Chapter 23 owns environments, package channels,
+labeled as such). Chapter 23 owns environments, package channels,
 runtime versions, and lockfiles in depth (here: one table of where
 packages come from). Chapter 25 owns Make as a workflow tool (here:
 Make building one small program, plus one "up to date" message as a
@@ -114,9 +120,11 @@ reads stays in Transcriptomics.
   *observed*), `R: POSIX shell script text executable, ASCII text`,
   `01_count_reads.sh: Bourne-Again shell script text executable, ASCII
   text`, and the shebang `#!/usr/bin/env bash`. On Linux, WSL, and the
-  cluster the native lines read like `ELF 64-bit LSB pie executable,
-  x86-64` (wording varies; *to capture*); on an Apple-silicon Mac
-  `arm64`. A short mapping beside the output connects what `file`
+  cluster the native lines read `ELF 64-bit LSB pie executable,
+  x86-64, …, dynamically linked, …` and `R` reads `POSIX shell script,
+  ASCII text executable` (*captured* on WSL, Nova, Ceres; the rest of
+  the line varies with the `file` version); on an Apple-silicon Mac
+  `Mach-O 64-bit executable arm64` (*captured*). A short mapping beside the output connects what `file`
   shows to pixi's platform names (`tbl-platform-names`). The surprise
   to name: `R` is a small shell script that starts the compiled R
   program.
@@ -161,18 +169,30 @@ uses the practice folder `~/bioinf-computing/ch11` (inside the book
 folder, left out of git and rsync; `plans/book_folder_setup.md`).
 Nothing new is added to the project.
 
-**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
-the chapter opens with the Know / Have callout ending "Skipped ahead?
-On the laptop: `bash ~/bioinf-computing-setup.sh 11`
-(@sec-book-setup-skipping)". The script already knows this chapter's
-start (`LAST_KNOWN=11`; `tests/catchup/ch11.sh` checks Chapter 10's
-end state). Drafting the chapter raises `LAST_KNOWN` to 12 and adds
-`tests/catchup/ch12.sh`, the same state, since nothing here is added to
-the project (`tests/check-setup.R` §3c then requires this callout).
+**Before you start (callout) and the catch-up script**
+(`plans/_chapter_template.md`; checklist in `setup/README.md`,
+*Adding a chapter*). Done in the draft, 2026-12-08:
+
+- **Know:** the shebang line (`@sec-linux-system-scripts`), how the
+  shell finds a command (`@sec-linux-system-path`), Chapter 8's scripts
+  (`@sec-shell-scripts-pipeline`), reinstalling the environment on the
+  cluster (`@sec-working-remotely-move-project`), resource requests
+  (`@sec-hpc-slurm-resources`).
+- **Have:** on the laptop, the book folder as Chapter 10 leaves it:
+  the book environment, `data/raw/SRR6357070_1.fastq.gz`, and Chapter
+  8's `src/01_count_reads.sh`. The callout ends "Skipped ahead? On the
+  laptop: `bash ~/bioinf-computing-setup.sh 11`
+  (@sec-book-setup-skipping)".
+- **Adds to the project:** nothing (§7's build stays in the practice
+  folder `ch11/`), so no snapshot and no manifest rows.
+  `LAST_KNOWN` is 12; `tests/catchup/ch12.sh` (Chapter 11's check and
+  read counts on the state the script builds) is in CI's chapter list;
+  Chapter 2's `tbl-setup-by-chapter` has a row for 12 ("nothing
+  more").
 
 **Minimum route.** §2 (inspect a command) → §3's core (OS/CPU mapping
 and one Mac-to-cluster failure; the error table is reference) → §5 (R
-and Python, the series' division of labour, `fig-language-layers`) →
+and Python, the series' division of labor, `fig-language-layers`) →
 §6's table. §4, §7's details, and §8 are for recognition and can be
 read later.
 
@@ -221,7 +241,7 @@ aids*.
 3. **Platforms: why a program built here may not run there.**
    *Start hands-on:* `uname -sm` on the laptop (*observed*:
    `Darwin x86_64`) and, as captured output, on a cluster login node
-   (`Linux x86_64`, *to capture* on one site); then `pixi.toml`'s
+   (`Linux x86_64`, *captured* on Nova and Ceres); then `pixi.toml`'s
    `platforms` line. *Then name it:* a native executable needs a
    **compatible** operating system (Linux uses ELF files, macOS
    Mach-O), CPU architecture (x86-64; ARM: `arm64` on Apple-silicon
@@ -236,8 +256,9 @@ aids*.
    That is why Chapter 9 reinstalled the environment on the cluster
    instead of copying `.pixi/` (file counts were the other reason).
    **Main-path example:** a Mac-built program copied to the cluster
-   fails with `cannot execute binary file: Exec format error` (*to
-   capture*, check 3). The rest is a reference table
+   fails with `cannot execute binary file: Exec format error`, exit
+   status 126 (*captured* on Nova, 2026-11-30: the Intel-Mac
+   `count_lines`; an interactive shell prefixes `-bash: ./count_lines:`). The rest is a reference table
    (`tbl-platform-errors`). One recognition sentence: even on the same
    OS and CPU family, a program built for newer CPU instructions can
    fail on older nodes (no further detail). Scripts: their source is
@@ -335,7 +356,7 @@ aids*.
    optimized compiled implementations, so prefer a library operation
    to a loop over each element when one exists (Chapter 35 measures
    this).
-   *Then the series' division of labour* (series `PLAN.md` §4), a
+   *Then the series' division of labor* (series `PLAN.md` §4), a
    **teaching convention**, not a rule for each field, shown on the
    running bulk RNA-seq example in `fig-language-layers`: shell and
    Nextflow run the tools; most tools are compiled programs (with
@@ -362,7 +383,7 @@ aids*.
 
    | Tool | Language (to verify) | To run it you need | Note |
    |:-----|:---------------------|:-------------------|:-----|
-   | seqkit | Go | the package for your platform | its own downloads are statically linked (documented) |
+   | seqkit | Go | the package for your platform | its own downloads are statically linked (documented); the Bioconda build pixi installs is not (`otool -L` shows system libraries on macOS, `file` says dynamically linked on Linux, *observed*), so never say the book's copy is static |
    | ShellCheck | Haskell | the package | you have used it without knowing Haskell |
    | samtools, minimap2 | C | the package (plus htslib's libraries) | |
    | STAR | C++ | the package | |
@@ -385,7 +406,7 @@ aids*.
    sets the **maximum Java heap**, not how much memory Java uses in
    total: the JVM also needs memory outside the heap, and other
    programs in the job need theirs. So the job's `--mem` must cover
-   the heap plus that extra. One labelled pattern, shown not run:
+   the heap plus that extra. One labeled pattern, shown not run:
 
    ```bash
    gatk --java-options "-Xmx6g" ToolName [tool arguments]
@@ -417,13 +438,14 @@ aids*.
 
    The recipe line starts with a real tab (shown in a file tab and
    annotated). The reader route, in full, for those who run it: make
-   the practice folder, download the two files from the pinned
-   location (as for Chapter 10's job scripts), then:
+   the practice folder, then save the two files shown in the page into
+   it (VS Code or `nano`, as Chapter 10's job scripts; Decision 7),
+   then:
 
    ```bash
    mkdir -p ~/bioinf-computing/ch11
    cd ~/bioinf-computing/ch11
-   # download count_lines.c and Makefile here (from the reader-files URL, ch11/)
+   # save count_lines.c and Makefile here (copy them from the page)
    pixi run make
    file count_lines
    zcat < ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | ./count_lines
@@ -435,12 +457,19 @@ aids*.
    the command still runs in `ch11/` (*checked* 2026-12-07, pixi
    0.84.2: from `ch11/`, `pixi run which make` gives the book
    environment's `make` and `pixi run pwd` prints the `ch11` path).
+   One recognition line beside the Makefile: if the recipe's tab
+   became spaces when pasting, `make` stops with `Makefile:2: ***
+   missing separator.  Stop.`; retype the tab (VS Code keeps real tabs
+   in files named `Makefile`). *To capture* the exact line when
+   drafting.
 
    *Observed* (Intel Mac with Xcode, 2026-11-24): make prints the
    compiler line (`x86_64-apple-darwin13.4.0-clang -O2 -o count_lines
    count_lines.c`; pixi sets `CC` to the environment's compiler);
    `count_lines: Mach-O 64-bit executable x86_64`, 8,584 bytes from a
-   17-line source; it links only to the system library
+   17-line source (on this Intel Mac; 33,576 bytes on Apple silicon
+   and 22,640 on Linux, *captured*, so the text quotes the size only
+   with its platform); it links only to the system library
    (`/usr/lib/libSystem.B.dylib`, `otool -L`), so `./count_lines` runs
    outside pixi; the count is 50000; a five-line input prints
    `count_lines: 5 lines is not a multiple of 4`, status 1; the second `make` says
@@ -453,7 +482,12 @@ aids*.
    `make` 4.4.1 everywhere, GCC 16 on `linux-64`, clang 23 on both
    Macs, from `pixi.lock`, *observed*), but on a Mac the compiler also
    needs Apple's SDK from the Command Line Tools or Xcode, which a
-   fresh Mac may lack (*to check* on a Mac without Xcode, check 4).
+   fresh Mac may lack. Worded from Apple's and conda-forge's
+   documentation, not a capture (Decision 8): if the build fails on a
+   Mac, install the Command Line Tools with `xcode-select --install`,
+   or just read the captured output. On Linux the environment's `make`
+   and `$CC` are the only ones needed (*captured*: Ubuntu 26.04 under
+   WSL has no system compiler or `make`, and the build still works).
    Lesson: source → compiler → native executable for **this**
    platform (§3: copy it to the cluster from a Mac and it fails;
    rebuild it there). The "up to date" line previews Chapter 25.
@@ -512,19 +546,19 @@ aids*.
 
 ### Figures (SVG, §7)
 
-Colour roles (STYLE-GUIDE §2): `given` only for data (the FASTQ file,
+Color roles (STYLE-GUIDE §2): `given` only for data (the FASTQ file,
 count output); `good` only for a successful run or a check that passes
 (50000); `warn` only for failures and pitfalls (Exec format error,
 missing header); programs, compilers, and runtimes in neutral `ink`,
 `line`, and `surface`; parts readers do not need to touch `muted`.
-Every outcome is also labelled in text and shape, never by colour
+Every outcome is also labeled in text and shape, never by color
 alone. Text as real SVG text.
 
 | Label | Section | Kind | What it shows |
 |:------|:-------:|:-----|:--------------|
-| `fig-launch-routes` | 2 | static | Three lanes, one per way a program is run. **Script:** a text page (`#!/usr/bin/env bash`, a few readable lines) → the interpreter named by the shebang (itself a native program) → runs. **Native executable:** source page (`count_lines.c`) → compiler (once, by whoever packaged it) → a page of bytes labelled "machine code for osx-64" → runs directly on the CPU. **Runtime:** Java/Nextflow → bytecode → JVM (compiles to machine code while running). Under each file, the `file` output that identifies it, and a note under the native lane: "`file` does not say which language this came from". |
-| `fig-language-layers` | 5 | static | The running bulk RNA-seq example left to right: FASTQ (`given`) → QC → quantification → counts → differential expression → plot. Three bands under it: **you drive it with** (bash, Nextflow/nf-core), **the tool is written in** (FastQC Java, STAR C++, Salmon Rust from 2.0, MultiQC Python; checked 2026-11-30 in `appendix_b_tool_facts.md`), **you analyse in** (R, DESeq2). No single-cell branch. Caption: the series' division of labour as a teaching convention; single-cell and machine learning in Python are in `tbl-r-vs-python`. |
-| `fig-build-steps` | 7 | stepped (5 steps) | (1) a folder with `count_lines.c` and `Makefile`; (2) `make` reads the rule: target, the file it depends on, the recipe (tab-indented, labelled); (3) the compiler turns source into `count_lines` (machine code for this platform); (4) `zcat … \| ./count_lines` gives 50000 (`good`); (5) `make` again → "up to date", because the program is newer than the source; editing the source makes it rebuild (pointer to Chapter 25). |
+| `fig-launch-routes` | 2 | static | Three lanes, one per way a program is run. **Script:** a text page (`#!/usr/bin/env bash`, a few readable lines) → the interpreter named by the shebang (itself a native program) → runs. **Native executable:** source page (`count_lines.c`) → compiler (once, by whoever packaged it) → a page of bytes labeled "machine code for osx-64" → runs directly on the CPU. **Runtime:** Java/Nextflow → bytecode → JVM (compiles to machine code while running). Under each file, the `file` output that identifies it, and a note under the native lane: "`file` does not say which language this came from". |
+| `fig-language-layers` | 5 | static | The running bulk RNA-seq example left to right: FASTQ (`given`) → QC → quantification → counts → differential expression → plot. Three bands under it: **you drive it with** (bash, Nextflow/nf-core), **the tool is written in** (FastQC Java, STAR C++, Salmon Rust from 2.0, MultiQC Python; checked 2026-11-30 in `appendix_b_tool_facts.md`), **you analyze in** (R, DESeq2). No single-cell branch. Caption: the series' division of labor as a teaching convention; single-cell and machine learning in Python are in `tbl-r-vs-python`. |
+| `fig-build-steps` | 7 | stepped (5 steps) | (1) a folder with `count_lines.c` and `Makefile`; (2) `make` reads the rule: target, the file it depends on, the recipe (tab-indented, labeled); (3) the compiler turns source into `count_lines` (machine code for this platform); (4) `zcat … \| ./count_lines` gives 50000 (`good`); (5) `make` again → "up to date", because the program is newer than the source; editing the source makes it rebuild (pointer to Chapter 25). |
 
 Considered and dropped: an install-routes ladder SVG (its columns fit
 a table better, `tbl-install-routes`); a timeline of languages in
@@ -568,10 +602,10 @@ readers act on).
   dependency, tab, recipe, `$(CC)`), and the `--java-options` line.
 - **Tabset** for the one-task, three-languages block (§5), as series
   `PLAN.md` §4 allows in this book only.
-- **Supplied files:** `count_lines.c` and `Makefile` for §7 only (the
-  Perl script is printed in the page, not downloaded). Code, so MIT;
-  served from the one pinned reader-files URL (Decision 4), folder
-  `ch11/`, the same convention as Chapter 10's job scripts.
+- **Supplied files:** `count_lines.c` and `Makefile` for §7 only, shown
+  in full in the page for readers to save (Decision 7), like Chapter
+  10's job scripts; the Perl script is printed, read not run. No
+  download, so Decision 4's reader-files URL is not created yet.
 
 ### Plots
 
@@ -795,13 +829,21 @@ Narrowed to what the finished reader examples need. Austin's run sheet:
 `chapter_11_checks.md` (2026-11-24).
 
 
+**Status (2026-12-08):** 1–3 done (WSL, Nova, Ceres, Apple silicon;
+results in `chapter_11_checks.md`); 4 not possible (no Mac without
+developer tools), replaced by documentation (Decision 8); 5 partly
+done in `appendix_b_tool_facts.md`, the rest at drafting (ShellCheck,
+sourmash, Nextflow's Java range, a source for the `GLIBC_… not found`
+row, since the WSL-built program ran on Nova).
+
 1. `file -L` on `seqkit`, `python`, `Rscript`, `R`, `shellcheck` in
    the environment on **Linux/WSL** (Ubuntu 26.04) and on one cluster
    login node, plus `uname -sm` there: exact wording for the check,
    `tbl-file-output`, and `tbl-platform-names`. Also on an
    Apple-silicon Mac if one is available.
 2. The `count_lines` build on **linux-64** (WSL and one cluster) with
-   `pixi run --manifest-path … make`: does `$(CC)` resolve to the
+   `pixi run make` (the checks used `--manifest-path`, no longer
+   needed now that `ch11/` is inside the book folder): does `$(CC)` resolve to the
    conda GCC? Does `./count_lines` run outside pixi there (`ldd`)?
 3. Copy the Mac-built `count_lines` to Nova and run it: capture the
    exact `Exec format error` line.
@@ -841,6 +883,17 @@ recognition box quotes the message instead.
    `/` always gives a float; Chapter 13).
 6. **seqtk capture:** skipped; the `zlib.h` recognition box quotes the
    message.
+
+## Decisions (Austin, 2026-12-08, final review)
+
+7. **§7's files are saved from the page**, as Chapter 10's job
+   scripts are (the plan had assumed Chapter 10 downloaded them; it
+   does not). One recognition line on `missing separator`. Decision
+   4's pinned reader-files URL waits for the first chapter whose files
+   are too long to copy by hand.
+8. **Mac without developer tools:** check 4 could not be run; §7's
+   "why optional" is worded from Apple's and conda-forge's
+   documentation (`xcode-select --install`), not a capture.
 
 ## Open questions
 
@@ -888,7 +941,7 @@ stats -T` gives 50000. All points accepted; what changed:
 - **Representative tools (review 6).** One merged, eight-row table;
   sourmash (Python + Rust) as the Rust example; Go's static linking as
   seqkit's packaging choice; Julia and Perl reworded; the division of
-  labour called a teaching convention; single-cell removed from
+  labor called a teaching convention; single-cell removed from
   `fig-language-layers`.
 - **Added distinctions.** Tool / package / runtime paragraph; runtime
   versions as recognition checks; channels vs installer.
@@ -908,3 +961,40 @@ Where this plan goes slightly differently from the review:
 - **Perl recognition** (review open question 3): kept as a printed,
   annotated script that readers read rather than run, as the review
   suggests; no download.
+
+## Drafting notes (2026-12-08)
+
+Drafted in `chapters/11-language-landscape.qmd`, with
+`figures/launch-routes.svg`, `language-layers.svg`, and
+`build-steps.svg` (stepped, five steps). Outputs recaptured on the
+Intel Mac on 2026-12-08 (all as in this plan); Linux `file` lines
+recaptured on Nova the same day. Catch-up script: `LAST_KNOWN` 12,
+`tests/catchup/ch12.sh`, chapter 12 in CI; `make check` and
+`tests/catchup/run.sh 12` pass. Facts checked against official pages
+the same day (a subagent; quotes kept in the session).
+
+Where the draft differs from or adds to the plan:
+
+- **`file` and the source language.** On Linux, `file` prints `Go
+  BuildID` for seqkit, so the text says `file` does not *in general*
+  show the language, with that hint as the exception.
+- **`R`'s launcher** is `#!/bin/sh`, 307 lines, ending in `exec` of
+  `lib/R/bin/exec/R`; shown with one `grep`.
+- **GLIBC row:** no official page prints the message; the rule is
+  attributed to PEP 513 instead.
+- **Nextflow:** Java 17 up to 26 (install page, 2026-12-08), dated in
+  the text. Nextflow is "Groovy and Java" in `tbl-tool-languages`.
+- **Rosetta:** quoted from pixi's platform table, no speed claim.
+- **`missing separator`:** make 4.4.1 adds "(did you mean TAB instead
+  of 8 spaces?)"; quoted as captured.
+- **`tbl-r-vs-python`** gained pyranges and tidymodels so neither
+  column is empty except bulk DE.
+- **Perl section:** Trim Galore's move from Perl to Rust (v2) added as
+  one sentence (Appendix B facts).
+- **Check** is its own short section, *Check your understanding*,
+  before the optional exercises.
+- **Further reading:** Huber 2015, Cock 2009, Grüning 2018, Stajich
+  2002, Perkel 2020 (scite-verified; Bezanson 2017 left out, Julia is
+  one sentence).
+- **Links:** BioJulia is `https://biojulia.dev` (`biojulia.net` now
+  redirects to an unrelated site: never link it).

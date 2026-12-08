@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 222" role="img" aria-labelledby="build-steps-title"
+     data-step-labels="Files|The rule|Compile|Run|Up to date">
+  <title id="build-steps-title">Building count_lines from source with make, in five steps. Step 1: the practice folder ch11 holds two text files, count_lines.c and Makefile. Step 2: make reads the Makefile's rule: the target count_lines, the file it needs, count_lines.c, and on the next line, after a real tab, the recipe that builds it, $(CC) -O2 -o count_lines count_lines.c. Step 3: the compiler turns the source into a new file, count_lines, machine code for this platform. Step 4: the decompressed FASTQ file piped into ./count_lines prints 50000. Step 5: running make again prints make: 'count_lines' is up to date, because the program is newer than its source; editing the source makes make rebuild it.</title>
+  <desc data-caption="1">The practice folder holds two text files: the C source and a Makefile.</desc>
+  <desc data-caption="2">make reads the rule: the target, the file it needs, and, after a real tab, the recipe that builds it.</desc>
+  <desc data-caption="3">The recipe runs the compiler, which turns the source into count_lines: machine code for this platform.</desc>
+  <desc data-caption="4">The new program runs directly: the decompressed reads go in, the read count comes out.</desc>
+  <desc data-caption="5">make again does nothing: the program is newer than its source. Edit the source and make rebuilds it.</desc>
+  <defs>
+    <marker id="build-steps-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"/>
+    </marker>
+  </defs>
+
+  <!-- The practice folder -->
+  <rect x="10" y="10" width="220" height="200" rx="12" fill="none" class="stroke-line" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="24" y="34" font-size="13" font-weight="700" class="mono">~/bioinf-computing/ch11/</text>
+  <rect x="26" y="50" width="188" height="32" rx="5" class="fill-surface stroke-ink"/>
+  <text x="38" y="71" font-size="13" class="mono">count_lines.c</text>
+  <text x="200" y="71" font-size="12" text-anchor="end" class="fill-muted">source</text>
+  <rect x="26" y="92" width="188" height="32" rx="5" class="fill-surface stroke-ink"/>
+  <text x="38" y="113" font-size="13" class="mono">Makefile</text>
+  <text x="200" y="113" font-size="12" text-anchor="end" class="fill-muted">the rule</text>
+  <g data-show="3">
+    <rect x="26" y="158" width="188" height="32" rx="5" class="fill-muted-soft stroke-ink"/>
+    <text x="38" y="179" font-size="13" class="mono">count_lines</text>
+    <text x="200" y="179" font-size="12" text-anchor="end" class="fill-muted">program</text>
+  </g>
+
+  <!-- The Makefile, always shown on the right -->
+  <rect x="250" y="10" width="460" height="74" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="262" y="30" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">MAKEFILE</text>
+  <text x="262" y="52" font-size="13" class="mono">count_lines: count_lines.c</text>
+  <text x="262" y="74" font-size="13" class="mono"><tspan class="fill-muted">→|</tspan>    $(CC) -O2 -o count_lines count_lines.c</text>
+
+  <!-- Step 2: label the rule -->
+  <g data-show="2" data-hide="3" font-size="12" class="fill-muted">
+    <path d="M262 92 v6 h85 v-6" fill="none" class="stroke-muted" stroke-width="1.25"/>
+    <text x="262" y="114">target: what to make</text>
+    <path d="M370 92 v6 h102 v-6" fill="none" class="stroke-muted" stroke-width="1.25"/>
+    <text x="400" y="114">the file it needs</text>
+    <path d="M262 136 v-10" fill="none" class="stroke-muted"/>
+    <text x="262" y="152">a real tab</text>
+    <text x="262" y="168">(not spaces)</text>
+    <path d="M300 136 h400" fill="none" class="stroke-muted" stroke-width="1.25"/>
+    <text x="360" y="152">recipe: the command that builds the target;</text>
+    <text x="360" y="168"><tspan class="mono">$(CC)</tspan> is the C compiler pixi sets</text>
+  </g>
+
+  <!-- Step 3: compile -->
+  <g data-show="3" data-hide="4">
+    <rect x="250" y="104" width="130" height="40" rx="6" class="fill-surface stroke-line"/>
+    <text x="315" y="129" font-size="13" text-anchor="middle" class="mono">count_lines.c</text>
+    <line x1="380" y1="124" x2="420" y2="124" class="stroke-muted" stroke-width="1.5" marker-end="url(#build-steps-arrow)"/>
+    <rect x="422" y="104" width="110" height="40" rx="6" class="fill-surface stroke-ink" stroke-width="1.25"/>
+    <text x="477" y="129" font-size="13" text-anchor="middle" font-weight="700">compiler</text>
+    <line x1="532" y1="124" x2="572" y2="124" class="stroke-muted" stroke-width="1.5" marker-end="url(#build-steps-arrow)"/>
+    <rect x="574" y="104" width="136" height="40" rx="6" class="fill-muted-soft stroke-ink"/>
+    <text x="642" y="129" font-size="13" text-anchor="middle" class="mono">count_lines</text>
+    <text x="574" y="166" font-size="12" class="fill-muted">machine code for</text>
+    <text x="574" y="182" font-size="12" class="fill-muted">this platform only</text>
+  </g>
+
+  <!-- Step 4: run -->
+  <g data-show="4" data-hide="5">
+    <rect x="250" y="104" width="460" height="80" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"/>
+    <text x="262" y="124" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ch11/</text>
+    <text x="262" y="146" font-size="13" class="mono">zcat &lt; …/SRR6357070_1.fastq.gz | ./count_lines</text>
+    <rect x="262" y="154" width="62" height="22" rx="4" class="fill-given-soft stroke-given"/>
+    <text x="270" y="170" font-size="13" class="mono">50000</text>
+    <text x="336" y="170" font-size="13" class="fill-good">✓ the same as seqkit stats</text>
+  </g>
+
+  <!-- Step 5: up to date -->
+  <g data-show="5">
+    <rect x="250" y="104" width="460" height="104" rx="8" class="fill-surface stroke-ink" stroke-width="1.25"/>
+    <text x="262" y="124" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN ch11/</text>
+    <text x="262" y="146" font-size="13" class="mono">pixi run make</text>
+    <text x="262" y="166" font-size="13" class="mono fill-muted">make: 'count_lines' is up to date.</text>
+    <text x="262" y="196" font-size="12" class="fill-muted">program newer than its source: nothing to do. Edit the source and it rebuilds.</text>
+  </g>
+</svg>

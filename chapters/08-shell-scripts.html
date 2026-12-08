@@ -786,7 +786,7 @@ div.csl-indent {
 </div>
 <div class="callout-body-container callout-body">
 <p><strong>Know:</strong> making a script run (<a href="07-linux-system.html#sec-linux-system-scripts" class="quarto-xref"><span>Section 7.3</span></a>) · <code>PATH</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>) · standard output and error (1)</p>
-<p><strong>Have:</strong> on the laptop, <code>practice/share/</code> as <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> made it (with its <code>.tmp</code> file and broken <code>ref</code> link), <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>’s <code>ch07/bin/count_lines.sh</code>, and the project as <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> leaves it.</p>
+<p><strong>Have:</strong> on the laptop, <code>practice/share/</code> as <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> made it (with its <code>.tmp</code> file), <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>’s <code>ch07/bin/count_lines.sh</code>, and the project as <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> leaves it.</p>
 <p>Skipped ahead? On the laptop: <code>bash ~/bioinf-computing-setup.sh 8</code> (<a href="02-book-setup.html#sec-book-setup-skipping" class="quarto-xref"><span>Section 2.8</span></a>).</p>
 </div>
 </div>
@@ -799,7 +799,7 @@ div.csl-indent {
 <li><strong>A. Writing scripts</strong> (<a href="#sec-shell-scripts-first" class="quarto-xref"><span>Section 8.2</span></a> to <a href="#sec-shell-scripts-arguments" class="quarto-xref"><span>Section 8.6</span></a>): saving commands in a file, variables and quoting, loops, tests, and arguments. Exercise 1, part A, fits at the end.</li>
 <li><strong>B. Making them dependable</strong> (<a href="#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a> to <a href="#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>): stopping on errors, logging, reading <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>’s script line by line, chaining scripts into a small pipeline, finding bugs, and saving scripts with git.</li>
 </ul>
-<p>Practice happens in this chapter’s practice folder, <code>~/bioinf-computing/ch08</code>. Make it now, with a <code>bin/</code> folder inside for the exercise scripts:</p>
+<p>Practice happens in this chapter’s folder, <code>~/bioinf-computing/ch08</code>. Make it now, with a <code>bin/</code> folder inside for the exercise scripts:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -1807,7 +1807,7 @@ status 0</code></pre>
 </div>
 <pre class="console"><code>samples.tsv: 7 lines</code></pre>
 <p>Now every piece can be read. <code>$1</code> is the <strong>first argument</strong>, the first word after the script’s name: here the path to <code>samples.tsv</code>. <code>"$(wc -l &lt; "$1")"</code> runs <code>wc -l</code> on that file and puts its count in place. <code>"$(basename "$1")"</code> puts the file name without its folders. <code>printf</code> fills its two <code>%s</code> with the two values. The quotes inside the <code>$( )</code> are separate from the ones outside, so both sets are needed.</p>
-<p><strong>What a script receives.</strong> Save this script in your practice folder. It prints what it was given, in two ways:</p>
+<p><strong>What a script receives.</strong> Save this script in <code>ch08/</code>. It prints what it was given, in two ways:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>~/bioinf-computing/ch08/args.sh</strong></pre>
@@ -2008,7 +2008,7 @@ Table&nbsp;8.5: Three ways to give a script its inputs.
 </div>
 </div>
 <p><strong>End of sitting A.</strong> You can now save commands as a script, quote values, loop over files and table rows, test conditions, and take file names as arguments. That is enough for <strong>exercise 1, part A</strong> (<a href="#sec-shell-scripts-exercises" class="quarto-xref"><span>Section 8.14</span></a>): fixing a supplied <code>count_reads.sh</code> that gets sample C wrong and counts the stray <code>.tmp</code> file. Part B, and everything else in the second half, is about making scripts dependable: what happens when a command inside them fails.</p>
-<p>The first sitting was about <strong>writing</strong> scripts: saving commands, quoting, loops, tests, and arguments. The second is about <strong>making them dependable</strong>: stopping when something fails, keeping results and messages apart, reading a real script line by line, chaining steps into a small pipeline, finding bugs, and saving each working version with git. If you are starting a new sitting, go back to your practice folder first:</p>
+<p>The first sitting was about <strong>writing</strong> scripts: saving commands, quoting, loops, tests, and arguments. The second is about <strong>making them dependable</strong>: stopping when something fails, keeping results and messages apart, reading a real script line by line, chaining steps into a small pipeline, finding bugs, and saving each working version with git. If you are starting a new sitting, go back to this chapter’s folder first:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -2217,7 +2217,7 @@ n=</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="peek.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span>
 <span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"reached"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>It prints the first header line and then stops, without <code>reached</code>, with exit status <strong>141</strong>: in all six runs captured on Linux for this book. <code>head</code> read its one line and exited; <code>gunzip</code>, still writing, was stopped by the system (<a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>141</code>); and <code>pipefail</code> reported that as a failure. <code>seq 1 1000000 | head -n 1</code> does the same. On a tiny input, such as the practice folder’s two-read file, the same lines print <code>reached</code> and exit 0, because <code>gunzip</code> finished before <code>head</code> exited. It is a matter of timing, not a guarantee either way, so a script tested on toy data can fail on real data. Keep <code>| head</code> for looking at files in the terminal, not inside strict scripts. (<code>… | head -n 1 || true</code> would also hide a real decompression error, so it is not the fix.)</p>
@@ -2610,7 +2610,7 @@ Table&nbsp;8.7: Recipes for output and logs.
 <span data-code-cell="annotated-cell-90" data-code-lines="21" data-code-annotation="16"><code>2&gt;&amp;1</code> joins error messages to the normal output; <code>tee</code> shows both on the screen and writes them to the log.</span>
 </dd>
 </dl>
-<p><strong>Then break it on purpose.</strong> Never in <code>data/raw/</code>, which stays read-only (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>). Copy the inputs, their checksums, and the script to the practice folder, make the copied reads writable, and append one byte to one of them:</p>
+<p><strong>Then break it on purpose.</strong> Never in <code>data/raw/</code>, which stays read-only (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>). Copy the inputs, their checksums, and the script to this chapter’s folder, make the copied reads writable, and append one byte to one of them:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -2624,7 +2624,7 @@ Table&nbsp;8.7: Recipes for output and logs.
 <span id="cb91-7"><a href="#cb91-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> ~/bioinf-computing/pixi.toml bash src/01_count_reads.sh<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
 <span id="cb91-8"><a href="#cb91-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-A</span> results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>(<code>--manifest-path</code> tells pixi to use the project’s environment while you work in another folder.)</p>
+<p>(<code>--manifest-path</code> names the project’s environment outright. From <code>proj-copy/</code> pixi would find it anyway, by looking upward for <code>pixi.toml</code>; but <code>proj-copy/</code> gets its own copy of <code>pixi.toml</code> later, and then the flag stops pixi from building a second environment there.)</p>
 <pre class="console"><code>started:  2026-11-22 15:45:39 -0600
 host:     your-laptop
 script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh
@@ -3006,7 +3006,7 @@ Figure&nbsp;8.4: The project’s numbered pipeline. <code>run_all.sh</code> call
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb106" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch08</span>
-<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">--manifest-path</span> ~/bioinf-computing/pixi.toml shellcheck broken.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run shellcheck broken.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>In broken.sh line 6:
   n=$(gunzip -c $f | wc -l)
@@ -3133,11 +3133,11 @@ A  src/01_count_reads.sh
 A  src/02_gtf_summary.sh
 A  src/run_all.sh
 [main (root-commit) 447c010] Add read-count and GTF summary scripts
- 8 files changed, 4607 insertions(+)
+ 8 files changed, 9411 insertions(+)
  create mode 100644 .gitignore
  …
 447c010 Add read-count and GTF summary scripts</code></pre>
-<p>(Your commit IDs, such as <code>447c010</code>, will differ, and <code>git status</code> may list other files you made, such as <code>notes.txt</code>.) <code>??</code> means “not yet tracked”; <code>A</code> means “added, ready to commit”. <code>data/</code>, <code>results/</code>, <code>logs/</code>, and <code>.pixi/</code> never appear: <code>.gitignore</code> works.</p>
+<p>(Your commit IDs, such as <code>447c010</code>, will differ, as may the number of insertions, which grows with <code>pixi.lock</code>; and <code>git status</code> may list other files you made, such as <code>notes.txt</code>.) <code>??</code> means “not yet tracked”; <code>A</code> means “added, ready to commit”. <code>data/</code>, <code>results/</code>, <code>logs/</code>, and <code>.pixi/</code> never appear: <code>.gitignore</code> works.</p>
 <p><strong>Break it.</strong> Make a mistake on purpose, comment out the strict-mode line, and see what git shows:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">

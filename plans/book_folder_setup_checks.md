@@ -1,6 +1,6 @@
 ---
 title: "Book folder and catch-up script: hands-on checks"
-subtitle: "Step 1 of book_folder_setup.md · what is done, what to run on WSL"
+subtitle: "Steps 1 and 8 of book_folder_setup.md · round 1 (assumptions) and round 2 (the script on Nova and Ceres)"
 date: 2026-11-27
 ---
 
@@ -313,3 +313,46 @@ setup), pixi 0.85.0, project files from commit b95c0da.
 | `md5sum -c` | GNU (book outputs) | ✓ `/sbin/md5sum` | ✓ (Ch 9) | GNU 8.32, not run | GNU 8.32, not run | ✓ uutils 0.8.0 | ✓ uutils |
 | pixi installer pinned, no `~/.bashrc` edit | — | — | — | — | — | ✓ (throwaway `HOME`) | ✓ |
 | `rsync` installed by default | Apple's old one | `openrsync` (protocol 29, "2.6.9 compatible") | yes | yes | yes | yes, 3.4.1 (in the WSL image) | no (minimal image) |
+
+---
+
+## Round 2 result, 2026-12-07: the script on Nova and Ceres (by Claude, over SSH)
+
+Each cluster got a throwaway area in project storage (`<storage>/bfs-round2/`)
+with a fake `home/` and `storage/`, so Austin's own folders were not
+touched. The script was the published one, fetched with `curl` from
+`setup-url` (GitHub `main`), as a reader would. pixi 0.84.2,
+`PIXI_CACHE_DIR` already set (warm cache). Atlas not run (not asked
+for this time).
+
+| Check | Nova | Ceres |
+|:--|:--|:--|
+| first run without `--dir` | ✗ "on a cluster the first run needs --dir", exit 1 | (same script; not repeated) |
+| `setup.sh 10 --dir <storage>` | Ready, 40 s | Ready, 77 s |
+| `~/bioinf-computing` | link to `<storage>/bioinf-computing` | same |
+| `bioinf-computing-shared` | beside the book folder | same |
+| `tests/catchup/ch10.sh` | pass | pass |
+| second run | no `+` lines (only ○ git identity) | same |
+| staging job (`project=$PWD`), submitted from `~/bioinf-computing` | `done: 3 lines in <home>/bioinf-computing/results/sorted_counts.tsv` | same |
+| job's `$PWD` / `pwd -P` | link path / `/work/…` path | (same staging output) |
+| `ok` job | COMPLETED, prints `ok` | same |
+| `typo` job | FAILED 127:0, `bash: <home>/bioinf-computing/src/01_count_raeds.sh: No such file or directory` | same |
+
+Chapter 9 from the Mac, with a test link in Nova's real home
+(`~/bfs-round2-bioinf` → `<storage>/bfs-round2/rsync-target/bioinf-computing`)
+standing in for `~/bioinf-computing`:
+
+- **First copy** (Ch 9's command, remote path `nova-dtn:bfs-round2-bioinf/`,
+  relative to home): files landed in `/work`, the link stayed a link,
+  `md5sum -c` OK; `.pixi`, `results`, `logs`, `ch01/`, `ch03/`, `ch05/`,
+  `ch11/`, `ch13/`, and `practice/` stayed behind; `data/ref` arrived as
+  the laptop's link (dangling), as Ch 9 says.
+- **Update** (Ch 9's later command, adds `--exclude /.git/ --exclude /data/ref`),
+  after relinking `data/ref` on the cluster: the cluster's `data/ref` was
+  kept, a changed `NOTEBOOK.md` came across.
+
+**Changed in the book:** Chapter 10's staging-job capture (was the old
+`/work/<group>/<netid>/…` output of 2026-11-23) is now the 2026-12-07
+Nova capture, `done: 3 lines in /home/<netid>/bioinf-computing/…`, with
+a sentence on why the path starts with `/home`. The `typo` output
+already matched.

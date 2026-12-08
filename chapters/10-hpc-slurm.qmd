@@ -536,16 +536,20 @@ bash jobs/ch10_staging.sbatch
 TMPDIR=/tmp bash jobs/ch10_staging.sbatch     # Linux or WSL, if TMPDIR is not set
 ```
 
-As a job on Nova (captured 2026-11-23):
+As a job on Nova (captured 2026-12-07):
 
 ```{.console}
-work folder: /tmp/ch10_17734237_3FzT on nova18-71
-8.0K    /tmp/ch10_17734237_3FzT
-ls: cannot access '/tmp/ch10_17734237_3FzT': No such file or directory
-done: 3 lines in /work/<group>/<netid>/bioinf-computing/results/sorted_counts.tsv
+work folder: /tmp/ch10_18168962_EFPl on nova18-wide-1
+8.0K    /tmp/ch10_18168962_EFPl
+ls: cannot access '/tmp/ch10_18168962_EFPl': No such file or directory
+done: 3 lines in /home/<netid>/bioinf-computing/results/sorted_counts.tsv
 ```
 
-The `ls` error is the good news: the folder is gone. On the laptop the
+The `ls` error is the good news: the folder is gone. The result path
+starts with `/home`, not `/work`: the job keeps the folder you
+submitted from as you reached it, through the `~/bioinf-computing`
+link, and the file itself is in project storage (`pwd -P` in a job
+shows the `/work` path; @sec-book-setup-cluster). Ceres gives the same. On the laptop the
 work folder was under macOS's own temporary folder, and the result was
 the same three lines. Three more points about the pattern:
 

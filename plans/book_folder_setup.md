@@ -1,6 +1,6 @@
 ---
 title: "One book folder, catch-up script, and Before-you-start callouts"
-subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–7 done"
+subtitle: "Book-wide plan · agreed 2026-11-27, open questions settled 2026-12-07 · steps 2–8 and 10 done"
 date: 2026-11-27
 ---
 
@@ -618,9 +618,17 @@ Placed at the end of the chapter, before the Summary (decided
    the link (L526 shows the old `/work/…` capture; `project=$PWD` may
    now give `/home/<netid>/bioinf-computing`); the `typo` job's message
    with `project=~/bioinf-computing`.
+   **Done 2026-12-07** on Nova and Ceres (results in
+   `book_folder_setup_checks.md`, *Round 2*): the published script,
+   `--dir`, Ch 10's catch-up test, a clean second run, real jobs, and
+   Ch 9's first and later rsync through a link. One fix: Ch 10's
+   staging-job capture now shows `/home/<netid>/bioinf-computing/…`.
+   Atlas and WSL not rerun.
 9. **Austin's own machines and cluster accounts** move to the new
    layout (notes in `_private/`, not here).
 10. **Book `CLAUDE.md`**: drop "chapters 1–10 not yet updated".
+    **Done 2026-12-07** (`8bf9a0e`), with an *Adding a chapter*
+    checklist in `setup/README.md`.
     Tagging a release and pointing `setup-url` at it waits until the
     book is announced (see *Files in `setup/`*).
 

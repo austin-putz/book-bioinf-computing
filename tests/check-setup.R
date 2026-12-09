@@ -228,6 +228,16 @@ on_disk <- setdiff(on_disk, "snapshots/index.tsv")
 for (f in setdiff(on_disk, idx$file)) fail("setup/", f, ": not in index.tsv")
 for (f in setdiff(unique(idx$file), on_disk)) fail("index.tsv: ", f, " does not exist")
 
+# A snapshot's own .gitignore (e.g. ch12's data/) also applies inside this
+# repository: a file it ignores is never committed, and the catch-up script
+# fails for every reader (CI, 2026-12-09). Run git check-ignore on them all.
+if (nzchar(Sys.which("git")) && dir.exists(".git")) {
+  paths <- file.path("setup", unique(idx$file))
+  ignored <- suppressWarnings(system2("git", c("check-ignore", "--no-index", paths), stdout = TRUE))
+  ignored <- ignored[ignored %in% paths & !ignored %in% system2("git", c("ls-files", "setup"), stdout = TRUE)]
+  for (f in ignored) fail(f, ": ignored by git and not tracked; add it with git add -f")
+}
+
 # --- Report ---------------------------------------------------------------
 if (length(problems)) {
   cat(sprintf("setup/: %d problem(s)\n", length(problems)))

@@ -100,7 +100,7 @@
     found", but `pixi run seqkit stats` works, and you have not installed
     seqkit any other way. Why? (Correct: the environment is only active
     through `pixi run` or `pixi shell`.)
-  chapters: [02-book-setup, 07-linux-system, 11-language-landscape, 23-environments]
+  chapters: [02-book-setup, 07-linux-system, 11-language-landscape, 12-r-essentials, 23-environments]
 
 - id: need-sudo-to-install
   claim: "I need admin rights (sudo) to install the tools I use."
@@ -215,7 +215,7 @@
   probe: >
     `as.integer(c("12","7","n/a"))` finished without an error. Is the
     result fine? (Correct: only if `n/a` means missing in that column.)
-  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm]
+  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials]
 
 - id: last-line-is-the-error
   claim: "The last line of the output is the error that matters."
@@ -227,7 +227,7 @@
     R prints `Error in file(file, "rt") : cannot open the connection`,
     then a warning. Where is the name of the missing file? (Correct: in
     the warning, after the error.)
-  chapters: [04-getting-help, 10-hpc-slurm, 26-nf-core]
+  chapters: [04-getting-help, 10-hpc-slurm, 12-r-essentials, 26-nf-core]
 
 - id: asking-is-failure
   claim: "Asking for help means I wasn't good enough to solve it."
@@ -262,7 +262,7 @@
     An assistant suggests `seqkit stats --count-pairs`. What do you check
     first? (Correct: that the flag is in `seqkit stats --help` for your
     version; in 2.14.0 it is not.)
-  chapters: [04-getting-help]
+  chapters: [04-getting-help, 12-r-essentials]
 
 - id: docs-match-my-version
   claim: "The online documentation describes the version I have installed."
@@ -274,7 +274,7 @@
     A flag from the tool's website gives `unknown flag`. What is the
     likely reason? (Correct: your installed version is older than the
     one the website describes.)
-  chapters: [04-getting-help, 23-environments]
+  chapters: [04-getting-help, 12-r-essentials, 23-environments]
 
 # Chapter 3 -----------------------------------------------------------------
 
@@ -360,7 +360,7 @@
     contains `ls data/raw`. Which folder does `ls` look in? (Correct:
     `~/data/raw`, which does not exist; captured 2026-11-17:
     `ls: cannot access 'data/raw'`.)
-  chapters: [05-shell-basics, 04-getting-help, 08-shell-scripts]
+  chapters: [05-shell-basics, 04-getting-help, 08-shell-scripts, 12-r-essentials]
 
 - id: rm-has-undo
   claim: "Deleted files go to a trash folder I can restore them from."
@@ -509,7 +509,7 @@
     `plot.py` starts with `#!/usr/bin/env python3`. What happens with
     `bash plot.py`? (Correct: bash tries to read Python as shell commands
     and fails; run `./plot.py` or `python3 plot.py`.)
-  chapters: [07-linux-system, 08-shell-scripts, 11-language-landscape]
+  chapters: [07-linux-system, 08-shell-scripts, 11-language-landscape, 12-r-essentials]
 
 - id: which-is-enough
   claim: "`which` tells me exactly what will run."
@@ -557,7 +557,7 @@
     A sample sheet looks right in `cat`, but `grep -c ',30$'` finds 0
     rows you can see. What do you check first? (Correct: `cat -A` for
     `^M`, or `grep -c $'\r'`.)
-  chapters: [07-linux-system, 08-shell-scripts, 14-tabular-data]
+  chapters: [07-linux-system, 08-shell-scripts, 12-r-essentials, 14-tabular-data]
 
 - id: linux-is-linux
   claim: "Linux is Linux, so install instructions work on every distribution."
@@ -619,7 +619,7 @@
   probe: >
     What argument does `rm -rf "$outdri/"` receive if `outdri` is unset?
     (Correct: `/`.)
-  chapters: [08-shell-scripts]
+  chapters: [08-shell-scripts, 12-r-essentials]
 
 - id: for-reads-lines
   claim: "`for line in $(cat file)` goes through a file line by line."
@@ -741,7 +741,7 @@
     You ask for --cpus-per-task=8 and run seqkit stats with no -j. How
     many threads does seqkit use? (Correct: 4, its default; the other 4
     CPUs sit idle.)
-  chapters: [10-hpc-slurm, 35-performance]
+  chapters: [10-hpc-slurm, 12-r-essentials, 35-performance]
 
 - id: ask-big-to-be-safe
   claim: "Asking for lots of memory and time is the safe choice."
@@ -893,3 +893,93 @@
     (writing BAM) then samtools sort and index, or Salmon quant on the
     reads? (Correct: STAR then samtools.)
   chapters: [b-software, 31-indexing-genomes]
+
+# Chapter 12 ----------------------------------------------------------------
+
+- id: counts-are-just-numbers
+  claim: "Any table of numbers can go into a count-based tool."
+  reality: >
+    DESeq2's usual constructor needs non-negative whole counts. Estimated
+    counts from a quantifier come in through the tool's documented import
+    route (tximport, from the original quantifier files); rounding
+    estimated or normalized values by hand is not a fix. Other tools have
+    other rules: read the vignette's input section.
+  probe: >
+    read_tsv() shows a count column with values 0, 3.02, 2.16, 56.5. What
+    will DESeqDataSetFromMatrix() say, and what is the right next step?
+    (Correct: "some values in assay are not integers"; find the
+    quantifier's original output and use its documented import route,
+    not round().)
+  chapters: [12-r-essentials]
+
+- id: float-equals
+  claim: "Two decimals that print the same are equal, so == is fine."
+  reality: >
+    Computed decimals are stored inexactly, so 0.1 + 0.2 == 0.3 is FALSE.
+    Compare them with a tolerance (R: isTRUE(all.equal(x, y)); Python:
+    math.isclose()). == is right for IDs, logicals, and whole counts.
+  probe: >
+    Is 0.1 * 3 == 0.3 TRUE? (Correct: FALSE; 0.5 + 0.25 == 0.75 is TRUE,
+    and you cannot tell which by looking, so computed decimals get a
+    tolerance.)
+  chapters: [12-r-essentials, 13-python-essentials, 36-numbers-encodings]
+
+- id: filter-drops-na
+  claim: "Filtering keeps the rows where the condition is true; missing values take care of themselves."
+  reality: >
+    It depends on the tool. dplyr's filter() drops rows whose condition is
+    NA without a message, so count the NAs to know what went. Base R's
+    res[res$padj < 0.05, ] adds one all-NA row per NA (write
+    !is.na(res$padj) & into the condition). pandas behaves differently
+    again.
+  probe: >
+    On a table with 18 NAs in padj, filter() returns 4 rows and the bare
+    base-R line 22. How many genes pass, and what did each form do with
+    the 18? (Correct: 4 pass; filter() dropped the 18 silently, base R
+    added an all-NA row for each.)
+  chapters: [12-r-essentials, 13-python-essentials]
+
+- id: membership-means-matched
+  claim: "If every count column is in the sample table, the two tables match."
+  reality: >
+    %in% checks membership only. Duplicates, missing IDs, and order must
+    be checked too, and model inputs need the same order.
+  probe: >
+    A shuffled sample table passes all(colnames(m) %in% cs$sample). What
+    else do you check? (Correct: anyDuplicated(), anyNA(), and
+    identical(colnames(m), cs$sample) for the order.)
+  chapters: [12-r-essentials, 14-tabular-data]
+
+- id: installed-means-loaded
+  claim: "Once a package is installed, I can call its functions by name."
+  reality: >
+    Installing puts it in a library; library() attaches it for short names
+    in this session; pkg::fun() works without attaching.
+  probe: >
+    ggplot() says could not find function "ggplot" after a successful
+    install. What is missing? (Correct: library(ggplot2) in this session,
+    or ggplot2::ggplot().)
+  chapters: [12-r-essentials]
+
+- id: my-session-is-the-script
+  claim: "It ran in my R session, so the script works."
+  reality: >
+    Objects and packages left in the session can hide missing lines. Run
+    the script in a new R process (Rscript --vanilla) before trusting it.
+  probe: >
+    You deleted the line that defines min_count and the script still runs
+    in your console. Will it run for a labmate? (Correct: no; a fresh
+    Rscript --vanilla run stops with object 'min_count' not found.)
+  chapters: [12-r-essentials]
+
+- id: detectcores-is-my-share
+  claim: "parallel::detectCores() tells me how many cores I can use."
+  reality: >
+    It counts the machine (and can return NA). On a cluster your share is
+    the job's allocation (SLURM_CPUS_PER_TASK), passed to the package's
+    own option.
+  probe: >
+    A 4-CPU job starts one worker per detectCores(), and it returns 96.
+    What happens? (Correct: 96 workers compete for 4 CPUs; slower, and
+    unfair to others.)
+  chapters: [12-r-essentials, 35-performance]

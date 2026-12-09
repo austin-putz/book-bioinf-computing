@@ -33,12 +33,12 @@
 # shellcheck disable=SC2088  # a "~" in a message is text for the reader, not a path
 set -u
 
-SETUP_VERSION="2026-12-07"
+SETUP_VERSION="2026-12-09"
 SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/main/setup"
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=12              # the last chapter whose start this version knows
+LAST_KNOWN=13              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
 PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist
@@ -212,6 +212,10 @@ fi
 
 # --- The book folder ---------------------------------------------------------
 
+# A clone of the book repository has a book project's _quarto.yml; the
+# reader's own project has a small one from Chapter 12 (type: default).
+is_book_clone() { [ -f "$1/_quarto.yml" ] && grep -qE '^[[:space:]]*type:[[:space:]]*book' "$1/_quarto.yml"; }
+
 PARENT=""
 if [ -n "$DIR_ARG" ]; then
   if [ ! -d "$DIR_ARG" ]; then
@@ -265,7 +269,7 @@ else
     finish
   fi
   if [ -n "$PARENT" ]; then
-    if [ -e "$PARENT/bioinf-computing" ] && [ -f "$PARENT/bioinf-computing/_quarto.yml" ]; then
+    if [ -e "$PARENT/bioinf-computing" ] && is_book_clone "$PARENT/bioinf-computing"; then
       bad "$PARENT/bioinf-computing is a clone of the book repository, not a book folder"
       finish
     fi
@@ -282,8 +286,8 @@ else
   fi
 fi
 
-if [ -f "$BOOK/_quarto.yml" ]; then
-  bad "~/bioinf-computing contains _quarto.yml: it is a clone of the book repository, not your book folder"
+if is_book_clone "$BOOK"; then
+  bad "~/bioinf-computing contains the book's _quarto.yml: it is a clone of the book repository, not your book folder"
   hint "Clone the repository under another name (it is book-bioinf-computing by default)."
   finish
 fi
@@ -372,8 +376,28 @@ fi
 # --- Book environment ----------------------------------------------------------
 
 cd "$BOOK" || { bad "cannot enter ~/bioinf-computing"; finish; }
-for f in pixi.toml pixi.lock; do
+for f in pixi.toml pixi.lock env-versions.tsv; do
   get_setup_file "$f" "$WORK/$f" || { bad "could not get the book's $f"; finish; }
+done
+# Both files exactly as an older book version had them (env-versions.tsv):
+# a reader who never changed them gets the book's current pair, with a
+# backup of theirs. Anything else (edited, pixi add, a mixed pair) is kept.
+older_env_pair() {
+  [ -f pixi.toml ] && [ -f pixi.lock ] || return 1
+  cmp -s pixi.toml "$WORK/pixi.toml" && cmp -s pixi.lock "$WORK/pixi.lock" && return 1
+  t=$(md5of pixi.toml); l=$(md5of pixi.lock)
+  grep -v '^#' "$WORK/env-versions.tsv" | tail -n +2 |
+    awk -F '\t' -v t="$t" -v l="$l" '$2 == t && $3 == l { found = 1 } END { exit !found }'
+}
+if older_env_pair; then
+  if cp pixi.toml pixi.toml.bak && cp pixi.lock pixi.lock.bak &&
+     cp "$WORK/pixi.toml" pixi.toml && cp "$WORK/pixi.lock" pixi.lock; then
+    added "pixi.toml, pixi.lock updated to the book's (yours matched an older book version; saved as pixi.toml.bak, pixi.lock.bak)"
+  else
+    bad "could not update pixi.toml and pixi.lock to the book's"
+  fi
+fi
+for f in pixi.toml pixi.lock; do
   if [ ! -e "$f" ]; then
     cp "$WORK/$f" "$f" && added "$f (the book's)"
   elif cmp -s "$f" "$WORK/$f"; then
@@ -522,6 +546,15 @@ while IFS="$(printf '\t')" read -r target file; do
   fi
 done < "$WORK/snapshots.tsv"
 
+# Chapter 12's count tables are read-only, like data/raw (a copy cannot do that).
+if [ "$STATE" -ge 13 ] && [ -d data/counts ]; then
+  if [ -w data/counts ] || [ -n "$(find data/counts -type f -perm -u+w 2>/dev/null)" ]; then
+    chmod a-w data/counts/* data/counts && added "data/counts/ made read-only"
+  else
+    ok "data/counts/ read-only"
+  fi
+fi
+
 # --- Practice files and the reference link -----------------------------------------
 
 if [ "$STATE" -ge 6 ]; then
@@ -607,6 +640,7 @@ first_commit() {
   if [ -n "$(git config user.name)" ] && [ -n "$(git config user.email)" ]; then
     files=".gitignore src README.md NOTEBOOK.md pixi.toml pixi.lock"
     [ "$STATE" -ge 11 ] && files="$files jobs"
+    [ "$STATE" -ge 13 ] && files="$files reports _quarto.yml"
     # shellcheck disable=SC2086
     git add -- $files && git commit -q -m "Catch-up to Chapter $N" -- $files &&
       added "first commit, \"Catch-up to Chapter $N\" ($(git rev-parse --short HEAD))"

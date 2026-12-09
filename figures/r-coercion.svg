@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" role="img" aria-labelledby="r-coercion-title">
+  <title id="r-coercion-title">Atomic vectors hold one type. A ladder of four types, from the bottom up: logical (TRUE), integer (2L), double (3.5), character ("a"). When c() mixes types, every element moves up to the highest type present: c(TRUE, 2L) lands on integer and gives 1 2; c(2L, 3.5) lands on double and gives 2.0 3.5; c(3.5, "a") lands on character and gives "3.5" "a". Going down happens only by hand, and loses information: as.integer("n/a") gives NA with the warning NAs introduced by coercion; as.integer(2.9) gives 2 with no warning, because it truncates.</title>
+  <defs>
+    <marker id="r-coercion-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"/>
+    </marker>
+    <marker id="r-coercion-arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-warn"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="28" font-size="15" font-weight="700">atomic vectors hold one type</text>
+
+  <!-- Upward arrow beside the ladder -->
+  <line x1="36" y1="278" x2="36" y2="64" class="stroke-muted" stroke-width="2" marker-end="url(#r-coercion-arrow)"/>
+
+  <!-- Rungs -->
+  <g class="fill-surface stroke-ink" stroke-width="1.25">
+    <rect x="56" y="60" width="200" height="40" rx="6"/>
+    <rect x="56" y="120" width="200" height="40" rx="6"/>
+    <rect x="56" y="180" width="200" height="40" rx="6"/>
+    <rect x="56" y="240" width="200" height="40" rx="6"/>
+  </g>
+  <g font-size="13" font-weight="700">
+    <text x="70" y="85">character</text>
+    <text x="70" y="145">double</text>
+    <text x="70" y="205">integer</text>
+    <text x="70" y="265">logical</text>
+  </g>
+  <g class="fill-given-soft stroke-given">
+    <rect x="186" y="68" width="58" height="24" rx="4"/>
+    <rect x="186" y="128" width="58" height="24" rx="4"/>
+    <rect x="186" y="188" width="58" height="24" rx="4"/>
+    <rect x="186" y="248" width="58" height="24" rx="4"/>
+  </g>
+  <g font-size="13" class="mono fill-given" text-anchor="middle">
+    <text x="215" y="85">"a"</text>
+    <text x="215" y="145">3.5</text>
+    <text x="215" y="205">2L</text>
+    <text x="215" y="265">TRUE</text>
+  </g>
+
+  <!-- Examples landing on a rung -->
+  <text x="296" y="50" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">c() MOVES UP</text>
+  <g class="stroke-muted" stroke-width="1.5">
+    <line x1="294" y1="80" x2="262" y2="80" marker-end="url(#r-coercion-arrow)"/>
+    <line x1="294" y1="140" x2="262" y2="140" marker-end="url(#r-coercion-arrow)"/>
+    <line x1="294" y1="200" x2="262" y2="200" marker-end="url(#r-coercion-arrow)"/>
+  </g>
+  <g font-size="13" class="mono">
+    <text x="300" y="85">c(3.5, "a")</text>
+    <text x="300" y="145">c(2L, 3.5)</text>
+    <text x="300" y="205">c(TRUE, 2L)</text>
+  </g>
+  <g font-size="13" class="fill-muted">
+    <text x="394" y="85">gives</text>
+    <text x="394" y="145">gives</text>
+    <text x="394" y="205">gives</text>
+  </g>
+  <g class="fill-given-soft stroke-given">
+    <rect x="434" y="68" width="50" height="24" rx="4"/>
+    <rect x="488" y="68" width="34" height="24" rx="4"/>
+    <rect x="434" y="128" width="38" height="24" rx="4"/>
+    <rect x="476" y="128" width="38" height="24" rx="4"/>
+    <rect x="434" y="188" width="24" height="24" rx="4"/>
+    <rect x="462" y="188" width="24" height="24" rx="4"/>
+  </g>
+  <g font-size="13" class="mono fill-given" text-anchor="middle">
+    <text x="459" y="85">"3.5"</text>
+    <text x="505" y="85">"a"</text>
+    <text x="453" y="145">2.0</text>
+    <text x="495" y="145">3.5</text>
+    <text x="446" y="205">1</text>
+    <text x="474" y="205">2</text>
+  </g>
+  <text x="300" y="265" font-size="13" class="fill-muted">the lowest type: TRUE or FALSE</text>
+
+  <!-- Going down, by hand -->
+  <text x="548" y="50" font-size="12" font-weight="700" letter-spacing="1" class="fill-warn">BY HAND, GOING DOWN</text>
+  <line x1="548" y1="68" x2="548" y2="214" class="stroke-warn" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#r-coercion-arrow-warn)"/>
+  <g font-size="13" class="mono fill-warn">
+    <text x="560" y="78">as.integer("n/a")</text>
+    <text x="560" y="166">as.integer(2.9)</text>
+  </g>
+  <g font-size="13">
+    <text x="560" y="100">gives</text>
+    <text x="560" y="188">gives</text>
+  </g>
+  <rect x="600" y="85" width="34" height="22" rx="4" class="fill-warn-soft stroke-warn"/>
+  <text x="617" y="101" font-size="13" text-anchor="middle" class="mono fill-warn">NA</text>
+  <rect x="600" y="173" width="26" height="22" rx="4" class="fill-warn-soft stroke-warn"/>
+  <text x="613" y="189" font-size="13" text-anchor="middle" class="mono fill-warn">2</text>
+  <g font-size="12" class="fill-warn">
+    <text x="560" y="124">warning: NAs introduced</text>
+    <text x="560" y="140">by coercion</text>
+    <text x="560" y="212">no warning: truncated</text>
+  </g>
+
+  <text x="20" y="314" font-size="13" class="fill-muted">Mixing types never fails: <tspan class="mono">c()</tspan> moves every element up to the highest type it holds.</text>
+</svg>

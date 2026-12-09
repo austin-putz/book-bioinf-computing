@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 564" role="img" aria-labelledby="r-indexing-title"
+     data-step-labels="Table|Condition|Rows|Columns|Result|NA">
+  <title id="r-indexing-title">The pipeline counts |> filter(WT_REP2 > 1000) |> select(gene_id, WT_REP1, WT_REP2), in six steps, on six genes and four columns of the yeast count table. Step 1: the table, with gene_id, WT_REP1, WT_REP2 and RAP1_IAA_30M_REP1 for YAL068C, YAL038W, YAL035W, YAL005C, YAL003W and YAR009C. Step 2: the condition WT_REP2 > 1000 gives one TRUE or FALSE per row: FALSE, TRUE, FALSE, TRUE, FALSE, TRUE. Step 3: filter() keeps the TRUE rows; YAL068C, YAL035W and YAL003W are dropped. Step 4: select() keeps the named columns; RAP1_IAA_30M_REP1 is dropped. Step 5: the result is a new tibble of 3 genes, YAL038W (11347, 6991), YAL005C (8459, 4415) and YAR009C (39591, 18656), and 3 columns; counts itself is unchanged. Step 6: a toy results table res has padj values 0.01, NA, 0.3 and 0.04 for genes A to D. filter(res, padj &lt; 0.05) returns A and D and drops the NA row B with no message. Base R's res[res$padj &lt; 0.05, ] returns A, a row that is all NA, and D.</title>
+  <desc data-caption="1">The pipeline starts from counts: here 6 of its 124 genes and 4 of its columns.</desc>
+  <desc data-caption="2">WT_REP2 &gt; 1000 compares each value in the column with 1000 and gives one TRUE or FALSE per row.</desc>
+  <desc data-caption="3">filter() keeps the rows where the condition is TRUE and drops the rest.</desc>
+  <desc data-caption="4">select() keeps only the columns you name, in that order: RAP1_IAA_30M_REP1 is dropped.</desc>
+  <desc data-caption="5">The result is a new tibble of 3 genes and 3 columns; counts itself is unchanged unless you assign the result.</desc>
+  <desc data-caption="6">When the column holds NA, filter() drops that row without a message, while base R's [ ] adds a row that is all NA.</desc>
+  <defs>
+    <marker id="r-indexing-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"/>
+    </marker>
+  </defs>
+
+  <!-- The pipeline -->
+  <text x="10" y="24" font-size="13" class="mono">counts |&gt; filter(WT_REP2 &gt; 1000) |&gt; select(gene_id, WT_REP1, WT_REP2)</text>
+  <line data-show="2" data-hide="3" x1="143" y1="31" x2="252" y2="31" class="stroke-ink" stroke-width="2"/>
+  <line data-show="3" data-hide="4" x1="88" y1="31" x2="260" y2="31" class="stroke-ink" stroke-width="2"/>
+  <line data-show="4" data-hide="5" x1="291" y1="31" x2="549" y2="31" class="stroke-ink" stroke-width="2"/>
+
+  <!-- counts: header -->
+  <g font-size="12" font-weight="700" text-anchor="middle" class="mono">
+    <text x="52" y="60">gene_id</text>
+    <text x="130" y="60">WT_REP1</text>
+    <text x="202" y="60">WT_REP2</text>
+    <text x="306" y="60">RAP1_IAA_30M_REP1</text>
+  </g>
+  <!-- counts: cells -->
+  <g class="fill-given-soft stroke-given">
+    <rect x="10" y="68" width="84" height="26"/><rect x="94" y="68" width="72" height="26"/><rect x="166" y="68" width="72" height="26"/><rect x="238" y="68" width="136" height="26"/>
+    <rect x="10" y="94" width="84" height="26"/><rect x="94" y="94" width="72" height="26"/><rect x="166" y="94" width="72" height="26"/><rect x="238" y="94" width="136" height="26"/>
+    <rect x="10" y="120" width="84" height="26"/><rect x="94" y="120" width="72" height="26"/><rect x="166" y="120" width="72" height="26"/><rect x="238" y="120" width="136" height="26"/>
+    <rect x="10" y="146" width="84" height="26"/><rect x="94" y="146" width="72" height="26"/><rect x="166" y="146" width="72" height="26"/><rect x="238" y="146" width="136" height="26"/>
+    <rect x="10" y="172" width="84" height="26"/><rect x="94" y="172" width="72" height="26"/><rect x="166" y="172" width="72" height="26"/><rect x="238" y="172" width="136" height="26"/>
+    <rect x="10" y="198" width="84" height="26"/><rect x="94" y="198" width="72" height="26"/><rect x="166" y="198" width="72" height="26"/><rect x="238" y="198" width="136" height="26"/>
+  </g>
+  <g font-size="13" text-anchor="middle" class="mono">
+    <text x="52" y="86">YAL068C</text><text x="130" y="86">4</text><text x="202" y="86">4</text><text x="306" y="86">3</text>
+    <text x="52" y="112">YAL038W</text><text x="130" y="112">11347</text><text x="202" y="112">6991</text><text x="306" y="112">6254</text>
+    <text x="52" y="138">YAL035W</text><text x="130" y="138">802</text><text x="202" y="138">409</text><text x="306" y="138">434</text>
+    <text x="52" y="164">YAL005C</text><text x="130" y="164">8459</text><text x="202" y="164">4415</text><text x="306" y="164">6461</text>
+    <text x="52" y="190">YAL003W</text><text x="130" y="190">1557</text><text x="202" y="190">968</text><text x="306" y="190">856</text>
+    <text x="52" y="216">YAR009C</text><text x="130" y="216">39591</text><text x="202" y="216">18656</text><text x="306" y="216">17930</text>
+  </g>
+
+  <!-- Step 2: the condition, one TRUE/FALSE per row -->
+  <g data-show="2">
+    <text x="440" y="60" font-size="12" font-weight="700" text-anchor="middle" class="mono">WT_REP2 &gt; 1000</text>
+    <rect x="390" y="68" width="100" height="26" class="fill-surface stroke-line"/>
+    <rect x="390" y="94" width="100" height="26" class="fill-surface stroke-line"/>
+    <rect x="390" y="120" width="100" height="26" class="fill-surface stroke-line"/>
+    <rect x="390" y="146" width="100" height="26" class="fill-surface stroke-line"/>
+    <rect x="390" y="172" width="100" height="26" class="fill-surface stroke-line"/>
+    <rect x="390" y="198" width="100" height="26" class="fill-surface stroke-line"/>
+    <text x="440" y="86" font-size="13" text-anchor="middle" class="mono fill-muted">FALSE</text>
+    <text x="440" y="112" font-size="13" text-anchor="middle" font-weight="700" class="mono">TRUE</text>
+    <text x="440" y="138" font-size="13" text-anchor="middle" class="mono fill-muted">FALSE</text>
+    <text x="440" y="164" font-size="13" text-anchor="middle" font-weight="700" class="mono">TRUE</text>
+    <text x="440" y="190" font-size="13" text-anchor="middle" class="mono fill-muted">FALSE</text>
+    <text x="440" y="216" font-size="13" text-anchor="middle" font-weight="700" class="mono">TRUE</text>
+  </g>
+
+  <!-- Step 3: filter() drops the FALSE rows -->
+  <g data-show="3">
+    <rect x="10" y="68" width="364" height="26" class="fill-muted-soft stroke-muted"/>
+    <rect x="10" y="120" width="364" height="26" class="fill-muted-soft stroke-muted"/>
+    <rect x="10" y="172" width="364" height="26" class="fill-muted-soft stroke-muted"/>
+    <text font-size="13" text-anchor="middle" class="mono fill-muted"><tspan x="52" y="86">YAL068C</tspan><tspan x="130" y="86">4</tspan><tspan x="202" y="86">4</tspan><tspan x="306" y="86">3</tspan><tspan x="52" y="138">YAL035W</tspan><tspan x="130" y="138">802</tspan><tspan x="202" y="138">409</tspan><tspan x="306" y="138">434</tspan><tspan x="52" y="190">YAL003W</tspan><tspan x="130" y="190">1557</tspan><tspan x="202" y="190">968</tspan><tspan x="306" y="190">856</tspan></text>
+    <text x="502" y="60" font-size="12" class="fill-muted"><tspan class="mono">filter()</tspan> keeps TRUE rows</text>
+    <text x="502" y="86" font-size="13" class="fill-muted">dropped</text>
+    <text x="502" y="112" font-size="13">kept</text>
+    <text x="502" y="138" font-size="13" class="fill-muted">dropped</text>
+    <text x="502" y="164" font-size="13">kept</text>
+    <text x="502" y="190" font-size="13" class="fill-muted">dropped</text>
+    <text x="502" y="216" font-size="13">kept</text>
+  </g>
+
+  <!-- Step 4: select() drops the column not named -->
+  <g data-show="4">
+    <rect x="238" y="46" width="136" height="20" class="fill-surface"/>
+    <text x="306" y="60" font-size="12" font-weight="700" text-anchor="middle" class="mono fill-muted">RAP1_IAA_30M_REP1</text>
+    <rect x="238" y="68" width="136" height="156" class="fill-muted-soft stroke-muted"/>
+    <text font-size="13" text-anchor="middle" class="mono fill-muted"><tspan x="306" y="86">3</tspan><tspan x="306" y="112">6254</tspan><tspan x="306" y="138">434</tspan><tspan x="306" y="164">6461</tspan><tspan x="306" y="190">856</tspan><tspan x="306" y="216">17930</tspan></text>
+    <text x="306" y="242" font-size="12" text-anchor="middle" class="fill-muted">dropped by <tspan class="mono">select()</tspan></text>
+  </g>
+
+  <!-- Step 5: the result, a new tibble -->
+  <g data-show="5">
+    <line x1="124" y1="228" x2="124" y2="268" class="stroke-muted" stroke-width="1.5" marker-end="url(#r-indexing-arrow)"/>
+    <text x="134" y="254" font-size="12" class="fill-muted">result</text>
+    <g font-size="12" font-weight="700" text-anchor="middle" class="mono">
+      <text x="52" y="286">gene_id</text>
+      <text x="130" y="286">WT_REP1</text>
+      <text x="202" y="286">WT_REP2</text>
+    </g>
+    <g class="fill-given-soft stroke-given">
+      <rect x="10" y="294" width="84" height="26"/><rect x="94" y="294" width="72" height="26"/><rect x="166" y="294" width="72" height="26"/>
+      <rect x="10" y="320" width="84" height="26"/><rect x="94" y="320" width="72" height="26"/><rect x="166" y="320" width="72" height="26"/>
+      <rect x="10" y="346" width="84" height="26"/><rect x="94" y="346" width="72" height="26"/><rect x="166" y="346" width="72" height="26"/>
+    </g>
+    <text font-size="13" text-anchor="middle" class="mono"><tspan x="52" y="312">YAL038W</tspan><tspan x="130" y="312">11347</tspan><tspan x="202" y="312">6991</tspan><tspan x="52" y="338">YAL005C</tspan><tspan x="130" y="338">8459</tspan><tspan x="202" y="338">4415</tspan><tspan x="52" y="364">YAR009C</tspan><tspan x="130" y="364">39591</tspan><tspan x="202" y="364">18656</tspan></text>
+    <text x="262" y="312" font-size="13" font-weight="700">a new tibble: 3 genes × 3 columns</text>
+    <text x="262" y="336" font-size="13"><tspan class="mono">counts</tspan> itself is unchanged (124 × 6);</text>
+    <text x="262" y="358" font-size="13">to keep the result, assign it with <tspan class="mono">&lt;-</tspan></text>
+  </g>
+
+  <!-- Step 6: NA in a condition -->
+  <g data-show="6">
+    <line x1="10" y1="392" x2="710" y2="392" class="stroke-line" stroke-width="1.5"/>
+    <text x="10" y="416" font-size="14" font-weight="700">When the column holds NA <tspan font-size="13" font-weight="400" class="fill-muted">(a toy results table, <tspan class="mono">res</tspan>)</tspan></text>
+    <!-- res -->
+    <text font-size="12" font-weight="700" text-anchor="middle" class="mono"><tspan x="38" y="440">gene</tspan><tspan x="98" y="440">padj</tspan></text>
+    <rect x="10" y="448" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="66" y="448" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <rect x="10" y="474" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="66" y="474" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <rect x="10" y="500" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="66" y="500" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <rect x="10" y="526" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="66" y="526" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <text font-size="13" text-anchor="middle" class="mono"><tspan x="38" y="466">A</tspan><tspan x="98" y="466">0.01</tspan><tspan x="38" y="492">B</tspan><tspan x="98" y="492">NA</tspan><tspan x="38" y="518">C</tspan><tspan x="98" y="518">0.3</tspan><tspan x="38" y="544">D</tspan><tspan x="98" y="544">0.04</tspan></text>
+  </g>
+  <!-- Step 6, left: filter() -->
+  <g data-show="6">
+    <text x="170" y="440" font-size="13" class="mono">filter(res, padj &lt; 0.05)</text>
+    <rect x="170" y="452" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="226" y="452" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <rect x="170" y="482" width="120" height="26" fill="none" class="stroke-muted" stroke-dasharray="4 3"/>
+    <rect x="170" y="512" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="226" y="512" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <text font-size="13" text-anchor="middle" class="mono"><tspan x="198" y="470">A</tspan><tspan x="258" y="470">0.01</tspan><tspan x="198" y="530">D</tspan><tspan x="258" y="530">0.04</tspan></text>
+    <text font-size="13" text-anchor="middle" class="mono fill-muted"><tspan x="198" y="500">B</tspan><tspan x="258" y="500">NA</tspan></text>
+    <text x="300" y="494" font-size="12" class="fill-muted">dropped,</text>
+    <text x="300" y="510" font-size="12" class="fill-muted">no message</text>
+  </g>
+  <!-- Step 6, right: base R [ ] -->
+  <g data-show="6">
+    <text x="440" y="440" font-size="13" class="mono">res[res$padj &lt; 0.05, ]</text>
+    <rect x="440" y="452" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="496" y="452" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <rect x="440" y="482" width="56" height="26" class="fill-warn-soft stroke-warn" stroke-width="1.5"/><rect x="496" y="482" width="64" height="26" class="fill-warn-soft stroke-warn" stroke-width="1.5"/>
+    <rect x="440" y="512" width="56" height="26" class="fill-given-soft stroke-given"/><rect x="496" y="512" width="64" height="26" class="fill-given-soft stroke-given"/>
+    <text font-size="13" text-anchor="middle" class="mono"><tspan x="468" y="470">A</tspan><tspan x="528" y="470">0.01</tspan><tspan x="468" y="500">NA</tspan><tspan x="528" y="500">NA</tspan><tspan x="468" y="530">D</tspan><tspan x="528" y="530">0.04</tspan></text>
+    <text x="570" y="500" font-size="13" font-weight="700" class="fill-warn">✗ an NA row added</text>
+  </g>
+</svg>

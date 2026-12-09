@@ -1,0 +1,23 @@
+---
+title: "Count summary"
+---
+
+This report shows the per-sample summary that `src/04_count_summary.R`
+made from `data/counts/gene_counts.tsv`. It reads the script's results;
+it does not redo the work. After changing the script's settings, run
+the script again, then render this report.
+
+```{r}
+#| label: summary-table
+#| echo: false
+lib <- readr::read_tsv("results/library_sizes.tsv", show_col_types = FALSE)
+knitr::kable(lib)
+```
+
+`total_counts` is the sum of gene-assigned counts per sample;
+`genes_ge_min_count` is the number of genes with at least `min_count`
+counts. The data are nf-core's test fixture (yeast chromosome I): read
+pairs for three labels, single reads for two, so the totals are not
+sequencing depth and are not comparable between labels.
+
+![Sum of gene counts per sample.](../results/library_sizes.png)

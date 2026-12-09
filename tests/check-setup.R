@@ -196,6 +196,14 @@ for (src in unique(man$source)) {
   }
 }
 
+# --- 3b2. env-versions.tsv: the last row is the current environment pair --
+env <- read_tsv("setup/env-versions.tsv")
+cur <- unname(tools::md5sum(c("setup/pixi.toml", "setup/pixi.lock")))
+if (!nrow(env) || !identical(c(env$toml_md5[nrow(env)], env$lock_md5[nrow(env)]), cur)) {
+  fail("setup/env-versions.tsv: the last row must be the current pixi.toml and pixi.lock (",
+       cur[1], ", ", cur[2], "); add a row whenever the pair changes")
+}
+
 # --- 3c. Before-you-start callouts ----------------------------------------
 # Chapters 3 to LAST_KNOWN-1 each have one, whose script line names the
 # chapter's own number and links the explanation; a test exists for it.

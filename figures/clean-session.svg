@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 312" role="img" aria-labelledby="clean-session-title"
+     data-step-labels="Explore|Edit|Looks fine|Fresh run">
+  <title id="clean-session-title">Why a fresh run is the check, in four steps. Left, the script src/04_count_summary.R with four lines: min_count &lt;- 10, counts &lt;- read_tsv(counts_file, …), m &lt;- counts |&gt; … |&gt; as.matrix(), and genes_ge_min &lt;- colSums(m &gt;= min_count). Right, the R session in the console. Step 1, explore: the lines are sent to the console, and the objects counts, min_count, m and genes_ge_min appear in the session. Step 2, edit: the line min_count &lt;- 10 is deleted from the script, but the session still holds min_count, now stale: it is no longer in the file. Step 3, looks fine: sending the lines again gives no error, because they use the stale min_count. Step 4, fresh run: pixi run Rscript --vanilla src/04_count_summary.R starts a new, empty R session and stops with Error: object 'min_count' not found, then Execution halted. The fresh run is the check.</title>
+  <desc data-caption="1">Exploring, you send lines from the script to the console, and every object they make stays in the R session.</desc>
+  <desc data-caption="2">You delete the min_count line from the script, but the console still holds min_count: a stale object.</desc>
+  <desc data-caption="3">Sending the lines again gives no error, because they quietly use the stale min_count.</desc>
+  <desc data-caption="4">A fresh Rscript --vanilla run starts with an empty session and stops at the missing min_count: the fresh run is the check.</desc>
+  <defs>
+    <marker id="clean-session-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-muted"/>
+    </marker>
+  </defs>
+
+  <!-- The script file -->
+  <rect x="10" y="10" width="370" height="174" rx="10" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <text x="26" y="34" font-size="13" font-weight="700" class="mono">src/04_count_summary.R</text>
+  <g font-size="13" class="mono" xml:space="preserve">
+    <text x="26" y="94">counts &lt;- read_tsv(counts_file, …)</text>
+    <text x="26" y="122">m &lt;- counts |&gt; … |&gt; as.matrix()</text>
+    <text x="26" y="150">genes_ge_min &lt;- colSums(m &gt;= <tspan font-weight="700">min_count</tspan>)</text>
+  </g>
+  <!-- the min_count line: in the file, then deleted -->
+  <g data-hide="2">
+    <text x="26" y="66" font-size="13" class="mono" font-weight="700">min_count &lt;- 10</text>
+  </g>
+  <g data-show="2">
+    <text x="26" y="66" font-size="13" class="mono fill-muted">min_count &lt;- 10</text>
+    <line x1="22" y1="62" x2="148" y2="62" class="stroke-ink" stroke-width="1.5"/>
+    <text x="160" y="66" font-size="12" class="fill-muted">deleted from the file</text>
+  </g>
+
+  <!-- Sending lines to the console (steps 1 to 3) -->
+  <g data-hide="4">
+    <line x1="384" y1="98" x2="436" y2="98" class="stroke-muted" stroke-width="1.5" marker-end="url(#clean-session-arrow)"/>
+  </g>
+  <g data-hide="3">
+    <text x="410" y="88" font-size="12" text-anchor="middle" class="fill-muted">send</text>
+  </g>
+  <g data-show="3" data-hide="4">
+    <text x="410" y="88" font-size="12" text-anchor="middle" class="fill-muted">again</text>
+  </g>
+
+  <!-- The R session -->
+  <rect x="440" y="10" width="270" height="174" rx="10" class="fill-surface stroke-line" stroke-width="1.25"/>
+  <text x="456" y="34" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">R SESSION (CONSOLE)</text>
+
+  <g data-hide="4">
+    <rect x="456" y="48" width="130" height="26" rx="5" class="fill-given-soft stroke-given"/>
+    <text x="466" y="66" font-size="13" class="mono">counts</text>
+    <rect x="456" y="112" width="130" height="26" rx="5" class="fill-given-soft stroke-given"/>
+    <text x="466" y="130" font-size="13" class="mono">m</text>
+    <rect x="456" y="144" width="130" height="26" rx="5" class="fill-given-soft stroke-given"/>
+    <text x="466" y="162" font-size="13" class="mono">genes_ge_min</text>
+  </g>
+  <!-- min_count: fresh in step 1, stale in steps 2 and 3 -->
+  <g data-hide="2">
+    <rect x="456" y="80" width="130" height="26" rx="5" class="fill-surface stroke-ink"/>
+    <text x="466" y="98" font-size="13" class="mono">min_count</text>
+  </g>
+  <g data-show="2" data-hide="4">
+    <rect x="456" y="80" width="130" height="26" rx="5" class="fill-warn-soft stroke-warn" stroke-width="1.5"/>
+    <text x="466" y="98" font-size="13" class="mono">min_count</text>
+    <text x="596" y="90" font-size="13" font-weight="700" class="fill-warn">⚠ stale</text>
+    <text x="596" y="106" font-size="12">not in the file</text>
+  </g>
+  <g data-show="3" data-hide="4">
+    <text x="596" y="154" font-size="12" class="fill-muted">no error:</text>
+    <text x="596" y="170" font-size="12" class="fill-muted">looks fine</text>
+  </g>
+  <!-- Step 4: a new, empty R -->
+  <g data-show="4">
+    <text x="575" y="96" font-size="13" text-anchor="middle" class="fill-muted">empty: a new R,</text>
+    <text x="575" y="114" font-size="13" text-anchor="middle" class="fill-muted">nothing left over</text>
+  </g>
+
+  <!-- Step 4: the fresh run -->
+  <g data-show="4">
+    <rect x="10" y="200" width="700" height="102" rx="10" class="fill-surface stroke-ink" stroke-width="1.25"/>
+    <text x="26" y="222" font-size="12" font-weight="700" letter-spacing="1" class="fill-muted">TERMINAL, IN THE PROJECT FOLDER</text>
+    <text x="26" y="246" font-size="13" class="mono">pixi run Rscript --vanilla src/04_count_summary.R</text>
+    <text x="26" y="268" font-size="13" class="mono" font-weight="700">Error: object 'min_count' not found</text>
+    <text x="26" y="288" font-size="13" class="mono fill-muted">Execution halted</text>
+    <rect x="452" y="250" width="242" height="34" rx="6" class="fill-good-soft stroke-good" stroke-width="1.5"/>
+    <text x="573" y="272" font-size="13" font-weight="700" text-anchor="middle" class="fill-good">✓ the fresh run is the check</text>
+  </g>
+</svg>

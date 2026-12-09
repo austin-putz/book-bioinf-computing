@@ -300,8 +300,9 @@ writing them is Part VIII.
   - Integer vs double: counts are whole numbers; DESeq2 stops with "some
     values in assay are not integers" if given decimal (estimated) counts
   - Logicals come from conditions (`padj < 0.05`) and select rows
-  - Floating-point surprise: `0.1 + 0.2 == 0.3` is `FALSE`; compare
-    decimals with `isTRUE(all.equal(x, y))`, never `==` (why: Chapter 36)
+  - Floating-point surprise: `0.1 + 0.2 == 0.3` is `FALSE`; computed
+    decimals often need a tolerance (`isTRUE(all.equal(x, y))`); `==`
+    is right for IDs, logicals, and whole counts (why: Chapter 36)
 - Vectors, lists, matrices, data frames
 - Selecting rows/columns; filtering with a condition; checking dimensions
   and sample names
@@ -310,6 +311,10 @@ writing them is Part VIII.
 - Running a supplied script: adjust paths, filenames, documented settings
 - Reading an error; restart and run from a clean session
 - Reading files and making a quick plot; rendering one small Quarto report
+- Also (from the chapter plan): R in VS Code (`r.rterm`/`r.rpath`,
+  `languageserver`); `colSums()`/`rowSums()`; `NA` inside a filter;
+  `pkg::fun()` and what `library()` does; R and cores on a cluster; an
+  R script as a SLURM job (optional); `sessionInfo()` and `reprex`
 
 ### 13. Python essentials [core]
 

@@ -103,6 +103,23 @@ does not use it.
 
 Add a row for each further file when a chapter starts using it.
 
+### Chapter 12: count tables and count metadata
+
+Two tables the book makes from the files above, and one test table of
+nf-core's. The book-made tables are derived from MIT-licensed nf-core
+test files of public GEO/SRA data (GSE110004), so the same source and
+terms apply to them; the script that makes them is the book's code
+(MIT). Readers download them from `bookdata-url` (`data/derived/` in
+this repository); the catch-up script copies the identical files from
+`setup/snapshots/ch12/`.
+
+| File | Source | Size (bytes) | MD5 | SHA-256 |
+|:-----|:-------|-------------:|:----|:--------|
+| `gene_counts.tsv` | `scripts/ch12_count_tables.R` (2026-12-09): featureCounts (Rsubread 2.20.0, reverse-stranded) on the five `testdata/GSE110004/*.sorted.bam` files at the pinned commit, with `reference/genes.gtf`; 124 genes × 5 labels; read pairs for `WT_REP1`, `WT_REP2`, `RAP1_IAA_30M_REP1`, single reads for `RAP1_UNINDUCED_REP1`, `RAP1_UNINDUCED_REP2` | 2,834 | `6cb4651cbbab507321abddb0b03afeb7` | `8db49a83280860f9283dca05462b2ee437aecc41c1d41f50eec6fa1ee8c2f2db` |
+| `deseq2_results.tsv` | the same script: DESeq2 1.46.0 (R 4.4.3), WT vs RAP1_UNINDUCED (2 vs 2); 124 rows, 18 with `padj` `NA`; a table to filter, not an analysis | 12,655 | `c97b33d453310cdc7374970f1ec422b6` | `81893e68ba9a1389e987a706e109f44e517a7f053ecb84ba8e3c7a4531c0e2d4` |
+| `count_samples.tsv` | written by the book from `samplesheet/v3.10/samplesheet_test.csv` (run-to-label mapping) and the ENA records above (GSM IDs); one row per count column, labelled as fixture metadata | 406 | `990d7d9b1713976737678b4f2e839db6` | `94af59b535e55a894954fd24b40ff065c6404dd969306698cc6eab0690abf65f` |
+| `countFile.tsv` | nf-core/test-datasets, `testdata/deseq2qc/countFile.tsv` at the pinned commit; 17 genes, estimated (decimal) counts; MIT | 1,697 | `b851537f1c41fb6a67219cecaad2d75d` | `7d785e5b298b5582faaf2959ef2068521d05e0c178d70c6e394937154e8e4052` |
+
 ## Arabidopsis chloroplast HiFi reads (Appendix B, minimap2 card)
 
 | Field | Value |

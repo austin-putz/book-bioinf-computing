@@ -4,7 +4,7 @@ subtitle: "Chapter plan · core · draft"
 date: 2026-11-24
 ---
 
-**Part:** III — Languages · **Label:** core · **Status:** draft
+**Part:** III — Languages · **Label:** core · **Status:** chapter drafted 2026-12-09 (*Draft* below); plan
 2026-11-24, revised the same day after `chapter_12_codex_review.md`
 (what changed and why: *Review response* at the end), then after
 Austin's decisions the same day (*Decisions*; the main change is
@@ -1469,6 +1469,79 @@ on 1 and 2 and chose differently on 3.
    - Chapter 2's *What it never does* paragraph adds one clause on
      the backups; `setup/README.md` documents `env-versions.tsv` in
      *Adding a chapter*.
+
+## Draft (2026-12-09)
+
+First draft written: `chapters/12-r-essentials.qmd`, twelve SVGs (two
+stepped: `r-indexing`, `clean-session`), the `fig-na-filter` Observable
+JS figure, and the executed plot `fig-library-sizes`. What was done, and
+where the draft differs from this plan:
+
+- **Environment.** The R packages of *Decisions* 1 are in
+  `setup/pixi.toml` as a feature `r` used only by the default
+  environment (`[environments] default = ["r"]`). Adding them to the
+  default feature directly made the `tools` environment re-solve and
+  drop bcftools to 1.24 and fastp to 1.3.6 (Appendix B's versions);
+  with the separate feature, `tools` is unchanged. Locked: R 4.4.3,
+  ggplot2 4.0.5 (4.0.4 at the checks), dplyr 1.2.1, readr 2.2.0, tidyr
+  1.3.2, knitr 1.52, rmarkdown 2.32, reprex 2.1.1, languageserver
+  0.3.22, httpgd 2.1.4, later 1.4.8, Quarto 1.11.9. The final lock
+  (with Quarto) installed on the Intel Mac takes 1.7 GB, 24,312 files
+  (the checks measured 23,639 before Quarto was added); Chapter 2 and Appendix A now quote
+  the Linux measurement from the checks (1.9 GB, ~24,600 files).
+  `setup-url` still points at `main`; re-tag when the environment is
+  released.
+- **Tables.** `scripts/ch12_count_tables.R` (pinned commit) regenerated
+  both tables in a scratch author environment (Rsubread 2.20.0, DESeq2
+  1.46.0, R 4.4.3). `gene_counts.tsv` is byte-identical in size to
+  Chapter 1's measurement (2,834 bytes), and `deseq2_results.tsv` is
+  12,655 bytes (Chapter 1 says 12.7 kB: unchanged). 124 × 5; 17 genes
+  with no counts; 18 `padj` `NA` (all also `pvalue` `NA`); 4 genes with
+  `padj < 0.05`, so `filter()` 4 rows and the bare bracket form 22.
+  The illustrative 11/31/20 numbers stay in one self-check, which is
+  hypothetical.
+- **`count_samples.tsv`** columns: `sample`, `runs`, `geo_samples`,
+  `layout` (`paired`/`single`, as counted), `source` (`nf-core test
+  fixture`); merged labels list both runs and both GSM IDs, separated by
+  commas. Closes the open question below.
+- **VS Code (§2):** `.vscode/settings.json` (`r.rterm.*`, `r.rpath.*`
+  for mac and linux, `r.plot.useHttpgd`) **and** a project `.Renviron`
+  with `R_LIBS_USER=NULL`, as the open question recommended. Neither is
+  in the catch-up snapshot (editor setup, and §2 is optional); *to
+  decide* whether Chapter 13 should add them.
+- **Executed chunks** need two chapter-level settings: `message: true`
+  and `warning: true` (the book default hides them, which would hide
+  `read_tsv()`'s column specification) and `df-print: default` (the
+  theme prints data frames as kable tables, which would hide the tibble
+  output the text describes). A hidden setup chunk copies
+  `data/derived/` and Chapter 10's `samples.tsv` into a temporary
+  project and sets knitr's `root.dir`, so chunks run as printed.
+  Render procedure in the book's `README.md`; `_freeze/` committed.
+- **`countFile.tsv` and the DESeq2 error** are shown as captured
+  output (not executed), so the build does not download. The DESeq2
+  error was recaptured with DESeq2 1.46.0: same message and `Calls:`
+  line.
+- **Script:** as planned, about 70 lines. The incomplete-metadata,
+  decimal-table, and four broken-copy messages are captured in the
+  chapter. Broken copy (a) misspells a *use* of `counts` (`nrow(countz)`)
+  so the message names `countz`.
+- **Report:** the image uses a Markdown path (`../results/…`), relative
+  to the `.qmd`, while chunks run from the project folder; the chapter
+  says so. `.gitignore` gains `.quarto/`, `reports/*.html`, and `*.bak`.
+- **Catch-up script:** `LAST_KNOWN` 13; snapshot `ch12/`; data/counts made
+  read-only by a step; `reports` and `_quarto.yml` in the first commit;
+  the environment pair replaced with backups when it matches an older
+  row of the new `setup/env-versions.tsv` (every published pair, from
+  git history; `check-setup.R` checks that the last row is the current
+  pair). Because the reader's project now has its own `_quarto.yml`,
+  the script's "this is a clone of the book" refusal now looks for
+  `type: book`. `states.sh` has three new cases (older pair replaced,
+  edited pair kept, mixed pair kept).
+- **Not done here:** the cluster job (§10, exercise 6) was not run with
+  the real script; its MD5 (`0e792342…`) is from the laptop. The VS Code
+  steps are as checked by hand on 2026-12-03/05, not rechecked with the
+  final settings file. `fig-na-filter` was checked only in the rendered
+  page's source, not clicked through in a browser.
 
 ## Open questions
 

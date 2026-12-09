@@ -95,10 +95,41 @@ expect_status 0; expect_line "+ ~/.bashrc: export PATH=\"\$HOME/.pixi/bin:\$PATH
 expect_line "○ ~/.bashrc returns early for non-interactive shells (line 3)"
 
 new_home refusals   # a clone as the book folder; a dangling link
-mkdir -p "$B" && touch "$B/_quarto.yml"
+mkdir -p "$B" && printf 'project:\n  type: book\n' > "$B/_quarto.yml"
 run 4; expect_status 1; expect_line "it is a clone of the book repository"
 rm -rf "$B" && ln -s "$root/no-such-folder" "$B"
 run 4; expect_status 1; expect_line "is a link to a folder that does not exist"
+
+# The environment pair (Chapter 12 is the first chapter that changes it).
+# A copy of setup/ whose env-versions.tsv also lists a made-up older pair.
+fake=$root/fake-repo
+mkdir -p "$fake" && cp "$repo/_quarto.yml" "$fake/" && (cd "$repo" && tar cf - --exclude=.pixi setup) | (cd "$fake" && tar xf -)
+printf '# an older book version\n' | cat - "$repo/setup/pixi.toml" > "$root/old.toml"
+printf '# an older book version\n' | cat - "$repo/setup/pixi.lock" > "$root/old.lock"
+printf 'test-older\t%s\t%s\n' "$(md5sum < "$root/old.toml" | cut -c1-32)" "$(md5sum < "$root/old.lock" | cut -c1-32)" >> "$fake/setup/env-versions.tsv"
+run_fake() { "$BASH" "$fake/setup/bioinf-computing-setup.sh" "$@" > "$HOME/out.txt" 2>&1; echo $? > "$HOME/status"; }
+
+new_home env-older-pair   # both files as an older book version: replaced, with backups
+run 12; expect_status 0
+cp "$root/old.toml" "$B/pixi.toml"; cp "$root/old.lock" "$B/pixi.lock"
+run_fake 12; expect_status 0
+expect_line "+ pixi.toml, pixi.lock updated to the book's (yours matched an older book version; saved as pixi.toml.bak, pixi.lock.bak)"
+if cmp -s "$B/pixi.toml" "$repo/setup/pixi.toml" && cmp -s "$B/pixi.toml.bak" "$root/old.toml" && cmp -s "$B/pixi.lock.bak" "$root/old.lock"; then
+  ok "book's pair in place, the old pair in .bak"; else fail "pair or backups wrong"; fi
+run_fake 12; expect_status 0
+if grep -q '^+ ' "$HOME/out.txt"; then fail "second run added something"; else ok "second run adds nothing"; fi
+
+new_home env-edited-pair   # edited by the reader: kept
+run 12; expect_status 0
+printf '# my note\n' >> "$B/pixi.toml"
+run_fake 12; expect_status 0; expect_line "! pixi.toml differs from the book's (kept yours)"
+if grep -q '# my note' "$B/pixi.toml" && [ ! -e "$B/pixi.toml.bak" ]; then ok "edited pixi.toml kept, no backup"; else fail "edited pixi.toml replaced"; fi
+
+new_home env-mixed-pair   # an older pixi.toml with the current pixi.lock: kept
+run 12; expect_status 0
+cp "$root/old.toml" "$B/pixi.toml"
+run_fake 12; expect_line "! pixi.toml differs from the book's (kept yours)"
+if cmp -s "$B/pixi.toml" "$root/old.toml" && [ ! -e "$B/pixi.toml.bak" ]; then ok "mixed pair kept"; else fail "mixed pair changed"; fi
 
 chmod -R u+w "$root" 2>/dev/null; rm -rf "$root"
 echo

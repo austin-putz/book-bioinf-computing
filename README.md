@@ -22,7 +22,7 @@ The Linux command line, HPC and SLURM, R and Python, file formats,
 reproducibility, workflows, and a high-level tour of the algorithms behind
 common tools.
 
-**Status:** under construction. Chapters 1–6 are drafted; the rest are
+**Status:** under construction. Chapters 1–12 are drafted; the rest are
 placeholders.
 
 ## Build
@@ -33,6 +33,20 @@ Requires [Quarto](https://quarto.org) ≥ 1.7.
 quarto render        # whole book -> _book/
 quarto preview       # live preview while editing
 ```
+
+**Executed R (Chapter 12 on).** Pages with R chunks run them at render
+and keep the results in `_freeze/` (`freeze: auto`), which is committed,
+so the GitHub Action renders without R. Render such a page with the book
+environment's R and packages:
+
+```bash
+pixi run --manifest-path setup/pixi.toml quarto render chapters/12-r-essentials.qmd
+```
+
+`freeze: auto` re-runs a page only when its **source** changes, not when
+an input file does: after changing anything in `data/derived/` (made by
+`scripts/ch12_count_tables.R`), delete that page's folder in `_freeze/`
+and render it again.
 
 The shared theme lives in `_extensions/bioinf/`, copied from
 `book-bioinf-theme`. Update it with `quarto update austin-putz/book-bioinf-theme`

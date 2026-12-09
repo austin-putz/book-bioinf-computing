@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 786" role="img" aria-labelledby="r-script-anatomy-title">
+  <title id="r-script-anatomy-title">The R script src/04_count_summary.R, abridged, with its parts named in the margin in file order. Line 1, the shebang #!/usr/bin/env Rscript, says to run the file with Rscript. The header comment says what the script does, its inputs (data/counts/gene_counts.tsv and data/meta/count_samples.tsv), its outputs (results/library_sizes.tsv and results/library_sizes.png), and how to run it: pixi run Rscript --vanilla src/04_count_summary.R from the project folder. The library() lines, inside suppressPackageStartupMessages, attach readr, dplyr, tibble and ggplot2. The settings block sets counts_file, meta_file, min_count = 10, out_table and out_plot: change these, not the code below. Then args, from commandArgs(trailingOnly = TRUE), lets an optional argument replace the count table's path. The checks read the count table and stop early with a clear message if it is empty, not numeric, or not whole numbers of 0 or more, and do the same for the sample sheet. The summary uses colSums() for each sample's total and builds a tibble with one row per sample; then the plot p is built with ggplot. The table is written to a temporary file in the same folder and then renamed, with a check that the rename worked, so there is never a half-written output. The plot is saved the same way with ggsave(tmp, plot = p, ...). After each output, message() reports it on standard error.</title>
+
+  <text x="20" y="24" font-size="14" font-weight="700" class="mono">src/04_count_summary.R</text>
+
+  <!-- Code box -->
+  <rect x="10" y="36" width="430" height="742" rx="10" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <!-- Settings block, shaded -->
+  <rect x="16" y="260" width="418" height="112" rx="6" class="fill-muted-soft"/>
+  <!-- Checks, shaded green -->
+  <rect x="16" y="420" width="418" height="130" rx="6" class="fill-good-soft"/>
+
+  <g font-size="12" class="mono" xml:space="preserve">
+    <text x="22" y="60" font-weight="700">#!/usr/bin/env Rscript</text>
+    <g class="fill-muted">
+      <text x="22" y="78"># 04_count_summary.R: per-sample summary …</text>
+      <text x="22" y="96">#   Inputs:  data/counts/gene_counts.tsv …</text>
+      <text x="22" y="114">#   Outputs: results/library_sizes.tsv …</text>
+      <text x="22" y="132">#   Run from the project folder:</text>
+      <text x="22" y="150">#     pixi run Rscript --vanilla src/04_count_summary.R</text>
+    </g>
+
+    <text x="22" y="176">suppressPackageStartupMessages({</text>
+    <text x="22" y="194">  <tspan font-weight="700">library</tspan>(readr)</text>
+    <text x="22" y="212" class="fill-muted">  …</text>
+    <text x="22" y="230">  <tspan font-weight="700">library</tspan>(ggplot2)</text>
+    <text x="22" y="248">})</text>
+
+    <text x="22" y="274" class="fill-muted"># --- Settings: change these, not the code below</text>
+    <text x="22" y="292">counts_file &lt;- "data/counts/gene_counts.tsv"</text>
+    <text x="22" y="310">meta_file   &lt;- "data/meta/count_samples.tsv"</text>
+    <text x="22" y="328" font-weight="700">min_count   &lt;- 10</text>
+    <text x="22" y="346">out_table   &lt;- "results/library_sizes.tsv"</text>
+    <text x="22" y="364">out_plot    &lt;- "results/library_sizes.png"</text>
+
+    <text x="22" y="390">args &lt;- <tspan font-weight="700">commandArgs(trailingOnly = TRUE)</tspan></text>
+    <text x="22" y="408">if (length(args) &gt;= 1) counts_file &lt;- args[1]</text>
+
+    <text x="22" y="434">counts &lt;- read_tsv(counts_file, …)</text>
+    <text x="22" y="452">if (nrow(counts) == 0 || ncol(counts) &lt; 2) <tspan font-weight="700">stop</tspan>(…)</text>
+    <text x="22" y="470" class="fill-muted">…</text>
+    <text x="22" y="488">if (anyNA(m) || any(m &lt; 0) || …) {</text>
+    <text x="22" y="506">  <tspan font-weight="700">stop</tspan>("counts must be whole numbers, …")</text>
+    <text x="22" y="524">}</text>
+    <text x="22" y="542" class="fill-muted">…  # the same for the sample sheet</text>
+
+    <text x="22" y="568">totals &lt;- <tspan font-weight="700">colSums</tspan>(m)</text>
+    <text x="22" y="586">summary_df &lt;- <tspan font-weight="700">tibble</tspan>(sample = names(totals), …)</text>
+    <text x="22" y="604">p &lt;- ggplot(summary_df, …) + geom_col() + …</text>
+
+    <text x="22" y="630">tmp &lt;- <tspan font-weight="700">tempfile</tspan>(tmpdir = dirname(out_table), …)</text>
+    <text x="22" y="648">write_tsv(summary_df, tmp)</text>
+    <text x="22" y="666">if (!<tspan font-weight="700">file.rename</tspan>(tmp, out_table)) stop(…)</text>
+    <text x="22" y="684"><tspan font-weight="700">message</tspan>("wrote ", out_table)</text>
+
+    <text x="22" y="710">tmp &lt;- tempfile(tmpdir = dirname(out_plot), …)</text>
+    <text x="22" y="728"><tspan font-weight="700">ggsave</tspan>(tmp, <tspan font-weight="700">plot = p</tspan>, width = 7, height = 4, …)</text>
+    <text x="22" y="746">if (!file.rename(tmp, out_plot)) stop(…)</text>
+    <text x="22" y="764"><tspan font-weight="700">message</tspan>("wrote ", out_plot)</text>
+  </g>
+
+  <!-- Margin brackets -->
+  <g class="stroke-muted" stroke-width="1.5" fill="none">
+    <path d="M446 48 h6 v16 h-6"/>
+    <path d="M446 66 h6 v88 h-6"/>
+    <path d="M446 182 h6 v52 h-6"/>
+    <path d="M446 280 h6 v88 h-6"/>
+    <path d="M446 378 h6 v34 h-6"/>
+    <path d="M446 556 h6 v34 h-6"/>
+    <path d="M446 592 h6 v16 h-6"/>
+    <path d="M446 618 h6 v52 h-6"/>
+    <path d="M446 672 h6 v16 h-6"/>
+    <path d="M446 698 h6 v52 h-6"/>
+    <path d="M446 752 h6 v16 h-6"/>
+  </g>
+  <path d="M446 422 h6 v124 h-6" class="stroke-good" stroke-width="2" fill="none"/>
+
+  <g font-size="12">
+    <text x="462" y="60"><tspan font-weight="700">shebang:</tspan> run with Rscript</text>
+
+    <text x="462" y="100" font-weight="700">header comment:</text>
+    <text x="462" y="116">what it does, inputs, outputs,</text>
+    <text x="462" y="132">how to run</text>
+
+    <text x="462" y="204"><tspan class="mono" font-weight="700">library()</tspan>: attach the packages</text>
+    <text x="462" y="220" class="fill-muted">startup messages kept quiet</text>
+
+    <text x="462" y="310" font-weight="700">settings: change these,</text>
+    <text x="462" y="326">not the code below</text>
+
+    <text x="462" y="392"><tspan font-weight="700">optional argument:</tspan></text>
+    <text x="462" y="408">another count table</text>
+
+    <text x="462" y="470" font-weight="700" class="fill-good">✓ read and check</text>
+    <text x="462" y="488">stop early, with a clear message</text>
+    <text x="462" y="504">that names the file</text>
+
+    <text x="462" y="572"><tspan font-weight="700">summarize:</tspan> <tspan class="mono">colSums()</tspan>,</text>
+    <text x="462" y="588">then a <tspan class="mono">tibble</tspan>, one row per sample</text>
+    <text x="462" y="604">build the plot <tspan class="mono">p</tspan> (not saved yet)</text>
+
+    <text x="462" y="634" font-weight="700">write to a temporary file in the</text>
+    <text x="462" y="650" font-weight="700">same folder, then a checked rename:</text>
+    <text x="462" y="666">never a half-written output</text>
+    <text x="462" y="684"><tspan class="mono">message()</tspan>: to standard error</text>
+
+    <text x="462" y="714"><tspan font-weight="700">the plot:</tspan> <tspan class="mono">ggsave(…, plot = p)</tspan>,</text>
+    <text x="462" y="730">temporary file and rename again</text>
+    <text x="462" y="764"><tspan class="mono">message()</tspan>: one line per output</text>
+  </g>
+</svg>

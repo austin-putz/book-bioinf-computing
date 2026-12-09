@@ -109,12 +109,14 @@ written text):
   (`src/01_count_reads.sh`, `src/02_gtf_summary.sh`, exercise 4's
   `src/03_transcript_biotypes.sh`); outputs written through a `.tmp`
   name; the git routine for saved scripts.
-- **Chapter 10:** "Leads to: Chapters 12–13 (R and Python scripts
-  submitted the same way)"; `jobs/01_count_reads.sbatch` as the model
+- **Chapter 10:** its plan's "Leads to: Chapters 12–13 (R and Python
+  scripts submitted the same way)" (`chapter_10.md`, not the chapter
+  text); `jobs/01_count_reads.sbatch` as the model
   (submit from the project folder, `mkdir -p logs`, `--account` line,
   test inside an interactive job first); `cpus-sets-threads`;
-  `nproc`/`free` show the node, the allocation says what is yours; the
-  real-world note that 2 GB of R packages (67,000 files) in home were
+  `free` shows the whole node while the allocation says what is yours
+  (`nproc` showed the allocation on Nova and Ceres, and may show the
+  node on other sites); the real-world note that 2 GB of R packages (67,000 files) in home were
   slow to move.
 
 **Boundaries.** Chapter 11 (overview) says why R and Python both exist;
@@ -208,14 +210,70 @@ the **laptop**; §10 adds the optional cluster route. Readers need only
 Chapter 3's project (with or without Chapter 10's extra runs): nothing
 here depends on which FASTQ files are present.
 
-**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
-the Know / Have callout ends "Skipped ahead? On the laptop: `bash
-~/bioinf-computing-setup.sh 12` (@sec-book-setup-skipping)".
-Drafting the chapter raises the script's `LAST_KNOWN` to 13 and teaches
-it Chapter 13's start: everything this chapter adds to the project
-(listed above, with `data/counts/` read-only and its checksums), as a
-`setup/snapshots/` entry and manifest rows; `tests/catchup/ch13.sh`
-checks that state.
+**Before you start (callout) and the catch-up script**
+(`plans/_chapter_template.md`; checklist in `setup/README.md`,
+*Adding a chapter*). Updated 2026-12-08 to the form Chapter 11 uses:
+
+- **Know:** the project layout and the sample sheet
+  (`@sec-organizing-projects-layout`, `@sec-organizing-projects-metadata`),
+  reading an error message (`@sec-getting-help-errors`), the shebang
+  line (`@sec-linux-system-scripts`), Chapter 8's numbered scripts and
+  saving them with git (`@sec-shell-scripts-pipeline`,
+  `@sec-shell-scripts-git`), and where R fits
+  (`@sec-language-landscape-r-python`). §10's optional cluster route
+  also links `@sec-hpc-slurm-first-job` and
+  `@sec-working-remotely-transfer`.
+- **Have:** on the laptop, the book folder as Chapter 11 leaves it:
+  the book environment (Chapter 2; its tagged release already holds
+  this chapter's R packages, *Decisions* 1), Chapter 3's project
+  folders and `data/meta/samples.tsv`, `samplesheet_upstream.csv`, and
+  Chapter 8's scripts in a git repository. No FASTQ file is needed
+  (any of Chapter 10's states will do). The callout ends "Skipped
+  ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 12`
+  (@sec-book-setup-skipping)".
+- **Adds to the project** (the files listed above), so drafting
+  includes:
+  - **Snapshot** `setup/snapshots/ch12/`: `data/counts/gene_counts.tsv`,
+    `deseq2_results.tsv`, `checksums.md5`, `data/meta/count_samples.tsv`,
+    `src/04_count_summary.R`, `reports/count_summary.qmd`, the
+    project's `_quarto.yml`, `jobs/04_count_summary.sbatch` (with
+    the `--account=<project>` line the script already handles), and
+    the project's `.gitignore`: Chapter 8's lines plus `*.bak`
+    (*Decisions 2026-12-09* 3) and `.quarto/`, which `quarto render`
+    makes at the project root (check at drafting whether the report's
+    `reports/*_files/` belongs there too). Rows in
+    `snapshots/index.tsv`: `block` for the files shown in the chapter
+    (`.gitignore` included, so the chapter shows its new lines), `md5`
+    for the three downloaded files (`gene_counts.tsv`,
+    `deseq2_results.tsv`, `count_samples.tsv`; the chapter prints
+    their checksums). The script copies them from the snapshot,
+    not from `bookdata-url` (*Decisions 2026-12-09* 1). `countFile.tsv`
+    stays in the practice folder `ch12/` and no later chapter needs
+    it, so no manifest row.
+  - **Script:** `LAST_KNOWN` raised to 13; a `[ "$STATE" -ge 13 ]` step
+    makes `data/counts/` read-only (a copy cannot do that); `reports`
+    and `_quarto.yml` join `first_commit()`'s file list for
+    `STATE` ≥ 13. Results (`results/library_sizes.*`) are not made
+    (*Decisions 2026-12-09* 2).
+  - **Environment:** the R packages go into `setup/pixi.toml` and
+    `pixi.lock` (*Decisions* 1). That is not a snapshot: the script
+    compares the reader's pair with the book's current one. A pair
+    that matches an older book version is replaced, with a backup
+    (*Decisions 2026-12-09* 3); this is the first chapter that
+    changes the pair, so the change to the script lands with it.
+  - **Test:** `tests/catchup/ch13.sh` checks that state: `library()`
+    for each R package, the checksums of `data/counts/`, `pixi run
+    Rscript --vanilla src/04_count_summary.R` printing `read 124 genes
+    x 5 samples`, and Chapter 13's first command that needs only
+    today's environment (`pixi run python --version`). `import
+    pandas` belongs in `ch14.sh`: pandas joins the environment with
+    Chapter 13. Add 13 to CI's chapter list in
+    `.github/workflows/catchup.yml`.
+  - **Chapter 2:** a row in `tbl-setup-by-chapter`: "| 13 |
+    @sec-r-essentials's count tables, sample metadata, script, report,
+    and job script |".
+  - **Done when** `make check` and `HOME=$(mktemp -d) bash
+    tests/catchup/run.sh 13` pass.
 
 **One product.** The chapter builds toward one result: a checked
 summary table, a plot, and a short report, all made from saved code.
@@ -385,7 +443,7 @@ aids*.
    counts <- read_tsv("data/counts/gene_counts.tsv")
    counts
    dim(counts)
-   glimpse(counts)        # dplyr; or str(counts)
+   str(counts)            # glimpse(counts) once dplyr is loaded (§5)
    ```
 
    (values *to capture*: a tibble, 124 rows × 6 columns expected from
@@ -440,7 +498,7 @@ aids*.
    script these come before `as.matrix()`; here readers have already
    made `m` to look at it.)
    *Then the pitfall, now that readers have looked at a numeric
-   table:* nf-core's own test file `countFile.tsv` (scratch folder)
+   table:* nf-core's own test file `countFile.tsv` (practice folder `ch12/`)
    holds **estimated** counts. `read_tsv()`'s column specification shows
    `chr (2): gene_id, gene_name` and `dbl (5)`, and the values print as
    `0 3.02 2.16 …` (*checked*); the whole-number check fails. Given to DESeq2's ordinary constructor
@@ -454,14 +512,14 @@ aids*.
    output from a quantifier needs that tool's documented import route
    (tximport, from the original quantifier files and their metadata),
    which the Transcriptomics book teaches. Never round estimated or
-   normalised values into apparent counts, and never coerce with
+   normalized values into apparent counts, and never coerce with
    `as.integer()`. Other tools have other rules (edgeR documents
    routes for fractional counts); read the input section of the
    tool's vignette. Misconception `counts-are-just-numbers`.
    [`fig-r-structures`, `tbl-r-structures`, `tbl-read-functions`;
    misconception `counts-are-just-numbers`; self-check]
 
-5. **Select, filter, check labels, and summarise.**
+5. **Select, filter, check labels, and summarize.**
    - **Selecting and filtering (dplyr).** *Start hands-on:*
 
      ```r
@@ -521,8 +579,9 @@ aids*.
      (`samples <- read_tsv("data/meta/samples.tsv")`):
      `setdiff(colnames(m), samples$sample)` lists the labels with
      no row (two `RAP1_UNINDUCED_*` labels after Chapter 10; four after
-     Chapter 3 alone), and `duplicated(samples$sample)` shows `WT_REP1`
-     twice. That is expected: `samples.tsv` describes the **runs whose
+     Chapter 3 alone), and after Chapter 10's extra runs
+     `duplicated(samples$sample)` shows `WT_REP1` twice (Chapter 3
+     alone leaves one run, one row). That is expected: `samples.tsv` describes the **runs whose
      reads are in this project**, while the count table's columns are
      the **fixture's labels**, five labels over seven runs grouped for
      testing the pipeline (Chapter 3). Two questions, two tables
@@ -542,7 +601,7 @@ aids*.
      columns, so `identical(colnames(m), cs$sample)` is `FALSE`;
      model inputs need the same order, and Chapter 14 owns lining
      tables up. Misconception `membership-means-matched`.
-   - **Summarising.** *Start with a toy readers can check by hand:*
+   - **Summarizing.** *Start with a toy readers can check by hand:*
 
      ```r
      toy <- matrix(c(5, 0, 2, 12), nrow = 2,
@@ -611,19 +670,21 @@ aids*.
      a library folder R can see; **`library()`** attaches it, so its
      functions work by their short names in this session;
      `pkg::fun()` uses one function without attaching (this is how
-     `parallel::detectCores()` and `dplyr::filter()` in this chapter
-     are written, and how a name clash such as `filter()` is settled).
+     `parallel::detectCores()` is written in this chapter, and how a
+     name clash is settled: `dplyr::filter()` when the stats package's
+     `filter()` could be meant).
      Chapter 4's `could not find function "ggplot"` usually means a
      missing `library()` line. Misconception `installed-means-loaded`.
-     **Where packages come from** (`fig-package-routes`,
-     `tbl-package-sources`): CRAN and Bioconductor are the upstream
+     **Where packages come from** (`fig-package-routes`; Chapter 11's
+     `@tbl-package-sources` already lists the repositories, so link it
+     rather than repeat it): CRAN and Bioconductor are the upstream
      repositories; conda-forge (`r-ggplot2`) and bioconda
      (`bioconductor-deseq2`) package the same software for pixi and
      conda. A package installed from GitHub should name a tag or
      commit (`user/repo@<commit>`), never the moving default branch;
      depth in Chapter 23 (added 2026-12-03). The book's route: add the package to the environment with
-     pixi (`pixi add r-<name>`, recorded in `pixi.lock`), restart R,
-     then `library()`; readers see this route in the text, not as a
+     pixi (`pixi add r-<name>`, then `pixi install`; recorded in
+     `pixi.lock`), restart R so it sees the package, then `library()`; readers see this route in the text, not as a
      required step, so their lock stays the book's (*Decisions*
      1). Inside R, `install.packages()` and
      `BiocManager::install()` install into the **first writable folder
@@ -636,8 +697,8 @@ aids*.
      for a matching R version; mixing incompatible ones fails
      (Bioconductor's install page). **Cluster pitfall:** a personal
      library in `$HOME` grows to gigabytes and tens of thousands of
-     files and fills the home quota (Chapter 10's real-world note: 2
-     GB, 67,000 files). **Vignettes:** `vignette(package = "ggplot2")`,
+     files and can fill the home quota; it is also slow to move, as
+     Chapter 10's real-world note shows (2 GB, 67,000 files). **Vignettes:** `vignette(package = "ggplot2")`,
      `browseVignettes()`, and DESeq2's Bioconductor landing page as the
      example of where Bioconductor documentation lives; check that it
      matches **your** version (`docs-match-my-version` revisited).
@@ -658,15 +719,15 @@ aids*.
      *Then name it:* data + `aes()` mapping + a geom + labels, added
      with `+`; the plot is an object (`p`) that is shown by printing
      it and saved by naming it in `ggsave(plot = p)` (without `plot =`,
-     `ggsave()` saves whichever plot was shown last, which breaks once
-     there are two). Caption: the fixture mixes paired and single-end
+     `ggsave()` saves the last plot made or changed, `last_plot()`,
+     which breaks once there are two). Caption: the fixture mixes paired and single-end
      labels over one chromosome, so the bars are a computing exercise,
      not a comparison of conditions. Series rules: ggplot2 only, axis
      labels with units, Okabe-Ito when colour encodes a group, samples
      by position and label (STYLE-GUIDE §7). Base R's `plot()` appears
      in older code; the book does not use it.
-   [`fig-package-routes`, `tbl-package-sources`, `tbl-r-help`
-   (reference), plot `fig-library-sizes`; misconception
+   [`fig-package-routes`, link to Chapter 11's `tbl-package-sources`,
+   `tbl-r-help` (reference), plot `fig-library-sizes`; misconception
    `installed-means-loaded`; pitfall "personal library in home";
    self-checks]
 
@@ -690,7 +751,9 @@ aids*.
      §5's label checks against `data/meta/count_samples.tsv`;
    - the work: §5's `summary_df`;
    - outputs written to a temporary file **in the same folder**
-     (`tempfile(tmpdir = dirname(out))`), then `file.rename()`, whose
+     (`tempfile(tmpdir = dirname(out), fileext = ".png")` for the
+     plot, `".tsv"` for the table: `ggsave()` picks the format from
+     the extension and stops without one), then `file.rename()`, whose
      `TRUE`/`FALSE` is checked before the success message (`if
      (!file.rename(tmp, out)) stop(…)`); supplied safeguards, as in
      Chapter 8, explained but not designed by readers;
@@ -719,15 +782,21 @@ aids*.
    (a) a misspelled object → `Error: object 'countz' not found`;
    (b) a missing bracket → `Error: unexpected symbol in:` followed by
    the two lines R was reading;
-   (c) a column that does not exist → ``Error in `[.data.frame`(f, ,
-   10) : undefined columns selected`` / ``Calls: [ -> [.data.frame``;
+   (c) a column that does not exist, on the tibble the script reads →
+   ``Error in `f[, 10]`:`` / ``! Can't subset columns past the end.`` /
+   ``ℹ Location 10 doesn't exist.`` (tidyverse style; checked on the
+   laptop's R 4.5.3 with tibble 3.3.1, exact lines including any
+   `Backtrace:` *to capture* with `pixi run`; a base data frame says
+   `undefined columns selected` instead);
    (d) the `library(ggplot2)` line removed → `could not find function
    "ggplot"` (*to capture*).
    *Then name it* with `fig-r-error-anatomy`: find the **first useful
    line**. `Error in <call> : <message>` names the call that failed and
-   why; object and syntax errors start with plain `Error:`; a
-   `Warning message:` before the error can hold the real clue (Chapter
-   4's file-reading example names the missing path in its warning);
+   why (tidyverse errors put the message on its own `!` line, with `ℹ`
+   hints below); object and syntax errors start with plain `Error:`; a
+   `Warning message:` printed **below** the error, after `In
+   addition:`, can hold the real clue (Chapter 4's file-reading
+   example names the missing path in its warning);
    `Calls:` is the chain that led there, innermost at the right;
    `Execution halted` is how `Rscript` usually ends after an error,
    never the cause (`last-line-is-the-error` revisited). Interactively,
@@ -847,8 +916,8 @@ aids*.
       "SLURM_CPUS_PER_TASK", "1"))`. Reading that number configures
       nothing by itself; it must be passed to the option. Do not use
       `parallel::detectCores()`: it counts the machine, not your
-      allocation (and can return `NA`), like `nproc`/`free` in Chapter
-      10. The summary script stays at one CPU. Misconception
+      allocation (and can return `NA`), like `free` in Chapter 10 (and
+      `nproc` on some sites). The summary script stays at one CPU. Misconception
       `detectcores-is-my-share`.
     - **Summary and exercises.** Summary bullets (one per section); the
       sentence "console to try, script to keep, report to show".
@@ -879,9 +948,9 @@ and shape, never colour alone. Real SVG text throughout.
 | `fig-r-structures` | 4 | static | Four shapes in a 2 × 2 grid, axes "one type / mixed" × "1-D / 2-D": atomic vector (a row of cells, `lib`), list (boxes of different shapes, `s`), matrix (genes × samples grid with gene IDs as row names, `m`), data frame / tibble (columns of different types: the count table as read, `gene_id` text plus five number columns, and `count_samples.tsv`). An arrow from the tibble to the matrix: `column_to_rownames("gene_id") |> as.matrix()`. Each with its check (`length`, `str`, `dim`). Data cells `given`. Factors not in the grid (an aside in the text). |
 | `fig-r-indexing` | 5 | stepped (6 steps) | `counts |> filter(WT_REP2 > 1000) |> select(gene_id, WT_REP1, WT_REP2)` on a 6-gene excerpt. (1) the table; (2) `WT_REP2 > 1000` becomes `TRUE/FALSE`, one per row; (3) `filter()`: `FALSE` rows turn `muted`; (4) `select()`: unnamed columns turn `muted`; (5) the result, a new table (`counts` unchanged, drawn faded behind); (6) the NA trap: a row with `NA` in the column, `filter()` drops it (drawn `muted`, "dropped, no message"), while the base form `res[res$x > 1000, ]` beside it adds an all-`NA` row (`warn`). Labels: Table · Condition · Rows · Columns · Result · NA. |
 | `fig-row-col-sums` | 5 | static | The 2 × 2 toy (`g1`, `g2` × `A`, `B`) with `colSums()` drawn as arrows collapsing down each column into a bottom row (5, 14: "one per sample") and `rowSums()` collapsing across into a right column (7, 12: "one per gene"). Beside it, `toy >= 10` as `TRUE/FALSE` cells and `colSums()` of it (0, 1: "genes with at least 10"). |
-| `fig-package-routes` | 6 | static | Upstream sources at the top (CRAN, Bioconductor) and the packagers (conda-forge, bioconda). Two routes: the book's (`pixi add r-…` → environment + `pixi.lock`, "recorded") and inside R (`install.packages()` / `BiocManager::install()` → "the first writable folder in `.libPaths()`": the environment itself or a personal library such as `~/R/…`, both "not recorded", quota icon in `warn` on the home library). Below, the separate step `library(pkg)` → "short names work this session", and `pkg::fun()` → "one function, no attaching". Check box: `find.package()` shows which copy R found. |
+| `fig-package-routes` | 6 | static | Upstream sources at the top (CRAN, Bioconductor) and the packagers (conda-forge, bioconda). Two routes: the book's (`pixi add r-…`, then `pixi install` → environment + `pixi.lock`, "recorded") and inside R (`install.packages()` / `BiocManager::install()` → "the first writable folder in `.libPaths()`": the environment itself or a personal library such as `~/R/…`, both "not recorded", quota icon in `warn` on the home library). Below, the separate step `library(pkg)` → "short names work this session", and `pkg::fun()` → "one function, no attaching". Check box: `find.package()` shows which copy R found. |
 | `fig-r-script-anatomy` | 7 | static | `src/04_count_summary.R` in a code panel with labelled brackets in file order: shebang (line 1); header comment; settings block ("change these"); argument override; checks (`good`: "stop early with a clear message"); work; write to a temporary file in the same folder, checked rename; plot saved with `plot = p`; `message()` per output. Like Chapter 10's `fig-sbatch-anatomy`. |
-| `fig-r-error-anatomy` | 8 | static | Two real `Rscript` outputs. Left, case (c): `Error in` + call ("which call"), message ("why"), `Calls: [ -> [.data.frame` ("the chain; innermost at the right"), `Execution halted` (`muted`, "how it ends; never the cause"). Right, Chapter 4's file case: a `Warning message:` holding the missing path ("the clue can be above the error"). Heading: "find the first useful line". Mirrors Chapter 4's `fig-error-anatomy`. |
+| `fig-r-error-anatomy` | 8 | static | Two real `Rscript` outputs. Left, case (c) as captured: `Error in` + call ("which call"), the `!` message line ("why"), the `ℹ` hint ("where"), any backtrace or `Calls:` chain as captured ("the chain"), `Execution halted` (`muted`, "how it ends; never the cause"). Right, Chapter 4's file case: `In addition: Warning message:` holding the missing path ("the clue can be below the error"). Heading: "find the first useful line". Mirrors Chapter 4's `fig-error-anatomy`. |
 | `fig-clean-session` | 8 | stepped (4 steps) | (1) Explore: lines sent to the console; `counts`, `min_count` appear in the session box. (2) Edit: the `min_count <-` line is deleted from the file; the console still holds `min_count` (`warn`, "stale"). (3) Looks fine: sending the lines again works. (4) Fresh run: `Rscript --vanilla` starts with an empty session box and stops with `object 'min_count' not found`; the fresh run is the check (`good`). |
 | `fig-quarto-render` | 9 | static | The one-line flow: `gene_counts.tsv` + `count_samples.tsv` (`given`) → `04_count_summary.R` → `library_sizes.tsv` + `library_sizes.png` (`given`) → `count_summary.qmd` (YAML, Markdown, two R chunks) → knitr ("runs chunks in a new R, from the project root") → Pandoc → `count_summary.html` (table and plot embedded). A note under the script: "change `min_count` here; rerun; re-render". |
 
@@ -915,11 +984,10 @@ and shape, never colour alone. Real SVG text throughout.
 | `tbl-read-functions` | 4 (reference) | Function · package · separator default · returns · column types · reads `.gz` · notes — `readr::read_tsv()` (the book's), `readr::read_csv()`, `read.delim()` / `read.csv()` (base; `row.names = 1`), `data.table::fread()`, `readRDS()` (pointer to Chapter 18); `write_tsv()` vs `write.table()` defaults |
 | `tbl-select-filter` | 5 (reference) | Task · dplyr (tables) · base R (matrices, older code) · returns — keep columns (`select()` / `x[, c(…)]`), keep rows by condition (`filter()` / `x[cond, ]`), condition with `NA` (`filter()` drops / `x[!is.na(v) & cond, ]`), one column as a vector (`pull()` / `x[["name"]]`, `x$name`: tibble warns on a miss, data frame partial-matches), sort (`arrange()` / `x[order(), ]`), first rows (`slice_head()` / `head()`), keep a one-column table (`select()` / `drop = FALSE`), largest value (`slice_max()` / `which.max()`); checks `dim`, `nrow`, `colnames`, `%in%`, `setdiff`, `anyDuplicated`, `identical`, `anyNA` |
 | `tbl-two-metadata` | 5 | Question · table · one row per · source — "Which runs' reads are in my project?" · `samples.tsv` · run · ENA records (Chapter 3); "What does each count column represent?" · `count_samples.tsv` · fixture label · upstream samplesheet's run-to-label mapping |
-| `tbl-package-sources` | 6 | Source · what lives there · in the book's environment (pixi name) · inside R (and where it installs) · docs and vignettes — CRAN, Bioconductor, GitHub (only if documented) |
 | `tbl-r-help` | 6 (reference) | Command · what it shows — `?fun`, `??term`, `args(fun)`, `example(fun)`, `vignette(package = )`, `browseVignettes()`, `packageVersion()`, `find.package()`, `.libPaths()`, `citation()`, `sessionInfo()` |
-| `tbl-r-errors` | 8 (reference) | Message (first useful line) · usual cause · first check — `object '…' not found`, `could not find function "…"`, `there is no package called '…'`, `unexpected symbol` / `unexpected ')'`, `cannot open file '…': No such file or directory` (in the warning), `undefined columns selected`, `subscript out of bounds`, `non-numeric argument to binary operator`, `arguments imply differing number of rows: 3, 2`, `some values in assay are not integers`, warning `NAs introduced by coercion`, warning `longer object length is not a multiple…`, `$` typo (no message: `NULL`) — all *checked (laptop R 4.5.3)* except `could not find function`, *to capture* |
-| `tbl-base-vs-tidy` | 10 (reference) | Task · tidyverse (the book) · base R (what you will also read) — read a TSV, keep rows, keep columns, sort, add a column (`mutate()` / `x$new <-`), summarise per group (`group_by()` + `summarise()` / `aggregate()`), wide to long (`pivot_longer()` / `stack()`), write a TSV, pipe (`\|>` / nested calls), plot (ggplot2 in both) |
-| `tbl-ch12-files` | 4 / *Examples* | File · where it goes · source · what it holds · licence — `gene_counts.tsv`, `deseq2_results.tsv`, `countFile.tsv`, `count_samples.tsv` |
+| `tbl-r-errors` | 8 (reference) | Message (first useful line) · usual cause · first check — `object '…' not found`, `could not find function "…"`, `there is no package called '…'`, `unexpected symbol` / `unexpected ')'`, `cannot open file '…': No such file or directory` (in the warning), `Can't subset columns past the end` (tibble; a base data frame says `undefined columns selected`), `subscript out of bounds`, `non-numeric argument to binary operator`, `arguments imply differing number of rows: 3, 2`, `some values in assay are not integers`, warning `NAs introduced by coercion`, warning `longer object length is not a multiple…`, `$` typo (no message: `NULL`) — all *checked (laptop R 4.5.3)* except `could not find function`, *to capture* |
+| `tbl-base-vs-tidy` | 10 (reference) | Task · tidyverse (the book) · base R (what you will also read) — read a TSV, keep rows, keep columns, sort, add a column (`mutate()` / `x$new <-`), summarize per group (`group_by()` + `summarise()` / `aggregate()`), wide to long (`pivot_longer()` / `stack()`), write a TSV, pipe (`\|>` / nested calls), plot (ggplot2 in both) |
+| `tbl-ch12-files` | 4 / *Examples* | File · where it goes · source · what it holds · license — `gene_counts.tsv`, `deseq2_results.tsv`, `countFile.tsv`, `count_samples.tsv` |
 
 ### Code (§6)
 
@@ -928,7 +996,7 @@ and shape, never colour alone. Real SVG text throughout.
   are **executed** at render; shell lines (`pixi run Rscript …`,
   `quarto render`) are **shown, not run**, with output **precomputed**
   on the laptop in `.console` blocks; the DESeq2 error and the cluster
-  job are captured. Build procedure to write down when adopted:
+  job are captured. Build procedure to write down at drafting:
   `freeze: auto` applies to project renders and re-executes a page
   when its **source** changes, not when an input file changes, so a
   deliberate re-render (`quarto render chapters/12-r-essentials.qmd`
@@ -950,8 +1018,9 @@ and shape, never colour alone. Real SVG text throughout.
 - **Supplied files**, written in the book and saved from the page as in
   Chapter 10 (no `jobs-url`): `src/04_count_summary.R`,
   `reports/count_summary.qmd`, the reader's `_quarto.yml`,
-  `data/meta/count_samples.tsv` (shown in full, five rows, or
-  downloaded with the tables, *Decisions* 6), the four broken
+  `data/meta/count_samples.tsv` (downloaded with the tables,
+  *Decisions* 6, and shown in full in the chapter, five rows), the
+  four broken
   copies and an **incomplete scratch copy** of `count_samples.tsv` for
   exercise 2 (so the exercise repeats without undoing project files),
   the shuffled toy metadata (§5), and the optional
@@ -962,8 +1031,7 @@ and shape, never colour alone. Real SVG text throughout.
 - `fig-library-sizes` (§6): ggplot2 bar chart, y "Sum of gene counts
   (thousands)", from `results/library_sizes.tsv`; `theme_minimal`, no
   colour encoding; caption on the mixed fixture. Rendered once, light.
-  Executed, or precomputed by `scripts/ch12_count_tables.R` if
-  executed chunks are not adopted.
+  Executed at render (*Decisions* 5).
 - `fig-count-distribution` (exercise 5, optional): boxplots of
   `log10(count + 1)` per sample. The reshaping from wide to long is
   supplied (`pivot_longer(-gene_id, names_to = "sample", values_to =
@@ -984,7 +1052,7 @@ and shape, never colour alone. Real SVG text throughout.
 | 3 | Tip | Name every argument after the first. |
 | 3 | Misconception | `float-equals` (shared with Chapter 13) |
 | 4 | Misconception | `counts-are-just-numbers` |
-| 5 | Pitfall | `$` partially matches names and returns `NULL` on a miss; scripts use `[, "name"]` or `[["name"]]`. |
+| 5 | Pitfall | `$` partially matches names and returns `NULL` on a miss; scripts use `[["name"]]` (one column as a vector) or `select()` (a table). |
 | 5 | Misconception | `filter-drops-na` |
 | 5 | Misconception | `membership-means-matched` |
 | 6 | Misconception | `installed-means-loaded` |
@@ -1019,9 +1087,10 @@ with the summary toy between them) so no screen has more than three.
     tolerance.)
   - §3: `NA & FALSE`: `NA` or `FALSE`? (`FALSE`: whatever the missing
     value is, the answer is false.)
-  - §4: `is.integer(counts$WT_REP1)` is `FALSE` after you multiply the
-    column by 1. Will DESeq2's usual constructor reject the column?
-    (No: still whole numbers; it rejects decimals such as `10.5`.)
+  - §4: `is.integer(counts$WT_REP1)` is `FALSE`, because readr reads
+    every number as double. Will DESeq2's usual constructor reject the
+    column? (No: the values are still whole numbers; it rejects
+    decimals such as `10.5`.)
   - §4: `as.matrix(df)` returns a matrix of text. Why? (At least one
     column was text, for example a `gene_name` column left in.)
   - §5: `res` has 124 rows, 20 with `padj` `NA`. `nrow(filter(res,
@@ -1061,13 +1130,13 @@ with the summary toy between them) so no screen has more than three.
      from the project root. Then change the last two lines into
      assignments and run again: what stopped printing, and how do you
      make the script say its answers clearly? (`cat()` or `print()`.)
-  2. **Fix the labels.** Run `src/04_count_summary.R` with its
-     argument pointing at the supplied **incomplete scratch copy** of
-     the count metadata (the script takes the metadata path from its
-     settings block; readers change it there, then change it back),
-     read the stop message, find the missing labels with `setdiff()`,
+  2. **Fix the labels.** In the settings block of
+     `src/04_count_summary.R`, point the metadata path at the supplied
+     **incomplete scratch copy** of the count metadata (the script's
+     argument replaces only the count-table path, §7), run it, read
+     the stop message, find the missing labels with `setdiff()`,
      complete the scratch copy from `tbl-two-metadata`'s source, rerun,
-     and confirm `5 of 5, no duplicates: OK`.
+     and confirm `5 of 5, no duplicates: OK`; then set the path back.
   3. **Diagnose four errors.** Run the four broken copies; record the
      first useful line of each, whether any output was written before
      the error, and the fix, in `NOTEBOOK.md`.
@@ -1130,7 +1199,7 @@ New entries, to add to `misconceptions.yml` when the plan is agreed:
   count-based tool." Reality: DESeq2's usual constructor needs
   non-negative whole counts; output from a quantifier comes in through
   its documented import route, from the original files; rounding
-  estimated or normalised values by hand is not a fix. Other tools
+  estimated or normalized values by hand is not a fix. Other tools
   have other rules: read the vignette's input section. Probe: `str()`
   shows `num 0 3.02 2.16 56.55`; what will
   `DESeqDataSetFromMatrix()` say, and what is the right next step?
@@ -1201,7 +1270,7 @@ tables. This plan does **not** promise a mirror. Points to keep aligned:
   with `NaN` does not add all-`NA` rows; Chapter 13 can contrast the
   two languages' missing-value rules (its `nan-equals-nan`) instead of
   repeating `filter-drops-na`.
-- **`tbl-r-python-basics`** (Chapter 13 §3, "only if Chapter 12
+- **`tbl-r-python-basics`** (Chapter 13 §4, "only if Chapter 12
   agrees"): agreed in principle; it belongs in Chapter 13, after
   readers may have done this chapter, and can draw its R column from
   §3 here (assign, named argument, help, first element 1 vs 0,
@@ -1211,8 +1280,10 @@ tables. This plan does **not** promise a mirror. Points to keep aligned:
 - **Console label** `filename="R console (laptop)"` and Chapter 13's
   Python equivalent: one decision for both with STYLE-GUIDE §6.
 - **Section order:** both open with running the language, then
-  objects and types, then tables, packages, plot, supplied script and
-  errors; this chapter adds the report at the end.
+  objects and types, then tables, plot, supplied script and errors.
+  Packages differ: §6 here, but §3 in Chapter 13, because every later
+  Python section imports something. This chapter adds the report at
+  the end.
 
 ## Links to other chapters and books
 
@@ -1224,7 +1295,7 @@ tables. This plan does **not** promise a mirror. Points to keep aligned:
   Chapter 18 (`.rds`); Chapter 19 (DuckDB from R, optional); Chapter
   21 (git in depth); Chapter 23 (renv/rv, pixi in depth, R package
   locations on clusters); Chapter 34 (writing functions, `optparse`,
-  `browser()`, testthat); Chapter 35 (parallel R, vectorisation,
+  `browser()`, testthat); Chapter 35 (parallel R, vectorization,
   profiling); Chapter 36 (floating point, `integer.max`).
 - Other books: Transcriptomics (DESeq2, tximport, factors in designs;
   links here for R basics), Statistics for Omics (R throughout),
@@ -1355,6 +1426,50 @@ proposal, two did not (1 and 3).
    `05_read_quality.py`). Chapter 13's open question 1 can be closed to
    match.
 
+## Decisions (Austin, 2026-12-09): catch-up script
+
+Taken through an interactive selection; Austin followed the proposal
+on 1 and 2 and chose differently on 3.
+
+1. **The catch-up script copies the book-made tables from the
+   snapshot.** `gene_counts.tsv`, `deseq2_results.tsv`, and their
+   `checksums.md5` go in `setup/snapshots/ch12/data/counts/` and are
+   copied like every snapshot file, from the same pinned setup URL.
+   The chapter text still has readers download them from
+   `bookdata-url` (*Decisions* 6). The repo then holds two copies;
+   the `md5` rows in `snapshots/index.tsv`, checked by
+   `tests/check-setup.R` against the checksums the chapter prints,
+   keep them identical. No manifest rows and no new source in the
+   script.
+2. **The script does not make `results/library_sizes.*`.** No later
+   chapter reads them so far. If a later chapter's plan needs them,
+   add a run step then, beside the `run_all.sh` step.
+3. **The script replaces an older book version of `pixi.toml` and
+   `pixi.lock`, with a backup.** It already does this for snapshot
+   files (`older_book_version()`), without a backup, and Chapter 2
+   already promises it ("a file you never touched … is brought up to
+   date"). For the environment pair:
+   - The script keeps the MD5s of every pair the book has published
+     (a small `setup/env-versions.tsv`: tag or date, MD5 of
+     `pixi.toml`, MD5 of `pixi.lock`), added to whenever the pair
+     changes.
+   - **Both** files match one older row: copy them to `pixi.toml.bak`
+     and `pixi.lock.bak` (overwriting an earlier `.bak`), put the
+     book's pair in place, and report `+ pixi.toml, pixi.lock updated
+     to the book's (yours matched an older book version; saved as
+     pixi.toml.bak, pixi.lock.bak)`. Then `pixi install --locked` as
+     now.
+   - Anything else (edited by hand, `pixi add` by the reader, a mixed
+     pair): kept, with today's `!` line and hint.
+   - The `.bak` files are in the book folder, so `.gitignore` gains
+     `*.bak` (the snapshot `.gitignore` changes, and the script's
+     `.gitignore` check then asks older readers to add the line).
+   - `tests/catchup/states.sh` gains a case for each branch: older
+     pair replaced with backups; edited pair kept; mixed pair kept.
+   - Chapter 2's *What it never does* paragraph adds one clause on
+     the backups; `setup/README.md` documents `env-versions.tsv` in
+     *Adding a chapter*.
+
 ## Open questions
 
 - VS Code R extension: the exact workspace settings for macOS,
@@ -1401,6 +1516,9 @@ proposal, two did not (1 and 3).
   in an already-open `pixi shell` (not tested). Options: say "`pixi add`, then
   `pixi install`" wherever readers add a package (also Chapters 2 and
   13), or note that the first `pixi run` installs.
+  *Decided (2026-12-09, with Chapter 13):* "`pixi add`, then `pixi
+  install`" wherever readers add a package. Done in Chapter 2's
+  `tbl-pixi-commands`.
 - **One MD5 across chips (found 2026-12-01).** §3.3's table MD5
   `8608647f…` matches on the Intel Mac, Nova, Ceres, and WSL, but the
   M1's Block D sums differ in the last digit (`…602` vs `…601`), so
@@ -1410,8 +1528,12 @@ proposal, two did not (1 and 3).
   on Atlas).** The current REditorSupport release asks to install a
   bundled `sess` package to attach its session watcher. sess imports
   `later`, which the book environment lacks; R then tries to build
-  `later`/`Rcpp` from CRAN source and fails (no compiler in the
-  environment), and the extension refuses to send code. Adding
+  `later`/`Rcpp` from CRAN source and fails with
+  `x86_64-conda-linux-gnu-c++: command not found`. The environment
+  does have that compiler (Chapter 11 says so; `pixi.lock` lists
+  `gxx_linux-64` for the default environment), so the R terminal
+  probably ran without the environment's `PATH` (cause *to recheck*
+  on Atlas). The extension then refuses to send code. Adding
   `r-later` (conda-forge) and installing sess by hand still left the R
   terminal hanging at startup on Atlas; only `"r.sessionWatcher":
   false` made Cmd-Enter work, at the cost of the plot viewer (plots go
@@ -1456,6 +1578,10 @@ proposal, two did not (1 and 3).
   in §2 where readers first run a script in VS Code, and/or wrap
   plots in `print()` in the chapter's scripts. (Check whether the
   same holds on the Mac; very likely, same extension.)
+  *Done in Chapter 2 (2026-12-09):* its *Keys and buttons* tip gives
+  {{< kbd Cmd-Shift-Enter >}} (Run Source with Echo) for R and ▷ for
+  Python; §2 repeats it where readers first run a script. Check the
+  Mac key at drafting.
 - **The R extension runs in every WSL folder.** Opening a folder with
   no R settings (e.g. a Python-only folder) gives "R Language Server
   client: couldn't create connection to server". Not a problem

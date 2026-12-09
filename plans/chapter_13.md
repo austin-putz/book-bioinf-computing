@@ -84,9 +84,9 @@ here):
   `tbl-editors`: Jupyter → "@sec-python-essentials (interactive work)".
   Misconception `ide-required`. Chapter 2 decision (2026-11-13): the
   book environment holds "Python + pandas". Kept in §2–§3. The
-  **Jupyter** extension is not in Chapter 2's table yet; add it there
-  (row "Jupyter · Microsoft · `# %%` cells and notebooks · remote side ·
-  @sec-python-essentials") when this plan is agreed.
+  **Jupyter** extension's row ("Jupyter · Microsoft · `# %%` cells and
+  notebooks · remote side · @sec-python-essentials") was added to
+  Chapter 2's table on 2026-12-09.
 - **Chapter 3:** project layout; `data/meta/samplesheet_upstream.csv`
   (the nf-core sheet saved unchanged: 7 rows, columns `sample`,
   `fastq_1`, `fastq_2`, `strandedness`; *checked*); `reads.tsv` and
@@ -112,9 +112,17 @@ here):
   array (optional here, see the input table); `cpus-sets-threads`;
   the job-script pattern with the script embedded in the chapter for
   readers to copy. Kept in §7 (extension) and §11.
+- **Chapter 11 (drafted 2026-12-08):** "`/` gives a decimal number
+  (a *float*) … @sec-python-essentials explains why" (kept in §5);
+  the Plots row of its R-and-Python table (kept in §9; its Reports row
+  points only to Chapter 12 since 2026-12-09, as this chapter has no
+  report); "learn enough Python to follow the notebook" (§2's cells and
+  notebooks); either language first (this chapter does not require
+  Chapter 12).
 - **Chapter 12 (planned 2026-11-24, `chapter_12.md`):** R on a gene
-  count matrix (124 genes × 5 labels), a DESeq2 results table, and an
-  extended `samples.tsv`; script `src/04_count_summary.R`; 4-row `padj`
+  count matrix (124 genes × 5 labels), a DESeq2 results table, and
+  metadata for the count columns (`data/meta/count_samples.tsv`;
+  `samples.tsv` stays the run table); script `src/04_count_summary.R`; 4-row `padj`
   toy; misconceptions `float-equals`, `installed-means-loaded`,
   `filter-drops-na`, `my-session-is-the-script`. This chapter does
   **not** require Chapter 12 (Part III: one language is a fine first
@@ -140,8 +148,12 @@ reader is never stuck:
 | `data/ref/genes.gtf.gz` | linked reference (Chapter 3) | — |
 | `results/stats_<run>.tsv` | not needed | 4 files from Chapter 10's array |
 
-Every required step uses only the baseline column. Text that shows a
-row count says which state it assumes.
+Every required step uses only the baseline column. Wherever a number
+depends on the state, the text shows both and names each, e.g.
+`(2, 8)` after Chapter 3, `(8, 8)` after Chapter 10 or the catch-up
+script (decided 2026-12-09). The catch-up script builds the extra
+state: from Chapter 11 on it downloads Chapter 10's six FASTQs and
+writes the four-run tables.
 
 **Boundaries.**
 
@@ -185,8 +197,8 @@ row count says which state it assumes.
 
   Expected: the script prints `SRR6357070_1.fastq.gz: 50000 reads;
   mean of per-read mean base quality 35.21 (Phred); mean per-read GC
-  40.25%`; `wc -l` gives `50001` (header plus 50,000 reads, *to
-  capture*); the header is `read_id`, `mean_quality`, `gc_fraction`
+  40.25%`; `wc -l` gives `50001` (header plus 50,000 reads; *checked*
+  on the Mac, *Checks to capture* 5); the header is `read_id`, `mean_quality`, `gc_fraction`
   (GC as a **fraction**, 0–1; the summary line prints a percentage);
   `results/read_quality_SRR6357070_1.png` opens and shows a histogram
   with most reads between 35 and 37 and a tail to about 16. Metric
@@ -239,13 +251,71 @@ inside `ch13/`, `pixi run` would also find the book environment by
 looking upward, but `data/…` would then not resolve; the rule stays.)
 The script is `src/05_read_quality.py` (*Open questions* 1, decided).
 
-**Before you start** (book-wide, `plans/book_folder_setup.md` step 6):
-the Know / Have callout ends "Skipped ahead? On the laptop: `bash
-~/bioinf-computing-setup.sh 13` (@sec-book-setup-skipping)".
-Drafting the chapter raises the script's `LAST_KNOWN` to 14 and teaches
-it Chapter 14's start: what this chapter adds to the project
-(`src/05_read_quality.py` and its outputs; the book environment already
-holds the Python packages), checked by `tests/catchup/ch14.sh`.
+**Before you start (callout) and the catch-up script**
+(`plans/_chapter_template.md`; checklist in `setup/README.md`,
+*Adding a chapter*). Updated 2026-12-08 to the form Chapter 11 uses:
+
+- **Know:** how `pixi run` finds the environment
+  (`@sec-book-setup-pixi`), the project layout and the sample sheet
+  (`@sec-organizing-projects-layout`,
+  `@sec-organizing-projects-metadata`), reading an error message
+  (`@sec-getting-help-errors`), regular expressions
+  (`@sec-text-tools-regex`), the shebang line
+  (`@sec-linux-system-scripts`), Chapter 8's numbered scripts
+  (`@sec-shell-scripts-pipeline`) and saving them with git
+  (`@sec-shell-scripts-git`), and where Python fits
+  (`@sec-language-landscape-r-python`). Chapter 12 is **not** in Know:
+  this chapter does not require it (see *What this chapter builds
+  on*).
+- **Have:** on the laptop, either column of the *Input state* table
+  (one run after Chapter 3; four runs after Chapter 10, which is
+  what the catch-up script builds): the book environment (Chapter 2; its tagged release already
+  holds pandas, matplotlib, seaborn, Biopython, pysam, and ipykernel),
+  `data/raw/SRR6357070_1/_2.fastq.gz` (and Chapter 10's six more),
+  `samplesheet_upstream.csv`,
+  `reads.tsv`, and `samples.tsv` (Chapter 3), the `data/ref` link, and
+  `results/read_counts.tsv` and `results/gtf_feature_counts.tsv` from
+  Chapter 8's scripts. The script already makes both results at
+  `STATE` ≥ 9 by running `src/run_all.sh`. Chapter 12's files are
+  there too, unused. The callout ends "Skipped ahead? On the laptop:
+  `bash ~/bioinf-computing-setup.sh 13` (@sec-book-setup-skipping)".
+- **Adds to the project:** `src/05_read_quality.py`, two lines in
+  `.vscode/settings.json`, and `jobs/05_read_quality.sbatch`, so
+  drafting includes:
+  - **Snapshot** `setup/snapshots/ch13/`: `src/05_read_quality.py`,
+    `.vscode/settings.json`, and `jobs/05_read_quality.sbatch` (with
+    `#SBATCH --account=<project>`, which the script already handles),
+    each a `block` row in `snapshots/index.tsv`. Only one block in the
+    chapter may carry `filename="src/05_read_quality.py"`
+    (`tests/check-setup.R`): the annotated copy and the breakages use
+    other labels. `.vscode/settings.json` (decided 2026-12-09:
+    snapshot and commit): Chapter 12 §2 already writes this file with
+    the R extension's `r.rterm.*` / `r.rpath.*` settings; this chapter
+    adds `python.defaultInterpreterPath` and
+    `jupyter.notebookFileRoot` (both `${workspaceFolder}/…`, no
+    personal paths) and shows the **whole** file, so the block check
+    works. If Chapter 12's R recipe needs absolute paths, those cannot
+    go in a snapshot: decide with Chapter 12's draft. `.vscode`
+    joins `first_commit()`'s file list for `STATE` ≥ 14. Its outputs
+    (`results/read_quality_SRR6357070_1.*`) are not made unless
+    Chapter 14's plan reads them; if it does, add a run step beside
+    the existing `run_all.sh` step. Practice files (`hello.py`,
+    `explore.py`, `try-env/`) stay in `ch13/`.
+  - **Script:** `LAST_KNOWN` raised to 14. No new folder or download,
+    so no `STATE` step and no manifest row.
+  - **Environment:** the Python packages go into `setup/pixi.toml` and
+    `pixi.lock` (*Examples and data*). Add the new pair's row to
+    `setup/env-versions.tsv`. The script replaces a reader's pair that
+    matches an older book version, with `.bak` copies, and keeps an
+    edited one (`chapter_12.md`, *Decisions (Austin, 2026-12-09)* 3).
+  - **Test:** `tests/catchup/ch14.sh` checks that state: `import` of
+    each package, `pixi run python src/05_read_quality.py` writing its
+    TSV for `SRR6357070_1`, and Chapter 14's first commands once that
+    plan exists. Add 14 to CI's chapter list.
+  - **Chapter 2:** a row in `tbl-setup-by-chapter`: "| 14 |
+    @sec-python-essentials's script `src/05_read_quality.py` |".
+  - **Done when** `make check` and `HOME=$(mktemp -d) bash
+    tests/catchup/run.sh 14` pass.
 
 **Two sittings.** Sitting A (§1–§7) ends with a checked, saved table;
 sitting B (§8–§10) ends with the supplied script's TSV and PNG and a
@@ -269,8 +339,8 @@ Chapter 10's local data), §11.
 
 2. **Running Python: the REPL, scripts, and VS Code.**
    *(a) REPL:* `pixi run python`, the `>>>` prompt, `200000 // 4`
-   (the value is shown), `help(len)` (Chapter 4's promise; `q` leaves
-   the pager), `exit()` or Ctrl-D. One captured REPL session with
+   (the value is shown), `help(len)` (Chapter 4's promise; its example
+   `help(open)` works the same way; `q` leaves the pager), `exit()` or Ctrl-D. One captured REPL session with
    `>>>` so readers recognize it; elsewhere code blocks are
    prompt-free.
    *(b) Script:* `mkdir -p ~/bioinf-computing/ch13`; readers save the
@@ -283,13 +353,14 @@ Chapter 10's local data), §11.
 
    `pixi run python ~/bioinf-computing/ch13/hello.py` prints
    **nothing**: a bare expression shows its value only in the REPL; a
-   script needs `print(n_reads)`. Readers add `print(...)` and an
-   f-string (`print(f"{n_reads} reads")`) and rerun. Then add
-   `#!/usr/bin/env python3`, `chmod u+x`, and run `pixi run
-   ~/bioinf-computing/ch13/hello.py` (Chapter 7's promise;
-   `script-needs-bash` revisited with `bash hello.py`: *checked*,
-   `hello.py: line 1: n_reads: command not found` (and the same for
-   line 2), status 127).
+   script needs `print(n_reads)`. Before editing, `bash hello.py` on
+   the same two-line file (`script-needs-bash` revisited; *checked*:
+   `hello.py: line 1: n_reads: command not found` and the same for
+   line 2, status 127): bash read Python as shell commands. Readers
+   then add `print(...)` and an f-string (`print(f"{n_reads}
+   reads")`) and rerun. Then add `#!/usr/bin/env python3`, `chmod
+   u+x`, and run `pixi run ~/bioinf-computing/ch13/hello.py`
+   (Chapter 7's promise).
    *(c) Which Python?* `pixi run python -c 'import sys;
    print(sys.executable)'` → `…/bioinf-computing/.pixi/envs/default/bin/
    python`; then, outside pixi, `type -a python3` lists whatever other
@@ -302,11 +373,15 @@ Chapter 10's local data), §11.
    or without the packages you expect; `sys.executable` tells you which
    ran. Misconception `one-python`.
    *(d) VS Code:* install the Python extension (Chapter 2's table);
-   open the project folder; **Python: Select Interpreter** →
-   `.pixi/envs/default/bin/python` (*to check* whether the extension
-   finds it by itself on the Mac, in WSL, over Remote-SSH); run with the
-   command **Python: Run Python File in Terminal** (shortcut *to
-   capture*); the terminal it opens shows the command and folder used.
+   open the project folder; add `python.defaultInterpreterPath`
+   (`${workspaceFolder}/.pixi/envs/default/bin/python`) to the
+   project's `.vscode/settings.json` (decided 2026-12-09; the
+   extension did not find `.pixi` by itself on the Mac, WSL, or Ceres,
+   *Open questions*); fallback: **Python: Select Interpreter** →
+   **Enter interpreter path…** → the absolute path. Run with the ▷
+   button (Run Python File in Terminal; no default shortcut, Chapter
+   2's *Keys and buttons* tip); the terminal it opens shows the
+   command and folder used.
    Readers paste the `sys.executable` line into `hello.py` and confirm
    the same path. One successful script before anything else.
    *(e) Cells and notebooks (after the first script works):* `# %%`
@@ -314,10 +389,17 @@ Chapter 10's local data), §11.
    **Interactive Window**; this needs the **Jupyter** extension and
    `ipykernel` in the environment (included in the book environment,
    *Open questions* 3–4, decided), and the **kernel** chosen in the window's
-   kernel picker, which is a separate control from Select Interpreter.
-   Check with `import sys; print(sys.executable)` and `from pathlib
-   import Path; print(Path.cwd())` in a cell (the folder may not be the
-   project's; *to check*, and the setting that controls it). The file
+   kernel picker, which is a separate control from Select Interpreter
+   and has two levels: **Select Kernel** → **Python Environments…** →
+   the one under `.pixi`. Check with `import sys;
+   print(sys.executable)` and `from pathlib import Path;
+   print(Path.cwd())` in a cell: cells start in the file's folder
+   until `jupyter.notebookFileRoot` (`${workspaceFolder}`, in the same
+   `settings.json`) is set, then **Developer: Reload Window**;
+   restarting the kernel is not enough. One *On Windows (WSL)* margin
+   note: Install puts extensions in WSL, which is right; in Settings
+   use the **Workspace** tab, not **Remote [WSL: Ubuntu]**; Ctrl where
+   the text says Cmd. The file
    stays a plain script that `pixi run python` still runs. Notebooks
    (`.ipynb`, *extension*): code, output, and text together; JupyterLab
    is an Open OnDemand app on SCINet and Nova (Chapter 2). Pitfall:
@@ -333,8 +415,8 @@ Chapter 10's local data), §11.
    section imports something.
    *(a) Importing (required).* In the REPL: `import math`,
    `math.sqrt(2)`; `from pathlib import Path`,
-   `sorted(Path("data/raw").glob("*.fastq.gz"))` (the two baseline
-   files); `import pandas as pd`, `pd.__version__` → `3.1.1`; `from Bio
+   `sorted(Path("data/raw").glob("*.fastq.gz"))` (two files after
+   Chapter 3, eight after Chapter 10 or the catch-up script); `import pandas as pd`, `pd.__version__` → `3.1.1`; `from Bio
    import SeqIO`. *Then name it:* the **standard library** comes with
    Python (`math`, `re`, `gzip`, `pathlib`, `statistics`, `csv`); other
    packages are **installed** into an environment once and **imported**
@@ -383,11 +465,14 @@ Chapter 10's local data), §11.
    line: a `pip install git+https://…` names a tag or commit (`@<commit>`),
    depth in Chapter 23 (added 2026-12-03). Three mistakes, each
    with what readers see:
-   - `pip install` into a system or Homebrew Python: refused with
-     `error: externally-managed-environment` (PEP 668) on Ubuntu (WSL)
-     and Homebrew Python (*to capture* from a disposable check, or
-     quote the PEP's documented message; the book never runs a real
-     system-wide install). The fix is an environment, not
+   - `pip install` into a system or Homebrew Python: on Ubuntu 26.04
+     (WSL) readers first see `Command 'pip' not found, but can be
+     installed with: sudo apt install python3-pip` (captured; Ubuntu's
+     Python ships without pip); one sentence then says that even with
+     pip, Ubuntu's and Homebrew's Pythons refuse with
+     `externally-managed-environment`, citing PEP 668 itself
+     (peps.python.org; decided 2026-12-09, no `sudo` on the test
+     machine). The fix is an environment, not
      `--break-system-packages`.
    - `sudo pip install`: changes the computer's own Python; impossible
      on a cluster (`need-sudo-to-install` revisited).
@@ -399,10 +484,12 @@ Chapter 10's local data), §11.
      ISU guidance *to check* (Appendix A).
    One rule for the book environment: never a bare `pip install`
    inside it; use `pixi add` (or `pixi add --pypi` for a PyPI-only
-   package), so `pixi.toml` and `pixi.lock` record the change.
+   package), then `pixi install`, so `pixi.toml` and `pixi.lock` record
+   the change and the package is installed.
    *(e) Practice (extension):* in a throwaway workspace, never the
    project: `pixi init ~/bioinf-computing/ch13/try-env`, `cd` there,
-   `pixi add python=3.12 polars`, look at `pixi.toml` and the size of
+   `pixi add python=3.12 polars`, `pixi install`, look at `pixi.toml`
+   and the size of
    `pixi.lock`, `pixi run python -c 'import polars; print(polars.__version__)'`,
    then delete the folder. Size, said honestly: adding the chapter's
    six packages to the book environment took it from 1.1 GB and about
@@ -436,7 +523,11 @@ Chapter 10's local data), §11.
    [`tbl-r-python-basics` (*Open questions* 2, decided); self-check]
 
 5. **Types and numbers.** *Start hands-on (REPL):* `type(50000)` →
-   `int`; `type(50000 / 4)` → `float` (`/` always gives a float); `7 /
+   `<class 'int'>`; `type(50000 / 4)` → `<class 'float'>` (`/`
+   always gives a float: since Python 3 it is true division, so the
+   result does not depend on whether the inputs happen to be whole
+   numbers, PEP 238; `//` is floor division; this keeps Chapter 11's
+   "explains why"); `7 /
    2` → `3.5`, `7 // 2` → `3` (Chapter 8's bash `$(( 7 / 2 ))` gives
    `3`); `type("50000")` → `str`; `"50000" + 1` → `TypeError: can only
    concatenate str (not "int") to str` (*checked*); `int("50000") + 1` → `50001`. Booleans: `padj
@@ -489,7 +580,6 @@ Chapter 10's local data), §11.
    `True`. Then the control flow the supplied script uses:
 
    ```python
-   min_quality = 30
    kept = []
    for run in runs:
        if run in sample_of:
@@ -519,7 +609,7 @@ Chapter 10's local data), §11.
    ```python
    import pandas as pd
    read_counts = pd.read_csv("results/read_counts.tsv", sep="\t")
-   print(read_counts.shape)     # (2, 8)
+   print(read_counts.shape)     # (2, 8); (8, 8) after Chapter 10
    print(read_counts.dtypes)    # file str, ..., num_seqs int64, avg_len float64
    print(read_counts.head())
    ```
@@ -561,8 +651,9 @@ Chapter 10's local data), §11.
    NaN, `res["padj"] < 0.05` is already `False`, so pandas drops the
    unknown row silently; the `.notna()` makes that choice visible. An
    unknown `padj` is **excluded**, not turned into a pass or a zero.
-   (Chapter 12 readers: R's `res[res$padj < 0.05, ]` adds all-`NA`
-   rows instead; pandas does not.) *Then save it* in the practice
+   (Chapter 12 readers: pandas behaves like dplyr's `filter()`, which
+   also drops the row; only base R's `res[res$padj < 0.05, ]` adds an
+   all-`NA` row.) *Then save it* in the practice
    folder: `res.loc[keep].to_csv(Path.home() / "bioinf-computing" /
    "ch13" / "significant.tsv", sep="\t", index=False)` (with `from pathlib
    import Path`), then `head ~/bioinf-computing/ch13/significant.tsv`
@@ -592,9 +683,11 @@ Chapter 10's local data), §11.
    `int64`, both named `count`, index `feature`).
    Said plainly: counting feature rows is neither gene quantification
    nor a GTF parser; the attribute column is left alone (Chapter 17).
-   One computed column, named for what it is: `gtf["genomic_span_bp"]
-   = gtf["end"] - gtf["start"] + 1` on the transcript rows, assigned
-   with `.loc` (or `.assign`) on the table itself: a transcript's span
+   One computed column, named for what it is, assigned with `.loc` on
+   the transcript rows of the table itself: `is_tx = gtf["feature"] ==
+   "transcript"`, then `gtf.loc[is_tx, "genomic_span_bp"] =
+   gtf.loc[is_tx, "end"] - gtf.loc[is_tx, "start"] + 1` (a
+   whole-column assignment would fill every row, as `int64`): a transcript's span
    on the chromosome, **including introns**, not its spliced length;
    `+ 1` because GTF positions are 1-based and inclusive (Chapter 17;
    *checked* over the 124 transcripts: min 73, median 795, mean 1,216.9,
@@ -799,12 +892,13 @@ Chapter 10's local data), §11.
     thread pools may start more threads than the job holds unless told:
     set the limit in the job **before Python starts**, e.g.
     `POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK`, and for NumPy the
-    variable that matches its maths library (`OPENBLAS_NUM_THREADS` for
+    variable that matches its math library (`OPENBLAS_NUM_THREADS` for
     OpenBLAS, `MKL_NUM_THREADS` for MKL; `OMP_NUM_THREADS` is common
     but not universal). Which library NumPy uses is **not** shown by
     `numpy.show_config()` for conda-forge's NumPy, which names only the
     generic interface (`blas 3.9.0`, *checked*); `threadpoolctl`'s
-    `threadpool_info()` names the real one (OpenBLAS, OpenMP build) and
+    `threadpool_info()` (not in the book environment: `pixi exec`
+    or a mention only) names the real one (OpenBLAS, OpenMP build) and
     its thread count (*checked* on the laptop: 16 by default, 2 with the
     variables set; whether to show it in the chapter or only mention
     it, after the cluster check). `os.cpu_count()` shows what the node has (or what is visible
@@ -812,26 +906,26 @@ Chapter 10's local data), §11.
     *to check* what it prints in a 2-CPU job on Ceres and Nova). Depth:
     Chapter 35. [one callout; self-check]
 
-12. **Summary and exercises.** Summary bullets; the R/Python recap
-    table if Chapter 12 has its twin; exercises.
+12. **Summary and exercises.** Summary bullets (one per section; the
+    R/Python comparison is §4's `tbl-r-python-basics`); exercises.
 
 ## Visuals and teaching aids
 
 ### Figures (SVG, §7)
 
-Colour roles (STYLE-GUIDE §2): `given` for data files (FASTQ, TSVs,
+Color roles (STYLE-GUIDE §2): `given` for data files (FASTQ, TSVs,
 sample sheets); `ref` for the reference annotation (`genes.gtf.gz`);
 `good` only for checks that pass (counts match, `is_unique` true where
 it should be); `warn` only for pitfalls (a stray `pip`, a shadowing
 file, the failing frame); interpreters, environments, and code in
 neutral `ink`, `line`, `surface`; library frames `muted`. Outcomes
-labelled in text, never colour alone.
+labeled in text, never color alone.
 
 | Label | Section | Kind | What it shows |
 |:------|:-------:|:-----|:--------------|
 | `fig-ways-to-run-python` | 2 | static | Entry points (terminal `pixi run python file.py`, REPL `>>>`, VS Code "Run Python File in Terminal", Interactive Window / notebook) all pointing at **one** interpreter box, `.pixi/envs/default/bin/python`, with its packages inside. Labels on the arrows: "Select Interpreter" on the VS Code run arrow, "kernel picker" on the Interactive Window arrow. A second interpreter box, "another Python installation (its own packages, maybe not yours)", reached by a bare `python3`; `sys.executable` shown as the way to tell them apart. |
 | `fig-package-sources` | 3 | static | Left: PyPI (Python distributions) and conda-forge / Bioconda (Python packages and tools: seqkit, samtools, R). Middle: installers (pip, uv; conda, mamba, pixi). Right: environments (the book's pixi environment, a venv) and a system Python with a no-entry mark for `sudo pip` (`warn`). Under it: "install once per environment → `import` in every run"; `pixi add` writes `pixi.toml` and `pixi.lock`. |
-| `fig-dataframe-anatomy` | 7 | static | `results/read_counts.tsv` as text (tabs as →) above the same data as a DataFrame: column names, row labels (0, 1), dtypes row (`str`, `int64`, `float64`), `.shape` `(2, 8)`; one column highlighted as a Series; a boolean column `num_seqs == 50000` selecting rows through `.loc`. |
+| `fig-dataframe-anatomy` | 7 | static | `results/read_counts.tsv` as text (tabs as →) above the same data as a DataFrame: column names, row labels (0, 1), dtypes row (`str`, `int64`, `float64`), `.shape` `(2, 8)` (the one-run baseline; the caption gives `(8, 8)` after Chapter 10); one column highlighted as a Series; a boolean column `num_seqs == 50000` selecting rows through `.loc`. |
 | `fig-seqrecord` | 8 | static | One FASTQ record (Chapter 1's real first record, cut to 20 bases) mapped to a Biopython `SeqRecord`: `.id`, `.description`, `.seq`, `.letter_annotations["phred_quality"]`, with `B`→33, `F`→37 under the characters. No encoding rule (Chapter 15). |
 | `fig-traceback-anatomy` | 10 | static | The captured `KeyError` traceback with brackets: "most recent call last" arrow; library frames `muted` ("not where to edit"); the "direct cause" line between the two chained tracebacks; the frame naming `…/src/05_read_quality.py", line 55` (full path, shortened with `…` only if the figure must) highlighted (`warn`, "your line"); the last line "error type: message". Real text. |
 
@@ -867,20 +961,21 @@ static figure plus a sentence is enough).
   (§11, compute node). Prompt-free code everywhere readers copy; every
   block that is meant to run on its own carries its own imports.
 - **Tier:** *precomputed* for now (*Open questions* 6, decided
-  2026-11-24), revisited with Chapter 12's Decision 5. If executed
-  chunks are adopted later, small chunks (§4–§7 values, §8 on the
+  2026-11-24). Chapter 12's Decision 5 is now made (executed R chunks
+  with `freeze`), so revisit at drafting: if executed Python chunks
+  are adopted, small chunks (§4–§7 values, §8 on the
   2.2 MB FASTQ, §9's plot) run at render from **fixtures inside the
   book repo** with provenance and checksums, never from the author's
   home project or a download during render; otherwise *precomputed*
   with a script in `scripts/` (`ch13_*.py`), as Chapters 1–10.
-  Tracebacks, `type -a`, VS Code behaviour, and PEP 668 are **captured**
-  (`.console`, dated). §11 is shown, not run.
+  Tracebacks, `type -a`, VS Code behavior, and Ubuntu's `pip` message
+  are **captured** (`.console`, dated). §11 is shown, not run.
 - **Supplied files:** embedded in the chapter for readers to copy and
   save (Chapter 10's convention): `hello.py`, `explore.py`,
   `toy_counts.csv` (four lines), `src/05_read_quality.py`, the three
   one-line breakages, `jobs/05_read_quality.sbatch`. Only fixtures too
   big to paste would need a pinned book-data URL (none so far).
-- **`src/05_read_quality.py` behaviour** (to write and test before
+- **`src/05_read_quality.py` behavior** (to write and test before
   drafting): shebang; docstring "run from the project folder: `pixi run
   python src/05_read_quality.py`; written for the 50,000-read teaching
   file (it keeps one summary row per read in memory; Chapter 35 for
@@ -922,7 +1017,7 @@ static figure plus a sentence is enough).
 | 2 | Misconception | `one-python` |
 | 2 | Misconception | `notebook-is-the-record` |
 | 3 | Misconception | `pip-fixes-modulenotfound` |
-| 3 | Tip | Add packages with `pixi add` (or `pixi add --pypi`), never a bare `pip install` or `sudo`. |
+| 3 | Tip | Add packages with `pixi add` (or `pixi add --pypi`), then `pixi install`; never a bare `pip install` or `sudo`. |
 | 5 | Misconception | `float-equals` |
 | 7 | Background | pandas 3: `str` columns, and chained assignment never changes the original; assign with `.loc`. |
 | 8 | Misconception | `parse-it-myself` |
@@ -933,8 +1028,8 @@ static figure plus a sentence is enough).
 ### Self-checks and exercises (§4)
 
 - **Self-checks** (one per concept section, answer folded):
-  - §2: You add `read_counts.shape` as the last line of a script and
-    run it. Nothing prints. Why? (A bare expression shows its value
+  - §2: You add `n_reads` as the last line of a script and run it.
+    Nothing prints. Why? (A bare expression shows its value
     only in the REPL; use `print()`.)
   - §3: `import Bio` fails in VS Code's Interactive Window but works
     with `pixi run python`. What do you check first? (Which Python the
@@ -999,7 +1094,7 @@ static figure plus a sentence is enough).
   `00789`); the three breakages.
 - **Running dataset:** the baseline project files only (input table
   above): `data/raw/SRR6357070_1.fastq.gz` (50,000 reads, 101 bases,
-  280 `N` bases in all; *checked*), `results/read_counts.tsv` (2 rows),
+  280 `N` bases in all; *checked*), `results/read_counts.tsv` (2 rows; 8 after Chapter 10),
   `data/meta/samplesheet_upstream.csv` (7 rows; *checked*),
   `data/ref/genes.gtf.gz` (600 rows, 5 feature types; *checked*),
   `results/gtf_feature_counts.tsv`. Chapter 10's extra files only in
@@ -1129,7 +1224,7 @@ with scite and fetch BibTeX from the DOI (STYLE-GUIDE §9):
   Chapter 12 keeps packages later (its §6): R loads ggplot2 late
   without trouble, so no change there (*Open questions* 9, decided).
 - Shared: the 4-row `padj` toy (and the different NaN/NA filtering
-  behaviour, stated in both); `float-equals`; "install once,
+  behavior, stated in both); `float-equals`; "install once,
   load/import every run"; clean reruns in a fresh process; the
   locked-environment route for packages.
 - Complementary, not mirrored: Chapter 12 uses the gene count matrix
@@ -1155,17 +1250,16 @@ checks 3 and 5–8 were run there on 2026-11-24.
    so full `seaborn`.
 3. `type -a python3`; the `ModuleNotFoundError` from a second Python
    lacking Biopython (*Mac done*: python.org 3.13.2 and Xcode 3.9.6,
-   `No module named 'Bio'`); PEP 668's message (none of the Mac's
-   Pythons is marked, nor is the pixi Python: from WSL).
-4. VS Code (Mac, WSL, OnDemand code-server): does Select Interpreter
-   find `.pixi/envs/default`? Run Python File in Terminal command and
-   shortcut; Jupyter extension + kernel picker for `# %%` cells;
-   `sys.executable` and `Path.cwd()` in each route;
-   `jupyter.notebookFileRoot`.
+   `No module named 'Bio'`); Ubuntu's `pip` not found message from WSL
+   (PEP 668 is cited, not captured; *Open questions* 11).
+4. *Done* (`chapter_13_checks.md` Results 1.1–2.2.1): Select
+   Interpreter did not find `.pixi` (Mac, WSL, Ceres); Run Python File
+   has no shortcut; Jupyter extension and the two-level kernel picker;
+   `notebookFileRoot` needs Reload Window. The follow-up is item 12.
 5. *Mac done:* the draft `src/05_read_quality.py` prints the Outcome
    line; `wc -l` 50001; header; PNG 900 × 600; 8.9 s, peak 215 MB; same
    TSV on rerun (MD5 `9400ad7b…`); `_2` gives 34.88 and 40.26%;
-   `MAX_READS = 1000` labelled; the failed rerun leaves old outputs.
+   `MAX_READS = 1000` labeled; the failed rerun leaves old outputs.
    Linux machines: same MD5?
 6. *Mac done:* the three breakages, `"50000" + 1`, `int("50,000")`,
    `bash hello.py`.
@@ -1181,7 +1275,16 @@ checks 3 and 5–8 were run there on 2026-11-24.
 11. Python engine for executed chunks (knitr + reticulate selecting the
     book Python, or Jupyter with an explicit kernel), tested in a clean
     render and in the GitHub Action, which installs Quarto only today.
-    Waits on Chapter 12's Decision 5.
+    Chapter 12's Decision 5 is made (executed R with `freeze`); test
+    the Python engine with Chapter 12's draft.
+12. VS Code interpreter setting (decided 2026-12-09): with
+    `"python.defaultInterpreterPath":
+    "${workspaceFolder}/.pixi/envs/default/bin/python"` in the
+    project's `.vscode/settings.json`, does the Python extension pick
+    the pixi Python without a prompt? On the Mac, WSL, Nova (OnDemand
+    VS Code), and Ceres. Record the interpreter shown in the status bar
+    and `sys.executable` from a `# %%` cell. Also capture the WSL
+    `pip install pandas` message for §3.
 
 ## Austin's notes
 
@@ -1190,32 +1293,52 @@ checks 3 and 5–8 were run there on 2026-11-24.
 ## Open questions
 
 All nine were answered on 2026-11-24 (Austin, each the recommended
-option); kept here as a record.
+option); kept here as a record. The later items (VS Code checks, 10,
+11) were answered on 2026-12-09. No open questions remain.
 
 **New, from the Intel Mac VS Code check (2026-12-04,
-`chapter_13_checks.md` Result 1.1–1.3), not yet answered:**
+`chapter_13_checks.md` Result 1.1–1.3), answered 2026-12-09 (Austin,
+interactive selection, each the recommended option):**
 
 - **Pointing VS Code at the pixi Python.** Python 2026.10.0 with
   Python Environments 1.46.0 did not list `.pixi` and picked
   `/usr/local/bin/python3` 3.13.2 as "Recommended"; "Enter interpreter
   path…" worked only with the absolute path. (Nova's OnDemand VS Code
-  found it by itself, labelled "Pixi"; Ceres did not.) Options: teach
+  found it by itself, labeled "Pixi"; Ceres did not.) Options: teach
   the absolute path; set `python.defaultInterpreterPath` to
   `${workspaceFolder}/.pixi/envs/default/bin/python` in
   `.vscode/settings.json` (not tested); or recommend the Pixi
   extension the Python Environments extension now suggests (not
   tested).
+  *Decided:* readers add `python.defaultInterpreterPath` to the
+  project's `.vscode/settings.json` (shown as
+  `filename=".vscode/settings.json (your project)"`); "Enter
+  interpreter path…" with the absolute path is the fallback. Test the
+  setting on the Mac, WSL, Nova, and Ceres before drafting (*Checks to
+  capture*); if it fails somewhere, the fallback becomes the main
+  route there.
 - **The Jupyter extension is required for `# %%` cells.** Without it
   there are no Run Cell links. Is it in Chapter 2's extension table?
+  *Decided and done (2026-12-09):* Chapter 2's `tbl-vscode-extensions`
+  has the row "Jupyter · Microsoft · `# %%` cells and notebooks ·
+  remote side · @sec-python-essentials".
 - **`jupyter.notebookFileRoot`** needs a Reload Window (Mac, Ceres) or
   a new Interactive window (Nova); a kernel Restart is not enough. Say
   so in §2's cell section.
+  *Decided:* §2 says, after the setting: Command Palette → **Developer:
+  Reload Window**; restarting the kernel is not enough.
 - **For Chapter 2's VS Code section:** answer the folder trust prompt
   "Yes" (otherwise Restricted Mode silently disables the Python
   extension); write shortcuts so the key is unmistakable, e.g.
   **Cmd + ,** (comma), not "Cmd-," (Austin misread it); Cmd-K in a
   focused terminal clears it instead of starting a chord. Run Python
   File has no default shortcut: point to the ▷ button.
+  *Decided and done (2026-12-09):* a *Keys and buttons* tip after
+  `fig-vscode-window` in Chapter 2 covers the shortcut style
+  ({{< kbd Cmd-, >}} (comma)), Cmd + K clearing a focused terminal on
+  a Mac, and the ▷ button; the comma rule is also in the theme's
+  STYLE-GUIDE (*Keyboard keys*). The trust-prompt "yes" was already in
+  Chapter 2; the Restricted Mode warning was not added.
 - **WSL (2026-12-05, `chapter_13_checks.md` Result 2.2.1)** repeats
   the Mac: the extension picks Ubuntu's `/usr/bin/python3` 3.14.4 and
   lists nothing else; the absolute path works; cells run in `src/`
@@ -1225,6 +1348,12 @@ option); kept here as a record.
   notebook kernel picker has two levels (Select Kernel → **Python
   Environments…** → list); say so, Austin thought nothing was offered.
   On Windows write shortcuts as **Ctrl + Shift + P** etc.
+  *Decided:* one *On Windows (WSL)* margin note in §2 (Install puts
+  extensions in WSL, which is right; Settings: the **Workspace** tab,
+  not **Remote [WSL: Ubuntu]**; Ctrl where the text says Cmd). The
+  two-level kernel picker (Select Kernel → **Python Environments…** →
+  the one under `.pixi`) goes in the main text, since it applies on
+  every platform.
 
 1. **Script number.** *Decided:* `src/05_read_quality.py`, after
    Chapter 12's `04`; an analysis script, not a `run_all.sh` step.
@@ -1242,8 +1371,8 @@ option); kept here as a record.
    prompt-free code elsewhere.
 6. **Executed Python in the book.** *Decided for now:* precomputed
    output (`.console` blocks; figures from `scripts/ch13_*.py`); the
-   GitHub Action stays Quarto-only. Revisit together with Chapter 12's
-   Decision 5 (engine: Jupyter or knitr + reticulate; fixtures in the
+   GitHub Action stays Quarto-only. Chapter 12's Decision 5 is now
+   made (executed R chunks with `freeze`); revisit at drafting (engine: Jupyter or knitr + reticulate; fixtures in the
    repo with checksums; the Action then needs the environment).
 7. **Polars.** *Decided:* recognition and one line here (extension);
    syntax comparison and speed in Chapter 18 or 35.
@@ -1260,12 +1389,19 @@ option); kept here as a record.
     the next `pixi run` or `pixi install` installs. §3e's throwaway
     `pixi add` should be followed by `pixi install` (or say the first
     run installs). Same question in `chapter_12.md`.
+    *Decided (2026-12-09):* "`pixi add`, then `pixi install`" wherever
+    readers add a package (Chapters 2, 12 §6, 13 §3e). Done in Chapter
+    2's `tbl-pixi-commands`.
 11. **PEP 668 message on Ubuntu 26.04 (found 2026-12-01 on WSL).** The
     system `python3` (3.14.4) is externally managed but ships without
     pip, so a reader sees `Command 'pip' not found, but can be
     installed with: sudo apt install python3-pip`, not the PEP 668
     message. Show that route, or quote the PEP 668 message from a
     source (capturing it needs `sudo apt install python3-pip`).
+    *Decided (2026-12-09):* show the real `Command 'pip' not found`
+    message (captured on WSL), then one sentence that pip would still
+    be refused with `externally-managed-environment`, citing PEP 668
+    itself (peps.python.org). No `sudo` on the test machine.
 
 ## Review response (2026-11-24)
 
@@ -1310,7 +1446,7 @@ Accepted and applied:
    exact.
 7. **Iterator first** (`next()` inside `with`), loop after; script's
    memory limit stated; `MAX_READS` works and is reported; output
-   behaviours specified (folder, stem, close figure, empty input,
+   behaviors specified (folder, stem, close figure, empty input,
    `index=False`, summary only after both files).
 8. **`genomic_span_bp`,** not "transcript length"; GTF columns in code;
    comparison sorted by feature; "not quantification, not a parser".
@@ -1325,7 +1461,7 @@ Accepted and applied:
     plot in the required route; §5–§6 required for Chapter 12 readers
     too; `tbl-pandas-polars` moved out; bio-package table shortened.
 12. **Production:** role column in the managers table; regular-file
-    count wording; `ref` colour for the GTF; interpreter box relabelled;
+    count wording; `ref` color for the GTF; interpreter box relabeled;
     no pysam timing; supplied files embedded (Chapter 10's convention;
     `jobs-url` dropped); render engine and fixtures as an open question;
     further reading led by official guides.

@@ -32,8 +32,10 @@ cluster (@sec-working-remotely-move-project) · resource requests
 (@sec-hpc-slurm-resources)
 
 **Have:** on the laptop, the book folder as @sec-hpc-slurm leaves it:
-the book environment, `data/raw/SRR6357070_1.fastq.gz`, and Chapter 8's
-`src/01_count_reads.sh`. Nothing in this chapter adds to the project.
+the book environment, `data/raw/SRR6357070_1.fastq.gz`, and the scripts
+from @sec-shell-scripts (`src/run_all.sh`, and `src/01_count_reads.sh`
+as @sec-hpc-slurm updated it). Nothing in this chapter adds to the
+project.
 
 Skipped ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 11`
 (@sec-book-setup-skipping).
@@ -64,8 +66,8 @@ write in is chosen by your field's packages and by your lab.
 
 **Where you work.** Everything here runs on the laptop, in the book
 folder `~/bioinf-computing`, and works the same on a cluster login node
-(nothing is heavy). The optional build in
-@sec-language-landscape-build uses the practice folder
+(nothing is heavy, the tiny optional build included). The optional
+build in @sec-language-landscape-build uses the practice folder
 `~/bioinf-computing/ch11`. Outputs were captured on an Intel Mac
 (macOS, Homebrew bash and GNU tools) on 2026-12-08 unless a caption says
 otherwise; Linux outputs come from Nova, WSL (Ubuntu 26.04), and Ceres,
@@ -139,18 +141,19 @@ native lines are longer:
 src/01_count_reads.sh: Bourne-Again shell script, ASCII text executable
 ```
 
-`ELF` is Linux's format for native executables, and `x86-64` the same
-Intel/AMD CPU family. Read the first few words of each line; the rest
+`ELF` is the format Linux uses for native executables (other Unix-like
+systems use it too; here, `for GNU/Linux` and the cluster say it is a
+Linux build), and `x86-64` is the same Intel/AMD CPU family. Read the first few words of each line; the rest
 varies with the version of [`file`](https://www.darwinsys.com/file/).
 @tbl-file-output lists what you are
 likely to see.
 
-: What `file` prints, and what it means. Wording from `file` 5.39–5.46 on Linux and macOS. {#tbl-file-output}
+: What `file` prints for the book's examples, and what it means. Wording from `file` 5.39–5.46 on Linux and macOS. A native file also needs the system's loader and its libraries (@sec-language-landscape-platforms). {#tbl-file-output}
 
 | `file` prints (start of the line) | What it is | How it runs |
 |:----------------------------------|:-----------|:------------|
-| `ELF 64-bit LSB executable`, `ELF 64-bit LSB pie executable` | native executable for Linux | directly, on a matching CPU |
-| `Mach-O 64-bit executable` | native executable for macOS | directly, on a matching CPU |
+| `ELF 64-bit LSB executable`, `ELF 64-bit LSB pie executable` | native executable (here, for Linux) | started by the operating system, no interpreter; needs a matching CPU and its libraries |
+| `Mach-O 64-bit executable` | native executable for macOS | started by the operating system, no interpreter; needs a matching CPU and its libraries |
 | `Bourne-Again shell script` | bash script | by bash (shebang, or `bash script.sh`) |
 | `POSIX shell script` | `sh` script | by `sh` |
 | `Python script` | Python script | by `python` |
@@ -206,8 +209,8 @@ each file, what `file` says about it.
 ## Background: "interpreted or compiled" is a spectrum
 Most interpreters first compile your code to an internal **bytecode**,
 a compact form that is easier to run than the text (CPython, the usual
-Python, does this invisibly and keeps the result in `__pycache__`
-folders; see [bytecode](https://docs.python.org/3/glossary.html#term-bytecode)
+Python, does this invisibly, and saves the bytecode of modules it
+imports in `__pycache__` folders; see [bytecode](https://docs.python.org/3/glossary.html#term-bytecode)
 in Python's glossary). Java and Nextflow ship bytecode that a **runtime**, the Java
 virtual machine, runs and compiles to machine code as it goes. [Julia](https://docs.julialang.org/en/v1/)
 compiles code just before running it (**just-in-time**). So the useful
@@ -222,9 +225,12 @@ learned?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-Learned: it is a native program for Linux on an x86-64 CPU. Not
-learned: what language it was written in, and whether the libraries it
-needs are present on this machine.
+Learned: it is a native program in `ELF` format, the one Linux uses,
+for an x86-64 CPU, so it needs no interpreter. Not learned: what
+language it was written in, and whether the libraries it needs are
+present on this machine (and, from this short line alone, that it is
+for Linux rather than another system that also uses `ELF`; the full
+line usually says `for GNU/Linux`).
 :::
 :::
 
@@ -284,11 +290,14 @@ These are the three **platforms** the book environment is built for.
 
 OS and CPU are the first check, not proof that a program will run.
 That is why a package is built once for each platform, and pixi
-downloads the one that matches your machine (@fig-pixi-parts). For
-Linux, the lockfile also records the oldest system the packages accept:
-`__glibc=2.28` in the book's `pixi.lock`, where glibc is Linux's main
-system library. Packages built against that old baseline run on newer
-systems too, which is how one Linux build serves many clusters. And it
+downloads the one that matches your machine (@fig-pixi-parts). The
+lockfile also records a baseline system for each platform. For Linux it
+is `__glibc=2.28` (glibc is Linux's main system library) and
+`__linux=4.18` (the kernel); for the Macs, a minimum macOS version. Each
+package then states the oldest glibc it needs (minimap2's says 2.17),
+and pixi installs only packages that fit the baseline. Programs built
+against an older glibc generally run with a newer one, which is how one
+Linux build serves many clusters. And it
 is the platform reason behind @sec-working-remotely-move-project's rule:
 copy `pixi.toml` and `pixi.lock` to the cluster and **reinstall**, never
 copy `.pixi/` itself.
@@ -320,7 +329,7 @@ and three others you may meet, for reference.
 | Message | What happened | Fix |
 |:--------|:--------------|:----|
 | `cannot execute binary file: Exec format error` | built for another OS or CPU | install the program for this platform (the environment, a module) |
-| `version 'GLIBC_2.xx' not found` | built for a newer Linux than this one | use a package built for an older baseline (Bioconda's are), a module, or a container |
+| `version 'GLIBC_2.xx' not found` | the program needs a newer glibc than the one it loaded, usually because it was built on a newer Linux | install it from the environment (pixi picks builds that fit its baseline), a module, or a container |
 | `error while loading shared libraries: libz.so.1: cannot open shared object file` | a library the program needs is missing | install the program with its environment or module, which bring its libraries |
 | `bad interpreter: No such file or directory` | the shebang names an interpreter that is not there, e.g. a script copied from another machine, or saved with Windows line endings | fix the shebang, or run it with the right interpreter (@sec-linux-system-line-endings) |
 
@@ -374,8 +383,9 @@ runs Linux. Install the environment on the cluster from `pixi.toml` and
 
 ## Bash as glue {#sec-language-landscape-glue}
 
-**Start with what you have.** Open Chapter 8's `src/run_all.sh` and
-`src/01_count_reads.sh` (@sec-shell-scripts-pipeline). Look at what they
+**Start with what you have.** Open `src/run_all.sh` and
+`src/01_count_reads.sh`, the scripts from @sec-shell-scripts-pipeline
+(`01_count_reads.sh` as @sec-hpc-slurm updated it). Look at what they
 do line by line: check that files exist, loop over samples, run
 `seqkit`, write a table, log what happened. They compute almost nothing
 themselves. The counting is done by `seqkit`, a native program written
@@ -433,8 +443,9 @@ pixi run python -c 'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR635
 50000.0
 ```
 
-In Python, `/` always gives a decimal number (a *float*), even when the
-division is exact; @sec-python-essentials explains why.
+In Python, dividing two whole numbers with `/` gives a decimal number
+(a *float*), even when the division is exact; @sec-python-essentials
+explains why.
 
 :::
 
@@ -459,11 +470,16 @@ silently rounded.
 ## Pitfall: these are not FASTQ readers
 Dividing lines by four works only because this file is known, complete,
 and has exactly four lines per read. None of the three lines checks
-that; they are not FASTQ parsers or validators. The format-aware way is
-the one you already use, `seqkit stats`, and @sec-fasta-fastq explains
-the format properly. Also, the R line reads the whole file into memory,
-which is fine for this small file and not for a large one; the AWK and
-Python lines read it a line at a time.
+that; they are not FASTQ parsers or validators. A fraction shows that
+something is wrong, but a whole number does not show that all is well:
+a damaged file can still have a multiple of four lines. And if `zcat`
+fails partway, the AWK line still prints a count of what it received,
+because without `set -o pipefail` a pipeline reports only its last
+command (@sec-shell-scripts-strict). The format-aware way is the one
+you already use, `seqkit stats`, read with care as in
+@sec-shell-scripts-strict and @sec-fasta-fastq. Also, the R line reads
+the whole file into memory, which is fine for this small file and not
+for a large one; the AWK and Python lines read it a line at a time.
 :::
 
 The lesson is narrow on purpose: different languages can do the same
@@ -490,15 +506,15 @@ language does not change what the called program needs: bash can start
 a Python tool, an R script can start `seqkit`, and in each case the
 called program still needs its own runtime and libraries.
 
-**Who uses which.** @tbl-r-vs-python lists common tasks and the packages
-people use for them. Both languages cover the everyday work; the table
-shows where each has the most-used packages.
+**Who uses which.** @tbl-r-vs-python lists common tasks with common
+examples of packages in each language. Both languages cover the
+everyday work.
 
 : Common tasks in R and Python, and the book in this series that teaches each. {#tbl-r-vs-python}
 
 | Task | R | Python | Taught in |
 |:-----|:--|:-------|:----------|
-| Bulk RNA-seq differential expression | DESeq2, edgeR, limma (Bioconductor) | (mostly called from R) | Transcriptomics |
+| Bulk RNA-seq differential expression | DESeq2, edgeR, limma (Bioconductor) | PyDESeq2, a Python reimplementation of DESeq2 | Transcriptomics (in R) |
 | Genomic ranges (genes, peaks, intervals) | GenomicRanges | pyranges | this book (@sec-intervals-variants), Genomics |
 | Single-cell RNA-seq | Seurat, Bioconductor (SingleCellExperiment) | Scanpy | Transcriptomics |
 | Reading BAM or VCF in code | Rsamtools, VariantAnnotation | pysam | this book (@sec-sam-bam-cram), Genomics |
@@ -539,17 +555,20 @@ conflicts.
 
 Both languages hand much of their heavy work to compiled code: R's
 internals and many of its packages are written in C, C++, and Fortran,
-and NumPy's arrays are handled by C code. So many whole-column and
-statistical operations run at compiled speed, and code is slow mainly
-when it loops over each element where a library operation exists
-(@sec-performance measures this).
+and NumPy's arrays are handled by C code. So a built-in whole-column
+operation, such as `sum(x)`, avoids running the interpreter once per
+element. Looping over each element in R or Python code where such an
+operation exists is one common cause of slow code; reading and copying
+data, and memory, are others. In this chapter the visible difference is
+memory: the R line holds the whole file, the other two stream it.
+@sec-performance measures speed.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "R and Python are too slow for real genomic data"
 **Reality.** The heavy steps usually run in compiled tools, and many R
-and Python operations run optimized compiled code underneath. They get
-slow mainly when code loops over each element where a library operation
-exists.
+and Python operations run optimized compiled code underneath. One
+common cause of slow code is looping over each element where a library
+operation exists; reading data, copying it, and memory use are others.
 :::
 
 **The series' division of labor.** @fig-language-layers shows how the
@@ -567,10 +586,12 @@ appear only in this book.
 
 The languages behind the running bulk RNA-seq example. You drive the
 tools with bash, later with Nextflow and nf-core (Part VI); the tools are
-written in Java, Python, C++, and Rust; you analyze the counts in R.
-Single-cell and machine learning work, mostly in Python, is in
-@tbl-r-vs-python rather than here, because it does not start from these
-counts.
+written in Java, Python, C++, and Rust (examples from one of
+nf-core/rnaseq's routes, STAR then Salmon); you analyze the counts in R.
+"Counts" here is the table of reads per gene and sample, not the
+per-file read totals of this chapter. Single-cell and machine learning
+work, mostly in Python, is in @tbl-r-vs-python rather than here, because
+it does not start from these counts.
 :::
 
 **Advice, not a verdict.** Start with the language your lab and your
@@ -635,10 +656,11 @@ repository shows "C" first because it bundles a C library).
 |:-----|:-----------|:-------------------|:-----|
 | `seqkit` | Go | the package for your platform | its authors' own downloads are single, statically linked files; the Bioconda build pixi installs links system libraries |
 | `shellcheck` | Haskell | the package | you have used it without knowing Haskell |
-| `samtools`, `minimap2` | C | the package (it brings htslib and its libraries) | |
+| `samtools` | C | the package (it brings HTSlib, the library it reads files with) | |
+| `minimap2` | C | the package (it brings the libraries it needs, such as zlib) | |
 | STAR | C++ | the package | |
 | Salmon | Rust from 2.0; C++ up to 1.x | the package | rewritten in another language; 2.x cannot read 1.x indexes |
-| GATK, FastQC | Java | the package and a supported Java | heap size set with `-Xmx` (below) |
+| GATK, FastQC | Java | the package and a supported Java | the heap's maximum is set through each tool's own wrapper (GATK's below) |
 | Nextflow | Groovy and Java, on the JVM | a supported Java | @sec-nf-core |
 | MultiQC | Python | Python and its packages | a package that installs a command |
 | sourmash | Python, with a Rust core | Python and its packages | one tool, two languages |
@@ -669,7 +691,9 @@ not set how much memory Java uses in total: the JVM also needs memory
 outside the heap, and anything else in the job needs its share. Your
 job's `--mem` (@sec-hpc-slurm-resources) must cover all of it. GATK
 passes Java options with `--java-options` (its
-[README](https://github.com/broadinstitute/gatk) shows the same form):
+[README](https://github.com/broadinstitute/gatk) shows the same form);
+other Java tools pass them their own way, so check each tool's
+documentation:
 
 ```bash
 gatk --java-options "-Xmx6g" ToolName [tool arguments] # <1>
@@ -679,15 +703,20 @@ gatk --java-options "-Xmx6g" ToolName [tool arguments] # <1>
    is covered in the Genomics book.
 
 An 8 GB job with a 6 GB heap is an illustration of leaving room, not a
-safe rule; how much room a tool needs depends on the tool. Two different
-failures can follow from getting it wrong:
+safe rule; how much room a tool needs depends on the tool, and 2 GB may
+not be enough. When a Java job fails, read the tool's error and the
+job's state first (@sec-hpc-slurm-failures), because there are two
+different failures:
 
-- the heap fills: the tool stops with an error that mentions `Java heap
-  space` (`java.lang.OutOfMemoryError`). Raise `-Xmx`, and `--mem` with
-  it;
-- the whole job passes `--mem`: the scheduler stops it, and `sacct`
-  shows `OUT_OF_MEMORY` (@sec-hpc-slurm-failures). Lower `-Xmx` or raise
-  `--mem`.
+- **the heap fills**: the tool stops with an error that mentions `Java
+  heap space` (`java.lang.OutOfMemoryError`). If the input really needs
+  more, a larger `-Xmx` can help; check that `--mem` still leaves room
+  outside the heap, and raise it too if not. A bigger heap does not fix
+  a tool that is given far more work than it can hold;
+- **the whole job passes `--mem`**: the scheduler stops it, and on the
+  book's clusters `sacct` shows `OUT_OF_MEMORY` (sites differ). Ask for
+  more memory, or make the work smaller; a lower `-Xmx` helps only if the
+  tool still fits in the smaller heap.
 
 If you set no `-Xmx`, the default "is chosen at runtime based on
 system configuration" ([`java` manual
@@ -710,8 +739,9 @@ What can go wrong?
 ## Answer
 The heap may grow to 8 GB, and the JVM needs memory beyond the heap, so
 the job can pass its 8 GB limit and be stopped by the scheduler
-(`OUT_OF_MEMORY`). Give the heap less than the request, for example
-`-Xmx6g`, or ask for more memory.
+(`OUT_OF_MEMORY` on the book's clusters). Give the heap less than the
+request, for example `-Xmx6g` (an illustration: 2 GB of room may not be
+enough for every tool), or ask for more memory.
 :::
 :::
 
@@ -728,7 +758,8 @@ Mac, Apple's developer files (below).
 
 ```{.c filename="count_lines.c"}
 /* count_lines.c: count the reads in uncompressed FASTQ on standard input.
-   Assumes exactly 4 lines per read; stops with a warning otherwise. */
+   Counts newline characters, so every line must end with one. Assumes
+   4 lines per read; stops with a warning if the count is not a multiple of 4. */
 #include <stdio.h>
 
 int main(void) {
@@ -746,10 +777,13 @@ int main(void) {
 }
 ```
 
-The program reads characters from standard input, counts newlines, and
-prints the count divided by four. If the count is not a multiple of
-four, it says so on standard error and exits with status 1 instead of
-rounding.
+The program reads characters from standard input, counts **newline
+characters**, and prints the count divided by four. If that count is
+not a multiple of four, it says so on standard error and exits with
+status 1 instead of rounding. That is its whole check. It expects every
+line to end with a newline: a last line without one is not counted
+(AWK, R, and Python count it), so five lines with no final newline give
+`1`, with no warning.
 
 ```{.makefile filename="Makefile"}
 count_lines: count_lines.c # <1>
@@ -794,10 +828,13 @@ clang compiler for Intel Macs. The result is a native executable of
 33,576-byte `arm64` program, and on Linux a 22,640-byte `ELF` one). It
 needs only the system's own C library, so `./count_lines` runs without
 `pixi run`. It prints 50000, like every other count in this chapter. And
-the second `make` did nothing, because `count_lines` is newer than
-`count_lines.c`: `make` rebuilds a target only when what it needs has
-changed. Edit `count_lines.c` (or `touch` it) and `make` compiles it
-again. @sec-workflow-managers builds on exactly that idea.
+the second `make` did nothing. This rule rebuilds `count_lines` only
+if it is missing or `count_lines.c` is newer than it: `make` compares
+the files' modification times. Edit `count_lines.c` (or `touch` it,
+which only updates its time) and `make` compiles it again. Changing
+the compiler, the options, or the Makefile itself does not trigger
+this rule; delete `count_lines` to force a rebuild.
+@sec-workflow-managers builds on exactly that idea.
 @fig-build-steps steps through it.
 
 ::: {#fig-build-steps}
@@ -861,11 +898,12 @@ You can tell which one a project uses from the files at its top level.
 
 A few points behind the table:
 
-- The prefix goes to the configure step, not to `make install`. With
-  autotools, the programs land in `install/bin`, which you run by path
-  or add to `PATH` (@sec-linux-system-path); samtools' install page
-  [install page](https://www.htslib.org/download/) shows exactly this
-  pattern.
+- With autotools, the prefix goes to `./configure`, not to `make
+  install`, and the programs land in `install/bin`, which you run by
+  path or add to `PATH` (@sec-linux-system-path); samtools' [install
+  page](https://www.htslib.org/download/) shows exactly this pattern.
+  CMake takes the prefix either when configuring
+  (`-DCMAKE_INSTALL_PREFIX=…`) or at install time, as in the table.
 - CMake's configure step writes a build system (often Makefiles), and
   `cmake --build` runs it.
 - A Makefile runs whatever recipes it contains. Not every recipe
@@ -883,10 +921,12 @@ fatal error: zlib.h: No such file or directory
 ```
 
 The compiler could not find the description of the zlib compression
-library. The fix is the library's development package in your
+library. The fix is the package with the library's headers in your
 environment (for conda packages, `zlib`), not copying files by hand.
-The book environment does not include it, because nothing here builds
-real tools.
+The book's default environment has only `libzlib`, the run-time
+library that other programs use, and not the headers, because nothing
+here builds real tools. (Appendix B's optional `tools` environment
+happens to include `zlib`.)
 
 **When to build at all: almost never first.** Try the routes in
 @tbl-install-routes in order, and build from source only when the tool,
@@ -915,9 +955,11 @@ you built.
 
 ::: {.callout-tip}
 ## If you must build on a cluster
-Build in an interactive session on a compute node, not on the login
-node; install into a folder in project storage (`--prefix`); and write
-the commit and the commands in your `NOTEBOOK.md`.
+Build a real tool in an interactive session on a compute node
+(@sec-hpc-slurm-interactive): builds can take many minutes and several
+cores. (The tiny `count_lines` build takes about a second, light enough
+for a login node.) Install into a folder in project storage (`--prefix`),
+and write the commit and the commands in your `NOTEBOOK.md`.
 :::
 
 ::: {.check}
@@ -951,9 +993,12 @@ while (my $line = <>) { # <3>
 }
 print "$n records\n";
 ```
-1. `use strict` and `use warnings` make Perl stop on common mistakes,
-   like strict mode in bash (@sec-shell-scripts-strict).
-2. `my` declares a variable; Perl variables start with `$`.
+1. `use strict` makes Perl refuse some common mistakes, such as a
+   variable that was never declared; `use warnings` reports suspicious
+   things while the script keeps running. Compare strict mode in bash
+   (@sec-shell-scripts-strict).
+2. `my` declares a variable. `$` marks a single value (a *scalar*);
+   Perl's lists and tables start with `@` and `%`.
 3. `<>` reads the files named on the command line, or standard input,
    one line at a time.
 4. Add one to `$n` if the line matches the regular expression `^>`, a
@@ -1040,43 +1085,62 @@ BioPerl installed.
 
 ## Check your understanding {#sec-language-landscape-check}
 
-Record what you find in `NOTEBOOK.md`. From the book folder, run the
-check from @sec-language-landscape-what-runs again:
+Record what you find in `NOTEBOOK.md`. This repeats the three
+questions of @sec-language-landscape-what-runs on the same four
+commands. From the book folder:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+pixi run bash -c 'command -v seqkit R python'
 pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'
+pixi run bash -c 'head -n 1 "$(command -v R)"'
 file src/01_count_reads.sh
 head -n 1 src/01_count_reads.sh
 ```
 
-For each of the four, write one line with three fields: **launcher
-kind** (script or native executable), **interpreter or runtime**, if
-known, and **OS and CPU**, if shown. "Not shown by this command" is a
-correct answer, for example for what language `seqkit` is written in.
+For `seqkit`, `R`, `python`, and `src/01_count_reads.sh`, write one
+line each with three fields: **which file** runs (the path), **what
+kind of file** it is (script or native executable), and the
+**evidence** for how it runs: the interpreter a script names, or the
+OS and CPU a native file is built for. Then answer one more question:
+where would you find out what `seqkit` is written in?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-On an Intel Mac: `seqkit`: native executable; none needed; macOS, x86-64.
-`R`: script; `sh` (its first line is `#!/bin/sh`), which starts the
-native R program; OS and CPU not shown for a script. `python`: native
-executable (the interpreter itself); macOS, x86-64.
-`01_count_reads.sh`: script; bash, through `#!/usr/bin/env bash`; not
-shown. On Linux the native lines say `ELF` and `x86-64`; on an Apple
-silicon Mac, `arm64`.
+On an Intel Mac: `seqkit`: `…/.pixi/envs/default/bin/seqkit`; native
+executable; built for macOS (`Mach-O`) on x86-64, started by the system
+with no interpreter. `R`: `…/bin/R`; script; its first line is
+`#!/bin/sh`, so `sh` runs it, and it starts the native R program.
+`python`: `…/bin/python`; native executable (the interpreter itself);
+macOS, x86-64. `src/01_count_reads.sh`: a path you typed; script; bash,
+through `#!/usr/bin/env bash`. On Linux the native lines say `ELF` and
+`x86-64`; on an Apple silicon Mac, `arm64`. What `seqkit` is written in
+(Go) is in its documentation and source code, not in anything `file`
+prints (@tbl-three-questions).
 :::
 
-Then two questions to apply the chapter:
+Then four questions to apply the chapter:
 
 1. Your lab uses DESeq2. Which chapter do you start with?
 2. You have a tool's source code and a `Makefile`, but the tool is a
    common one. Which install route do you check first?
+3. A labmate copies their Mac's `.pixi/` folder to the cluster to save
+   time. What happens when they run a tool from it?
+4. A Java tool in a job with `--mem=8G` fails with `Java heap space`.
+   Which limit did it hit, and what do you check before changing
+   anything?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 1. @sec-r-essentials: DESeq2 is an R package (Bioconductor).
 2. Bioconda, through pixi (@tbl-install-routes); then your site's
    modules, then a container. Build only if none has it.
+3. `Exec format error`: the programs are macOS files. Reinstall from
+   `pixi.toml` and `pixi.lock` on the cluster
+   (@sec-language-landscape-platforms).
+4. The heap (`-Xmx`), not the job's limit. Check the error and the
+   job's state, then whether a larger heap would still leave room inside
+   `--mem` (@sec-language-landscape-tools).
 :::
 
 ## Exercises {#sec-language-landscape-exercises}
@@ -1108,16 +1172,34 @@ x86-64` executable written in C.
 @sec-language-landscape-build. Then change `count_lines.c` to print the
 number of **lines** instead of reads (print `lines` instead of `lines /
 4`). Before you run `make`, predict what it will do. Run it, and check
-the new number. On a cluster, rebuild the program there with `pixi run
-make`, and compare `file` on the two programs.
+the new number.
+
+On a cluster, rebuild it there. The project transfer from
+@sec-working-remotely-move-project leaves practice folders out, so copy
+only the two source files into a fresh `ch11/` (not the Mac's
+`count_lines`: copied with a newer time than its source, it would make
+`make` say "up to date" on Linux):
+
+```{.bash filename="Terminal (laptop)"}
+ssh nova 'mkdir -p ~/bioinf-computing/ch11'
+rsync -av ~/bioinf-computing/ch11/count_lines.c ~/bioinf-computing/ch11/Makefile \
+  nova-dtn:bioinf-computing/ch11/
+```
+
+Then, on the login node (the build takes a second), run `pixi run make`
+in `~/bioinf-computing/ch11` and the same `zcat … | ./count_lines`
+line. Run `file count_lines` on each machine and compare. Use your own
+cluster's names in place of `nova` and `nova-dtn`
+(@sec-working-remotely-config).
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 `make` rebuilds, because `count_lines.c` is now newer than
 `count_lines`, and prints the compiler line again. The new count is
-200000 (50,000 reads × 4 lines). On the cluster, `file` says `ELF 64-bit
-LSB pie executable, x86-64`, where the laptop's says `Mach-O`: the same
-source, two platforms.
+200000 (50,000 reads × 4 lines). On the cluster, the edited source
+gives 200000 too, and `file` says `ELF 64-bit LSB pie executable,
+x86-64`, where the laptop's says `Mach-O`: the same source, two
+platforms.
 :::
 :::
 

@@ -797,12 +797,13 @@
   claim: "R and Python are too slow for real genomic data."
   reality: >
     The heavy steps usually run in compiled tools, and many R and Python
-    operations run optimized compiled code underneath. They get slow
-    mainly when code loops over each element where a library operation
-    exists.
+    operations run optimized compiled code underneath. One common cause
+    of slow code is looping over each element where a library operation
+    exists; reading data, copying it, and memory use are others.
   probe: >
-    Summing a column of 10 million numbers with sum(x) in R or x.sum() in
-    pandas: fast or slow? (Correct: fast, because it runs compiled code.)
+    Why can sum(x) in R or x.sum() in pandas avoid the cost of a loop
+    written in R or Python? (Correct: the loop over the elements runs in
+    compiled code, so the interpreter does not run once per element.)
   chapters: [11-language-landscape, 35-performance]
 
 - id: java-uses-job-memory

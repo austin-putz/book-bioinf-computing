@@ -998,3 +998,43 @@ Where the draft differs from or adds to the plan:
   one sentence).
 - **Links:** BioJulia is `https://biojulia.dev` (`biojulia.net` now
   redirects to an unrelated site: never link it).
+
+## Draft review response (2026-12-09)
+
+`reviews/chapter_11_codex_review.md` (of revision `eba21a4`) read in
+full; every testable claim re-run first. Confirmed: the C program
+prints `1`, status 0, for five lines with no final newline (AWK, R,
+Python give 1.25); a failed `zcat` still lets AWK print a count;
+minimap2's locked builds depend on `libzlib` and `k8`, not HTSlib; the
+lock records `__linux=4.18`, macOS baselines, and per-package glibc
+floors (minimap2 `>=2.17`); the default environment has `libzlib` but
+no `zlib.h`, `tools` has `zlib`; Chapter 9's rsync excludes
+`/ch[0-9][0-9]/`; changing the Makefile's options leaves `make` "up to
+date"; PyDESeq2 exists ("A python implementation of DESeq2", scverse);
+nf-core/rnaseq calls the STAR/Salmon step "alignment and
+quantification". All six findings and the teaching points accepted,
+with one partial difference: the tiny `count_lines` build stays fine
+on a login node (about a second); the compute-node tip is now scoped
+to real tools instead of moving Exercise 2 into an interactive
+session.
+
+Changes: C program's contract (newline-terminated input, checks only
+divisibility) in its comment and prose; read-count pitfall adds that a
+whole number does not prove a good file, and the pipeline status;
+separate samtools and minimap2 rows; `ELF` and the `file` table
+qualified ("for the book's examples", loader and libraries); baselines
+described per platform with per-package floors; GLIBC row reworded;
+Java remedies conditional on the observed failure, wrappers differ by
+tool, `OUT_OF_MEMORY` "on the book's clusters"; final check now asks
+path, kind, and evidence, reuses `head` on `R`, asks where to find the
+language, and adds the copy and Java questions; Exercise 2 copies only
+the two sources to a fresh `ch11/` on the cluster; `make` rebuild rule
+stated exactly; prefix scoped to autotools (CMake either way); zlib
+note names the default and `tools` environments; R/Python table says
+"common examples", adds PyDESeq2; performance claim scoped, with the
+misconception's reality and probe updated in `misconceptions.yml`;
+CPython caches imported modules; `/` scoped to two whole numbers; Perl
+`strict`/`warnings`/`$` corrected; prerequisites name `src/run_all.sh`
+and the Chapter 10 update; duplicated "install page" removed;
+`fig-language-layers` step renamed "alignment and quantification" and
+its caption separates gene counts from per-file read totals.

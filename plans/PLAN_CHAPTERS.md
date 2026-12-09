@@ -325,14 +325,21 @@ writing them is Part VIII.
     (`NaN`) turns a pandas count column into floats
   - Booleans come from conditions (`padj < 0.05`) and select rows
   - Floating-point surprise: `0.1 + 0.2 == 0.3` is `False`; compare
-    decimals with `math.isclose()` (`numpy.isclose()` for arrays), never
-    `==` (why: Chapter 36)
+    computed decimals with a tolerance (`math.isclose()`; `numpy.isclose()`
+    with care for small numbers); `==` for counts, IDs, and thresholds
+    (why: Chapter 36)
 - Lists, dicts, data frames (pandas / polars)
 - Selecting and filtering; checking shape and sample names
 - Packages: PyPI and Bioconda
 - Biopython and pysam (brief)
 - Running a supplied script; reading a traceback for the line that failed
 - Reading files and making a quick plot
+- Also (from the chapter plan): which Python is running
+  (`sys.executable`); VS Code (`python.defaultInterpreterPath`, `# %%`
+  cells, notebooks); package managers compared (reference); control
+  flow to read a script; filtering with NaN and saving a table; the
+  same answer two ways (GTF feature counts); Python on the cluster
+  (optional)
 
 ---
 

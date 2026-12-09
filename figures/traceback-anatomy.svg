@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 600" role="img" aria-labelledby="traceback-anatomy-title">
+  <title id="traceback-anatomy-title">How to read a Python traceback, using the real KeyError from src/05_read_quality.py with the column name misspelled as Mean_quality. It is two tracebacks chained together. The first starts "Traceback (most recent call last):" and lists five frames, all inside pandas, ending in KeyError: 'Mean_quality'. Then the line "The above exception was the direct cause of the following exception:". The second traceback's first frame names your file, /home/you/bioinf-computing/src/05_read_quality.py, line 60, with the line of code that used table['Mean_quality'] and carets under it; this is your line, where to look. Two more frames inside pandas follow, which you do not edit. The last line, KeyError: 'Mean_quality', gives the error type and its message. Numbered markers: 1, most recent call last: frames run from where the code started, at the top, to where it failed, at the bottom; 2, frames inside libraries such as pandas, shown grey, not where to edit; 3, direct cause: pandas' own error came first, then the one from your code; 4, the frame that names your file, your line; 5, the last line: error type, colon, message. Library paths are shortened with an ellipsis.</title>
+
+  <text x="10" y="22" font-size="13" font-weight="700">A real traceback <tspan font-weight="400" class="fill-muted">(<tspan class="mono">'mean_quality'</tspan> misspelled as <tspan class="mono">'Mean_quality'</tspan>)</tspan></text>
+
+  <rect x="34" y="32" width="682" height="414" rx="6" class="fill-surface stroke-line"/>
+  <!-- the chain line and your frame, highlighted -->
+  <rect x="38" y="210" width="674" height="22" rx="3" class="fill-muted-soft"/>
+  <rect x="38" y="264" width="674" height="58" rx="3" class="fill-warn-soft stroke-warn" stroke-width="1.5"/>
+
+  <g font-size="12" class="mono" xml:space="preserve" style="white-space: pre">
+    <text x="44" y="52">Traceback (most recent call last):</text>
+    <g class="fill-muted">
+      <text x="44" y="70">  File "…/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc</text>
+      <text x="44" y="88">    return self._engine.get_loc(casted_key)</text>
+      <text x="44" y="106">           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</text>
+      <text x="44" y="124">  File "pandas/_libs/index.pyx", line 172, in …IndexEngine.get_loc</text>
+      <text x="44" y="142">  File "pandas/_libs/index.pyx", line 201, in …IndexEngine.get_loc</text>
+      <text x="44" y="160">  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in …get_item</text>
+      <text x="44" y="178">  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in …get_item</text>
+    </g>
+    <text x="44" y="196">KeyError: 'Mean_quality'</text>
+    <text x="44" y="225">The above exception was the direct cause of the following exception:</text>
+    <text x="44" y="256">Traceback (most recent call last):</text>
+    <text x="44" y="279" font-weight="700">  File "/home/you/bioinf-computing/src/05_read_quality.py", line 60, in &lt;module&gt;</text>
+    <text x="44" y="297">    f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "</text>
+    <text x="44" y="315">                                          ~~~~~^^^^^^^^^^^^^^^^</text>
+    <g class="fill-muted">
+      <text x="44" y="340">  File "…/site-packages/pandas/core/frame.py", line 4330, in __getitem__</text>
+      <text x="44" y="358">    indexer = self.columns.get_loc(key)</text>
+      <text x="44" y="376">              ^^^^^^^^^^^^^^^^^^^^^^^^^</text>
+      <text x="44" y="394">  File "…/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc</text>
+      <text x="44" y="412">    raise KeyError(key) from err</text>
+    </g>
+    <text x="44" y="434" font-weight="700">KeyError: 'Mean_quality'</text>
+  </g>
+
+  <!-- brackets for the library frames -->
+  <g class="stroke-muted" stroke-width="1.5" fill="none">
+    <path d="M30 60 h-6 v122 h6"/>
+    <path d="M30 330 h-6 v86 h6"/>
+  </g>
+
+  <!-- numbered markers in the gutter -->
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <circle cx="14" cy="48" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="52">1</text>
+    <circle cx="14" cy="121" r="9" class="fill-surface stroke-muted"/>
+    <text x="14" y="125" class="fill-muted">2</text>
+    <circle cx="14" cy="221" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="225">3</text>
+    <circle cx="14" cy="275" r="9" class="fill-surface stroke-warn" stroke-width="1.5"/>
+    <text x="14" y="279" class="fill-warn">4</text>
+    <circle cx="14" cy="373" r="9" class="fill-surface stroke-muted"/>
+    <text x="14" y="377" class="fill-muted">2</text>
+    <circle cx="14" cy="430" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="434">5</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="13">
+    <circle cx="14" cy="472" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="476" font-size="12" font-weight="700" text-anchor="middle">1</text>
+    <text x="34" y="477"><tspan class="mono">most recent call last</tspan>: frames run from where the code started (top) to where it failed (bottom).</text>
+
+    <circle cx="14" cy="496" r="9" class="fill-surface stroke-muted"/>
+    <text x="14" y="500" font-size="12" font-weight="700" text-anchor="middle" class="fill-muted">2</text>
+    <text x="34" y="501">Frames inside libraries (here pandas), in grey: not where to edit.</text>
+
+    <circle cx="14" cy="520" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="524" font-size="12" font-weight="700" text-anchor="middle">3</text>
+    <text x="34" y="525"><tspan class="mono">direct cause</tspan>: two tracebacks chained. Pandas' own error first, then the one from your code.</text>
+
+    <circle cx="14" cy="544" r="9" class="fill-surface stroke-warn" stroke-width="1.5"/>
+    <text x="14" y="548" font-size="12" font-weight="700" text-anchor="middle" class="fill-warn">4</text>
+    <text x="34" y="549"><tspan font-weight="700">Your line:</tspan> the frame that names your file, line 60. Look here first.</text>
+
+    <circle cx="14" cy="568" r="9" class="fill-surface stroke-ink"/>
+    <text x="14" y="572" font-size="12" font-weight="700" text-anchor="middle">5</text>
+    <text x="34" y="573">The last line: error type, then the message. Read it first, then go up to your line.</text>
+  </g>
+  <text x="34" y="594" font-size="12" class="fill-muted">Library paths shortened with …; your file's path is shown in full, as Python prints it.</text>
+</svg>

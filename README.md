@@ -22,7 +22,7 @@ The Linux command line, HPC and SLURM, R and Python, file formats,
 reproducibility, workflows, and a high-level tour of the algorithms behind
 common tools.
 
-**Status:** under construction. Chapters 1–12 are drafted; the rest are
+**Status:** under construction. Chapters 1–13 are drafted; the rest are
 placeholders.
 
 ## Build
@@ -47,6 +47,16 @@ pixi run --manifest-path setup/pixi.toml quarto render chapters/12-r-essentials.
 an input file does: after changing anything in `data/derived/` (made by
 `scripts/ch12_count_tables.R`), delete that page's folder in `_freeze/`
 and render it again.
+
+**Precomputed Python (Chapter 13).** Chapter 13 shows Python output
+captured by `scripts/ch13_values.py`, not executed at render, so the
+build needs no Python. After the book environment changes, rerun it
+(it builds a scratch project in a temporary folder) and compare its
+output with the chapter's console blocks and `figures/traceback-anatomy.svg`:
+
+```bash
+pixi run --manifest-path setup/pixi.toml python scripts/ch13_values.py
+```
 
 The shared theme lives in `_extensions/bioinf/`, copied from
 `book-bioinf-theme`. Update it with `quarto update austin-putz/book-bioinf-theme`

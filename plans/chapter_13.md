@@ -4,7 +4,8 @@ subtitle: "Chapter plan · core · draft"
 date: 2026-11-24
 ---
 
-**Part:** III — Languages · **Label:** core · **Status:** draft,
+**Part:** III — Languages · **Label:** core · **Status:** chapter
+drafted 2026-12-09 (*Drafting (2026-12-09)* at the end); plan draft,
 2026-11-24; revised the same day after `chapter_13_codex_review.md`
 (what changed and why: *Review response* at the end). All open
 questions answered the same day. Not yet agreed as a whole.
@@ -1476,3 +1477,44 @@ Not adopted, or adopted differently:
   four-run metadata fixture: every reader already has it from Chapter
   3, and it also gives a real missing-value column (`fastq_2`), so no
   new file is needed.
+
+## Drafting (2026-12-09)
+
+`chapters/13-python-essentials.qmd` drafted after Chapter 12 was
+committed. Decisions taken then (Austin, interactive selection, each the
+recommended option):
+
+- **Code tier: captured output** (closes *Open questions* 6). The
+  chapter shows output captured by `scripts/ch13_values.py`, which
+  builds a scratch project from the pinned test data, prints every
+  value, runs the reader's script with its breakages, checks GC against
+  seqkit, and writes `figures/quality-hist.png`. The build needs no
+  Python. `scripts/ch13_read_quality.py` is the reader's
+  `src/05_read_quality.py` byte for byte (also the ch13 snapshot).
+- **`.vscode/settings.json` snapshotted** as planned: Chapter 12's R
+  lines plus `python.defaultInterpreterPath` and
+  `jupyter.notebookFileRoot`, all `${workspaceFolder}` paths; in the
+  first commit from `STATE` 14.
+
+What changed from the plan while drafting:
+
+- **The script is 62 lines**, with the plan's later spec (exit with a
+  message on an empty input, TSV written as `.tmp` then renamed), so the
+  `KeyError` frame is **line 60**, not 55; the import breakage is line
+  17, the path breakage line 34. Same TSV MD5 (`9400ad7b…`).
+- **Bin width 1** for `fig-quality-hist`.
+- **Environment:** a `python` feature in the default environment only
+  (as Chapter 12's `r`), so the `tools` environment keeps its solve.
+  The solve moved a few shared libraries and `r-base` 4.4.3 to newer
+  builds of the same versions. pysam is 0.24.1 on osx-64 in this lock.
+  Mac size with R and Python packages: 2.1 GB, 45,297 files (Chapter
+  2's Linux figure, 1.9 GB / 24,600 files, predates the Python packages
+  and needs remeasuring on Linux).
+- §8 adds GC to the loop and prints both averages; the seqkit
+  comparison by read ID is done in `ch13_values.py`, quoted in the text.
+- §11's thread pitfall reflects the cluster results: in 2-CPU jobs on
+  Nova, Ceres, and Atlas, Polars and OpenBLAS already used 2 threads;
+  the limits matter on laptops, workstations, and clusters that do not
+  restrict what a job sees.
+- Figures: `ways-to-run-python`, `package-sources`, `dataframe-anatomy`,
+  `seqrecord`, `traceback-anatomy` (all static).

@@ -1,22 +1,2179 @@
 # Python essentials {#sec-python-essentials}
 
-::: {.callout-important icon=false}
-## Under construction
-
-This chapter is a placeholder. The topics below are the current plan and
-will change as the chapter is written.
-:::
-
 **Core.** Work through it, with the exercises.
 
-## Planned topics
+::: {.callout-note .goals icon=false}
+## Learning goals
 
-- Running Python scripts vs interactive work
-- Objects and assignment; calling a function with keyword arguments
-- Types: strings, numbers (`int` vs `float`), booleans, missing values (`None`, `NaN`); why `0.1 + 0.2 == 0.3` is `False`
-- Lists, dicts, data frames (pandas / polars)
-- Selecting and filtering; checking shape and sample names
-- Packages: PyPI and Bioconda
-- Biopython and pysam (brief)
-- Running a supplied script; reading a traceback for the line that failed
-- Reading files and making a quick plot
+By the end of this chapter you should be able to:
+
+1. Run Python as a script, in the REPL, and from VS Code, and confirm
+   that the book environment's Python is the one running.
+2. Import packages, explain where packages come from and how they are
+   installed, and diagnose a `ModuleNotFoundError` by checking which
+   Python ran.
+3. Read basic Python (types, lists, dicts, loops, `if`), and predict
+   when a value is an `int`, a `float`, or text, and why computed
+   decimals need a tolerance to compare.
+4. Load a table into pandas, check its shape, types, and IDs, filter
+   rows (including missing values), and save the result.
+5. Read FASTQ records with Biopython, save a plot, and adapt a supplied
+   script, finding the failing line in a traceback.
+:::
+
+::: {.callout-note .before-start icon=false}
+## Before you start
+
+**Know:** how `pixi run` finds the environment (@sec-book-setup-pixi) ·
+the project layout and the sample sheet (@sec-organizing-projects-layout,
+@sec-organizing-projects-metadata) · reading an error message
+(@sec-getting-help-errors) · regular expressions (@sec-text-tools-regex)
+· the shebang line (@sec-linux-system-scripts) · Chapter 8's numbered
+scripts and saving them with git (@sec-shell-scripts-pipeline,
+@sec-shell-scripts-git) · where Python fits
+(@sec-language-landscape-r-python). @sec-r-essentials is not needed:
+either language can come first. The optional cluster section at the end
+also uses @sec-hpc-slurm-first-job.
+
+**Have:** on the laptop, the book folder as @sec-language-landscape
+leaves it: the book environment, `data/raw/SRR6357070_1.fastq.gz` and
+`_2`, the tables in `data/meta/` (with the upstream sample sheet,
+`samplesheet_upstream.csv`), the `data/ref` link, and
+`results/read_counts.tsv` and `results/gtf_feature_counts.tsv` from
+@sec-shell-scripts's scripts. If you did @sec-hpc-slurm's local data
+step, or used the catch-up script, you have six more FASTQ files and
+four-run tables; the text gives both numbers where they differ. If you
+did @sec-r-essentials, its files are there too; this chapter does not
+use them. This chapter adds `src/05_read_quality.py`, its results, a
+job script, and two lines in `.vscode/settings.json`.
+
+Skipped ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 13`
+(@sec-book-setup-skipping).
+:::
+
+## What this chapter does {#sec-python-essentials-intro}
+
+Python is the other everyday language of bioinformatics
+(@sec-language-landscape-r-python). Single-cell analysis, machine
+learning, much of proteomics, and many tools you run (MultiQC,
+Snakemake) are written in it. You will read Python in tutorials, adapt
+other people's scripts, and write short ones of your own to check and
+summarize files.
+
+This chapter teaches enough to **run, read, and adapt** Python, not to
+write packages. It follows the same order as @sec-r-essentials where the
+topics match, but uses different data: there, gene counts per sample;
+here, **reads per file** and the reads themselves. If you did that
+chapter, the ideas will be familiar; the rules for indexing, lists, and
+missing values are not the same, so do not skip §5 and §6.
+
+There are two sittings. The first (sections up to
+@sec-python-essentials-pandas) ends with a checked, saved table; the
+second ends with a supplied script's table and plot and a clean rerun.
+Blocks marked *extension* or *reference* are optional.
+
+**Start hands-on.** Every command in this chapter runs from the project
+folder, because `pixi run` finds the environment from the folder you
+are in (@sec-book-setup-pixi). In a terminal on the laptop:
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run python --version
+pixi run python -c 'print(200000 // 4)'
+```
+
+```{.console}
+Python 3.12.16
+50000
+```
+
+The first line is the version of Python in the book environment. The
+second runs one line of Python: Chapter 8's line count of a FASTQ file
+(200,000 lines) turned into reads, four lines per read.
+
+::: {.callout-important}
+## Key idea
+Python is a program, like seqkit. Which copy of Python runs decides
+which packages you have. Run it with `pixi run python` from the project
+folder, and check with `sys.executable` (@sec-python-essentials-run).
+:::
+
+## Running Python: the REPL, scripts, and VS Code {#sec-python-essentials-run}
+
+### The REPL
+
+Start Python with no file and you get the **REPL** (read, evaluate,
+print, loop): a prompt, `>>>`, where each line runs as you press Enter
+and its value is printed.
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run python
+```
+
+Type the lines after `>>>`. This is the one place in the chapter where
+code is shown with its prompt, so that you recognize it; everywhere
+else, blocks are prompt-free so you can copy them.
+
+```{.console filename="Python (REPL)"}
+Python 3.12.16 (main, Oct 26 2026, 11:52:02) [Clang 21.1.8 ] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+>>> 200000 // 4
+50000
+>>> help(len)
+Help on built-in function len in module builtins:
+
+len(obj, /)
+    Return the number of items in a container.
+
+>>> exit()
+```
+
+(On Linux the first line ends `[GCC …] on linux`.) `help()` opens Python's help for any function, in a pager like `less`
+(@sec-getting-help-docs): press `q` to leave it. `help(open)`, which
+@sec-getting-help promised, works the same way. Leave the REPL with
+`exit()` or Ctrl + D.
+
+### A script
+
+A script is the same Python saved in a file. Make the chapter's practice
+folder and a two-line script in it:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ~/bioinf-computing/ch13
+code ~/bioinf-computing/ch13/hello.py
+```
+
+```{.python filename="ch13/hello.py"}
+n_reads = 200000 // 4
+n_reads
+```
+
+Save it and run it, still from the project folder:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run python ~/bioinf-computing/ch13/hello.py
+```
+
+It prints **nothing**. In the REPL, a line that is only a value shows
+that value; in a script it does not. A script prints only what you ask
+it to print. Before you fix that, run the same file with bash:
+
+```{.bash filename="Terminal (laptop)"}
+bash ~/bioinf-computing/ch13/hello.py
+```
+
+```{.console}
+/home/you/bioinf-computing/ch13/hello.py: line 1: n_reads: command not found
+/home/you/bioinf-computing/ch13/hello.py: line 2: n_reads: command not found
+```
+
+bash read the Python as shell commands and failed on both lines (exit
+status 127, "command not found"). The program that reads a file decides
+what it means, not the file's name (@sec-linux-system-scripts). Now
+change the second line and add a third:
+
+```{.python filename="ch13/hello.py"}
+n_reads = 200000 // 4
+print(n_reads)
+print(f"{n_reads} reads")
+```
+
+```{.console}
+50000
+50000 reads
+```
+
+`print()` writes a value. The `f` before the quotes makes an
+**f-string**: anything inside `{}` is replaced by its value. Last, add
+the shebang line from @sec-linux-system-scripts as the first line,
+`#!/usr/bin/env python3`, make the file executable, and run it by its
+path:
+
+```{.bash filename="Terminal (laptop)"}
+chmod u+x ~/bioinf-computing/ch13/hello.py
+pixi run ~/bioinf-computing/ch13/hello.py
+```
+
+`pixi run` puts the environment's programs first on `PATH`
+(@sec-linux-system-path), so `env` finds the environment's `python3`.
+In this book you will mostly type `pixi run python file.py`, which does
+not need the shebang or the permission; supplied scripts have both
+anyway.
+
+### Which Python?
+
+Ask Python where it is:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run python -c 'import sys; print(sys.executable)'
+```
+
+```{.console}
+/home/you/bioinf-computing/.pixi/envs/default/bin/python
+```
+
+On a Mac the path starts `/Users/you/`. Now, **outside** pixi, list every
+`python3` the shell can find:
+
+```{.bash filename="Terminal (laptop)"}
+type -a python3
+```
+
+What this prints depends on your computer. On the author's Intel Mac:
+
+```{.console}
+python3 is /usr/local/bin/python3
+python3 is /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+python3 is /usr/bin/python3
+```
+
+That Mac has two other Pythons: one from python.org (3.13.2, the first
+two lines are the same program) and Apple's (3.9.6, part of the
+developer tools). Ubuntu under WSL has `/usr/bin/python3` (3.14.4 on
+Ubuntu 26.04); Nova, Ceres, and Atlas each have a system Python 3.9 in
+`/usr/bin`, and offer more through `module load`
+(@sec-hpc-slurm-modules). None of them is the book's.
+
+Here is the idea. An **interpreter** is the program that runs Python
+code. A computer often has several **installations** of Python, each
+with its own interpreter and its own packages. `pixi run` puts the book
+environment's Python first on `PATH` for one command (`pixi shell` does
+it for a whole session). A bare `python3` typed outside pixi may be a
+different installation, with or without the packages you expect.
+`sys.executable` tells you which one ran.
+
+::: {.callout-caution .misconception}
+## Misconception: "`python` is `python`: if pandas is installed, any Python can import it"
+**Reality.** Each Python installation has its own packages. A bare
+`python3` may be the system's, without pandas or Biopython. Run
+`pixi run python`, and when something cannot be imported, first check
+which Python ran: `import sys; print(sys.executable)`.
+:::
+
+### VS Code
+
+VS Code needs Microsoft's **Python** extension (@tbl-vscode-extensions in
+@sec-book-setup-vscode). Install it, then open the project folder (**File
+→ Open Folder…**, or `code ~/bioinf-computing`) and answer **Yes, I
+trust the authors** if VS Code asks: in Restricted Mode the Python
+extension stays off.
+
+The extension then needs to know which Python to use, and on most
+machines it does not find the book environment by itself. Tested in
+December 2026, it picked the system Python on an Intel Mac, under WSL,
+and in Ceres's OnDemand VS Code; only Nova's OnDemand VS Code found the
+`.pixi` Python unaided. So tell it, in the project's own settings file.
+If you did @sec-r-essentials-vscode, `.vscode/settings.json` already
+exists with R's lines; open it (`code .vscode/settings.json`) and make
+it read as below. If not, create it with the whole content: the R lines
+are harmless without the R extension.
+
+```{.json filename=".vscode/settings.json"}
+{
+  "r.rterm.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.rpath.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.rterm.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.rpath.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.plot.useHttpgd": true,
+  "python.defaultInterpreterPath": "${workspaceFolder}/.pixi/envs/default/bin/python",
+  "jupyter.notebookFileRoot": "${workspaceFolder}"
+}
+```
+
+`${workspaceFolder}` is the folder you opened, so the file holds no
+personal path and works on every machine. `python.defaultInterpreterPath`
+names the Python; `jupyter.notebookFileRoot` comes up under *Cells*
+below. Run **Developer: Reload Window** from the Command Palette
+(Cmd + Shift + P on a Mac, Ctrl + Shift + P elsewhere) so VS Code reads
+the file.
+
+The status bar at the bottom right shows the Python in use; it should
+say 3.12.16. If it shows another version, set it by hand: Command
+Palette → **Python: Select Interpreter** → **Enter interpreter path…**
+→ the **absolute** path that `sys.executable` printed (a relative path
+did nothing in the tests).
+
+Now run a script from the editor. Add the line
+`import sys; print(sys.executable)` to the end of `hello.py`, open it,
+and press the ▷ button at the top right (**Run Python File in
+Terminal**; it has no keyboard shortcut). VS Code opens a terminal and
+types the command it uses, the environment's `python` with the full
+path of your file, from the project folder. The last line printed must
+be the same path as before. One script working from the editor is the
+goal of this section; the rest is optional comfort.
+
+::: {.column-margin}
+**On Windows (WSL).** The **Install** button puts the extensions into
+WSL, which is right. In Settings, use the **Workspace** tab, not
+**Remote [WSL: Ubuntu]**. Where the text says Cmd, press Ctrl.
+:::
+
+### Cells and notebooks
+
+Lines that start with `# %%` split a `.py` file into **cells**. VS Code
+shows **Run Cell** above each one, and runs it in the **Interactive
+Window**, a REPL beside the editor that keeps its values between cells.
+This needs two more things: the **Jupyter** extension (VS Code offers
+it the first time) and the `ipykernel` package in the environment, which
+the book environment already has. The Python process behind the window
+is the **kernel**.
+
+Try it in a new file, `ch13/cells.py`:
+
+```{.python filename="ch13/cells.py"}
+# %%
+import sys
+from pathlib import Path
+print(sys.executable)
+print(Path.cwd())
+
+# %%
+print(200000 // 4)
+```
+
+Click **Run Cell** above the first cell. The first line printed must be
+the `.pixi` Python. If it is not, use the **kernel picker** at the top
+right of the window: **Select Kernel** → **Python Environments…** → the
+one under `.pixi`. It has two levels, and it is a separate control from
+Select Interpreter.
+
+The second line is the folder the cells run in. Without the
+`jupyter.notebookFileRoot` line above, cells start in the **file's**
+folder (here `ch13/`), so `data/…` paths fail with `FileNotFoundError`.
+With it, and after Reload Window, cells start in the project folder, as
+every command in this book does. (Restarting the kernel was not enough
+in the tests; reload the window, or close the Interactive tab and run a
+cell again.)
+
+The file stays a plain script: `pixi run python ~/bioinf-computing/ch13/cells.py`
+runs it top to bottom and ignores the `# %%` lines.
+
+*Extension: notebooks.* A Jupyter **notebook** (`.ipynb`) keeps code,
+its output, and text together in one file. VS Code opens them with the
+same extension and the same kernel picker. On SCINet and Nova,
+JupyterLab is an Open OnDemand app (@sec-book-setup-remote), but its
+built-in kernels do not have pandas; the book environment reaches it only
+as a kernel you register yourself (`pixi run python -m ipykernel
+install --user --name bioinf-computing`, run once in the project
+folder on the cluster).
+
+::: {.callout-caution .misconception}
+## Misconception: "If the notebook shows the result, its code produces that result"
+**Reality.** Cells can run in any order, and their output stays on the
+page after the code changes. A notebook can show a number that its code
+no longer makes. **Restart the kernel and run all** before you trust or
+share one, and keep project code in scripts.
+:::
+
+@tbl-run-python sums up the ways to run Python, and
+@fig-run-python-ways shows why they agree: they all reach the same
+interpreter.
+
+::: {.wide-table}
+: Ways to run Python. Only the script is a record you can rerun as it is. {#tbl-run-python}
+
+| Way | How to start | Needs | Good for | Keeps a record? |
+|:----|:-------------|:------|:---------|:----------------|
+| Script | `pixi run python src/file.py` | nothing more | the project's analyses | yes: the file |
+| REPL | `pixi run python`, then `>>>` | nothing more | trying one line, `help()` | no |
+| VS Code ▷ | **Run Python File in Terminal** | Python extension, interpreter set | running the open script | yes: the file |
+| `# %%` cells | **Run Cell** in the Interactive Window | Jupyter extension, `ipykernel`, kernel picked | exploring step by step | the code yes; results only if rerun |
+| Notebook | open a `.ipynb` file | the same as cells | teaching, sharing results with text | only after Restart and Run All |
+| JupyterLab on OnDemand | the cluster's Jupyter app | a registered kernel for the book environment | exploring on the cluster | as notebooks |
+:::
+
+::: {#fig-run-python-ways}
+{{< svg ../figures/ways-to-run-python.svg >}}
+
+Four ways to start Python, one interpreter: the book environment's,
+with its packages. A bare `python3` outside pixi finds whatever Python
+comes first on `PATH`, which may lack your packages. `sys.executable`
+tells them apart.
+:::
+
+The book's recommendation: scripts in `src/` are the project's record.
+The REPL, cells, and notebooks are for trying things out. You do not
+need an IDE at all (VS Code is a convenience); every step in this
+chapter also works with a terminal and an editor.
+
+::: {.check}
+**Check yourself.** You add `n_reads` as the last line of a script and
+run it with `pixi run python`. Nothing prints. Why?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+A bare value shows itself only in the REPL. In a script, write
+`print(n_reads)`.
+:::
+:::
+
+## Packages and package managers {#sec-python-essentials-packages}
+
+Every later section imports something, so packages come first.
+
+### Importing
+
+Start the REPL (`pixi run python`, from the project folder) and type:
+
+```{.python filename="Python (REPL)"}
+import math
+math.sqrt(2)
+
+from pathlib import Path
+sorted(Path("data/raw").glob("*.fastq.gz"))
+
+import pandas as pd
+pd.__version__
+
+from Bio import SeqIO
+```
+
+```{.console}
+1.4142135623730951
+[PosixPath('data/raw/SRR6357070_1.fastq.gz'), PosixPath('data/raw/SRR6357070_2.fastq.gz')]
+'3.1.2'
+```
+
+(After @sec-hpc-slurm's local data step or the catch-up script, the
+list has eight files.) The last line prints nothing: it worked.
+
+There are three forms of `import`. `import math` makes the module
+available under its name, so you write `math.sqrt()`. `from pathlib
+import Path` takes one name out of a module. `import pandas as pd`
+gives a module a short name; `pd`, `np` (NumPy), `plt`
+(matplotlib.pyplot), `sns` (seaborn), and `pl` (Polars) are conventions
+that every tutorial uses, so use them too.
+
+`math` and `pathlib` are part of the **standard library**, which comes
+with Python: `math`, `re`, `gzip`, `pathlib`, `statistics`, `csv`, and
+many more. pandas and Biopython are **installed packages**: they are put
+into an environment once, and **imported** in every fresh run of Python.
+Installing does not import; each new REPL or script starts with only
+the built-in names.
+
+Two traps from the names of your own files:
+
+- Python cannot `import` a file whose name has a hyphen, as
+  @sec-shell-basics warned: `import count-reads` is a `SyntaxError`
+  (Python reads the `-` as a minus sign). Python files use `_`:
+  `count_reads.py`.
+- Do not name a practice file after a package: `pandas.py`, `Bio.py`, or
+  `statistics.py`. Python looks in the script's own folder before the
+  installed packages, finds your file, and imports that instead. If an
+  import behaves strangely, ask where the module came from:
+  `print(pd.__file__)` should print a path inside
+  `.pixi/envs/default/`.
+
+### Where packages come from
+
+@fig-package-sources shows the two places Python packages come from, and
+what installs them. **PyPI**, the Python Package Index
+([pypi.org](https://pypi.org)), holds Python packages; `pip` and `uv`
+install from it. **conda-forge** and **Bioconda**
+([conda-forge.org](https://conda-forge.org),
+[bioconda.github.io](https://bioconda.github.io)) hold Python packages
+**and** other software, such as seqkit, samtools, and R; conda, mamba,
+and pixi install from them. The book environment uses conda-forge and
+Bioconda, through pixi.
+
+::: {#fig-package-sources}
+{{< svg ../figures/package-sources.svg >}}
+
+Where Python packages come from, what installs them, and where they
+land. The book environment is filled by pixi from conda-forge and
+Bioconda. The computer's own Python is left alone.
+:::
+
+The name you install, the **distribution** name, is not always the name
+you import (@tbl-import-names). `import biopython` fails; the package
+is imported as `Bio`.
+
+: Install names and import names for the packages this book uses or mentions. {#tbl-import-names}
+
+| Install name | Import as | What it is |
+|:-------------|:----------|:-----------|
+| `pandas` | `import pandas as pd` | tables (data frames) |
+| `numpy` | `import numpy as np` | arrays of numbers; pandas is built on it |
+| `matplotlib` | `import matplotlib.pyplot as plt` | plots |
+| `seaborn` | `import seaborn as sns` | statistical plots, drawn with matplotlib |
+| `biopython` | `from Bio import SeqIO` | sequence records and file formats |
+| `pysam` | `import pysam` | BAM, CRAM, and VCF files |
+| `polars` | `import polars as pl` | a newer data-frame library |
+| `scikit-learn` | `import sklearn` | machine learning |
+| `pyyaml` | `import yaml` | YAML files |
+
+The book environment already holds pandas, matplotlib, seaborn,
+Biopython, pysam, and ipykernel (with NumPy, which pandas needs), from
+the `pixi.toml` and `pixi.lock` you installed in @sec-book-setup-pixi.
+Every reader has the same, tested versions. Check one:
+
+```{.bash filename="Terminal (laptop)"}
+pixi list pandas
+```
+
+```{.console}
+Name    Version  Build                    Size  Kind   Source
+pandas  3.1.2    np2py312h95959d8_1  15.44 MiB  conda  https://conda.anaconda.org/conda-forge
+```
+
+(The build string differs by system.)
+
+### `ModuleNotFoundError`
+
+Here is what the author's Mac printed when its python.org Python, which
+does not have Biopython, was asked to import it:
+
+```{.bash filename="Terminal (laptop)"}
+python3 -c 'from Bio import SeqIO'
+```
+
+```{.console}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from Bio import SeqIO
+ModuleNotFoundError: No module named 'Bio'
+```
+
+Try it only if `type -a python3` showed another Python; never uninstall
+anything to make it happen. The message means: **this interpreter**
+could not find a module by that name. Check, in this order:
+
+1. **The interpreter.** Which Python ran? `sys.executable`. Here it was
+   python.org's, not the book's.
+2. **The import name.** `import biopython` fails although Biopython is
+   installed; the name is `Bio` (@tbl-import-names).
+3. **The environment.** Is the package really in it? `pixi list
+   biopython`.
+4. Only then, a damaged install: `pixi install` repairs the environment
+   from the lock file.
+
+::: {.callout-caution .misconception}
+## Misconception: "`ModuleNotFoundError` means: run `pip install` (with `sudo` if it complains)"
+**Reality.** It means this interpreter could not find that name. Check
+which Python ran and the import name first. If the package really is
+missing, add it with the environment's own manager, never `sudo`.
+:::
+
+### The managers you will meet (reference)
+
+Python has many installers, and tutorials use all of them.
+@tbl-package-managers says what each does. It adds the Python detail to
+@tbl-software-tools in @sec-book-setup; environments in depth are
+@sec-environments.
+
+::: {.wide-table}
+: Python package and environment tools. Only pixi is used in this book. {#tbl-package-managers}
+
+| Tool | Role | Installs from | Non-Python tools? | Lock file? | Where you meet it | In this book |
+|:-----|:-----|:--------------|:-----------------:|:----------:|:------------------|:-------------|
+| `pip` | installs packages | PyPI | no | no | most tutorials | no |
+| `python -m venv` | makes an environment; installs nothing | — | no | no | Python's own docs | no |
+| [uv](https://docs.astral.sh/uv/) | makes environments and installs | PyPI | no | yes | newer Python projects | no |
+| conda / mamba | make environments and install | conda channels | yes | not by default | older bioinformatics guides | no |
+| [pixi](https://pixi.sh) | per-project environments | conda channels and PyPI | yes | yes | this book | yes |
+| `module load python` | selects the site's Python; installs nothing | — | — | — | clusters | no |
+:::
+
+One line for later: a `pip install git+https://…` line names a code
+repository; a good one pins a tag or commit (`@v1.2.0`), and
+@sec-environments explains why. Three mistakes, and what you see:
+
+- **`pip install` into the system's Python.** On Ubuntu 26.04 (WSL),
+  the system Python does not even include pip:
+
+  ```{.console}
+  Command 'pip' not found, but can be installed with:
+  sudo apt install python3-pip
+  ```
+
+  Even with pip installed, Ubuntu's Python, and Homebrew's on a Mac,
+  refuse with an `externally-managed-environment` error: they belong to
+  the system, and [PEP 668](https://peps.python.org/pep-0668/) lets a
+  system mark its Python that way. The fix is an environment, not the
+  `--break-system-packages` option the message mentions.
+- **`sudo pip install`.** It changes the computer's own Python, which
+  other programs depend on, and it is impossible on a cluster: you do
+  not need administrator rights to install software for yourself
+  (@sec-book-setup).
+- **`pip install --user` on a cluster** after `module load python`. It
+  installs into a folder in your home (the small storage tier,
+  @sec-hpc-slurm-storage), where every compatible Python on the system
+  can see it, which leads to clashes between versions. Virtual
+  environments normally ignore that folder.
+
+::: {.callout-tip}
+## Add packages with pixi, not pip
+In the book environment, never type a bare `pip install`. Use `pixi add
+<package>` (or `pixi add --pypi <package>` for one that is only on
+PyPI), then `pixi install`. `pixi.toml` and `pixi.lock` then record the
+change, and the package is installed. Never use `sudo`.
+:::
+
+*Practice (extension).* Make a throwaway workspace, never the project,
+and add a package to it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi init ~/bioinf-computing/ch13/try-env
+cd ~/bioinf-computing/ch13/try-env
+pixi add python=3.12 polars
+pixi install
+cat pixi.toml
+wc -l pixi.lock
+pixi run python -c 'import polars; print(polars.__version__)'
+cd ~/bioinf-computing
+rm -r ~/bioinf-computing/ch13/try-env
+```
+
+`pixi add` wrote the request into `pixi.toml` and the exact versions of
+everything it needed into `pixi.lock`, which runs to thousands of lines.
+Packages are not small: on the author's Mac, adding this chapter's six
+packages took the book environment from 1.1 GB and about 12,000 files
+to 1.5 GB and about 33,000. Most of the growth is what they depend on
+(`jedi` through `ipykernel`; SciPy and statsmodels through seaborn).
+
+Each package has its own documentation: the
+[pandas User Guide](https://pandas.pydata.org/docs/user_guide/),
+the [Biopython Tutorial and Cookbook](https://biopython.org/docs/latest/Tutorial/),
+the [matplotlib gallery](https://matplotlib.org/stable/gallery/). They
+play the part of R's vignettes. Check that the version of the
+documentation matches yours (`pd.__version__`): answers written for
+older pandas can be wrong for pandas 3.
+
+::: {.check}
+**Check yourself.**
+
+1. `import Bio` fails in VS Code's Interactive Window but works with
+   `pixi run python`. What do you check first?
+2. You need scikit-learn. What do you install, and what do you import?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1. Which Python the window's kernel uses: run `import sys;
+   print(sys.executable)` in a cell, and pick the book environment in
+   the kernel picker.
+2. Install `scikit-learn` (with `pixi add`, then `pixi install`);
+   import `sklearn`.
+:::
+:::
+
+## Objects, assignment, and calling functions {#sec-python-essentials-objects}
+
+**Start hands-on.** In the REPL:
+
+```{.python filename="Python (REPL)"}
+run = "SRR6357070"
+n_lines = 200000
+n_reads = n_lines // 4
+len(run)
+run.startswith("SRR")
+"SRR6357070_1.fastq.gz".removesuffix(".fastq.gz")
+"SRR6357070_1".split("_")
+round(35.21487, 2)
+round(35.21487, ndigits=2)
+print("reads", n_reads, sep="\t")
+```
+
+```{.console}
+10
+True
+'SRR6357070_1'
+['SRR6357070', '1']
+35.21
+35.21
+reads	50000
+```
+
+`=` gives a **name** to a value; the value is an **object**. Assignment
+prints nothing. A **function** takes inputs and returns a value:
+`len(run)` returns the number of characters, 10. Inputs are
+**arguments**. They go by position (`round(35.21487, 2)`) or by
+**keyword** (`ndigits=2`, `sep="\t"`); `help(print)` lists a function's
+arguments and their defaults, and `sep` is one of them: what goes
+between the items, a space unless you say otherwise. A **method** is a
+function that belongs to an object, called with a dot:
+`run.startswith("SRR")` asks the text in `run` whether it starts with
+`SRR`. Python is case-sensitive: `Run` and `run` are different names.
+
+Regular expressions from @sec-text-tools-regex live in the `re` module:
+
+```{.python filename="Python (REPL)"}
+import re
+re.search(r"^SRR[0-9]+", run)
+```
+
+```{.console}
+<re.Match object; span=(0, 10), match='SRR6357070'>
+```
+
+A match object counts as true in an `if`; no match returns `None`. The
+`r` before the quotes makes a **raw string**, in which a backslash is
+just a backslash; write every regular expression that way.
+
+::: {.column-margin}
+**From R?** `=` where R uses `<-`; `len()` for R's `length()` and
+`nchar()`; f-strings for `paste0()`. @tbl-r-python-basics has more.
+:::
+
+: The same small tasks in R and Python. {#tbl-r-python-basics}
+
+| Task | R | Python |
+|:-----|:--|:-------|
+| assign | `n <- 50000` | `n = 50000` |
+| named argument | `round(x, digits = 2)` | `round(x, ndigits=2)` |
+| help | `?round` | `help(round)` |
+| length | `length(x)`; `nchar(s)` for text | `len(x)`, for both |
+| join text | `paste0(run, "_1")` | `f"{run}_1"` |
+| first element | `x[1]` | `x[0]` |
+| missing value | `NA` | `None`; `NaN` in pandas numbers |
+| load a package | `library(dplyr)` | `import pandas as pd` |
+
+::: {.check}
+**Check yourself.** In `print("a", "b", sep="")`, which argument is a
+keyword argument, and what does it change?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`sep`. It sets what goes between the items: nothing here, so `ab`
+instead of `a b`.
+:::
+:::
+
+## Types and numbers {#sec-python-essentials-types}
+
+**Start hands-on.** In the REPL:
+
+```{.python filename="Python (REPL)"}
+type(50000)
+type(50000 / 4)
+7 / 2
+7 // 2
+type("50000")
+"50000" + 1
+```
+
+```{.console}
+<class 'int'>
+<class 'float'>
+3.5
+3
+<class 'str'>
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+TypeError: can only concatenate str (not "int") to str
+```
+
+`50000` is an `int`, a whole number. `/` always gives a `float`, a
+number with a decimal point, even when the answer is whole: since
+Python 3, `/` is true division, so its result does not depend on whether
+the inputs happen to be whole ([PEP 238](https://peps.python.org/pep-0238/)).
+`//` is floor division, the whole-number part; bash's `$(( 7 / 2 ))` in
+@sec-shell-scripts gives `3` the same way. That is the answer
+@sec-language-landscape promised.
+
+`"50000"` in quotes is text, a `str`, and Python will not add a number
+to text. Convert first: `int("50000") + 1` is `50001`. Anything read from
+a text file starts as text until a reader, such as pandas, or you
+convert it. A comma in the number stops the conversion:
+`int("50,000")` raises `ValueError: invalid literal for int() with base
+10: '50,000'`.
+
+Conditions give **booleans**, `True` or `False`:
+
+```{.python filename="Python (REPL)"}
+padj = 0.03
+padj < 0.05
+```
+
+```{.console}
+True
+```
+
+`==` asks "equal?"; `=` assigns. Now a surprise:
+
+```{.python filename="Python (REPL)"}
+import math
+0.1 + 0.2
+0.1 + 0.2 == 0.3
+math.isclose(0.1 + 0.2, 0.3)
+```
+
+```{.console}
+0.30000000000000004
+False
+True
+```
+
+A `float` is stored in binary, and most decimals, `0.1` among them,
+have no exact binary form, so arithmetic on them carries tiny errors
+(@sec-numbers-encodings explains how). The rule: **compare computed
+decimals with a tolerance you can justify**, such as `math.isclose()`.
+Whole numbers, counts, and IDs compare exactly. A decision threshold
+such as `padj < 0.05` stays an exact comparison: it is a rule you chose,
+not a computed value you are checking. `math.isclose()` uses a relative
+tolerance and no absolute one by default. NumPy's `np.isclose()` has
+different defaults, including an absolute tolerance of `1e-08`, which
+calls `1e-10` and `2e-10` equal: dangerous for small numbers such as
+p-values.
+
+::: {.callout-caution .misconception}
+## Misconception: "Two decimals that print the same are equal, so `==` is fine"
+**Reality.** Computed decimals are stored inexactly, so `0.1 + 0.2 ==
+0.3` is `False`. Compare them with a tolerance: `math.isclose()` in
+Python (`isTRUE(all.equal())` in R, @sec-r-essentials). `==` is right
+for IDs, booleans, and whole counts.
+:::
+
+**Missing values** come in two kinds. `None` means "no value" (its type
+is `NoneType`); Python uses it for settings that are not set, and you
+test it with `x is None`. `float("nan")`, **NaN** ("not a number"), is a
+`float` value, and it is what pandas uses for a missing number by
+default. NaN equals nothing, not even itself:
+
+```{.python filename="Python (REPL)"}
+float("nan") == float("nan")
+```
+
+```{.console}
+False
+```
+
+So `x == float("nan")` never finds a missing value; tables use
+`.isna()` instead (@sec-python-essentials-pandas). pandas has one more
+marker, `<NA>`, which you will meet there.
+
+: Python's basic types. {#tbl-python-types}
+
+| Type | Example | Usually comes from | Watch out for |
+|:-----|:--------|:-------------------|:--------------|
+| `int` | `50000` | counting, `//`, `int("50000")` | none in Python; a pandas `int64` column has a size limit |
+| `float` | `35.21`, `50000.0` | `/`, averages, p-values | `0.1 + 0.2 != 0.3`; compare with a tolerance |
+| `float` NaN | `float("nan")` | a missing number in pandas | `NaN == NaN` is `False`; use `.isna()` |
+| `str` | `"SRR6357070"` | text files, file names | `"50000" + 1` fails; convert with `int()` |
+| `bool` | `True` | conditions, `in` | `==` compares, `=` assigns |
+| `NoneType` | `None` | settings not set, `.get()` misses | test with `is None` |
+
+In bioinformatics, counts are whole numbers. "Whole" is about the
+values, not the type: `10.0` is still whole. Averages and p-values are
+`float`. Python's own `int` has no size limit other than memory;
+pandas and NumPy columns use `int64`, which does, at about 9.2 × 10^18^
+(@sec-numbers-encodings).
+
+::: {.check}
+**Check yourself.** A count read from a text file is `"50000"`. What
+does `"50000" * 2` give?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`'5000050000'`: the text, repeated twice. Convert first: `int("50000")
+* 2` is `100000`.
+:::
+:::
+
+## Collections and control flow: lists, dicts, loops, `if` {#sec-python-essentials-collections}
+
+**Start hands-on.** In the REPL (or as `# %%` cells), type the four runs
+from @sec-hpc-slurm; no files are needed:
+
+```{.python filename="Python (REPL)"}
+runs = ["SRR6357070", "SRR6357071", "SRR6357072", "SRR6357076"]
+len(runs)
+runs[0]
+runs[-1]
+runs[1:3]
+[10, 20] * 2
+```
+
+```{.console}
+4
+'SRR6357070'
+'SRR6357076'
+['SRR6357071', 'SRR6357072']
+[10, 20, 10, 20]
+```
+
+A **list** holds items in order, written in square brackets.
+**Indexes start at 0**: `runs[0]` is the first item, `runs[-1]` the
+last. A **slice** `runs[1:3]` starts at position 1 and **stops before**
+position 3, so it gives two items. (Genome coordinates have the same 0-
+versus 1-based question, @sec-intervals-variants.) A list is not an R
+vector: `[10, 20] * 2` repeats the list; arithmetic on many numbers at
+once is pandas' or NumPy's job.
+
+```{.python filename="Python (REPL)"}
+other = runs
+other.append("SRR6357073")
+runs
+```
+
+```{.console}
+['SRR6357070', 'SRR6357071', 'SRR6357072', 'SRR6357076', 'SRR6357073']
+```
+
+`.append()` changes the list in place. `other = runs` made a second
+name for the **same** list, not a copy, so `runs` changed too.
+
+A **dict** (dictionary) looks values up by a key:
+
+```{.python filename="Python (REPL)"}
+sample_of = {"SRR6357070": "WT_REP1", "SRR6357071": "WT_REP1",
+             "SRR6357072": "WT_REP2", "SRR6357076": "RAP1_IAA_30M_REP1"}
+sample_of["SRR6357072"]
+"SRR6357070" in sample_of
+print(sample_of.get("SRR0000000"))
+sample_of["SRR0000000"]
+```
+
+```{.console}
+'WT_REP2'
+True
+None
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+KeyError: 'SRR0000000'
+```
+
+A missing key is a `KeyError` (you will meet it again in
+@sec-python-essentials-script); `.get()` returns `None` instead, and
+`in` asks whether a key is there. Now the control flow the supplied
+script uses:
+
+```{.python filename="Python (REPL)"}
+kept = []
+for run in runs:
+    if run in sample_of:
+        kept.append(run)
+    else:
+        print(f"{run}: no sample label")
+print(kept)
+```
+
+```{.console}
+SRR6357073: no sample label
+['SRR6357070', 'SRR6357071', 'SRR6357072', 'SRR6357076']
+```
+
+A colon ends the line that starts a **block**: `for`, `if`, `else`.
+The lines of the block are **indented** by four spaces; the indentation
+is the only thing that says where the block ends, so a missing indent is
+an `IndentationError: expected an indented block`. `for run in runs`
+takes each item in turn. (In the REPL, finish a block with an empty
+line.)
+
+Labels repeat, runs do not: `sorted(set(sample_of.values()))` gives three
+labels for four runs, because a **set** keeps each value once. That is
+why the project keys its tables on runs
+(@sec-organizing-projects-metadata).
+
+Three more forms to recognize in other people's code: a **tuple**,
+`(1, 101)`, a list that cannot change; a **list comprehension**,
+`[r for r in runs if r.endswith("0")]`, a loop that builds a list in one
+line; and `def name(…):` … `return`, a function you define, which the
+supplied script has one of. Writing your own functions is
+@sec-reusable-code.
+
+: Python's collections. {#tbl-collections}
+
+| Type | Written as | Ordered? | Look up by | Use in a pipeline |
+|:-----|:-----------|:--------:|:-----------|:------------------|
+| list | `["SRR6357070", "SRR6357071"]` | yes | position, `runs[0]` | the files or runs to process |
+| dict | `{"SRR6357070": "WT_REP1"}` | yes (insertion order) | key, `sample_of["SRR6357070"]` | a lookup from ID to label |
+| set | `{"WT_REP1", "WT_REP2"}` | no | membership, `in` | the distinct labels; finding duplicates |
+| tuple | `(1, 101)` | yes | position | a fixed pair, such as start and end |
+
+::: {.check}
+**Check yourself.** On the four-run list, what does `runs[4]` give? And
+`runs[1:3]`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`IndexError: list index out of range`: the indexes run from 0 to 3.
+`runs[1:3]` gives items 1 and 2, the second and third runs.
+:::
+:::
+
+## Tables with pandas {#sec-python-essentials-pandas}
+
+**Start hands-on.** Write the next lines in a file, so you keep them:
+`code ~/bioinf-computing/ch13/explore.py`. Run it from the project
+folder with `pixi run python ~/bioinf-computing/ch13/explore.py` after
+each addition, or add `# %%` lines and run it cell by cell. In a file,
+wrap each value in `print()`.
+
+```{.python filename="ch13/explore.py"}
+import pandas as pd
+
+read_counts = pd.read_csv("results/read_counts.tsv", sep="\t")
+print(read_counts.shape)
+print(read_counts.dtypes)
+print(read_counts.head())
+```
+
+```{.console}
+(2, 8)
+file            str
+format          str
+type            str
+num_seqs      int64
+sum_len       int64
+min_len       int64
+avg_len     float64
+max_len       int64
+dtype: object
+                             file format type  ...  min_len  avg_len  max_len
+0  data/raw/SRR6357070_1.fastq.gz  FASTQ  DNA  ...      101    101.0      101
+1  data/raw/SRR6357070_2.fastq.gz  FASTQ  DNA  ...      101    101.0      101
+
+[2 rows x 8 columns]
+```
+
+After @sec-hpc-slurm's local data step or the catch-up script, the
+shape is `(8, 8)`: eight files. The name is `read_counts` on purpose:
+these are **reads per file**, not gene counts.
+
+`pd.read_csv()` read the tab-separated file (`sep="\t"`) into a
+**DataFrame**: a table with named columns, each of one type, and **row
+labels**, here 0 and 1, which pandas added. `.shape` is (rows,
+columns). `.dtypes` gives each column's type: `str` for text, `int64`
+for whole numbers (64-bit, so with a size limit, unlike Python's own
+`int`), `float64` for decimals. `.head()` shows the first five rows,
+with `...` where the screen is too narrow. @fig-dataframe-anatomy shows
+the parts.
+
+::: {#fig-dataframe-anatomy}
+{{< svg ../figures/dataframe-anatomy.svg >}}
+
+`results/read_counts.tsv` as text and as a DataFrame. The header line
+becomes the column names; pandas adds the row labels; each column has
+one dtype. One column is a Series; a column of `True` and `False`
+chooses rows. The shape is `(2, 8)` after @sec-organizing-projects,
+`(8, 8)` after @sec-hpc-slurm.
+:::
+
+Now choose parts of it. Add these lines one at a time:
+
+```{.python filename="ch13/explore.py (add)"}
+print(read_counts["num_seqs"])
+print(read_counts[["file", "num_seqs"]])
+print(read_counts["num_seqs"] == 50000)
+print(read_counts.loc[read_counts["num_seqs"] == 50000, ["file", "num_seqs"]])
+print(read_counts.iloc[0])
+```
+
+```{.console}
+0    50000
+1    50000
+Name: num_seqs, dtype: int64
+                             file  num_seqs
+0  data/raw/SRR6357070_1.fastq.gz     50000
+1  data/raw/SRR6357070_2.fastq.gz     50000
+0    True
+1    True
+Name: num_seqs, dtype: bool
+                             file  num_seqs
+0  data/raw/SRR6357070_1.fastq.gz     50000
+1  data/raw/SRR6357070_2.fastq.gz     50000
+file        data/raw/SRR6357070_1.fastq.gz
+format                               FASTQ
+type                                   DNA
+num_seqs                             50000
+sum_len                            5050000
+min_len                                101
+avg_len                              101.0
+max_len                                101
+Name: 0, dtype: object
+```
+
+One column in single brackets is a **Series**: values with row labels.
+A list of names in double brackets is a smaller DataFrame. A comparison
+on a column gives a Series of booleans, and `.loc[rows, columns]` keeps
+the rows where it is `True` and the columns you list. `.iloc[0]` is the
+first row **by position**. `.loc` works with labels and conditions,
+`.iloc` with positions; the labels 0, 1, … look like positions, but
+after filtering they need not be.
+
+**Then the upstream sample sheet**, which every reader has from
+@sec-organizing-projects. It is comma-separated, so `sep` is not
+needed:
+
+```{.python filename="ch13/explore.py (add)"}
+sheet = pd.read_csv("data/meta/samplesheet_upstream.csv")
+print(sheet.shape)
+print(sheet["sample"].is_unique)
+print(sheet["sample"].value_counts())
+print(sheet["fastq_2"].isna().sum())
+```
+
+```{.console}
+(7, 4)
+False
+sample
+WT_REP1                2
+RAP1_UNINDUCED_REP2    2
+WT_REP2                1
+RAP1_UNINDUCED_REP1    1
+RAP1_IAA_30M_REP1      1
+Name: count, dtype: int64
+3
+```
+
+Seven rows, and the `sample` labels are **not unique**: two labels
+appear twice, because those samples were sequenced in two runs.
+`.isna()` marks missing values, and `.sum()` counts the `True`s: three
+rows have no `fastq_2`, the three runs the test uses as single-end. The
+lesson: right after reading a table, check its shape, its IDs, and its
+missing values. Labels repeat here, which is why the project keys its
+tables on runs (@sec-organizing-projects-metadata).
+
+@tbl-pandas-first-checks lists these first checks.
+
+: First checks after reading a table with pandas. {#tbl-pandas-first-checks}
+
+| Question | Code | What to look for |
+|:---------|:-----|:-----------------|
+| How big? | `df.shape` | the rows and columns you expect |
+| Which types? | `df.dtypes` | counts `int64`; a count column in `float64` or `str` means a surprise |
+| What does it look like? | `df.head()` | headers in the right place, values that make sense |
+| Are the IDs unique? | `df["id"].is_unique` | `True` for a key column |
+| Anything missing? | `df.isna().sum()` | zeros, or the gaps you expect |
+| Which values, how often? | `df["col"].value_counts()` | repeats, typos, unexpected labels |
+
+### Filtering with missing values
+
+Type in a small results table, the same four genes as in
+@sec-r-essentials, one with a missing adjusted p-value:
+
+```{.python filename="ch13/explore.py (add)"}
+res = pd.DataFrame({"gene": ["g1", "g2", "g3", "g4"],
+                    "padj": [0.01, float("nan"), 0.20, 0.03]})
+keep = res["padj"].notna() & (res["padj"] < 0.05)
+print(res.loc[keep])
+```
+
+```{.console}
+  gene  padj
+0   g1  0.01
+3   g4  0.03
+```
+
+Rows `g1` and `g4`, labels 0 and 3. `&` means "and", `|` "or", and `~`
+"not"; they combine columns of booleans, and each comparison needs its
+own parentheses. Python's words `and` and `or` do not work on columns.
+
+What happened to `g2`? Its `padj` is NaN, and `NaN < 0.05` is `False`,
+so `res.loc[res["padj"] < 0.05]` would drop it too, silently. Writing
+`.notna() &` makes that choice visible to whoever reads the code: an
+unknown `padj` is **excluded**, not counted as a pass or a zero. (From
+R: pandas behaves like dplyr's `filter()`, which also drops the row;
+only base R's `res[res$padj < 0.05, ]` adds an all-`NA` row,
+@sec-r-essentials-select.)
+
+### Saving a table
+
+Write the kept rows to the practice folder:
+
+```{.python filename="ch13/explore.py (add)"}
+from pathlib import Path
+
+res.loc[keep].to_csv(Path.home() / "bioinf-computing" / "ch13" / "significant.tsv",
+                     sep="\t", index=False)
+```
+
+```{.bash filename="Terminal (laptop)"}
+head ~/bioinf-computing/ch13/significant.tsv
+```
+
+```{.console}
+gene	padj
+g1	0.01
+g4	0.03
+```
+
+`Path.home() / "bioinf-computing"` builds a path with `/`, the same on
+every system. `index=False` leaves the row labels out; without it,
+pandas writes them as an extra, unnamed first column (`0` and `3`).
+Read, check, filter, write: that is a whole small task.
+
+### The same answer two ways
+
+In @sec-shell-scripts, `src/02_gtf_summary.sh` counted the feature types
+in the reference annotation with `cut`, `sort`, and `uniq -c`. Count
+them again in pandas and compare. A GTF file has no header, so give the
+nine column names:
+
+```{.python filename="ch13/explore.py (add)"}
+gtf_columns = ["seqname", "source", "feature", "start", "end",
+               "score", "strand", "frame", "attribute"]
+gtf = pd.read_csv("data/ref/genes.gtf.gz", sep="\t", comment="#",
+                  header=None, names=gtf_columns)
+print(gtf.shape)
+mine = gtf["feature"].value_counts().sort_index()
+shell = pd.read_csv("results/gtf_feature_counts.tsv", sep="\t",
+                    index_col="feature")["count"].sort_index()
+print(mine)
+print(mine.equals(shell))
+```
+
+```{.console}
+(600, 9)
+feature
+CDS            118
+exon           129
+start_codon    115
+stop_codon     114
+transcript     124
+Name: count, dtype: int64
+True
+```
+
+pandas reads the `.gz` file directly. Both counts are sorted by feature
+name, so their order cannot decide the answer, and `.equals()` checks
+the values, the labels, and the types at once. The same 600 rows, the
+same five numbers: two methods agree. This is counting rows, not
+quantifying genes, and the `attribute` column is left alone; reading
+GTF properly is @sec-intervals-variants.
+
+One computed column, named for what it is. A transcript's **genomic
+span** is `end - start + 1` (GTF positions are 1-based and include both
+ends), including its introns, so it is not the spliced length:
+
+```{.python filename="ch13/explore.py (add)"}
+is_tx = gtf["feature"] == "transcript"
+gtf.loc[is_tx, "genomic_span_bp"] = gtf.loc[is_tx, "end"] - gtf.loc[is_tx, "start"] + 1
+print(gtf.loc[is_tx, "genomic_span_bp"].describe())
+```
+
+```{.console}
+count     124.000000
+mean     1216.903226
+std      1122.660729
+min        73.000000
+25%       353.250000
+50%       795.000000
+75%      1752.750000
+max      4614.000000
+Name: genomic_span_bp, dtype: float64
+```
+
+124 transcripts, from 73 to 4,614 bp, median 795. The new column is
+`float64`: only the transcript rows got a value, and the other 476 rows
+hold NaN, which a whole-number column cannot hold by default (next
+section).
+
+::: {.callout-note}
+## Background: pandas 3
+pandas 3.0 (January 2026) changed two things you will see in older answers
+online. Text columns now show as `str` where older pandas showed
+`object`. And a **chained assignment**, such as
+`gtf[gtf["feature"] == "transcript"]["score"] = 0`, never changes `gtf`:
+the first `[…]` makes a temporary copy, and the change goes to the copy
+(copy-on-write). pandas prints a `ChainedAssignmentError` warning, not
+an error, and `gtf` stays as it was. Assign in one step with
+`.loc[rows, "column"] = …`, as above, and check the version
+(`pd.__version__`) when an answer looks different
+([What's new in 3.0](https://pandas.pydata.org/docs/whatsnew/v3.0.0.html)).
+:::
+
+### Two type surprises
+
+Save this four-line file as `ch13/toy_counts.csv` (IDs with leading
+zeros, one count missing):
+
+```{.default filename="ch13/toy_counts.csv"}
+id,count
+00123,10
+00456,
+00789,30
+```
+
+```{.python filename="ch13/explore.py (add)"}
+toy = pd.read_csv(Path.home() / "bioinf-computing" / "ch13" / "toy_counts.csv")
+print(toy)
+print(toy.dtypes)
+```
+
+```{.console}
+    id  count
+0  123   10.0
+1  456    NaN
+2  789   30.0
+id         int64
+count    float64
+dtype: object
+```
+
+Two things changed on the way in:
+
+1. **The counts became `float64`.** By default a missing number is NaN,
+   a float, so the whole column becomes `float64` and prints `10.0`.
+   The values are still whole; only the storage changed. Neither
+   `int()` nor rounding repairs a missing value.
+2. **The IDs lost their zeros.** pandas read `00123` as the number 123.
+   (It does this only when every value in the column looks like a
+   number; one ID with a letter keeps the whole column as text.)
+
+Say what each column is, and both are fixed:
+
+```{.python filename="ch13/explore.py (add)"}
+toy = pd.read_csv(Path.home() / "bioinf-computing" / "ch13" / "toy_counts.csv",
+                  dtype={"id": "str", "count": "Int64"})
+print(toy)
+```
+
+```{.console}
+      id  count
+0  00123     10
+1  00456   <NA>
+2  00789     30
+```
+
+`Int64`, with a capital I, is pandas' **nullable integer** type: whole
+numbers that can also be missing, shown as `<NA>`. @sec-tabular-data
+goes further with both surprises.
+
+*Extension: many files into one table.* If you have @sec-hpc-slurm's
+array results (`results/stats_<run>.tsv`, one per run), read them all
+and stack them:
+
+```{.python filename="ch13/explore.py (add)"}
+files = sorted(Path("results").glob("stats_*.tsv"))
+stats = pd.concat([pd.read_csv(f, sep="\t") for f in files])
+print(stats.shape)
+```
+
+Four files, four rows (the list comprehension from
+@sec-python-essentials-collections reads each one).
+
+*Extension: Polars.* [Polars](https://docs.pola.rs) is a newer
+data-frame library: fast, multi-threaded, with a different syntax
+(`pl.read_csv("results/read_counts.tsv", separator="\t")`). You will
+meet both in other people's code. The book uses pandas because most
+bioinformatics code and answers do. Polars is not in the book
+environment; the throwaway workspace in @sec-python-essentials-packages
+installed it. Joining tables is @sec-tabular-data.
+
+::: {.check}
+**Check yourself.**
+
+1. After reading a count table, the count column is `float64`. What is
+   one likely cause, and one way to keep whole numbers?
+2. `res[res["padj"] < 0.05]` on a table with NaNs in `padj`: are the NaN
+   rows kept?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1. A missing value somewhere in the column. Read it with
+   `dtype={"count": "Int64"}`, and look at the missing rows.
+2. No: `NaN < 0.05` is `False`, so they are dropped without a word.
+   Write `res["padj"].notna() & (res["padj"] < 0.05)` so the choice is
+   visible.
+:::
+:::
+
+## Reading biological records: Biopython (and pysam) {#sec-python-essentials-biopython}
+
+**Start hands-on.** One record first. Add to `explore.py`, or start a
+new file `ch13/reads.py`:
+
+```{.python filename="ch13/reads.py"}
+import gzip
+
+from Bio import SeqIO
+
+path = "data/raw/SRR6357070_1.fastq.gz"
+with gzip.open(path, "rt") as handle:
+    records = SeqIO.parse(handle, "fastq")
+    first = next(records)
+    print(first.id)
+    print(len(first.seq))
+    print(first.letter_annotations["phred_quality"][:10])
+```
+
+```{.console}
+SRR6357070.25017281
+101
+[33, 33, 33, 33, 33, 37, 37, 37, 37, 37]
+```
+
+`with … as handle:` opens the file and closes it when the block ends.
+`gzip.open(path, "rt")` reads a gzip file as text (`r` read, `t`
+text). [`SeqIO.parse()`](https://biopython.org/wiki/SeqIO) gives the
+records one at a time: it is an **iterator**, and `next()` takes the
+next record, which is then used up. Use the records inside the `with`
+block; after it, the file is closed.
+
+This is the first read of the file, the record from @sec-orientation.
+Its qualities there were characters, `BBBBBFFFFF`; here they are numbers,
+33 and 37. Biopython converted them (@fig-seqrecord);
+@sec-fasta-fastq explains the rule.
+
+::: {#fig-seqrecord}
+{{< svg ../figures/seqrecord.svg >}}
+
+The first record of `SRR6357070_1.fastq.gz` and the `SeqRecord`
+Biopython makes from it. The header gives `.id` and `.description`, the
+bases `.seq`, and the quality characters a list of numbers, one per
+base.
+:::
+
+Now loop over all of them. Open the file again, because the first
+loop's records are used up:
+
+```{.python filename="ch13/reads.py (add)"}
+import statistics
+
+from Bio.SeqUtils import gc_fraction
+
+n = 0
+qualities = []
+gcs = []
+with gzip.open(path, "rt") as handle:
+    for record in SeqIO.parse(handle, "fastq"):
+        n += 1
+        qualities.append(statistics.mean(record.letter_annotations["phred_quality"]))
+        gcs.append(gc_fraction(record.seq))
+print(n, round(statistics.mean(qualities), 2), round(statistics.mean(gcs), 4))
+```
+
+```{.console}
+50000 35.21 0.4025
+```
+
+50,000 reads. `n += 1` adds one to `n`. For each read, the loop keeps
+its **mean quality**, the arithmetic mean of its bases' Phred scores,
+and its **GC fraction**, (G + C) / (A + C + G + T), which leaves out
+`N` bases (the [`gc_fraction`](https://biopython.org/docs/latest/api/Bio.SeqUtils.html)
+default). The printed numbers are averages over reads: 35.21, and 40.25%
+GC. The lowest read averages 15.86, the highest 36.80.
+
+**Check what can be checked.** seqkit counted the reads in
+@sec-shell-scripts: 50,000, the same. It can also give each read's GC,
+with the same definition:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run seqkit fx2tab -n -i -g data/raw/SRR6357070_1.fastq.gz | head -n 3
+```
+
+```{.console}
+SRR6357070.25017281	42.57
+SRR6357070.6710070	37.62
+SRR6357070.5843839	30.69
+```
+
+The first read: 42.57% here, 0.425743 from Biopython. Compared by read
+ID over all 50,000 reads, the two agree to seqkit's two decimals
+(`scripts/ch13_values.py` in the book's repository does the
+comparison). The mean quality cannot be checked the same way: seqkit's
+`fx2tab -q` averages the error probabilities and converts the average
+back to a score
+([seqkit's usage page](https://bioinf.shenwei.me/seqkit/usage/)),
+a different statistic. For the first read it gives 36.39, against 36.60
+from the mean of the scores. Two tools can both be right and disagree,
+because they compute different things; @sec-fasta-fastq explains this
+one. A program that finishes without an error has not told you what it
+computed.
+
+*Then pysam, briefly.* [pysam](https://pysam.readthedocs.io) reads the
+same file, and gives the qualities as characters:
+
+```{.python filename="ch13/reads.py (add)"}
+import pysam
+
+with pysam.FastxFile(path) as fh:
+    for record in fh:
+        print(record.name, record.sequence[:20], record.quality[:20])
+        break
+```
+
+```{.console}
+SRR6357070.25017281 CCTGAATCGAGAAGGAGGTG BBBBBFFFFFFFBFFFFFFF
+```
+
+`break` leaves the loop after the first record. pysam's real job is
+BAM, CRAM, and VCF files (@sec-sam-bam-cram, @sec-intervals-variants),
+which is why it is in the environment.
+
+::: {.callout-caution .misconception}
+## Misconception: "FASTQ is simple text, so a quick loop or regex is as good as a library"
+**Reality.** A parser knows the format's rules and its edge cases. A
+quality line can start with `@`, so counting lines that start with `@`
+can count too many reads (@sec-text-tools). Use Biopython or pysam, or
+seqkit on the command line.
+:::
+
+@tbl-bio-python-packages lists the Python packages for biological data
+you will meet across the series. Recognize the names; nothing to import
+yet.
+
+: Python packages for biological data. {#tbl-bio-python-packages}
+
+| Package | What it reads or does | Where in the series |
+|:--------|:----------------------|:--------------------|
+| [Biopython](https://biopython.org) | sequences, FASTA, FASTQ, GenBank; NCBI's Entrez | here; @sec-fasta-fastq |
+| [pysam](https://pysam.readthedocs.io) | SAM, BAM, CRAM, VCF, and indexed FASTA | @sec-sam-bam-cram, @sec-intervals-variants |
+| [pyfaidx](https://github.com/mdshw5/pyfaidx) | pieces of an indexed FASTA file | @sec-fasta-fastq |
+| [scanpy](https://scanpy.readthedocs.io), anndata | single-cell expression | the Transcriptomics book |
+| [MultiQC](https://seqera.io/multiqc/) | a tool written in Python: one report from many QC outputs | @sec-software-card-multiqc |
+
+::: {.check}
+**Check yourself.** You call `next(records)` after the `with` block has
+ended. What goes wrong?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The file is closed, so there is nothing to read (Python raises
+`ValueError: I/O operation on closed file.`). Use the records inside the
+block.
+:::
+:::
+
+## A quick plot {#sec-python-essentials-plot}
+
+**Start hands-on.** Plot the per-read mean qualities from
+@sec-python-essentials-biopython as a histogram, with seaborn drawing on
+matplotlib. Add to `reads.py`:
+
+```{.python filename="ch13/reads.py (add)"}
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+fig, ax = plt.subplots(figsize=(6, 4))
+sns.histplot(x=qualities, binwidth=1, color="#0072B2", ax=ax)
+ax.set_xlabel("Mean base quality per read (Phred)")
+ax.set_ylabel("Reads")
+ax.set_title("SRR6357070_1.fastq.gz")
+fig.savefig(Path.home() / "bioinf-computing" / "ch13" / "quality_hist.png", dpi=150)
+plt.close(fig)
+```
+
+(Add `from pathlib import Path` at the top if `reads.py` does not have
+it yet.) Open `ch13/quality_hist.png`:
+
+::: {#fig-quality-hist}
+![](../figures/quality-hist.png){fig-alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, between 36 and 37, with about 4,000 between 35 and 36, and a long, low tail of reads down to about 16."}
+
+Per-read mean base quality of `SRR6357070_1.fastq.gz`: most of the
+50,000 reads sit between 35 and 37, with a tail down to about 16. The
+same plot as the supplied script's
+(@sec-python-essentials-script), made by `scripts/ch13_values.py`.
+:::
+
+A **figure** is the whole picture; it holds one or more **axes**, the
+area with the x and y axes where data is drawn. `plt.subplots()` makes
+both. seaborn's `histplot()` draws a statistical plot onto those axes
+(`ax=ax`); the `ax.set_…` methods are matplotlib's, for labels with
+units. `binwidth=1` makes each bar one Phred unit wide, and `#0072B2` is
+the Okabe-Ito blue the book uses for data. `savefig()` writes the file;
+`plt.close()` frees the figure, which matters when a loop makes many.
+`plt.show()` would open a window, which a cluster job does not have
+(@sec-python-essentials-cluster).
+
+What the plot says: most reads have a high mean quality, and a small
+tail of reads is much worse. What to do about them, filtering or
+trimming, is quality control in the Genomics book.
+
+::: {.check}
+**Check yourself.** Your loop makes 20 plots with `plt.subplots()` and
+`fig.savefig()`, and matplotlib warns that more than 20 figures are
+open. What is missing?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`plt.close(fig)` after each `savefig()`. Without it every figure stays
+in memory.
+:::
+:::
+
+## Running a supplied script and reading a traceback {#sec-python-essentials-script}
+
+You have now done each step by hand. The supplied script does them in
+order, for one FASTQ file, and writes a table and a plot. **Start
+hands-on**: save it as `src/05_read_quality.py` (`code
+src/05_read_quality.py`, paste, save). The number continues the
+project's scripts (@sec-r-essentials's is `04`); like that one, it is an
+analysis you run by itself, not a step that `src/run_all.sh` calls.
+
+```{.python filename="src/05_read_quality.py"}
+#!/usr/bin/env python3
+"""05_read_quality.py: per-read mean quality and GC for one FASTQ file.
+
+Run from the project folder:  pixi run python src/05_read_quality.py
+Written for the 50,000-read teaching file: it keeps one summary row per
+read in memory (Chapter 35 covers large files).
+Output:  results/read_quality_<run>.tsv  (read_id, mean_quality, gc_fraction)
+         results/read_quality_<run>.png  (histogram of mean_quality)
+"""
+import gzip  # <1>
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# ---- settings: edit these ----
+INPUT = Path("data/raw/SRR6357070_1.fastq.gz")  # <2>
+OUTDIR = Path("results")
+MAX_READS = None          # e.g. 1000 for a quick test run; None = all reads
+
+
+def read_stats(record):  # <3>
+    """Return (read ID, mean base quality, GC fraction) for one read."""
+    quals = record.letter_annotations["phred_quality"]
+    return record.id, sum(quals) / len(quals), gc_fraction(record.seq)
+
+
+run = INPUT.name.removesuffix(".fastq.gz")
+rows = []
+with gzip.open(INPUT, "rt") as handle:  # <4>
+    for record in SeqIO.parse(handle, "fastq"):
+        if MAX_READS is not None and len(rows) >= MAX_READS:  # <5>
+            break
+        rows.append(read_stats(record))
+if not rows:  # <6>
+    sys.exit(f"no reads found in {INPUT}")
+
+table = pd.DataFrame(rows, columns=["read_id", "mean_quality", "gc_fraction"])  # <7>
+
+OUTDIR.mkdir(parents=True, exist_ok=True)
+tsv = OUTDIR / f"read_quality_{run}.tsv"
+png = OUTDIR / f"read_quality_{run}.png"
+table.to_csv(f"{tsv}.tmp", sep="\t", index=False)  # <8>
+Path(f"{tsv}.tmp").replace(tsv)
+
+fig, ax = plt.subplots(figsize=(6, 4))  # <9>
+sns.histplot(x=table["mean_quality"], binwidth=1, color="#0072B2", ax=ax)
+ax.set_xlabel("Mean base quality per read (Phred)")
+ax.set_ylabel("Reads")
+ax.set_title(INPUT.name)
+fig.savefig(png, dpi=150)
+plt.close(fig)
+
+note = f" (first {MAX_READS} reads only)" if MAX_READS is not None else ""  # <10>
+print(f"{INPUT.name}: {len(table)} reads{note}; "
+      f"mean of per-read mean base quality {table['mean_quality'].mean():.2f} (Phred); "
+      f"mean per-read GC {100 * table['gc_fraction'].mean():.2f}%")
+print(f"wrote {tsv} and {png}")
+```
+
+1. **Imports**: the standard library first (`gzip`, `sys`, `pathlib`),
+   then the installed packages, as PEP 8 suggests. Lines 1–9 above are
+   the shebang and a **docstring**, the text in triple quotes that says
+   what the script does, how to run it, and what it writes.
+2. The **settings block**: the input file, the output folder, and
+   `MAX_READS`. This is the part you change. `Path(…)` makes a path
+   object, so `INPUT.name` is the file name without its folders.
+3. The script's one **function**. `def` names it and its input,
+   `record`; the indented lines are its body; `return` hands back three
+   values, the read ID, its mean quality, and its GC fraction.
+4. The loop from @sec-python-essentials-biopython: open the file, take
+   one record at a time, and `.append()` one row per read to `rows`.
+5. `MAX_READS is not None`: a setting that is set. Then stop
+   (`break`) once enough rows are in.
+6. A check that stops early with a clear message, and exit status 1, if
+   the file held no reads (`sys.exit()` with a message).
+7. The rows become a DataFrame with named columns.
+8. The table is written under a temporary name (`….tsv.tmp`) and renamed
+   only when complete, so a crash cannot leave half a table under the
+   real name. (It does not tie the table and the plot together: a
+   failed run can still leave an older PNG.)
+9. The plot from @sec-python-essentials-plot, titled with the input
+   file's name.
+10. The **summary line**, printed only after both files are saved. It
+    says when `MAX_READS` stopped the run early.
+
+Run it from the project folder, in a fresh terminal: the **Outcome
+check** for this chapter.
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run python src/05_read_quality.py
+wc -l results/read_quality_SRR6357070_1.tsv
+head -n 3 results/read_quality_SRR6357070_1.tsv
+```
+
+```{.console}
+SRR6357070_1.fastq.gz: 50000 reads; mean of per-read mean base quality 35.21 (Phred); mean per-read GC 40.25%
+wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png
+50001 results/read_quality_SRR6357070_1.tsv
+read_id	mean_quality	gc_fraction
+SRR6357070.25017281	36.603960396039604	0.42574257425742573
+SRR6357070.6710070	36.76237623762376	0.37623762376237624
+```
+
+A header and 50,000 rows, one per read. `gc_fraction` is a **fraction**
+(0 to 1); the summary line prints it as a percentage. The PNG is the
+plot in @fig-quality-hist. Both numbers in the summary are averages over
+reads. Every read here is 101 bases long, so the average over reads
+equals the average over all bases; with reads of different lengths it
+would not. The run takes a few seconds and about 200 MB of memory: the
+script keeps one row per read, which is fine for this file and not for
+a full-size one (@sec-performance).
+
+Then save it with git, as in @sec-shell-scripts-git:
+
+```{.bash filename="Terminal (laptop)"}
+git add src/05_read_quality.py .vscode/settings.json
+git commit -m "Add 05_read_quality.py: per-read quality and GC"
+```
+
+The results stay out of git (`.gitignore` leaves out `results/`); the
+script can make them again.
+
+**Adapt it.** Change `INPUT` to `data/raw/SRR6357070_2.fastq.gz`, save,
+and rerun:
+
+```{.console}
+SRR6357070_2.fastq.gz: 50000 reads; mean of per-read mean base quality 34.88 (Phred); mean per-read GC 40.26%
+wrote results/read_quality_SRR6357070_2.tsv and results/read_quality_SRR6357070_2.png
+```
+
+Read 2 of each pair is a little lower in quality, as is usual. The
+output names came from the input name, so read 1's files are still
+there. **Then a quick test run:** set `MAX_READS = 1000` and run again:
+
+```{.console}
+SRR6357070_1.fastq.gz: 1000 reads (first 1000 reads only); mean of per-read mean base quality 35.19 (Phred); mean per-read GC 40.34%
+wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png
+```
+
+The summary says so, so a partial run cannot pass for a full one. Put
+`INPUT` and `MAX_READS` back (`SRR6357070_1`, `None`) and rerun before
+you go on.
+
+### Break it on purpose
+
+Make each change below, run the script, read the message, and undo the
+change before the next one.
+
+**(a) A misspelled path.** Change `SRR6357070_1` in `INPUT` to
+`SRR6357070_3`:
+
+```{.console}
+Traceback (most recent call last):
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 34, in <module>
+    with gzip.open(INPUT, "rt") as handle:
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/gzip.py", line 65, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/gzip.py", line 201, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/SRR6357070_3.fastq.gz'
+```
+
+This is a **traceback**: the chain of calls that was running when the
+error happened. "Most recent call last" means it reads from the top,
+where your script started, down to where it failed. Each **frame** is
+two or three lines: the file and line number, the code on that line,
+and carets (`^`) under the part that failed. The **last line** names
+the error type and its message: no such file, and which one. The first
+frame is in your file, line 34; the next two are inside Python's `gzip`
+module, which you do not edit. Python prints your script's **full**
+path even though you typed `src/05_read_quality.py`.
+
+The script stopped before writing anything, so the previous run's TSV
+and PNG are still there, unchanged, and no summary line was printed. A
+results file on disk is not proof that the last run worked; the summary
+line is.
+
+**(b) A wrong column name.** In the summary at the end, change
+`table['mean_quality']` to `table['Mean_quality']`:
+
+```{.console}
+Traceback (most recent call last):
+  File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 3816, in get_loc
+    return self._engine.get_loc(casted_key)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/index.pyx", line 172, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 201, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7726, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7734, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'Mean_quality'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 60, in <module>
+    f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "
+                                          ~~~~~^^^^^^^^^^^^^^^^
+  File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/frame.py", line 4330, in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
+    raise KeyError(key) from err
+KeyError: 'Mean_quality'
+```
+
+Longer, and two tracebacks, not one. pandas met its own `KeyError` deep
+inside, then raised a second one for your code: "The above exception was
+the direct cause of the following exception". @fig-traceback-anatomy
+shows how to read it: start at the last line (the error: no column
+`Mean_quality`), then go up to the last frame that names **your** file,
+line 60, with the carets under `table['Mean_quality']`. The frames
+inside pandas are not where to edit.
+
+::: {#fig-traceback-anatomy}
+{{< svg ../figures/traceback-anatomy.svg >}}
+
+Reading the `KeyError` traceback. Read the last line first, then go up
+to the frame that names your file: that is the line to fix. Frames
+inside libraries (grey) are not where to edit. Library paths are
+shortened here.
+:::
+
+The TSV and the PNG were written before line 60 ran, so this time the
+files were replaced, but no summary line was printed.
+
+**(c) A misspelled import.** Change `from Bio import SeqIO` to `from
+Bio import SeqIo`:
+
+```{.console}
+Traceback (most recent call last):
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 17, in <module>
+    from Bio import SeqIo
+ImportError: cannot import name 'SeqIo' from 'Bio' (/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/Bio/__init__.py)
+```
+
+One frame, your line 17. `ImportError`, not `ModuleNotFoundError`:
+Python found the package `Bio` (the message says where) but no name
+`SeqIo` inside it. Names are case-sensitive.
+
+Undo the last change and rerun; the summary line must come back.
+
+::: {.callout-caution .misconception}
+## Misconception: "The last line of the error is the problem, so that is the line to fix"
+**Reality.** The last line says **what** went wrong. **Where** to fix it
+is usually the last frame from your own file, often above several
+frames inside pandas or Biopython. And read what was printed before the
+traceback too: a warning there can be the real cause.
+:::
+
+@tbl-python-errors lists the errors you will meet most often. It adds
+Python to @sec-getting-help's table of common errors.
+
+::: {.wide-table}
+: Common Python errors. {#tbl-python-errors}
+
+| Message | Usual cause | First check |
+|:--------|:------------|:------------|
+| `ModuleNotFoundError: No module named 'Bio'` | the wrong Python, or the package is not in this environment | `sys.executable`; `pixi list biopython` |
+| `ImportError: cannot import name 'SeqIo'` | a misspelled name inside a package that was found | the spelling and case; the package's docs |
+| `FileNotFoundError: [Errno 2] No such file or directory` | a wrong path, or run from the wrong folder | `Path.cwd()`; `ls` the path from there |
+| `KeyError: 'Mean_quality'` | a column or dict key that is not there | `df.columns`; `d.keys()` |
+| `NameError: name 'n_raeds' is not defined` | a misspelled name, or a cell that defined it was not run | the spelling; run the file top to bottom |
+| `TypeError: can only concatenate str (not "int") to str` | text where a number was meant | `type(x)`; convert with `int()` or `float()` |
+| `ValueError: invalid literal for int() with base 10: '50,000'` | text that does not convert | the text itself: commas, spaces, units |
+| `IndentationError: expected an indented block` | a block without its indented lines | four spaces under each line ending in `:` |
+| `SyntaxError: invalid syntax` | Python cannot read the line: a missing bracket or quote, a hyphen in a name | the caret, and the line above it |
+| `AttributeError: 'str' object has no attribute 'lenght'` | a misspelled method, or the wrong type | `type(x)`; `help(x)` |
+:::
+
+::: {.callout-warning}
+## Pitfall: run scripts from the project folder
+Relative paths such as `data/raw/…` start from the **current** folder,
+not from the script's folder. `cd ~/bioinf-computing` first, then
+`pixi run python src/05_read_quality.py`. Run from `src/`, the same
+script fails with `FileNotFoundError`.
+:::
+
+**Clean reruns.** After you edit a script, run it in a **fresh**
+process: `pixi run python src/05_read_quality.py` from the terminal, or
+restart the Interactive Window's kernel and run everything. A REPL or
+kernel that has been running for an hour still holds old variables,
+which can hide a name the script no longer defines. Your session is not
+your script; the file is.
+
+::: {.check}
+**Check yourself.** The last line is `KeyError: 'Mean_quality'`, and
+the frame just above it is inside pandas. Where do you look?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+At the last frame that names your script: here, line 60 of
+`src/05_read_quality.py`, where the carets point at
+`table['Mean_quality']`.
+:::
+:::
+
+## Python on the cluster (extension) {#sec-python-essentials-cluster}
+
+The script runs as a batch job the same way as on the laptop. **Start
+hands-on** by reading the job script; you need a cluster only to run it.
+It is @sec-hpc-slurm's pattern with a new name and command; save it as
+`jobs/05_read_quality.sbatch`:
+
+```{.bash filename="jobs/05_read_quality.sbatch"}
+#!/usr/bin/env bash
+#SBATCH --job-name=05_read_quality
+#SBATCH --account=<project>       # SCINet; Nova: delete this line
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=2G
+#SBATCH --time=00:15:00
+#SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+set -euo pipefail
+export MPLBACKEND=Agg             # plots without a screen
+job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
+echo "job $job_id on $(hostname), started $(date)"
+pixi run python src/05_read_quality.py
+echo "job $job_id finished $(date)"
+```
+
+Copy the new files to the cluster with the `rsync` line from
+@sec-working-remotely-move-project, test inside an interactive job
+(`pixi run python src/05_read_quality.py`), then submit from the project
+folder after `mkdir -p logs`. A finished job is two checks, not one
+(@sec-hpc-slurm-failures): `sacct` shows `COMPLETED 0:0`, **and** the
+result is right: `wc -l` gives 50001 lines, and `md5sum` of the TSV
+matches the laptop's. (It did on Nova, Ceres, Atlas, and WSL, in
+December 2026: the same inputs and the same locked environment give the
+same file. The PNG may differ by a few bytes between systems.)
+
+Three points about Python on a cluster:
+
+1. **The same environment, through `pixi run`.** Not `module load
+   python` plus a separate `pip install`. The clusters' Python modules
+   are not the book's: every pandas module on Nova was older than
+   pandas 3 in December 2026, so its outputs would not match this
+   chapter's.
+2. **One CPU is right for this script.** Ordinary Python (CPython 3.12)
+   runs its own Python code on one core at a time (the GIL row of
+   @sec-orientation's table). Compiled parts of libraries can use more,
+   so importing NumPy proves nothing about parallel work. Running many
+   files at once is a job array's work (@sec-hpc-slurm-arrays); depth
+   is @sec-performance.
+3. **What Python sees is not your share.** `os.cpu_count()` counts the
+   node's cores: 96 on a Ceres node, inside a job that held 2. On Linux,
+   `len(os.sched_getaffinity(0))` counts the cores this process may use
+   (2 there). Use `SLURM_CPUS_PER_TASK` when a script must choose a
+   thread count.
+
+::: {.callout-warning}
+## Pitfall: thread pools may not match the job's CPUs
+Libraries with their own thread pools, such as Polars and the maths
+library under NumPy, start one thread per core they see. On the
+author's laptop that was 16 each. On Nova, Ceres, and Atlas in December
+2026 they already saw only the job's 2 cores, but not every cluster
+does that, and a workstation shared with others never does. Set the
+limit in the job script **before Python starts**:
+`export POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK`, and for NumPy the
+variable for its maths library (`OPENBLAS_NUM_THREADS` for OpenBLAS,
+which conda-forge's NumPy uses; `MKL_NUM_THREADS` for Intel's MKL;
+`OMP_NUM_THREADS` is common but not universal).
+:::
+
+::: {.check}
+**Check yourself.** A job holds 2 CPUs on a large node and runs a
+Polars script. Can Polars start more than 2 threads? How do you limit
+it?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+It may: it starts one thread per core it can see, and on some systems
+that is the whole node. Set `export
+POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK` in the job script, before
+`pixi run python`.
+:::
+:::
+
+## Summary {#sec-python-essentials-summary}
+
+- Run Python with `pixi run python` from the project folder: as a
+  script, in the REPL, or from VS Code. A script prints only what you
+  `print()`. `sys.executable` says which Python ran; a bare `python3`
+  may be another one, with other packages.
+- Packages are installed into an environment once and imported in every
+  run. Install name and import name can differ (`biopython`, `Bio`). In
+  the book environment, add packages with `pixi add` and `pixi install`,
+  never `pip` or `sudo`. `ModuleNotFoundError`: check the interpreter
+  first.
+- `=` names a value; functions take arguments by position or keyword;
+  methods are called with a dot.
+- `/` gives a `float`, `//` a whole number. Text from files must be
+  converted. Compare computed decimals with `math.isclose()`; counts,
+  IDs, and thresholds exactly. NaN equals nothing; use `.isna()`.
+- Lists are indexed from 0 and slices stop before their end; dicts look
+  up by key; a block is its indented lines.
+- In pandas, check `.shape`, `.dtypes`, unique IDs, and missing values
+  right after reading. Filter with `.loc` and `&`, keep NaN choices
+  visible with `.notna()`, save with `index=False`. A missing value makes
+  a count column `float64` unless you ask for `Int64`.
+- Read FASTQ with a parser (`SeqIO.parse`), and cross-check what you can
+  with another tool, knowing what each one computes.
+- matplotlib makes the figure and axes, seaborn draws on them, `savefig`
+  writes the file, `plt.close` frees it.
+- In a traceback, read the last line for **what**, then the last frame
+  from your file for **where**. Rerun in a fresh process after an edit.
+- On a cluster, use the same environment through `pixi run`, start with
+  one CPU, and set thread limits before Python starts.
+
+@tbl-python-summary is the chapter's Python on one page.
+
+::: {.wide-table}
+: The Python of this chapter. {#tbl-python-summary}
+
+| Task | Python | Section |
+|:-----|:-------|:--------|
+| run a script | `pixi run python src/05_read_quality.py` | @sec-python-essentials-run |
+| which Python? | `import sys; print(sys.executable)` | @sec-python-essentials-run |
+| import | `import pandas as pd`, `from Bio import SeqIO` | @sec-python-essentials-packages |
+| add a package | `pixi add <name>`, then `pixi install` | @sec-python-essentials-packages |
+| compare decimals | `math.isclose(a, b)` | @sec-python-essentials-types |
+| loop and test | `for x in xs:` / `if x in d:` | @sec-python-essentials-collections |
+| read a table | `pd.read_csv(path, sep="\t")` | @sec-python-essentials-pandas |
+| check a table | `.shape`, `.dtypes`, `.is_unique`, `.isna().sum()` | @sec-python-essentials-pandas |
+| filter rows | `df.loc[df["padj"].notna() & (df["padj"] < 0.05)]` | @sec-python-essentials-pandas |
+| save a table | `df.to_csv(path, sep="\t", index=False)` | @sec-python-essentials-pandas |
+| read FASTQ | `SeqIO.parse(gzip.open(path, "rt"), "fastq")` | @sec-python-essentials-biopython |
+| plot | `fig, ax = plt.subplots()`, `sns.histplot(…, ax=ax)`, `fig.savefig()` | @sec-python-essentials-plot |
+:::
+
+**Where Part III goes next.** If you have not done @sec-r-essentials,
+it teaches the same ideas in R. Part IV starts with @sec-tabular-data,
+which goes deeper into tables in both languages.
+
+## Check your understanding {#sec-python-essentials-check}
+
+Five questions on the whole chapter:
+
+1. You run `python3 src/05_read_quality.py` (no `pixi run`) and get
+   `ModuleNotFoundError: No module named 'Bio'`. Biopython is in the
+   book environment. What happened, and what do you type instead?
+2. Why does `import biopython` fail when Biopython is installed?
+3. `df[df["padj"] == float("nan")]` returns no rows, though `padj` has
+   missing values. Why, and what do you write instead?
+4. After an edit, the Interactive Window gives the right answer but
+   `pixi run python` fails with `NameError`. Which one do you trust?
+5. Is `0.1 * 3 == 0.3`? What should a script use to compare two
+   computed decimals?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1. The shell found another Python (`type -a python3`), one without
+   Biopython. Type `pixi run python src/05_read_quality.py`, from the
+   project folder.
+2. The import name is `Bio`, not the install name (@tbl-import-names).
+3. NaN equals nothing, not even NaN. Write `df[df["padj"].isna()]`.
+4. `pixi run python`: a fresh process. The kernel still holds a
+   variable that the script no longer defines; fix the script, then
+   restart the kernel.
+5. `False`. Use `math.isclose(a, b)` (or `np.isclose()` with care for
+   very small numbers).
+:::
+
+## Exercises {#sec-python-essentials-exercises}
+
+Record answers in `NOTEBOOK.md`. Exercises 1, 2, 3, and 5 are core;
+4 and 6 are optional.
+
+::: {.check}
+**Exercise 1. Which Python?** Record the `sys.executable` printed by
+`pixi run python`, by VS Code's Run Python File in Terminal, and (if you
+used it) by the Interactive Window; they should match. Then run `type -a
+python3` outside pixi, and explain any difference in one sentence.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+All three print `…/bioinf-computing/.pixi/envs/default/bin/python`.
+`type -a python3` lists the system's Pythons (or nothing): they are
+other installations, which pixi does not use.
+:::
+:::
+
+::: {.check}
+**Exercise 2. Explore the upstream sample sheet.** In `explore.py`:
+print its shape; the runs of one repeated label (`sheet.loc[sheet["sample"]
+== "WT_REP1"]`); how many rows lack `fastq_2`. Then save the rows that
+have both files to `~/bioinf-computing/ch13/paired_runs.tsv` with
+`index=False`, and `head` the file.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`(7, 4)`; `WT_REP1` has two rows, rows 0 and 1; three rows lack
+`fastq_2`. The paired rows are
+`sheet.loc[sheet["fastq_2"].notna()]`: four rows, `WT_REP1` twice,
+`WT_REP2`, `RAP1_IAA_30M_REP1`. The file has a header and four lines.
+:::
+:::
+
+::: {.check}
+**Exercise 3. Same answer two ways.** Count the transcripts on each
+strand in pandas: keep `gtf.loc[gtf["feature"] == "transcript"]`, then
+`value_counts()` on `strand`. Then count them with a pipeline from
+@sec-text-tools (`gunzip -c`, `awk -F '\t' '$3 == "transcript" {print
+$7}'`, `sort`, `uniq -c`). The numbers must match.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+64 on `+` and 60 on `-`, both ways (124 transcripts).
+:::
+:::
+
+::: {.check}
+**Exercise 4 (optional; needs @sec-hpc-slurm's local data step). All
+four runs.** Run `src/05_read_quality.py` on each run's read-1 file
+(edit `INPUT` each time), and collect the four summary lines into a
+small table in `NOTEBOOK.md`.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Four runs of 50,000 reads each. `SRR6357070_1` gives 35.21 and 40.25%;
+the others differ a little. Each run writes its own TSV and PNG, named
+after the input.
+:::
+:::
+
+::: {.check}
+**Exercise 5. Fix three tracebacks.** For each of the three breakages
+in @sec-python-essentials-script, record the error type and the line
+number in your file that the traceback points to. Fix it, and confirm
+that a clean rerun prints the summary line.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+(a) `FileNotFoundError`, line 34; (b) `KeyError`, line 60; (c)
+`ImportError`, line 17. After each fix, `pixi run python
+src/05_read_quality.py` prints the 50,000-read summary.
+:::
+:::
+
+::: {.check}
+**Exercise 6 (optional). Notebook round trip.** Add `# %%` lines to
+`explore.py` and open it in the Interactive Window. Run a cell, change a
+line above it without running that cell, and run the later cell again,
+so the window shows a result the file no longer makes. Then restart the
+kernel and run all. What changed?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+After the restart, the later cell uses the edited code, so its result
+changes (or it fails, if it needed a name that is now gone). The
+earlier output was stale: the window held old values.
+:::
+:::
+
+## Further reading {#sec-python-essentials-reading}
+
+- [The Python Tutorial](https://docs.python.org/3/tutorial/) --- the
+  official second pass through the language, including "The Module
+  Search Path" behind the shadowing trap.
+- [Python Packaging User Guide: Installing packages](https://packaging.python.org/en/latest/tutorials/installing-packages/)
+  --- what pip, virtual environments, and PyPI do, from the people who
+  maintain them.
+- [pandas User Guide](https://pandas.pydata.org/docs/user_guide/) and
+  @mckinney2010data, "Data Structures for Statistical Computing in
+  Python" --- the guide for the table operations used here; the paper
+  for why the DataFrame looks the way it does.
+- [Biopython Tutorial and Cookbook](https://biopython.org/docs/latest/Tutorial/)
+  and @cock2009biopython --- `SeqIO` and much more, for every format in
+  Part IV.
+- @rule2019ten, "Ten simple rules for writing and sharing computational
+  analyses in Jupyter Notebooks" --- if you use notebooks, how to keep
+  them a record you can rerun.
+- @hunter2007matplotlib and @waskom2021seaborn --- the papers behind
+  the two plotting libraries; cite them when your figures use them.

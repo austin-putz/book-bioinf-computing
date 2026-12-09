@@ -16,6 +16,10 @@
 #   Ceres /project, 2026-11-14:     reinstall from cache 57 s, 1.3 GB
 #   Nova /work, 2026-11-16:         reinstall from cache 2.4 s, 813 MB
 #                                   (same files; compressed storage)
+#   With Chapter 12's R and Chapter 13's Python packages:
+#   Ceres /project, 2026-12-09:     134 s (shared cache, compute job),
+#                                   3.0 GB, 60,215 files
+#   Intel Mac (osx-64), 2026-12-09: 2.1 GB, 45,297 files
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"

@@ -113,7 +113,7 @@
     sudoers file". What do you do? (Correct: install it into your own
     environment with pixi or conda, or use the site's module; not ask for
     sudo.)
-  chapters: [02-book-setup, 07-linux-system, 23-environments]
+  chapters: [02-book-setup, 07-linux-system, 13-python-essentials, 23-environments]
 
 - id: remote-runs-on-laptop
   claim: "With VS Code connected to the cluster, my code runs on my laptop."
@@ -215,7 +215,7 @@
   probe: >
     `as.integer(c("12","7","n/a"))` finished without an error. Is the
     result fine? (Correct: only if `n/a` means missing in that column.)
-  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials]
+  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials]
 
 - id: last-line-is-the-error
   claim: "The last line of the output is the error that matters."
@@ -227,7 +227,7 @@
     R prints `Error in file(file, "rt") : cannot open the connection`,
     then a warning. Where is the name of the missing file? (Correct: in
     the warning, after the error.)
-  chapters: [04-getting-help, 10-hpc-slurm, 12-r-essentials, 26-nf-core]
+  chapters: [04-getting-help, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 26-nf-core]
 
 - id: asking-is-failure
   claim: "Asking for help means I wasn't good enough to solve it."
@@ -274,7 +274,7 @@
     A flag from the tool's website gives `unknown flag`. What is the
     likely reason? (Correct: your installed version is older than the
     one the website describes.)
-  chapters: [04-getting-help, 12-r-essentials, 23-environments]
+  chapters: [04-getting-help, 12-r-essentials, 13-python-essentials, 23-environments]
 
 # Chapter 3 -----------------------------------------------------------------
 
@@ -360,7 +360,7 @@
     contains `ls data/raw`. Which folder does `ls` look in? (Correct:
     `~/data/raw`, which does not exist; captured 2026-11-17:
     `ls: cannot access 'data/raw'`.)
-  chapters: [05-shell-basics, 04-getting-help, 08-shell-scripts, 12-r-essentials]
+  chapters: [05-shell-basics, 04-getting-help, 08-shell-scripts, 12-r-essentials, 13-python-essentials]
 
 - id: rm-has-undo
   claim: "Deleted files go to a trash folder I can restore them from."
@@ -475,7 +475,7 @@
   probe: >
     A 2-read FASTQ file gives `grep -c '^@'` = 3. How? (Correct: one
     quality line starts with `@`.)
-  chapters: [06-text-tools, 15-fasta-fastq]
+  chapters: [06-text-tools, 13-python-essentials, 15-fasta-fastq]
 
 - id: glob-is-regex
   claim: "`*` means the same in `grep` as in `ls`."
@@ -509,7 +509,7 @@
     `plot.py` starts with `#!/usr/bin/env python3`. What happens with
     `bash plot.py`? (Correct: bash tries to read Python as shell commands
     and fails; run `./plot.py` or `python3 plot.py`.)
-  chapters: [07-linux-system, 08-shell-scripts, 11-language-landscape, 12-r-essentials]
+  chapters: [07-linux-system, 08-shell-scripts, 11-language-landscape, 12-r-essentials, 13-python-essentials]
 
 - id: which-is-enough
   claim: "`which` tells me exactly what will run."
@@ -741,7 +741,7 @@
     You ask for --cpus-per-task=8 and run seqkit stats with no -j. How
     many threads does seqkit use? (Correct: 4, its default; the other 4
     CPUs sit idle.)
-  chapters: [10-hpc-slurm, 12-r-essentials, 35-performance]
+  chapters: [10-hpc-slurm, 12-r-essentials, 13-python-essentials, 35-performance]
 
 - id: ask-big-to-be-safe
   claim: "Asking for lots of memory and time is the safe choice."
@@ -930,8 +930,8 @@
     It depends on the tool. dplyr's filter() drops rows whose condition is
     NA without a message, so count the NAs to know what went. Base R's
     res[res$padj < 0.05, ] adds one all-NA row per NA (write
-    !is.na(res$padj) & into the condition). pandas behaves differently
-    again.
+    !is.na(res$padj) & into the condition). pandas' boolean filter drops
+    them silently, like filter(); write .notna() & to make that visible.
   probe: >
     On a table with 18 NAs in padj, filter() returns 4 rows and the bare
     base-R line 22. How many genes pass, and what did each form do with
@@ -959,7 +959,7 @@
     ggplot() says could not find function "ggplot" after a successful
     install. What is missing? (Correct: library(ggplot2) in this session,
     or ggplot2::ggplot().)
-  chapters: [12-r-essentials]
+  chapters: [12-r-essentials, 13-python-essentials]
 
 - id: my-session-is-the-script
   claim: "It ran in my R session, so the script works."
@@ -970,7 +970,7 @@
     You deleted the line that defines min_count and the script still runs
     in your console. Will it run for a labmate? (Correct: no; a fresh
     Rscript --vanilla run stops with object 'min_count' not found.)
-  chapters: [12-r-essentials]
+  chapters: [12-r-essentials, 13-python-essentials]
 
 - id: detectcores-is-my-share
   claim: "parallel::detectCores() tells me how many cores I can use."
@@ -982,4 +982,75 @@
     A 4-CPU job starts one worker per detectCores(), and it returns 96.
     What happens? (Correct: 96 workers compete for 4 CPUs; slower, and
     unfair to others.)
-  chapters: [12-r-essentials, 35-performance]
+  chapters: [12-r-essentials, 13-python-essentials, 35-performance]
+
+# Chapter 13 ----------------------------------------------------------------
+
+- id: one-python
+  claim: "python is python: if pandas is installed, any Python can import it."
+  reality: >
+    Each Python installation has its own packages, and a computer often
+    has several. A bare python3 may be the system's, without your
+    packages. Use pixi run python, and check with sys.executable.
+  probe: >
+    import Bio fails in VS Code's Interactive Window but works with pixi
+    run python. What do you check first? (Correct: which Python the
+    window's kernel uses, with sys.executable; pick the book environment
+    in the kernel picker.)
+  chapters: [13-python-essentials, 23-environments]
+
+- id: pip-fixes-modulenotfound
+  claim: "ModuleNotFoundError means: run pip install (with sudo if it complains)."
+  reality: >
+    It means this interpreter could not find a module by that name. Check
+    which Python ran and the import name first; if the package really is
+    missing, add it with the environment's manager (pixi add, then pixi
+    install), never sudo.
+  probe: >
+    import biopython fails although Biopython is installed. Why? (Correct:
+    the import name is Bio.)
+  chapters: [13-python-essentials, 23-environments]
+
+- id: package-name-is-import-name
+  claim: "I import a package by the name I installed."
+  reality: >
+    The install (distribution) name and the import name often differ:
+    biopython is imported as Bio, scikit-learn as sklearn, pyyaml as yaml.
+  probe: >
+    You need scikit-learn. What do you install, and what do you import?
+    (Correct: install scikit-learn; import sklearn.)
+  chapters: [13-python-essentials]
+
+- id: nan-equals-nan
+  claim: "x == np.nan finds the missing values."
+  reality: >
+    NaN equals nothing, not even itself, so the comparison is always
+    False. Use .isna() and .notna() in pandas (math.isnan() for one
+    number).
+  probe: >
+    How many rows does df[df["padj"] == np.nan] return on a table with
+    18 missing padj values? (Correct: zero; df[df["padj"].isna()] returns
+    the 18.)
+  chapters: [13-python-essentials, 14-tabular-data]
+
+- id: notebook-is-the-record
+  claim: "If the notebook shows the result, its code produces that result."
+  reality: >
+    Cells can run in any order and their output stays after the code
+    changes. Restart the kernel and run all before trusting or sharing a
+    notebook, and keep project code in scripts.
+  probe: >
+    A notebook shows 50000 reads, but a cell above was edited after it
+    ran. Does the code still give 50000? (Correct: unknown until Restart
+    and Run All.)
+  chapters: [13-python-essentials]
+
+- id: parse-it-myself
+  claim: "FASTQ is simple text, so a quick loop or regex is as good as a library."
+  reality: >
+    Parsers know the format's rules and its edge cases. Use Biopython or
+    pysam in Python, or seqkit on the command line.
+  probe: >
+    Why can't you count reads by counting lines that start with @?
+    (Correct: a quality line can also start with @.)
+  chapters: [13-python-essentials, 15-fasta-fastq]

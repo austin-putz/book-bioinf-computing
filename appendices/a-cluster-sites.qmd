@@ -213,8 +213,9 @@ and `/work/<group>/<netid>/bioinf-computing` on Nova, with
 `PIXI_CACHE_DIR` set to a folder beside it (`…/pixi-cache`), and the
 shared reference beside it too (`…/bioinf-computing-shared`,
 @sec-working-remotely-move-project). One book environment
-is about 1.9 GB and 24,600 files with @sec-r-essentials's R packages
-(less on Nova's compressed `/work`).
+is about 3 GB and 60,000 files with @sec-r-essentials's R packages and
+@sec-python-essentials's Python packages (measured on Ceres; less on
+Nova's compressed `/work`).
 
 ## Interactive sessions {#sec-cluster-sites-interactive}
 
@@ -282,7 +283,9 @@ site adds its own options. Full SLURM teaching is @sec-hpc-slurm.
   about 1.3 GB on SCINet and 0.8 GB on Nova's compressed `/work`, with
   the cache's files shared rather than copied on all three. Adding
   @sec-r-essentials's R packages (2026-11-30) took it to 1.8 GB on
-  Ceres and 1.2 GB on Nova.
+  Ceres and 1.2 GB on Nova; @sec-python-essentials's Python packages
+  (2026-12-09) to 3.0 GB and 60,215 files on Ceres (134 seconds from a
+  shared cache, in a compute job).
 
 ## VS Code {#sec-cluster-sites-vscode}
 
@@ -298,7 +301,7 @@ page](https://docs.hpc.msstate.edu/getting-started/connect.html), and
 | | Ceres | Atlas | Nova |
 |:--|:--|:--|:--|
 | Open OnDemand portal | [ceres-ondemand.scinet.usda.gov](https://ceres-ondemand.scinet.usda.gov/) | [atlas-ood.hpc.msstate.edu](https://atlas-ood.hpc.msstate.edu/) | [nova-ondemand.its.iastate.edu](https://nova-ondemand.its.iastate.edu/) (campus or VPN) |
-| VS Code Server app (in the browser) | yes; code-server 4.17 (observed), old enough that some current extensions may not install | yes: *VSCode* under *Servers* (observed), beside JupyterLab and RStudio Server | yes; code-server 4.97 (observed); ISU says to pick the interactive partition |
+| VS Code Server app (in the browser) | yes; code-server 4.17 (observed), old enough that some current extensions may not install: the current R extension does not, so use its 2.8.5 release (@sec-r-essentials-vscode) | yes: *VSCode* under *Servers* (observed), beside JupyterLab and RStudio Server | yes; code-server 4.97 (observed); ISU says to pick the interactive partition |
 | VS Code Tunnel app (desktop VS Code) | yes; a Microsoft or GitHub account ("USDA employees should use a Microsoft account") | no (observed: not in the app list) | yes (ISU's recommended route); at most ten connections |
 | Remote-SSH to a compute node | not documented | not stated | documented; needs SSH keys (@sec-working-remotely) |
 | Remote-SSH to a login node | no | not stated | no |
@@ -324,6 +327,15 @@ Set the starting folder to your project or group folder. End a session
 with **Cancel** on its card under *My Interactive Sessions*: closing the
 browser tab does not end it, and it keeps its node until canceled or
 out of time (observed on both).
+
+**The R extension on Ceres** (observed 2026-12-01). code-server 4.17
+is VS Code 1.82, and every R extension from 2.8.6 on needs a newer one.
+Download release 2.8.5 as a `.vsix` file from the extension's
+[Open VSX page](https://open-vsx.org/extension/REditorSupport/r)
+(choose the version there), install it with **Extensions › ⋯ ›
+Install from VSIX…**, and decline its offer to update. It knows only
+the old setting names, so add the three extra lines that
+@sec-r-essentials-vscode shows.
 
 **Extensions fill home.** Both SCINet and ISU say to move the extensions
 folder to project storage and leave a link in its place, once:

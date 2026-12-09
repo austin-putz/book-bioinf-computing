@@ -38,7 +38,7 @@ SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/m
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=13              # the last chapter whose start this version knows
+LAST_KNOWN=14              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
 PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist
@@ -641,6 +641,7 @@ first_commit() {
     files=".gitignore src README.md NOTEBOOK.md pixi.toml pixi.lock"
     [ "$STATE" -ge 11 ] && files="$files jobs"
     [ "$STATE" -ge 13 ] && files="$files reports _quarto.yml"
+    [ "$STATE" -ge 14 ] && files="$files .vscode"
     # shellcheck disable=SC2086
     git add -- $files && git commit -q -m "Catch-up to Chapter $N" -- $files &&
       added "first commit, \"Catch-up to Chapter $N\" ($(git rev-parse --short HEAD))"

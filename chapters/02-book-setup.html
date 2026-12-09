@@ -1071,8 +1071,8 @@ Table&nbsp;2.1: The pixi commands used in this book. Run them from <code>~/bioin
 <td style="text-align: left;">to see what <code>pixi run &lt;task&gt;</code> can run</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><code>pixi add &lt;package&gt;</code></td>
-<td style="text-align: left;">Adds a package; <strong>changes <code>pixi.toml</code> and <code>pixi.lock</code></strong></td>
+<td style="text-align: left;"><code>pixi add &lt;package&gt;</code>, then <code>pixi install</code></td>
+<td style="text-align: left;">Adds a package (<strong>changes <code>pixi.toml</code> and <code>pixi.lock</code></strong>), then installs it</td>
 <td style="text-align: left;">not needed yet (<a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a>)</td>
 </tr>
 </tbody>
@@ -1538,6 +1538,19 @@ Figure&nbsp;2.3: The VS Code window, simplified. The explorer lists the folder�
 </figure>
 </div>
 <p><code>hostname</code> prints the name of the computer the terminal runs on. Run it now: it prints your laptop’s name. You will run it again on a cluster.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Keys and buttons
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Keys in a shortcut are pressed together: <kbd title="Cmd-Shift-P" aria-hidden="true">Cmd-Shift-P</kbd><span class="visually-hidden">Cmd-Shift-P</span> is Cmd, Shift, and P at once (Ctrl instead of Cmd on Windows and Linux). When a shortcut ends in a punctuation key, the book names the key, as in <kbd title="Cmd-," aria-hidden="true">Cmd-,</kbd><span class="visually-hidden">Cmd-,</span> (comma), which opens Settings. On a Mac, <kbd title="Cmd-K" aria-hidden="true">Cmd-K</kbd><span class="visually-hidden">Cmd-K</span> in a focused terminal clears it, so click in the editor before a shortcut that starts with Cmd + K. To run a whole Python file, use the ▷ button at the top right of the editor (it has no default shortcut; <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a>). For an R file, use <kbd title="Cmd-Shift-Enter" aria-hidden="true">Cmd-Shift-Enter</kbd><span class="visually-hidden">Cmd-Shift-Enter</span> (Run Source with Echo) instead: R’s ▷ runs the file without showing its plots (<a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>).</p>
+</div>
+</div>
 </section>
 <section id="extensions" class="level3" data-number="2.3.2">
 <h3 data-number="2.3.2" class="anchored" data-anchor-id="extensions"><span class="header-section-number">2.3.2</span> Extensions</h3>
@@ -1588,13 +1601,20 @@ Table&nbsp;2.4: VS Code extensions this book uses. “Runs where” matters when
 <td style="text-align: left;"><a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Jupyter</td>
+<td style="text-align: left;">Microsoft</td>
+<td style="text-align: left;"><code># %%</code> cells and notebooks</td>
+<td style="text-align: left;">remote side</td>
+<td style="text-align: left;"><a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a></td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">R</td>
 <td style="text-align: left;">REditorSupport</td>
 <td style="text-align: left;">Running R code; needs the <code>languageserver</code> R package</td>
 <td style="text-align: left;">remote side</td>
 <td style="text-align: left;"><a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td style="text-align: left;">Quarto</td>
 <td style="text-align: left;">Quarto</td>
 <td style="text-align: left;">Editing and previewing Quarto documents</td>
@@ -1609,7 +1629,7 @@ Table&nbsp;2.4: VS Code extensions this book uses. “Runs where” matters when
 <div class="check">
 <p><strong>Check yourself.</strong> Where in VS Code can you see whether you are working on your own computer, in WSL, or on a remote machine?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1618,7 +1638,7 @@ Table&nbsp;2.4: VS Code extensions this book uses. “Runs where” matters when
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In the desktop app, the left end of the status bar (<code>WSL: Ubuntu</code>, <code>SSH: &lt;host&gt;</code>, or nothing for your own computer). In any terminal, including VS Code in a browser, <code>hostname</code> answers it.</p>
 </div>
@@ -1847,7 +1867,7 @@ Table&nbsp;2.5: Logging in with SSH at the two sites used as examples in this bo
 <div class="check">
 <p><strong>Check yourself.</strong> After <code>ssh</code> you type <code>hostname</code> and see a login-node name. Which computer runs your next command?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1856,7 +1876,7 @@ Table&nbsp;2.5: Logging in with SSH at the two sites used as examples in this bo
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s login node, until you type <code>exit</code>.</p>
 </div>
@@ -2051,7 +2071,7 @@ Figure&nbsp;2.5: Where things run when VS Code edits on a cluster. Top: desktop 
 <div class="check">
 <p><strong>Check yourself.</strong> In a VS Code window connected to a cluster you open a terminal and run <code>ls</code>. Whose files do you see, and is your laptop’s <code>~/bioinf-computing</code> there?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2060,7 +2080,7 @@ Figure&nbsp;2.5: Where things run when VS Code edits on a cluster. Top: desktop 
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The cluster’s files. Your laptop’s <code>~/bioinf-computing</code> is not there: nothing is copied over, so you make the folder (and install the environment) on the cluster if you need it.</p>
 </div>
@@ -2249,7 +2269,7 @@ Table&nbsp;2.7: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 <div class="check">
 <p><strong>Check yourself.</strong> A command opened vim and your terminal fills with <code>~</code> lines. How do you leave without saving?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2258,7 +2278,7 @@ Table&nbsp;2.7: nano and vim side by side. In nano, <code>^O</code> means <kbd t
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Press <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>, type <code>:q!</code>, press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>. (<code>:cq</code> if you want the tool that opened vim to stop.)</p>
 </div>
@@ -2764,7 +2784,7 @@ Table&nbsp;2.11: What the catch-up script builds for each starting chapter, on t
 <div class="check">
 <p><strong>Exercise 1. What did you install?</strong> Run <code>pixi list</code> in <code>~/bioinf-computing</code> and find the versions of Python, R, and seqkit. Do they match what <code>pixi run check</code> printed? Then open <code>pixi.lock</code> in VS Code, search for <code>seqkit</code> (<kbd title="Ctrl-F" aria-hidden="true">Ctrl-F</kbd><span class="visually-hidden">Ctrl-F</span>, or <kbd title="Cmd-F" aria-hidden="true">Cmd-F</kbd><span class="visually-hidden">Cmd-F</span> on a Mac), and find where the same version is recorded.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2773,7 +2793,7 @@ Table&nbsp;2.11: What the catch-up script builds for each starting chapter, on t
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <pre class="console"><code>Name     Version  Build                 Size       Kind   Source
 ...
@@ -2798,25 +2818,6 @@ seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda
 </div>
 <p>Do the two files have the same <code>num_seqs</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-22" class="callout-22-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing/ch01/SRR6357070_*.fastq.gz</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -2827,6 +2828,25 @@ seqkit   2.14.0   hf2ff7e1_0             6.66 MiB  conda  https://conda.anaconda
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Yes: 50,000 reads in each, as Chapter 1’s exercise found by counting lines. seqkit can take both files at once: <code>pixi run seqkit stats ~/bioinf-computing/ch01/SRR6357070_*.fastq.gz</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 3. Two editors, one file.</strong> In nano, create <code>README.md</code> in <code>~/bioinf-computing</code> with one line saying what the folder is for. Then open it in vim, add a second line (<code>G</code>, then <code>o</code>), and save with <code>:wq</code>. Run <code>cat README.md</code> in VS Code’s terminal to check both lines are there.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>For example:</p>
 <pre class="console"><code>Project folder for Computing for Bioinformatics.
@@ -2839,7 +2859,7 @@ Book environment installed with pixi (Chapter 2).</code></pre>
 <div class="check">
 <p><strong>Exercise 4. Where did you land?</strong> (Cluster readers.) Open a folder on your cluster by your site’s supported route (<a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>), open a terminal there, and run <code>hostname</code> and <code>pwd</code>. Write down where you landed, then end the session with <strong>Cancel</strong> on its card (closing the tab is not enough). No cluster yet? Answer from the captured session in <a href="#sec-book-setup-remote" class="quarto-xref"><span>Section 2.5</span></a>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2848,7 +2868,7 @@ Book environment installed with pixi (Chapter 2).</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>hostname</code> names a compute node (such as <code>nova18-69</code> or <code>ceres20-compute-2</code>), not a login node and not your laptop; <code>pwd</code> is the working directory you set on the form, in project storage. After <strong>Cancel</strong>, the card says <em>Completed</em>.</p>
 </div>

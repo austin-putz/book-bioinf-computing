@@ -87,14 +87,27 @@ environment (R 4.4.3) on 2026-12-09, and the R chunks in this chapter
 run when the book is built, with the same R and packages. Linux prints
 the same R output; where something differs, the text says so.
 
-**In a hurry?** The minimum route is @sec-r-essentials-console,
-@sec-r-essentials-objects, @sec-r-essentials-read,
-@sec-r-essentials-select, @sec-r-essentials-packages,
-@sec-r-essentials-script, @sec-r-essentials-errors, and
-@sec-r-essentials-report, in that order: all are needed for the chapter
-check. @sec-r-essentials-vscode can wait if the terminal route works;
-@sec-r-essentials-later is for recognition. Tables marked *for
-reference* need not be learned row by row.
+**In a hurry?** The chapter check (@sec-r-essentials-check) asks for
+three things: run the supplied script in a fresh R, confirm one of its
+numbers another way, and show that the report follows a change to the
+script. What it needs, in order:
+
+1. Run R and read its output (@sec-r-essentials-console).
+2. Objects, function calls, and types, through missing values
+   (@sec-r-essentials-objects).
+3. Download the count tables and read them into R
+   (@sec-r-essentials-read).
+4. Read and run the supplied script, and check one total with `awk`
+   (@sec-r-essentials-script).
+5. Prove a fresh run works (@sec-r-essentials-errors).
+6. Write and render the report (@sec-r-essentials-report).
+
+@sec-r-essentials-select and @sec-r-essentials-packages explain what
+the script's checks and `library()` lines do, and the missing-value and
+label exercises test them; read them next. @sec-r-essentials-vscode can
+wait if the terminal route works; @sec-r-essentials-later is for
+recognition. Tables marked *for reference* need not be learned row by
+row.
 
 ## The console and a first script {#sec-r-essentials-console}
 
@@ -122,7 +135,11 @@ pixi run R
 ```
 
 If R says `there is no package` later in this chapter, or the version is
-not 4.4.3, your environment predates this chapter's packages: download
+not 4.4.3, first check that this is the book's R: `R.home()` should
+print a path inside the project's `.pixi/` folder (the same check as
+in @sec-r-essentials-vscode); another R on your `PATH`, or R started
+outside `pixi run`, gives the same symptoms. If it is the book's R,
+your environment predates this chapter's packages: download
 `pixi.toml` and `pixi.lock` again as in @sec-book-setup-pixi, or run
 the catch-up script, which replaces an older book version of the pair
 and keeps a copy of yours.
@@ -259,7 +276,8 @@ new R process; it never sees the console's objects.
 You can do this whole chapter from a terminal: edit in VS Code, run with
 `pixi run Rscript`. Most people also send lines from a script to R as
 they work, which is what VS Code's R extension adds. Setting it up takes
-three small files and one check.
+two small files, `.vscode/settings.json` and `.Renviron`, and three
+checks.
 
 **Start hands-on.** Install the **R** extension by REditorSupport
 (@tbl-vscode-extensions); on a cluster, VS Code installs it on the
@@ -271,21 +289,39 @@ the environment's R: create `.vscode/settings.json` in the project
 
 ```{.json filename=".vscode/settings.json"}
 {
-  "r.rterm.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
-  "r.rpath.mac": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.consolePath": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.executablePath": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.plot.backend": "httpgd"
+}
+```
+
+The extension starts R in two ways, set separately: `r.consolePath` is
+the R in the **R terminal**, where your lines go; `r.executablePath` is
+the R it runs in the background for completion and help (the
+`languageserver` package). `${workspaceFolder}` is the folder you
+opened. `r.plot.backend` shows plots in a VS Code tab, through the
+`httpgd` package in the environment. These are the setting names from
+version 3.0 of the extension on
+([its settings page](https://github.com/REditorSupport/vscode-R/wiki/Extension-settings)).
+An older extension, such as the 2.8.5 release that Ceres's browser VS
+Code needs (@sec-cluster-sites-vscode), knows only the old names; add
+them to the same file (note the comma after `"httpgd"`), and a newer
+extension ignores them when the new names are set:
+
+```{.json filename=".vscode/settings.json (also for an old extension)"}
+{
+  "r.consolePath": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.executablePath": "${workspaceFolder}/.pixi/envs/default/bin/R",
+  "r.plot.backend": "httpgd",
   "r.rterm.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
   "r.rpath.linux": "${workspaceFolder}/.pixi/envs/default/bin/R",
   "r.plot.useHttpgd": true
 }
 ```
 
-The extension starts R in two ways, set separately: `r.rterm` is the R
-in the **R terminal**, where your lines go; `r.rpath` is the R it runs
-in the background for completion and help (the `languageserver`
-package). `${workspaceFolder}` is the folder you opened. The `.mac` and
-`.linux` names are the same setting for each system (WSL and clusters
-are Linux). `r.plot.useHttpgd` shows plots in a VS Code tab, through the
-`httpgd` package in the environment.
+(The old names are per system: on a Mac they would be `r.rterm.mac`
+and `r.rpath.mac`, but the old extension is needed only on a cluster,
+which is Linux.)
 
 One more file, because VS Code starts that R directly, not through
 `pixi run`, so pixi's setting that hides an old personal R library
@@ -303,16 +339,21 @@ crash until this line was added; on WSL and the clusters, which had no
 such library, it changed nothing. (A project `.Renviron` also means R
 skips your own `~/.Renviron` in this folder.)
 
-Reload the window (Command Palette, **Developer: Reload Window**). Open
-a new file `ch12/try.R`, type `n_reads <- 50000` and `n_reads / 4` on
-two lines, put the cursor on the first, and press
-{{< kbd Ctrl-Enter >}} ({{< kbd Cmd-Enter >}} on a Mac). An R terminal
-opens and runs the line; the cursor moves to the next line, so a
-second press runs that one. The first time, the extension may offer to
-install its helper package `sess`: accept; it installs in a few
-seconds, into the extension's own folder.
+Reload the window (Command Palette, **Developer: Reload Window**).
+Create `ch12/try.R` (**File › New File…**), type `n_reads <- 50000`
+and `n_reads / 4` on two lines, and save it
+({{< kbd Cmd-S >}} on a Mac, {{< kbd Ctrl-S >}} elsewhere): the
+extension treats a file as R only once it has the `.R` name. Put the
+cursor on the first line and press {{< kbd Ctrl-Enter >}}
+({{< kbd Cmd-Enter >}} on a Mac). An R terminal opens and runs the
+line; the cursor moves to the next line, so a second press runs that
+one. The first time, the extension may offer to install its helper
+package `sess`: accept; it installs in a few seconds, into the
+extension's own folder.
 
-**Then prove it is the book's R.** Matching version numbers are not
+**Then check three things, one for each part of the setup.**
+
+*1. The terminal is the book's R.* Matching version numbers are not
 proof: two different R installations can both be 4.4.3. In the R
 terminal:
 
@@ -325,7 +366,23 @@ find.package("languageserver")
 All three paths must be inside the project's `.pixi/` folder. If
 `R.home()` shows `/Library/Frameworks/R.framework/…` or `/usr/lib/R`,
 VS Code started another R: check the setting names in
-`.vscode/settings.json` and reload.
+`.vscode/settings.json` and reload. This checks only the terminal's R.
+
+*2. Completion works.* In `try.R`, type `library(readr)` on a new line,
+then `read_t` below it: a list offering `read_table()` and
+`read_tsv()` appears, and hovering over a function name shows its help.
+That comes from the background R (`r.executablePath`) and its
+`languageserver` package; a message such as "Could not find R path" or
+"languageserver not installed" means that setting is wrong.
+
+*3. Plots open.* Run these lines; an "R Plot" tab opens beside the
+script with three bars:
+
+```{.r filename="ch12/try.R"}
+library(ggplot2)
+ggplot(data.frame(x = c("a", "b", "c"), y = c(2, 5, 3)), aes(x, y)) +
+  geom_col()
+```
 
 **What else to know.**
 
@@ -359,9 +416,10 @@ proves the fix worked?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-The extension started another R (CRAN's, here). Point `r.rterm` and
-`r.rpath` at the environment's R in `.vscode/settings.json` and reload;
-`R.home()` then shows a path inside the project's `.pixi/`.
+The extension started another R (CRAN's, here). Point `r.consolePath`
+and `r.executablePath` at the environment's R in
+`.vscode/settings.json` and reload; `R.home()` then shows a path inside
+the project's `.pixi/`.
 :::
 :::
 
@@ -728,7 +786,7 @@ gene_counts.tsv: OK
 | File | Where it goes | Source | What it holds |
 |:-----|:--------------|:-------|:--------------|
 | `gene_counts.tsv` | `data/counts/` | made by the book (`scripts/ch12_count_tables.R`): featureCounts on nf-core's test alignments | 124 genes × 5 labels; whole-number counts; `gene_id` first |
-| `deseq2_results.tsv` | `data/counts/` | made by the same script with DESeq2 (WT vs RAP1_UNINDUCED) | one row per gene: `baseMean`, `log2FoldChange`, …, `pvalue`, `padj` (some `NA`) |
+| `deseq2_results.tsv` | `data/counts/` | made by the same script with DESeq2 (RAP1_UNINDUCED relative to WT; `log2FoldChange` is log2 of RAP1_UNINDUCED over WT) | one row per gene: `baseMean`, `log2FoldChange`, …, `pvalue`, `padj` (some `NA`) |
 | `count_samples.tsv` | `data/meta/` | the book, from nf-core's test samplesheet and the ENA records | one row per count column: its runs, GEO samples, layout |
 | `countFile.tsv` | `ch12/` (practice) | nf-core/test-datasets, `testdata/deseq2qc/` | 17 genes, **estimated** (decimal) counts |
 
@@ -738,7 +796,7 @@ seven runs into five labels to test its pipeline
 ENA lists as different biological samples, and three labels were
 counted as read pairs, two as single reads. So these tables are
 practice data: good for learning R, not for biology. `data/README.md`
-in the book records their source, licence, and checksums; add a line
+in the book records their source, license, and checksums; add a line
 for them to your own `data/README.md`.
 
 **Start hands-on.** Open R from the project folder (`pixi run R`, or
@@ -838,8 +896,10 @@ matrix for count work. Under each, the check that shows its shape.
 | factor | 1 | categories (levels) | `factor()` | `levels()` | recognition only |
 
 **Then check that it is a count table.** These three lines are in the
-supplied script too (@sec-r-essentials-script); there they come
-before `as.matrix()`:
+supplied script too (@sec-r-essentials-script), in the same order. The
+first two check the table `counts`; the third checks the matrix `m`
+made from it above, so after reading a different table, make `m` again
+before you check it:
 
 ```{r}
 #| filename: "R console (laptop)"
@@ -893,9 +953,23 @@ dbl (5): RAP1_IAA_30M_REP1, RAP1_UNINDUCED_REP1, RAP1_UNINDUCED_REP2, WT_REP...
 
 Two text columns this time, and values like `3.02`: these are
 **estimated** counts from a quantifier (Salmon, in nf-core's pipeline),
-which splits reads that fit several genes. The whole-number check
-fails (`all(m == round(m))` is `FALSE`). Given to DESeq2's usual
-constructor (both text columns removed, with a five-row sample table),
+which splits reads that fit several genes. Make a matrix of the five
+number columns (dropping `gene_id` and `gene_name`, the first two) and
+run the whole-number check on it:
+
+```{.r filename="R console (laptop)"}
+cf_m <- as.matrix(cf[, -(1:2)])
+is.numeric(cf_m)
+all(cf_m == round(cf_m))
+```
+
+```{.console}
+[1] TRUE
+[1] FALSE
+```
+
+Numeric, but not whole: 80 of its 85 values have a fraction. Given to
+DESeq2's usual constructor (both text columns removed, with a five-row sample table),
 it stops, shown here and not run (DESeq2 is not in the book
 environment):
 
@@ -1077,7 +1151,7 @@ their base-R forms, for reference.
 | sort | `arrange(x, desc(WT_REP2))` | `x[order(-x$WT_REP2), ]` | table |
 | first rows | `slice_head(x, n = 5)` | `head(x, 5)` | table |
 | keep a one-column table | `select(x, WT_REP2)` | `m[, "WT_REP2", drop = FALSE]` | table |
-| row with the largest value | `slice_max(x, WT_REP2, n = 1)` | `x[which.max(x$WT_REP2), ]` | table |
+| row(s) with the largest value | `slice_max(x, WT_REP2, n = 1)`: every tied row (add `with_ties = FALSE` for one) | `x[which.max(x$WT_REP2), ]`: the first one only | table |
 | checks | `nrow()`, `ncol()`, `dim()`, `colnames()` | the same | numbers, names |
 | compare label sets | `setdiff()`, `%in%`, `anyDuplicated()`, `identical()`, `anyNA()` | the same | values |
 
@@ -1222,7 +1296,7 @@ cs <- read_tsv("data/meta/count_samples.tsv", show_col_types = FALSE)
 cs
 ```
 
-It records only what the fixture says, labelled as such: which runs
+It records only what the fixture says, labeled as such: which runs
 each label combines, their GEO sample IDs, and how they were counted
 (`paired`: read pairs; `single`: single reads). No conditions or
 replicate numbers are invented for merged labels.
@@ -1256,9 +1330,16 @@ identical(colnames(m), cs$sample)
 ```
 
 Its rows are in a different order from the count columns, so
-`identical()` says `FALSE`. A model that takes a count matrix and a
-sample table matches them **by position**, so they need the same
-order; @sec-tabular-data owns lining tables up.
+`identical()` says `FALSE`. So be exact about what the three checks
+establish: every count column has a row, and the labels are unique and
+present. Extra rows and any order still pass. That is enough for the
+supplied script, which never joins the two tables. A model that takes a
+count matrix and a sample table matches them **by position**, so there
+the order must agree: DESeq2's matrix route stops with "…are not in the
+same order as the colnames of the countData" when the sample table's
+row names are shuffled. Checking the order (`identical()`) is not the
+same as putting the rows in order; @sec-tabular-data owns lining
+tables up.
 
 ### Summarizing: column and row sums
 
@@ -1323,7 +1404,7 @@ way, once, so you recognize it:
 
 ```{r}
 #| filename: "R console (laptop)"
-counts |> summarise(across(where(is.numeric), sum))
+counts |> summarize(across(where(is.numeric), sum))
 ```
 
 One row, one column per sample: the wrong shape for a per-sample
@@ -1394,7 +1475,10 @@ the same: `identical(colnames(m), cs$sample)`.
 
 ### Installed is not loaded
 
-**Start hands-on.** In a new R session (`q()`, then `pixi run R`):
+**Start hands-on.** In a new R session (`q()`, then `pixi run R`). A
+new session starts empty: `counts`, `m`, and `res` are gone, and the
+packages are no longer attached. That is the point here; the start of
+@sec-r-essentials-exercises has the lines that bring them back.
 
 ```{.r filename="R console (laptop)"}
 ggplot2::ggplot
@@ -1461,10 +1545,11 @@ There are two routes into an environment, and the book uses one:
   environment on purpose.
 - **From inside R**: `install.packages("name")` (CRAN) or
   `BiocManager::install("name")` (Bioconductor). These install into the
-  **first writable folder in `.libPaths()`**. Inside the book's R that
-  is the environment itself, changed behind `pixi.lock`'s back;
-  elsewhere it is a personal library such as `~/R/…`, which R may offer
-  to create. Either way, nothing records it, and a reinstall of the
+  **first folder in `.libPaths()`**. Inside the book's R that is the
+  environment itself, changed behind `pixi.lock`'s back. If that folder
+  is not writable (a site's shared R, say), an interactive R asks
+  whether to use a personal library such as `~/R/…` instead, and offers
+  to create it. Either way, nothing records it, and a reinstall of the
   environment loses it. Bioconductor releases are made for one R
   version, and mixing incompatible ones fails ([Bioconductor's install
   page](https://bioconductor.org/install/)).
@@ -1477,7 +1562,8 @@ package behaves unexpectedly.
 
 Where R packages come from and how they reach your R. The book adds
 packages with pixi, which records them; installing from inside R puts
-them in the first writable library folder, unrecorded. Attaching with
+them in the first library folder (or a personal one R offers when that
+is not writable), unrecorded. Attaching with
 `library()` is a separate step in every session.
 :::
 
@@ -1615,11 +1701,11 @@ if (anyNA(m) || !all(is.finite(m)) || any(m < 0) || any(m != round(m))) {
 cat("counts: numeric, finite, non-negative, whole: OK\n")
 
 meta <- read_tsv(meta_file, show_col_types = FALSE)
-missing <- setdiff(colnames(m), meta$sample)
+missing <- setdiff(colnames(m), meta[["sample"]])
 if (length(missing) > 0) {
   stop("count columns with no row in ", meta_file, ": ", paste(missing, collapse = ", "))
 }
-if (anyNA(meta$sample) || anyDuplicated(meta$sample) > 0) {
+if (anyNA(meta[["sample"]]) || anyDuplicated(meta[["sample"]]) > 0) {
   stop("missing or duplicated sample labels in ", meta_file)
 }
 cat("count columns found in ", meta_file, ": ", ncol(m), " of ", ncol(m),
@@ -1711,7 +1797,10 @@ only when complete.
   needs the extension to pick the format), then renamed to its real
   name. `file.rename()` returns `TRUE` or `FALSE`, and the script stops
   if it is `FALSE`. As in @sec-shell-scripts, a crash halfway never
-  leaves a half-written file under the real name.
+  leaves a half-written file under the real name. Each output is
+  protected **on its own**, though: if saving the plot failed after the
+  table was renamed, you would have a new table beside an old plot. So
+  render the report only after both `wrote` lines have appeared.
 - **`message()`** for each output written. `message()` goes to standard
   error and `cat()`/`print()` to standard output
   (@sec-text-tools-streams), so a log captures both only with `2>&1`,
@@ -1750,7 +1839,11 @@ pixi run Rscript src/04_count_summary.R ~/bioinf-computing/ch12/gene_counts_copy
 
 The same five rows: the copy is identical. Try it on
 `ch12/countFile.tsv` and read why it stops (the first check that fails
-is the text column `gene_name`).
+is the text column `gene_name`). The argument changes only the
+**input**: the outputs still go to `results/library_sizes.tsv` and
+`.png`, and the report's text still names `gene_counts.tsv`. After
+trying another table, run the script once more without the argument
+before you render the report.
 
 ::: {.callout-tip}
 ## Change a supplied script in its settings block, and commit before and after
@@ -2009,7 +2102,7 @@ happened, and your versions. In R:
   cd ..
   ```
 
-  ```{.console}
+  ````{.console}
   ``` r
   df <- data.frame(sample = c("A", "B"), total = c(5, 14))
   df$totl / 2
@@ -2017,7 +2110,7 @@ happened, and your versions. In R:
   mean(df$total)
   #> [1] 9.5
   ```
-  ```
+  ````
 
   reprex ran the file in a clean session and wrote the code with its
   output, ready to paste into an issue or a forum post. (Where there is
@@ -2078,7 +2171,7 @@ made from `data/counts/gene_counts.tsv`. It reads the script's results;
 it does not redo the work. After changing the script's settings, run
 the script again, then render this report.
 
-```{r}
+```{{r}}
 #| label: summary-table
 #| echo: false
 lib <- readr::read_tsv("results/library_sizes.tsv", show_col_types = FALSE)
@@ -2138,6 +2231,10 @@ Inside the `.qmd`:
 
 In VS Code, the **Quarto** extension (@tbl-vscode-extensions) adds a
 **Preview** button that renders and shows the report beside the file.
+It is a convenience: it uses whichever Quarto and R the editor finds,
+which need not be the project's. `pixi run quarto render` is the
+command this chapter checked; if Preview's output differs from it,
+trust the `pixi run` render.
 
 ::: {#fig-quarto-render}
 {{< svg ../figures/quarto-render.svg >}}
@@ -2224,7 +2321,7 @@ for everything this book does, they do the same thing.
 | keep columns | `select(x, gene_id, WT_REP2)` | `x[, c("gene_id", "WT_REP2")]` |
 | sort | `arrange(x, desc(WT_REP2))` | `x[order(-x$WT_REP2), ]` |
 | add a column | `mutate(x, ratio = WT_REP1 / WT_REP2)` | `x$ratio <- x$WT_REP1 / x$WT_REP2` |
-| summarize per group | `x \|> group_by(g) \|> summarise(n = n())` | `aggregate(v ~ g, data = x, FUN = length)` |
+| summarize per group | `x \|> group_by(g) \|> summarize(n = n())` | `aggregate(v ~ g, data = x, FUN = length)` |
 | wide to long | `pivot_longer(x, -gene_id)` | `stack()`, `reshape()` |
 | write a TSV | `write_tsv(x, "f.tsv")` | `write.table(x, "f.tsv", sep = "\t", quote = FALSE, row.names = FALSE)` |
 | chain steps | `x \|> f() \|> g()` | `g(f(x))` |
@@ -2269,15 +2366,38 @@ pixi run Rscript --vanilla src/04_count_summary.R
 echo "job $job_id finished $(date)"
 ```
 
-First copy the new files to the cluster with the `rsync` line from
-@sec-working-remotely-move-project (it leaves out `ch12/` and the
-environment), then on the cluster: test inside an interactive job
-(`pixi run Rscript --vanilla src/04_count_summary.R`), and submit from
-the project folder after `mkdir -p logs`. When `sacct` shows
-`COMPLETED 0:0`, compare `md5sum results/library_sizes.tsv` with the
-laptop's: same inputs and the same `min_count` give the same file.
-(The PNG may differ by a few bytes between systems; the table is what
-you compare.)
+The steps, in order:
+
+1. **Copy.** On the laptop, send the new files with the `rsync` line
+   from @sec-working-remotely-move-project. It sends `pixi.toml`,
+   `pixi.lock`, `data/counts/`, the script, and the job script, and
+   leaves out `ch12/`, `.pixi/`, `results/`, and `logs/`.
+2. **Update the environment.** On the cluster, in an interactive job
+   (@sec-hpc-slurm-interactive), from the project folder:
+
+   ```{.bash filename="Terminal (compute node)"}
+   cd ~/bioinf-computing
+   pixi install --locked
+   mkdir -p results logs
+   ```
+
+   A cluster environment installed before this chapter has no R
+   packages; `pixi install --locked` adds them from the new
+   `pixi.lock`. rsync left out `results/` and `logs/`, and the script
+   stops when it cannot write its first output if `results/` is
+   missing, so make both (a folder an earlier chapter made is fine).
+3. **Test** in the same interactive job:
+   `pixi run Rscript --vanilla src/04_count_summary.R`. It prints the
+   same lines as on the laptop and ends with the two `wrote` lines.
+   Then `exit` the interactive job.
+4. **Submit** from the project folder: `sbatch
+   jobs/04_count_summary.sbatch`.
+5. **Check.** When `sacct` shows `COMPLETED 0:0`, run `md5sum
+   results/library_sizes.tsv` on the cluster and on the laptop. Same
+   inputs and the same `min_count` should give the same file (on the
+   laptop, with `min_count` 10, it is `0e7923422ad761de39352a9176ed1630`).
+   The PNG may differ by a few bytes between systems; the table is what
+   you compare.
 
 ### R and cores
 
@@ -2324,7 +2444,7 @@ instead.
   `Rscript` (a new R process, top to bottom). The analysis lives in the
   script.
 - In VS Code, point the R extension at the environment's R
-  (`r.rterm`, `r.rpath`) and check with `R.home()`.
+  (`r.consolePath`, `r.executablePath`) and check with `R.home()`.
 - An object is a named value; a call returns a value; name every
   argument after the first. Vectors hold one type and coerce silently
   upward; `NA` passes through most operations; computed decimals need a
@@ -2376,6 +2496,21 @@ not change, the script was not rerun before rendering.
 :::
 
 ## Exercises {#sec-r-essentials-exercises}
+
+The exercises use the objects from the sections above. In a new R
+session (from the project folder, `pixi run R`), bring them back
+first. Save these lines as `ch12/setup.R` and run
+`source("ch12/setup.R")` at the start of each session:
+
+```{.r filename="ch12/setup.R"}
+library(readr)
+library(dplyr)
+library(tibble)
+counts <- read_tsv("data/counts/gene_counts.tsv", show_col_types = FALSE)
+m <- counts |> column_to_rownames("gene_id") |> as.matrix()
+res <- read_tsv("data/counts/deseq2_results.tsv", show_col_types = FALSE)
+cs <- read_tsv("data/meta/count_samples.tsv", show_col_types = FALSE)
+```
 
 ::: {.check}
 **Exercise 1. Explore the table.** In the console, run
@@ -2465,15 +2600,19 @@ plus one all-`NA` row per missing value). `res |> filter(padj < 0.05)
 ::: {.check}
 **Exercise 5. Change a setting, prove the report follows.** Change
 `min_count`, rerun the script, re-render, and show that the report's
-`min_count` and `genes_ge_min_count` columns changed. Set it back, run
-`pixi run Rscript --vanilla src/04_count_summary.R` to show that the
-script works in a fresh R, and commit (Chapter 8's routine).
+`min_count` and `genes_ge_min_count` columns changed. Then set it back
+to 10, run `pixi run Rscript --vanilla src/04_count_summary.R` to show
+that the script works in a fresh R, and render again, so the report
+shows the committed setting rather than your experiment. `git status`
+now lists no change to the script, so there is nothing to commit. Had
+you decided to keep a new value, you would commit the script with a
+message that names it (Chapter 8's routine).
 
 *Optional:* add a second plot to the report, the distribution of counts
 per sample. Add this chunk after the image line:
 
 ````{.default filename="reports/count_summary.qmd (optional addition)"}
-```{r}
+```{{r}}
 #| label: count-distribution
 #| echo: false
 library(ggplot2)
@@ -2497,20 +2636,23 @@ the plot.
 :::
 
 ::: {.check}
-**Exercise 6 (optional, cluster).** Copy the project's new files to the
-cluster with `rsync` (@sec-working-remotely-move-project), save
-`jobs/04_count_summary.sbatch` (with your account, or without the
-`--account` line on Nova), test the command in an interactive job, and
-submit it. Confirm with `sacct` and `md5sum` that the result matches
-the laptop's.
+**Exercise 6 (optional, cluster).** Follow the five steps in
+@sec-r-essentials-later: save `jobs/04_count_summary.sbatch` (with your
+account, or without the `--account` line on Nova) and copy the
+project's new files with `rsync`; in an interactive job, run `pixi
+install --locked` and `mkdir -p results logs`, then test the command;
+submit the job. Then check with `sacct` that it completed, and with
+`md5sum` on both machines that the two results match.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 `sacct -j <jobid> --format=JobID,State,ExitCode,Elapsed` shows
 `COMPLETED 0:0`; the log in `logs/` holds the script's output and its
 `wrote …` lines (both streams). `md5sum results/library_sizes.tsv`
-prints `0e7923422ad761de39352a9176ed1630` on the laptop and on the
-cluster, with `min_count` 10.
+prints `0e7923422ad761de39352a9176ed1630` on the laptop with
+`min_count` 10; the cluster's should be the same. If they differ,
+compare the two files with `diff` before anything else: a different
+`min_count` or count table is the usual cause.
 :::
 :::
 

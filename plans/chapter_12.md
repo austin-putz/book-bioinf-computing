@@ -1504,8 +1504,10 @@ where the draft differs from this plan:
   `layout` (`paired`/`single`, as counted), `source` (`nf-core test
   fixture`); merged labels list both runs and both GSM IDs, separated by
   commas. Closes the open question below.
-- **VS Code (§2):** `.vscode/settings.json` (`r.rterm.*`, `r.rpath.*`
-  for mac and linux, `r.plot.useHttpgd`) **and** a project `.Renviron`
+- **VS Code (§2):** `.vscode/settings.json` (after the draft review:
+  `r.consolePath`, `r.executablePath`, `r.plot.backend`; the old
+  `r.rterm.*`/`r.rpath.*`/`r.plot.useHttpgd` only for an extension
+  older than 3.0) **and** a project `.Renviron`
   with `R_LIBS_USER=NULL`, as the open question recommended. Neither is
   in the catch-up snapshot (editor setup, and §2 is optional); *to
   decide* whether Chapter 13 should add them.
@@ -1542,6 +1544,51 @@ where the draft differs from this plan:
   steps are as checked by hand on 2026-12-03/05, not rechecked with the
   final settings file. `fig-na-filter` was checked only in the rendered
   page's source, not clicked through in a browser.
+
+## Draft review response (2026-12-09)
+
+`reviews/chapter_12_codex_review.md` (Codex, on `cb1e4d1`). All five
+findings accepted, and every teaching point:
+
+1. **Report listings ran as chunks.** Both listings now use Quarto's
+   `{{r}}` escape; `_freeze/` rebuilt (the stray `count-distribution`
+   plot is gone). The listing copied from the rendered HTML equals the
+   catch-up snapshot and, rendered after runs with `min_count` 10 and 1,
+   shows 69/60/66/69/79 and 95/87/94/90/98. `check-setup.R` reads
+   `{{r}}` as `{r}` when comparing blocks.
+2. **Four snapshot files were never committed** (the snapshot's own
+   `.gitignore` ignores `data/`): committed with `git add -f` in
+   `c9dc82d`; `check-setup.R` now fails for any ignored, untracked
+   snapshot file. CI's Chapter 13 job had failed on exactly this.
+3. **Cluster route:** five numbered steps; `pixi install --locked` and
+   `mkdir -p results logs` in the interactive job before the test;
+   Exercise 6 names them; the matching MD5 is a check to perform.
+   Still not run on a cluster.
+4. **Script contract:** check order stated (two checks on `counts`, one
+   on `m`); what the label checks establish, and that order is separate
+   (DESeq2 1.46.0 checked: it stops on a shuffled `colData`); each
+   output protected on its own, render after both `wrote` lines; the
+   argument changes only the input. Script uses `meta[["sample"]]`
+   (same output, same MD5).
+5. **VS Code:** extension 3.0.0 (2026-09-27) renamed the settings
+   (`r.consolePath`, `r.executablePath`, `r.plot.backend`; old names
+   deprecated, new ones win when both are set, per its CHANGELOG and
+   settings wiki). The chapter now uses the new names, with a full
+   file that adds the old ones for 2.8.5 (Ceres's code-server 4.17;
+   Appendix A now says how to install it). Two files named; save
+   `try.R`; three separate checks (terminal path, completion, plot);
+   Quarto Preview qualified. **The new names are not yet checked by
+   hand** in VS Code.
+
+Teaching points: the minimum route lists what the check needs; a
+`ch12/setup.R` reset recipe opens the Exercises; Exercise 5 says there
+is nothing to commit after setting `min_count` back; the decimal check
+runs on `cf_m` (captured: `TRUE`, `FALSE`; 80 of 85 values
+fractional); `install.packages()` goes to `.libPaths()[1]` (text,
+caption, and `package-routes.svg`); a which-R check comes before
+blaming an old manifest; `slice_max()` ties qualified; reprex output
+fenced with four backticks; *license*, *labeled*, `summarize()`; the
+DESeq2 direction stated as RAP1_UNINDUCED relative to WT.
 
 ## Open questions
 

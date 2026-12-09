@@ -39,11 +39,11 @@ if (anyNA(m) || !all(is.finite(m)) || any(m < 0) || any(m != round(m))) {
 cat("counts: numeric, finite, non-negative, whole: OK\n")
 
 meta <- read_tsv(meta_file, show_col_types = FALSE)
-missing <- setdiff(colnames(m), meta$sample)
+missing <- setdiff(colnames(m), meta[["sample"]])
 if (length(missing) > 0) {
   stop("count columns with no row in ", meta_file, ": ", paste(missing, collapse = ", "))
 }
-if (anyNA(meta$sample) || anyDuplicated(meta$sample) > 0) {
+if (anyNA(meta[["sample"]]) || anyDuplicated(meta[["sample"]]) > 0) {
   stop("missing or duplicated sample labels in ", meta_file)
 }
 cat("count columns found in ", meta_file, ": ", ncol(m), " of ", ncol(m),

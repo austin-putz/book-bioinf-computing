@@ -8,7 +8,7 @@
 #                       sorted STAR BAMs stored with the test data; read
 #                       pairs for the three paired labels, single reads
 #                       for the two single-end ones; reverse-stranded
-#   deseq2_results.tsv  DESeq2, WT vs RAP1_UNINDUCED, 2 vs 2; used in the
+#   deseq2_results.tsv  DESeq2, RAP1_UNINDUCED relative to WT (2 vs 2); used in the
 #                       book as a table to filter, never interpreted
 #
 #   Rscript scripts/ch12_count_tables.R [outdir]     (default: data/derived)

@@ -15,7 +15,8 @@
 #   2. setup/snapshots/index.tsv: every row's check passes (block, md5,
 #      append, printf, blockwith; see the header of index.tsv). Chapter
 #      blocks are compared as the book renders them: {{< var … >}}
-#      replaced from _variables.yml, `# <n>` annotation markers removed.
+#      replaced from _variables.yml, `# <n>` annotation markers removed,
+#      and Quarto's unexecuted-chunk escape ```{{r}} shown as ```{r}.
 #   3. every file under setup/snapshots/ and setup/practice/ has a row in
 #      the index, and every row's file exists; the catch-up script's
 #      SETUP_URL, TESTDATA_URL, and PIXI_VERSION match _variables.yml, and
@@ -48,6 +49,7 @@ render <- function(x) {
   for (v in names(vars)) {
     x <- gsub(sprintf("\\{\\{<\\s*var\\s+%s\\s*>\\}\\}", v), vars[[v]], x, perl = TRUE)
   }
+  x <- sub("^(`{3,})\\{\\{([^{}]+)\\}\\}", "\\1{\\2}", x, perl = TRUE)  # ```{{r}} shows as ```{r}
   sub("[ \t]+# <[0-9]+>[ \t]*$", "", x, perl = TRUE)
 }
 

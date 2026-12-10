@@ -693,12 +693,14 @@ ul.task-list li input[type="checkbox"] {
 <section id="planned-topics" class="level2" data-number="15.1">
 <h2 data-number="15.1" class="anchored" data-anchor-id="planned-topics"><span class="header-section-number">15.1</span> Planned topics</h2>
 <ul>
-<li>Which reference? Genome assemblies and versions; mixing builds by accident; chromosome naming (<code>chr1</code> vs <code>1</code>)</li>
-<li>FASTA structure; <code>.fai</code> index</li>
-<li>FASTQ structure</li>
-<li>Quality scores and Phred encoding (ASCII basics here only)</li>
-<li>Paired-end files</li>
-<li>Candidate template chapter (series <code>PLAN.md</code> §8)</li>
+<li>FASTA structure: header (ID and description), wrapped sequence lines, <code>N</code>, soft-masking; reading records in R (Biostrings) and Python (Biopython); pixi’s post-link setting for Biostrings</li>
+<li>The <code>.fai</code> index: its columns and byte offsets, a region by name and coordinates, a stale index; plain gzip vs <code>bgzip</code>; indexing the shared reference once, as a checked install</li>
+<li>Which reference? Assemblies, accessions, and releases; chromosome naming (<code>chr1</code> vs <code>1</code>, <code>I</code> / <code>chrI</code> / <code>NC_001133.9</code>); names missing from the reference; what names, lengths, and sequence digests can and cannot prove; release choice and downloads in Chapter 20</li>
+<li>FASTQ structure: the four parts, header conventions, files that break the four-line pattern (wrapped records, <code>@</code> as a quality character)</li>
+<li>Quality scores and Phred encoding (ASCII basics here only): every character is stored as a number; quality = character code − 33, so <code>B</code> is 33 and <code>F</code> is 37 (the characters in Chapter 1’s file); Q = −10 log₁₀ p; binned qualities; old encodings, ruled out from the alphabet, known from provenance</li>
+<li>Two average qualities (mean of scores vs score of mean error probability), both right</li>
+<li>Paired-end files: mates in the same order, checked by ID; <code>/1</code> <code>/2</code> suffixes; single-end runs; re-pairing</li>
+<li>Checking files before trusting them: what <code>gzip -t</code>, <code>seqkit</code>, and checksums do and do not prove; a supplied check script (<code>src/07_check_fastq.sh</code>)</li>
 </ul>
 
 

@@ -11,8 +11,18 @@ will change as the chapter is written.
 
 ## Planned topics
 
-- SAM fields and flags
-- BAM and CRAM: binary and compressed
+- Where a BAM comes from: readers align `SRR6357070` to chromosome I
+  with a supplied script (STAR, then samtools; `src/08_align.sh`, a
+  `run_all.sh` step); the aligner stays a black box
+- SAM fields and flags: the header and the eleven fields; FLAG bits;
+  records vs reads vs pairs in `flagstat`
+- CIGAR, MAPQ (each aligner's own scale), and tags; a region returns
+  every record that overlaps it
+- BAM and CRAM: binary and compressed; CRAM needs its exact reference
 - `samtools` basics
 - Sorting and indexing (`.bai`)
-- A BAM, its index, and its reference must stay matched
+- A BAM, its index, and its reference must stay matched: what
+  `quickcheck` does and does not prove; a stale index; chromosome
+  names; a pipeline's header (`@PG`, an extra `@SQ`)
+- Reading a BAM in code: Rsamtools or pysam (R | Python tabset)
+- Sorting on a cluster (extension): memory per thread, temporary files

@@ -338,8 +338,9 @@ specified under *Visuals and teaching aids*.
    `TMPDIR=/scratch/... sort ...`), this terminal (`export`), every new
    terminal (startup file, §6). *Then the variables readers will
    meet:* `HOME`, `USER`, `PATH`, `PWD`, `SHELL`, `EDITOR`, `TMPDIR`
-   (where `sort` and many tools write temporary files; Chapter 29's
-   `samtools sort`), `LANG`/`LC_ALL` (one line: Chapter 6's `LC_ALL=C sort`
+   (where `sort` and many tools write temporary files; not `samtools
+   sort`, which writes beside its output unless given `-T`: Chapter 16,
+   checked 2026-12-09), `LANG`/`LC_ALL` (one line: Chapter 6's `LC_ALL=C sort`
    was one; also changes messages; Chapter 36), tool settings (`PIXI_CACHE_DIR` from Chapter
    2, `APPTAINER_CACHEDIR` in Chapter 24), and `SLURM_*` variables
    inside jobs (Chapter 10). Names are upper case by convention; spaces
@@ -922,7 +923,8 @@ revisited here get `07-linux-system` added to their `chapters` list:
   bit in git); Chapter 23 (how environments change `PATH`; caches and
   `$HOME`); Chapter 24 (containers' own `PATH` and minimal tools);
   Chapter 26 (checking sample sheets before a run); Chapter 29
-  (`TMPDIR` and `samtools sort`); Chapter 35 (`top` and `%CPU` when
+  (why `samtools sort` needs memory and temporary files; its `-T`, not
+  `TMPDIR`, is Chapter 16); Chapter 35 (`top` and `%CPU` when
   testing thread counts); Chapter 36 (text encodings, BOM, `LANG`);
   Appendix A (site groups, project folders, default dotfiles, quota
   commands).

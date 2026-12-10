@@ -41,6 +41,14 @@ captured example with an optional run. Topics in the chapter's order.
 Revised 2026-11-29 (`appendix_b.md`): Appendix B, Common software
 packages, confirmed: landscape tables of tools by task and eight tool
 cards, generated from `tools.yml`; revised after its Codex review.
+Revised 2026-12-10 (Chapter 15 plan, agreed after its Codex review
+and Austin's decisions): "Candidate template chapter" dropped (series
+`PLAN.md` §8 item 3 superseded); Chapter 15 adds files that break the
+four-line pattern, a stale index and an indexed shared reference, what
+names, lengths, and digests can prove, the two average qualities,
+format-aware mate checks, and a supplied FASTQ check script; R | Python
+tabsets read records (Biostrings joins the book environment, with
+pixi's post-link setting). Topics in the chapter's order.
 
 **Guiding idea:** most readers will work on a Linux HPC cluster (SCINet
 Ceres/Atlas, ISU Nova, and similar), with a laptop for editing, small
@@ -374,23 +382,48 @@ linking to the Proteomics & Metabolomics book.
 
 ### 15. Sequence formats: FASTA and FASTQ [core]
 
-- Which reference? Genome assemblies and versions; mixing builds by
-  accident; chromosome naming (`chr1` vs `1`)
-- FASTA structure; `.fai` index
-- FASTQ structure
+- FASTA structure: header (ID and description), wrapped sequence
+  lines, `N`, soft-masking; reading records in R (Biostrings) and Python
+  (Biopython); pixi's post-link setting for Biostrings
+- The `.fai` index: its columns and byte offsets, a region by name and
+  coordinates, a stale index; plain gzip vs `bgzip`; indexing the shared
+  reference once, as a checked install
+- Which reference? Assemblies, accessions, and releases; chromosome
+  naming (`chr1` vs `1`, `I` / `chrI` / `NC_001133.9`); names missing
+  from the reference; what names, lengths, and sequence digests can and
+  cannot prove; release choice and downloads in Chapter 20
+- FASTQ structure: the four parts, header conventions, files that break
+  the four-line pattern (wrapped records, `@` as a quality character)
 - Quality scores and Phred encoding (ASCII basics here only): every
   character is stored as a number; quality = character code − 33, so `B`
-  is 33 and `F` is 37 (the characters in Chapter 1's file)
-- Paired-end files
-- Candidate template chapter (series `PLAN.md` §8)
+  is 33 and `F` is 37 (the characters in Chapter 1's file); Q = −10
+  log₁₀ p; binned qualities; old encodings, ruled out from the
+  alphabet, known from provenance
+- Two average qualities (mean of scores vs score of mean error
+  probability), both right
+- Paired-end files: mates in the same order, checked by ID; `/1` `/2`
+  suffixes; single-end runs; re-pairing
+- Checking files before trusting them: what `gzip -t`, `seqkit`, and
+  checksums do and do not prove; a supplied check script
+  (`src/07_check_fastq.sh`)
 
 ### 16. Alignment formats: SAM, BAM, CRAM [core]
 
-- SAM fields and flags
-- BAM and CRAM: binary and compressed
+- Where a BAM comes from: readers align `SRR6357070` to chromosome I
+  with a supplied script (STAR, then samtools; `src/08_align.sh`, a
+  `run_all.sh` step); the aligner stays a black box
+- SAM fields and flags: the header and the eleven fields; FLAG bits;
+  records vs reads vs pairs in `flagstat`
+- CIGAR, MAPQ (each aligner's own scale), and tags; a region returns
+  every record that overlaps it
+- BAM and CRAM: binary and compressed; CRAM needs its exact reference
 - `samtools` basics
 - Sorting and indexing (`.bai`)
-- A BAM, its index, and its reference must stay matched
+- A BAM, its index, and its reference must stay matched: what
+  `quickcheck` does and does not prove; a stale index; chromosome
+  names; a pipeline's header (`@PG`, an extra `@SQ`)
+- Reading a BAM in code: Rsamtools or pysam (R | Python tabset)
+- Sorting on a cluster (extension): memory per thread, temporary files
 
 ### 17. Intervals, annotation, and variants [core]
 

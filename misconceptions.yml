@@ -215,7 +215,7 @@
   probe: >
     `as.integer(c("12","7","n/a"))` finished without an error. Is the
     result fine? (Correct: only if `n/a` means missing in that column.)
-  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 14-tabular-data]
+  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 14-tabular-data, 15-fasta-fastq, 16-sam-bam-cram]
 
 - id: last-line-is-the-error
   claim: "The last line of the output is the error that matters."
@@ -287,7 +287,7 @@
   probe: >
     A facility mislabeled a file before computing its MD5. Does
     `md5sum -c` catch the mistake? (Correct: no; it prints OK.)
-  chapters: [03-organizing-projects, 09-working-remotely, 20-reference-data]
+  chapters: [03-organizing-projects, 09-working-remotely, 15-fasta-fastq, 20-reference-data]
 
 - id: symlink-is-copy
   claim: "A symbolic link is a copy, so editing or deleting through it is safe."
@@ -741,7 +741,7 @@
     You ask for --cpus-per-task=8 and run seqkit stats with no -j. How
     many threads does seqkit use? (Correct: 4, its default; the other 4
     CPUs sit idle.)
-  chapters: [10-hpc-slurm, 12-r-essentials, 13-python-essentials, 35-performance]
+  chapters: [10-hpc-slurm, 12-r-essentials, 13-python-essentials, 16-sam-bam-cram, 35-performance]
 
 - id: ask-big-to-be-safe
   claim: "Asking for lots of memory and time is the safe choice."
@@ -1053,7 +1053,7 @@
   probe: >
     Why can't you count reads by counting lines that start with @?
     (Correct: a quality line can also start with @.)
-  chapters: [13-python-essentials, 15-fasta-fastq]
+  chapters: [13-python-essentials, 15-fasta-fastq, 16-sam-bam-cram]
 
 # Chapter 14 ----------------------------------------------------------------
 
@@ -1111,3 +1111,154 @@
     After a left join, three runs have NaN reads. Replace them with 0?
     (Correct: no; they were never counted, and 0 would claim they were.)
   chapters: [14-tabular-data]
+
+- id: index-stays-valid
+  claim: "Once a file is indexed, the index stays good."
+  reality: >
+    An index describes one exact file. After the FASTA changes, seqkit
+    reused the old `.fai` and returned the wrong bases with exit status
+    0. Rebuild the index after any change (`seqkit faidx -U`), and trust
+    a region query that returns the expected bases from a checked file,
+    not the index's presence.
+  probe: >
+    You edit a FASTA header; a region query still runs without an error.
+    Is the answer right? (Correct: not necessarily; the offsets in the
+    old index point at the wrong bytes. Rebuild it.)
+  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+
+- id: chr-names-interchangeable
+  claim: "`chr1` and `1` are the same chromosome, so tools will match them."
+  reality: >
+    Tools compare sequence names as exact text. A mismatch gives an error
+    at best and, at worst, zero reads or features with exit status 0.
+    Rename only through an alias table for the same assembly, then check
+    that every name exists in the reference's `.fai`.
+  probe: >
+    Your BED uses `chrI` and the genome `I`; the tool reports 0 overlaps
+    and no error. Why? (Correct: the names never matched; no feature was
+    on a sequence the tool knew.)
+  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+
+- id: same-name-same-build
+  claim: "If the chromosome names match, the files belong together."
+  reality: >
+    Two builds can share names and differ in sequence and coordinates.
+    Names and lengths can rule a match out (a feature past the end of
+    a sequence); only a recorded accession and release, or a sequence
+    digest, confirm one.
+  probe: >
+    A GTF and a genome both use `1`, `2`, …; how do you check they belong
+    together? (Correct: every feature within the `.fai` lengths rules out
+    some mismatches; the recorded assembly accession and release confirm
+    it; for exact identity, a digest.)
+  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+
+- id: phred-is-percent
+  claim: "Phred 30 means a 30% chance that the base is wrong."
+  reality: >
+    Q = −10 log₁₀ p, so Q30 is a 1 in 1,000 (0.1%) chance of error, Q20
+    1 in 100, Q40 1 in 10,000. Every 10 points is ten times fewer errors.
+  probe: >
+    What error rate does the quality character `?` stand for? (Correct:
+    `?` is code 63, Q30, 0.1%.)
+  chapters: [15-fasta-fastq]
+
+- id: quality-average-is-one-number
+  claim: "A file has one average quality; tools that disagree are wrong."
+  reality: >
+    The mean of the Phred scores and the score of the mean error
+    probability are different statistics. A few very bad bases pull the
+    second down hard. Both are correct; a report must say which it gives.
+  probe: >
+    For the same FASTQ file, one script reports average quality 35.21 and
+    `seqkit stats` reports 26.89. Which is wrong? (Correct: neither; the
+    first averages scores, the second averages error probabilities.)
+  chapters: [13-python-essentials, 15-fasta-fastq]
+
+- id: equal-counts-means-paired
+  claim: "Both mate files have the same number of reads, so they are paired correctly."
+  reality: >
+    Equal counts are necessary, not sufficient. Mates must be in the same
+    order, which only a comparison of the read IDs shows; the same file
+    given twice also has equal counts.
+  probe: >
+    R1 and R2 both have 50,000 reads. Are they paired correctly?
+    (Correct: not proven; compare the IDs in order and check that the two
+    files differ.)
+  chapters: [01-orientation, 06-text-tools, 15-fasta-fastq]
+
+# Chapter 16 ----------------------------------------------------------------
+
+- id: records-are-reads
+  claim: "samtools view -c (or flagstat's total) tells me how many reads I sequenced."
+  reality: >
+    It counts records. A pair is two records, a multi-mapped read adds
+    secondary records, and unmapped reads are there only if the aligner
+    kept them. Each read end has exactly one primary record, so count
+    primary records, and say which denominator a percentage uses.
+  probe: >
+    flagstat says 103,232 in total and 3,232 secondary. How many read
+    pairs went in? (Correct: 50,000; 100,000 primary records divided by 2.)
+  chapters: [16-sam-bam-cram]
+
+- id: mapq-is-universal
+  claim: "MAPQ 255 (or 30 and above) means the same thing in every BAM."
+  reality: >
+    In the SAM specification 255 means "not available". Each aligner
+    sets its own scale: STAR uses only 0, 1, 3, and 255 (255 for reads
+    that map to one place), while other aligners give a wider range. A
+    MAPQ filter written for one aligner does not carry over to another.
+  probe: >
+    Two BAMs from different aligners; you keep MAPQ 30 and above in both.
+    Is that the same rule? (Correct: no; STAR has four values, other
+    aligners use a scale.)
+  chapters: [16-sam-bam-cram]
+
+- id: cram-is-just-smaller-bam
+  claim: "CRAM is BAM with better compression; I can read it anywhere."
+  reality: >
+    CRAM stores reads as differences from a reference and needs that
+    exact reference, matched by each sequence's MD5 digest, to give back
+    the bases. Without it, counting may work but decoding fails, and
+    recent HTSlib no longer fetches references from the internet by
+    default.
+  probe: >
+    You send a colleague a CRAM. What else must they have? (Correct: the
+    same reference FASTA, matching by MD5.)
+  chapters: [16-sam-bam-cram]
+
+- id: zero-means-none
+  claim: "My region query returned 0, so there are no reads there."
+  reality: >
+    A chromosome name that is not in the header gives 0 with a warning
+    and exit status 0. A truly empty region gives 0 with no warning.
+    Check the @SQ names in the header before trusting a zero.
+  probe: >
+    samtools view -c on chrI:1-1000 prints 0. What do you check first?
+    (Correct: the @SQ names; this file calls the chromosome I.)
+  chapters: [16-sam-bam-cram]
+
+- id: index-is-optional
+  claim: "The .bai is a cache; any index next to the BAM is fine."
+  reality: >
+    Region queries need the index, and it must have been made from this
+    exact file. An index from an earlier version of the BAM points to
+    the wrong places, and a newer timestamp proves nothing. Re-index
+    after any change, and test the pair with a query whose answer you
+    know.
+  probe: >
+    You re-sorted a BAM, kept the old .bai, and touched it so it looks
+    newer. What happens? (Correct: no warning, and the query fails or
+    returns wrong records; re-index.)
+  chapters: [16-sam-bam-cram]
+
+- id: quickcheck-means-intact
+  claim: "samtools quickcheck passed, so the BAM is intact."
+  reality: >
+    quickcheck reads only the header and the end-of-file block. A copy
+    damaged in the middle passes it and fails when read in full. Compare
+    a checksum after a transfer, or read the whole file.
+  probe: >
+    quickcheck passes after a copy. Is the file intact? (Correct: not
+    proven; compare a checksum or read the whole file.)
+  chapters: [16-sam-bam-cram]

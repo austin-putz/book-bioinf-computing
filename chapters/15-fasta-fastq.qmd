@@ -11,9 +11,27 @@ will change as the chapter is written.
 
 ## Planned topics
 
-- Which reference? Genome assemblies and versions; mixing builds by accident; chromosome naming (`chr1` vs `1`)
-- FASTA structure; `.fai` index
-- FASTQ structure
-- Quality scores and Phred encoding (ASCII basics here only)
-- Paired-end files
-- Candidate template chapter (series `PLAN.md` §8)
+- FASTA structure: header (ID and description), wrapped sequence
+  lines, `N`, soft-masking; reading records in R (Biostrings) and Python
+  (Biopython); pixi's post-link setting for Biostrings
+- The `.fai` index: its columns and byte offsets, a region by name and
+  coordinates, a stale index; plain gzip vs `bgzip`; indexing the shared
+  reference once, as a checked install
+- Which reference? Assemblies, accessions, and releases; chromosome
+  naming (`chr1` vs `1`, `I` / `chrI` / `NC_001133.9`); names missing
+  from the reference; what names, lengths, and sequence digests can and
+  cannot prove; release choice and downloads in Chapter 20
+- FASTQ structure: the four parts, header conventions, files that break
+  the four-line pattern (wrapped records, `@` as a quality character)
+- Quality scores and Phred encoding (ASCII basics here only): every
+  character is stored as a number; quality = character code − 33, so `B`
+  is 33 and `F` is 37 (the characters in Chapter 1's file); Q = −10
+  log₁₀ p; binned qualities; old encodings, ruled out from the
+  alphabet, known from provenance
+- Two average qualities (mean of scores vs score of mean error
+  probability), both right
+- Paired-end files: mates in the same order, checked by ID; `/1` `/2`
+  suffixes; single-end runs; re-pairing
+- Checking files before trusting them: what `gzip -t`, `seqkit`, and
+  checksums do and do not prove; a supplied check script
+  (`src/07_check_fastq.sh`)

@@ -265,9 +265,11 @@ December 2026, it picked the system Python on an Intel Mac, under WSL,
 and in Ceres's OnDemand VS Code; only Nova's OnDemand VS Code found the
 `.pixi` Python unaided. So tell it, in the project's own settings file.
 If you did @sec-r-essentials-vscode, `.vscode/settings.json` already
-exists with R's lines; open it (`code .vscode/settings.json`) and make
-it read as below. If not, create it with the whole content: the R lines
-are harmless without the R extension.
+exists with R's lines; open it (`code .vscode/settings.json`) and
+**add** the two lines that start with `"python.` and `"jupyter.`, before
+the closing `}`, with a comma after the line above them. Keep any other
+lines the file has. If the file does not exist, create it with the
+whole content below: the R lines are harmless without the R extension.
 
 ```{.json filename=".vscode/settings.json"}
 {
@@ -288,20 +290,34 @@ below. Run **Developer: Reload Window** from the Command Palette
 (Cmd + Shift + P on a Mac, Ctrl + Shift + P elsewhere) so VS Code reads
 the file.
 
-The status bar at the bottom right shows the Python in use; it should
-say 3.12.16. If it shows another version, set it by hand: Command
-Palette → **Python: Select Interpreter** → **Enter interpreter path…**
-→ the **absolute** path that `sys.executable` printed (a relative path
-did nothing in the tests).
+The status bar at the bottom right shows the Python in use, as a
+version number (3.12.16). That is a hint, not the test: two Pythons can
+have the same version. The test is the path the editor actually runs.
+Add two lines to the end of `hello.py`:
 
-Now run a script from the editor. Add the line
-`import sys; print(sys.executable)` to the end of `hello.py`, open it,
-and press the ▷ button at the top right (**Run Python File in
+```{.python filename="ch13/hello.py (add)"}
+import os, sys
+print(sys.executable, os.getcwd())
+```
+
+Open it and press the ▷ button at the top right (**Run Python File in
 Terminal**; it has no keyboard shortcut). VS Code opens a terminal and
-types the command it uses, the environment's `python` with the full
-path of your file, from the project folder. The last line printed must
-be the same path as before. One script working from the editor is the
-goal of this section; the rest is optional comfort.
+types the command it uses, a `python` with the full path of your file.
+The last line printed must show the same Python path as before and,
+after it, the project folder, which the relative paths in this book
+need.
+
+If the Python path is a different one, even with the same version, set
+it by hand: Command Palette → **Python: Select Interpreter** → **Enter
+interpreter path…** → the **absolute** path that `sys.executable`
+printed in the terminal (a relative path did nothing in the tests). Then
+press ▷ again. `python.defaultInterpreterPath` is only a default: VS
+Code uses it until an interpreter has been chosen for the folder, and
+ignores later changes to it after that
+([VS Code's Python settings](https://code.visualstudio.com/docs/python/settings-reference)),
+so a folder where you once picked another Python keeps that choice.
+One script working from the editor is the goal of this section; the
+rest is optional comfort.
 
 ::: {.column-margin}
 **On Windows (WSL).** The **Install** button puts the extensions into
@@ -517,7 +533,12 @@ Name    Version  Build                    Size  Kind   Source
 pandas  3.1.2    np2py312h95959d8_1  15.44 MiB  conda  https://conda.anaconda.org/conda-forge
 ```
 
-(The build string differs by system.)
+(The build string differs by system.) If `pixi list pandas` finds
+nothing, or an import fails with `ModuleNotFoundError` though `pixi
+run` started the book's Python, your environment predates this chapter's
+packages: download `pixi.toml` and `pixi.lock` again as in
+@sec-book-setup-pixi, or run the catch-up script, which replaces an
+older book version of the pair and keeps a copy of yours.
 
 ### `ModuleNotFoundError`
 
@@ -763,12 +784,15 @@ Traceback (most recent call last):
 TypeError: can only concatenate str (not "int") to str
 ```
 
-`50000` is an `int`, a whole number. `/` always gives a `float`, a
-number with a decimal point, even when the answer is whole: since
+`50000` is an `int`, a whole number. `/` on two numbers like these
+gives a `float`, a number with a decimal point, even when the answer is
+whole: since
 Python 3, `/` is true division, so its result does not depend on whether
 the inputs happen to be whole ([PEP 238](https://peps.python.org/pep-0238/)).
-`//` is floor division, the whole-number part; bash's `$(( 7 / 2 ))` in
-@sec-shell-scripts gives `3` the same way. That is the answer
+`//` is floor division: with two `int`s it gives an `int`, rounded
+down. bash's `$(( 7 / 2 ))` in @sec-shell-scripts also gives `3`, but
+the two differ for negative numbers: bash cuts toward zero, so
+`$(( -7 / 2 ))` is `-3`, while Python's `-7 // 2` is `-4`. That is the answer
 @sec-language-landscape promised.
 
 `"50000"` in quotes is text, a `str`, and Python will not add a number
@@ -945,6 +969,7 @@ for run in runs:
         kept.append(run)
     else:
         print(f"{run}: no sample label")
+
 print(kept)
 ```
 
@@ -982,12 +1007,12 @@ supplied script has one of. Writing your own functions is
 | tuple | `(1, 101)` | yes | position | a fixed pair, such as start and end |
 
 ::: {.check}
-**Check yourself.** On the four-run list, what does `runs[4]` give? And
-`runs[1:3]`?
+**Check yourself.** `runs` now holds five runs (after the
+`.append()`). What does `runs[5]` give? And `runs[1:3]`?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-`IndexError: list index out of range`: the indexes run from 0 to 3.
+`IndexError: list index out of range`: the indexes run from 0 to 4.
 `runs[1:3]` gives items 1 and 2, the second and third runs.
 :::
 :::
@@ -1027,9 +1052,16 @@ dtype: object
 [2 rows x 8 columns]
 ```
 
-After @sec-hpc-slurm's local data step or the catch-up script, the
-shape is `(8, 8)`: eight files. The name is `read_counts` on purpose:
-these are **reads per file**, not gene counts.
+`.shape` describes the **saved** table, not the files in `data/raw/`:
+it has one row per file that @sec-shell-scripts's script counted when
+you last ran it. If you made it in @sec-shell-scripts and then added
+@sec-hpc-slurm's six files (by its local data step or the catch-up
+script, which keeps results you already have), it still says `(2, 8)`;
+compare its `file` column with `ls data/raw/`. Rerun the counting
+script from the project folder (`bash src/01_count_reads.sh`) to count
+all eight, and the shape becomes `(8, 8)`. A table made fresh by the
+catch-up script already has eight rows. The name is `read_counts` on
+purpose: these are **reads per file**, not gene counts.
 
 `pd.read_csv()` read the tab-separated file (`sep="\t"`) into a
 **DataFrame**: a table with named columns, each of one type, and **row
@@ -1050,7 +1082,9 @@ chooses rows. The shape is `(2, 8)` after @sec-organizing-projects,
 `(8, 8)` after @sec-hpc-slurm.
 :::
 
-Now choose parts of it. Add these lines one at a time:
+Now choose parts of it. Add these lines one at a time. The output below
+is the two-file table; with eight rows, each column and selection lists
+eight files, and the first row (`.iloc[0]`) is the same:
 
 ```{.python filename="ch13/explore.py (add)"}
 print(read_counts["num_seqs"])
@@ -1118,9 +1152,11 @@ Name: count, dtype: int64
 ```
 
 Seven rows, and the `sample` labels are **not unique**: two labels
-appear twice, because those samples were sequenced in two runs.
-`.isna()` marks missing values, and `.sum()` counts the `True`s: three
-rows have no `fastq_2`, the three runs the test uses as single-end. The
+appear twice. They are labels the test fixture reuses to group runs; as
+@sec-organizing-projects-metadata found, ENA lists the seven runs as
+seven different biological samples. `.isna()` marks missing values, and
+`.sum()` counts the `True`s: three rows have no `fastq_2`, the rows the
+fixture treats as single-end (ENA lists all seven runs as paired-end). The
 lesson: right after reading a table, check its shape, its IDs, and its
 missing values. Labels repeat here, which is why the project keys its
 tables on runs (@sec-organizing-projects-metadata).
@@ -1441,14 +1477,16 @@ print(n, round(statistics.mean(qualities), 2), round(statistics.mean(gcs), 4))
 
 50,000 reads. `n += 1` adds one to `n`. For each read, the loop keeps
 its **mean quality**, the arithmetic mean of its bases' Phred scores,
-and its **GC fraction**, (G + C) / (A + C + G + T), which leaves out
-`N` bases (the [`gc_fraction`](https://biopython.org/docs/latest/api/Bio.SeqUtils.html)
-default). The printed numbers are averages over reads: 35.21, and 40.25%
-GC. The lowest read averages 15.86, the highest 36.80.
+and its **GC fraction**. For reads of A, C, G, T, and `N`, as here, that
+is (G + C) / (A + C + G + T): `N` bases are left out of the count
+([`gc_fraction`](https://biopython.org/docs/latest/api/Bio.SeqUtils.html#Bio.SeqUtils.gc_fraction)'s
+default, which also has rules for other letters such as `S` and `W`).
+The printed numbers are averages over reads, each read counting once:
+35.21, and 40.25% GC. The lowest read averages 15.86, the highest 36.80.
 
 **Check what can be checked.** seqkit counted the reads in
 @sec-shell-scripts: 50,000, the same. It can also give each read's GC,
-with the same definition:
+with the same definition for this file:
 
 ```{.bash filename="Terminal (laptop)"}
 pixi run seqkit fx2tab -n -i -g data/raw/SRR6357070_1.fastq.gz | head -n 3
@@ -1460,10 +1498,13 @@ SRR6357070.6710070	37.62
 SRR6357070.5843839	30.69
 ```
 
-The first read: 42.57% here, 0.425743 from Biopython. Compared by read
-ID over all 50,000 reads, the two agree to seqkit's two decimals
-(`scripts/ch13_values.py` in the book's repository does the
-comparison). The mean quality cannot be checked the same way: seqkit's
+`head` stops reading after three lines, so seqkit is stopped early,
+with exit status 141 (@sec-shell-scripts-strict): fine for a look in the
+terminal; in a script with `pipefail`, save the full output to a file and
+look at that. The first read: 42.57% here, 0.425743 from Biopython.
+Compared by read ID over all 50,000 reads of this file, the two agree to
+seqkit's two decimals (`scripts/ch13_values.py` in the book's repository
+does the comparison). The mean quality cannot be checked the same way: seqkit's
 `fx2tab -q` averages the error probabilities and converts the average
 back to a score
 ([seqkit's usage page](https://bioinf.shenwei.me/seqkit/usage/)),
@@ -1538,7 +1579,8 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 fig, ax = plt.subplots(figsize=(6, 4))
-sns.histplot(x=qualities, binwidth=1, color="#0072B2", ax=ax)
+edges = range(int(min(qualities)), int(max(qualities)) + 2)
+sns.histplot(x=qualities, bins=edges, color="#0072B2", ax=ax)
 ax.set_xlabel("Mean base quality per read (Phred)")
 ax.set_ylabel("Reads")
 ax.set_title("SRR6357070_1.fastq.gz")
@@ -1550,7 +1592,7 @@ plt.close(fig)
 it yet.) Open `ch13/quality_hist.png`:
 
 ::: {#fig-quality-hist}
-![](../figures/quality-hist.png){fig-alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, between 36 and 37, with about 4,000 between 35 and 36, and a long, low tail of reads down to about 16."}
+![](../figures/quality-hist.png){fig-alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, about 34,000 reads between 36 and 37, with about 5,000 between 35 and 36, and a long, low tail of reads down to about 16."}
 
 Per-read mean base quality of `SRR6357070_1.fastq.gz`: most of the
 50,000 reads sit between 35 and 37, with a tail down to about 16. The
@@ -1562,7 +1604,12 @@ A **figure** is the whole picture; it holds one or more **axes**, the
 area with the x and y axes where data is drawn. `plt.subplots()` makes
 both. seaborn's `histplot()` draws a statistical plot onto those axes
 (`ax=ax`); the `ax.set_…` methods are matplotlib's, for labels with
-units. `binwidth=1` makes each bar one Phred unit wide, and `#0072B2` is
+units. `bins=edges` gives the bars whole-number edges, one Phred unit
+apart, from the lowest read's whole number to one past the highest's
+(`range()` stops before its end, hence `+ 2`): here 15, 16, …, 37, so a
+bar is "35 to 36". (seaborn's shorter `binwidth=1` starts the bars at
+the lowest value, 15.86, and fails when all the values lie within a
+fraction of a unit, as in a test run of one or two reads.) `#0072B2` is
 the Okabe-Ito blue the book uses for data. `savefig()` writes the file;
 `plt.close()` frees the figure, which matters when a loop makes many.
 `plt.show()` would open a window, which a cluster job does not have
@@ -1602,9 +1649,11 @@ Written for the 50,000-read teaching file: it keeps one summary row per
 read in memory (Chapter 35 covers large files).
 Output:  results/read_quality_<run>.tsv  (read_id, mean_quality, gc_fraction)
          results/read_quality_<run>.png  (histogram of mean_quality)
+         A test run (MAX_READS set) adds _first<N> to <run>.
 """
 import gzip  # <1>
 import sys
+from itertools import islice
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -1626,11 +1675,11 @@ def read_stats(record):  # <3>
 
 
 run = INPUT.name.removesuffix(".fastq.gz")
+if MAX_READS is not None:  # a test run gets its own output names  # <4>
+    run += f"_first{MAX_READS}"
 rows = []
-with gzip.open(INPUT, "rt") as handle:  # <4>
-    for record in SeqIO.parse(handle, "fastq"):
-        if MAX_READS is not None and len(rows) >= MAX_READS:  # <5>
-            break
+with gzip.open(INPUT, "rt") as handle:  # <5>
+    for record in islice(SeqIO.parse(handle, "fastq"), MAX_READS):
         rows.append(read_stats(record))
 if not rows:  # <6>
     sys.exit(f"no reads found in {INPUT}")
@@ -1644,14 +1693,15 @@ table.to_csv(f"{tsv}.tmp", sep="\t", index=False)  # <8>
 Path(f"{tsv}.tmp").replace(tsv)
 
 fig, ax = plt.subplots(figsize=(6, 4))  # <9>
-sns.histplot(x=table["mean_quality"], binwidth=1, color="#0072B2", ax=ax)
+edges = range(int(table["mean_quality"].min()), int(table["mean_quality"].max()) + 2)
+sns.histplot(x=table["mean_quality"], bins=edges, color="#0072B2", ax=ax)
 ax.set_xlabel("Mean base quality per read (Phred)")
 ax.set_ylabel("Reads")
 ax.set_title(INPUT.name)
 fig.savefig(png, dpi=150)
 plt.close(fig)
 
-note = f" (first {MAX_READS} reads only)" if MAX_READS is not None else ""  # <10>
+note = f" (test run: MAX_READS = {MAX_READS})" if MAX_READS is not None else ""  # <10>
 print(f"{INPUT.name}: {len(table)} reads{note}; "
       f"mean of per-read mean base quality {table['mean_quality'].mean():.2f} (Phred); "
       f"mean per-read GC {100 * table['gc_fraction'].mean():.2f}%")
@@ -1659,7 +1709,7 @@ print(f"wrote {tsv} and {png}")
 ```
 
 1. **Imports**: the standard library first (`gzip`, `sys`, `pathlib`),
-   then the installed packages, as PEP 8 suggests. Lines 1–9 above are
+   then the installed packages, as PEP 8 suggests. Lines 1–10 above are
    the shebang and a **docstring**, the text in triple quotes that says
    what the script does, how to run it, and what it writes.
 2. The **settings block**: the input file, the output folder, and
@@ -1668,10 +1718,14 @@ print(f"wrote {tsv} and {png}")
 3. The script's one **function**. `def` names it and its input,
    `record`; the indented lines are its body; `return` hands back three
    values, the read ID, its mean quality, and its GC fraction.
-4. The loop from @sec-python-essentials-biopython: open the file, take
+4. `MAX_READS is not None`: a setting that is set. Then this is a
+   test run, and `run += …` adds `_first1000` (for 1000) to the output
+   names, so a test run never replaces the full run's files.
+5. The loop from @sec-python-essentials-biopython: open the file, take
    one record at a time, and `.append()` one row per read to `rows`.
-5. `MAX_READS is not None`: a setting that is set. Then stop
-   (`break`) once enough rows are in.
+   `islice(records, MAX_READS)` hands on at most `MAX_READS` records and
+   then stops, without reading the next one; with `None`, it hands on
+   all of them.
 6. A check that stops early with a clear message, and exit status 1, if
    the file held no reads (`sys.exit()` with a message).
 7. The rows become a DataFrame with named columns.
@@ -1682,7 +1736,8 @@ print(f"wrote {tsv} and {png}")
 9. The plot from @sec-python-essentials-plot, titled with the input
    file's name.
 10. The **summary line**, printed only after both files are saved. It
-    says when `MAX_READS` stopped the run early.
+    gives the number of reads actually read, and says when `MAX_READS`
+    was set.
 
 Run it from the project folder, in a fresh terminal: the **Outcome
 check** for this chapter.
@@ -1706,16 +1761,22 @@ SRR6357070.6710070	36.76237623762376	0.37623762376237624
 A header and 50,000 rows, one per read. `gc_fraction` is a **fraction**
 (0 to 1); the summary line prints it as a percentage. The PNG is the
 plot in @fig-quality-hist. Both numbers in the summary are averages over
-reads. Every read here is 101 bases long, so the average over reads
-equals the average over all bases; with reads of different lengths it
-would not. The run takes a few seconds and about 200 MB of memory: the
+reads, each read counting once. For quality, that equals the average
+over all bases, because every read here has 101 quality scores; with
+reads of different lengths it would not. For GC it is close but not the
+same: 63 reads contain `N`s, which leave those reads with fewer counted
+bases, so pooling all the G and C over all counted bases gives
+40.2516% against 40.2517%. Both round to 40.25%, but they are different
+statistics, and a cross-check must compare like with like. The run takes a few seconds and about 200 MB of memory: the
 script keeps one row per read, which is fine for this file and not for
 a full-size one (@sec-performance).
 
-Then save it with git, as in @sec-shell-scripts-git:
+Then save it with git, as in @sec-shell-scripts-git, with the
+settings file if you made it:
 
 ```{.bash filename="Terminal (laptop)"}
-git add src/05_read_quality.py .vscode/settings.json
+git add src/05_read_quality.py
+git add .vscode/settings.json     # only if you made or changed it
 git commit -m "Add 05_read_quality.py: per-read quality and GC"
 ```
 
@@ -1732,16 +1793,19 @@ wrote results/read_quality_SRR6357070_2.tsv and results/read_quality_SRR6357070_
 
 Read 2 of each pair is a little lower in quality, as is usual. The
 output names came from the input name, so read 1's files are still
-there. **Then a quick test run:** set `MAX_READS = 1000` and run again:
+there. **Then a quick test run:** put `INPUT` back to
+`SRR6357070_1`, set `MAX_READS = 1000`, and run again:
 
 ```{.console}
-SRR6357070_1.fastq.gz: 1000 reads (first 1000 reads only); mean of per-read mean base quality 35.19 (Phred); mean per-read GC 40.34%
-wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png
+SRR6357070_1.fastq.gz: 1000 reads (test run: MAX_READS = 1000); mean of per-read mean base quality 35.19 (Phred); mean per-read GC 40.34%
+wrote results/read_quality_SRR6357070_1_first1000.tsv and results/read_quality_SRR6357070_1_first1000.png
 ```
 
-The summary says so, so a partial run cannot pass for a full one. Put
-`INPUT` and `MAX_READS` back (`SRR6357070_1`, `None`) and rerun before
-you go on.
+The summary says so, and the files get their own names, so neither a
+partial run's message nor its files can pass for the full run's: the
+50,001-line `read_quality_SRR6357070_1.tsv` is untouched. Put
+`MAX_READS` back to `None` before you go on, and delete the test files
+(`rm results/read_quality_SRR6357070_1_first1000.*`).
 
 ### Break it on purpose
 
@@ -1753,7 +1817,7 @@ change before the next one.
 
 ```{.console}
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 34, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 38, in <module>
     with gzip.open(INPUT, "rt") as handle:
          ^^^^^^^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/gzip.py", line 65, in open
@@ -1771,7 +1835,7 @@ where your script started, down to where it failed. Each **frame** is
 two or three lines: the file and line number, the code on that line,
 and carets (`^`) under the part that failed. The **last line** names
 the error type and its message: no such file, and which one. The first
-frame is in your file, line 34; the next two are inside Python's `gzip`
+frame is in your file, line 38; the next two are inside Python's `gzip`
 module, which you do not edit. Python prints your script's **full**
 path even though you typed `src/05_read_quality.py`.
 
@@ -1797,7 +1861,7 @@ KeyError: 'Mean_quality'
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 60, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 63, in <module>
     f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "
                                           ~~~~~^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/frame.py", line 4330, in __getitem__
@@ -1813,7 +1877,7 @@ inside, then raised a second one for your code: "The above exception was
 the direct cause of the following exception". @fig-traceback-anatomy
 shows how to read it: start at the last line (the error: no column
 `Mean_quality`), then go up to the last frame that names **your** file,
-line 60, with the carets under `table['Mean_quality']`. The frames
+line 63, with the carets under `table['Mean_quality']`. The frames
 inside pandas are not where to edit.
 
 ::: {#fig-traceback-anatomy}
@@ -1825,7 +1889,7 @@ inside libraries (grey) are not where to edit. Library paths are
 shortened here.
 :::
 
-The TSV and the PNG were written before line 60 ran, so this time the
+The TSV and the PNG were written before line 63 ran, so this time the
 files were replaced, but no summary line was printed.
 
 **(c) A misspelled import.** Change `from Bio import SeqIO` to `from
@@ -1833,12 +1897,12 @@ Bio import SeqIo`:
 
 ```{.console}
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 17, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 19, in <module>
     from Bio import SeqIo
 ImportError: cannot import name 'SeqIo' from 'Bio' (/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/Bio/__init__.py)
 ```
 
-One frame, your line 17. `ImportError`, not `ModuleNotFoundError`:
+One frame, your line 19. `ImportError`, not `ModuleNotFoundError`:
 Python found the package `Bio` (the message says where) but no name
 `SeqIo` inside it. Names are case-sensitive.
 
@@ -1893,7 +1957,7 @@ the frame just above it is inside pandas. Where do you look?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-At the last frame that names your script: here, line 60 of
+At the last frame that names your script: here, line 63 of
 `src/05_read_quality.py`, where the carets point at
 `table['Mean_quality']`.
 :::
@@ -1925,9 +1989,13 @@ echo "job $job_id finished $(date)"
 ```
 
 Copy the new files to the cluster with the `rsync` line from
-@sec-working-remotely-move-project, test inside an interactive job
-(`pixi run python src/05_read_quality.py`), then submit from the project
-folder after `mkdir -p logs`. A finished job is two checks, not one
+@sec-working-remotely-move-project; it sends `pixi.toml` and `pixi.lock`
+too. On the cluster, in an interactive job (@sec-hpc-slurm-interactive)
+in the project folder, run `pixi install --locked` first: an environment
+installed there before this chapter has no Python packages, and this
+adds them from the new lock. Test in the same job (`pixi run python
+src/05_read_quality.py`; it makes `results/` itself), then submit from
+the project folder after `mkdir -p logs`. A finished job is two checks, not one
 (@sec-hpc-slurm-failures): `sacct` shows `COMPLETED 0:0`, **and** the
 result is right: `wc -l` gives 50001 lines, and `md5sum` of the TSV
 matches the laptop's. (It did on Nova, Ceres, Atlas, and WSL, in
@@ -1948,18 +2016,19 @@ Three points about Python on a cluster:
    files at once is a job array's work (@sec-hpc-slurm-arrays); depth
    is @sec-performance.
 3. **What Python sees is not your share.** `os.cpu_count()` counts the
-   node's cores: 96 on a Ceres node, inside a job that held 2. On Linux,
-   `len(os.sched_getaffinity(0))` counts the cores this process may use
-   (2 there). Use `SLURM_CPUS_PER_TASK` when a script must choose a
+   node's logical CPUs: 96 on a Ceres node, inside a job that held 2. On
+   Linux, `len(os.sched_getaffinity(0))` counts the logical CPUs this
+   process may use (2 there). Use `SLURM_CPUS_PER_TASK` when a script must choose a
    thread count.
 
 ::: {.callout-warning}
 ## Pitfall: thread pools may not match the job's CPUs
 Libraries with their own thread pools, such as Polars and the maths
-library under NumPy, start one thread per core they see. On the
-author's laptop that was 16 each. On Nova, Ceres, and Atlas in December
-2026 they already saw only the job's 2 cores, but not every cluster
-does that, and a workstation shared with others never does. Set the
+library under NumPy, start one thread per logical CPU they see. On the
+author's laptop that was 16 each. In the author's 2-CPU test jobs on
+Nova, Ceres, and Atlas in December 2026, Polars and OpenBLAS already
+used only 2 threads, but that was those libraries in those jobs; not
+every cluster limits what a job sees, and a workstation shared with others never does. Set the
 limit in the job script **before Python starts**:
 `export POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK`, and for NumPy the
 variable for its maths library (`OPENBLAS_NUM_THREADS` for OpenBLAS,
@@ -1994,7 +2063,7 @@ POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK` in the job script, before
   first.
 - `=` names a value; functions take arguments by position or keyword;
   methods are called with a dot.
-- `/` gives a `float`, `//` a whole number. Text from files must be
+- `/` gives a `float`; `//` rounds down, and gives an `int` for two `int`s. Text from files must be
   converted. Compare computed decimals with `math.isclose()`; counts,
   IDs, and thresholds exactly. NaN equals nothing; use `.isna()`.
 - Lists are indexed from 0 and slices stop before their end; dicts look
@@ -2073,13 +2142,14 @@ Record answers in `NOTEBOOK.md`. Exercises 1, 2, 3, and 5 are core;
 
 ::: {.check}
 **Exercise 1. Which Python?** Record the `sys.executable` printed by
-`pixi run python`, by VS Code's Run Python File in Terminal, and (if you
-used it) by the Interactive Window; they should match. Then run `type -a
+`pixi run python`, and, if you use VS Code, by its Run Python File in
+Terminal and (if you used it) by the Interactive Window; they should
+match. Then run `type -a
 python3` outside pixi, and explain any difference in one sentence.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-All three print `…/bioinf-computing/.pixi/envs/default/bin/python`.
+All of them print `…/bioinf-computing/.pixi/envs/default/bin/python`.
 `type -a python3` lists the system's Pythons (or nothing): they are
 other installations, which pixi does not use.
 :::
@@ -2088,8 +2158,8 @@ other installations, which pixi does not use.
 ::: {.check}
 **Exercise 2. Explore the upstream sample sheet.** In `explore.py`:
 print its shape; the runs of one repeated label (`sheet.loc[sheet["sample"]
-== "WT_REP1"]`); how many rows lack `fastq_2`. Then save the rows that
-have both files to `~/bioinf-computing/ch13/paired_runs.tsv` with
+== "WT_REP1"]`); how many rows lack `fastq_2`. Then save the runs listed with
+both mates in the fixture to `~/bioinf-computing/ch13/paired_runs.tsv` with
 `index=False`, and `head` the file.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
@@ -2136,8 +2206,8 @@ that a clean rerun prints the summary line.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-(a) `FileNotFoundError`, line 34; (b) `KeyError`, line 60; (c)
-`ImportError`, line 17. After each fix, `pixi run python
+(a) `FileNotFoundError`, line 38; (b) `KeyError`, line 63; (c)
+`ImportError`, line 19. After each fix, `pixi run python
 src/05_read_quality.py` prints the 50,000-read summary.
 :::
 :::

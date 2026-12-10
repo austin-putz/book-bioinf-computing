@@ -12,6 +12,7 @@ grep -q 'pixi run python src/05_read_quality.py' jobs/05_read_quality.sbatch
 step "Chapter 13's check: the script in a fresh Python, from the project folder"
 out=$(pixi run python src/05_read_quality.py 2>&1)
 grep -qx 'SRR6357070_1.fastq.gz: 50000 reads; mean of per-read mean base quality 35.21 (Phred); mean per-read GC 40.25%' <<<"$out"
+[[ -s results/read_quality_SRR6357070_1.png ]]
 [[ $(wc -l < results/read_quality_SRR6357070_1.tsv) -eq 50001 ]]
 has_md5 results/read_quality_SRR6357070_1.tsv 9400ad7be7e0fde59c7e5bb06804b10b
 rm -f results/read_quality_SRR6357070_1.tsv results/read_quality_SRR6357070_1.png

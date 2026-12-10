@@ -1518,3 +1518,35 @@ What changed from the plan while drafting:
   restrict what a job sees.
 - Figures: `ways-to-run-python`, `package-sources`, `dataframe-anatomy`,
   `seqrecord`, `traceback-anatomy` (all static).
+
+## After the Codex review (2026-12-09)
+
+`reviews/chapter_13_codex_review.md` (of `ca35ea1`); all five findings
+taken, with these changes:
+
+- **Script:** `islice(records, MAX_READS)` replaces the `break`, so a
+  test run reads no record past the limit; a test run adds
+  `_first<N>` to the output names and never replaces the full run's
+  files; the summary says `(test run: MAX_READS = N)` beside the real
+  read count. 65 lines: the breakages are now lines 38 (path), 63
+  (`KeyError`), and 19 (import). TSV MD5 unchanged.
+- **Text:** the quick run puts `INPUT` back to read 1 first; `.shape`
+  describes the saved table (a reader's two-row table survives
+  catch-up); the repeated labels are the fixture's grouping, not
+  repeated sequencing; GC is an equal-weight mean of per-read fractions
+  (pooled: 40.2516% vs 40.2517%, 280 `N`s in 63 reads), quality equal
+  to the per-base mean because all reads have 101 scores; VS Code: add
+  the two keys rather than replace the file, the test is
+  `sys.executable` (and the working folder) from ▷, not the version
+  shown, and `defaultInterpreterPath` is ignored once an interpreter is
+  chosen; floor division vs bash for negatives; the `head` preview's
+  141; `pixi install --locked` on the cluster; logical CPUs.
+- **Test:** `ch14.sh` also checks the PNG.
+- Found while checking: seaborn's `histplot(binwidth=1)` computes
+  round(range / binwidth) bins, so it fails (`bins must be positive`)
+  when all values lie within half a unit (`MAX_READS` of 1 or 2), and
+  its bars start at the lowest value (15.86), not a whole number.
+  Fixed (Austin, 2026-12-09): both plots pass whole-number edges,
+  `bins=range(int(min), int(max) + 2)`; 22 bars from 15 to 37, all
+  50,000 reads; `fig-quality-hist` regenerated and its alt text
+  recounted (36-37: 33,921; 35-36: 5,002). The `KeyError` line is now 63.

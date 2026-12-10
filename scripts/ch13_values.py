@@ -33,6 +33,7 @@
 #
 # Inputs and checksums: data/README.md. Code: MIT (LICENSE-CODE).
 
+import gzip
 import hashlib
 import math
 import os
@@ -100,7 +101,6 @@ def show(label, f):
 
 
 def values(work):
-    import gzip
     import statistics
     import warnings
 
@@ -182,9 +182,26 @@ def values(work):
             gcs.append(gc_fraction(record.seq))
     print(n, round(statistics.mean(quals), 2), "min", round(min(quals), 2),
           "max", round(max(quals), 2), "GC", round(statistics.mean(gcs), 6))
+    gc = called = other = other_reads = 0
+    with gzip.open(path, "rt") as handle:
+        for record in SeqIO.parse(handle, "fastq"):
+            s = str(record.seq).upper()
+            k = sum(s.count(b) for b in "ACGT")
+            gc += s.count("G") + s.count("C")
+            called += k
+            other += len(s) - k
+            other_reads += len(s) > k
+    print(f"pooled GC {100 * gc / called:.4f}% vs mean of fractions"
+          f" {100 * statistics.mean(gcs):.4f}%; non-ACGT bases {other} in {other_reads} reads")
     with pysam.FastxFile(path) as fh:
         r = next(iter(fh))
     print("pysam:", r.name, len(r.sequence), r.quality[:10])
+
+
+def gzip_lines(path, n):
+    """The first n lines of a gzip file, as text."""
+    with gzip.open(path, "rt") as fh:
+        return "".join(next(fh) for _ in range(n))
 
 
 def script_runs(work):
@@ -210,6 +227,20 @@ def script_runs(work):
     heading("quick test: MAX_READS = 1000")
     use("MAX_READS = None ", "MAX_READS = 1000 ")
     run(py, work)
+    print("full TSV kept:", sum(1 for _ in open(tsv)), "lines; md5",
+          hashlib.md5(tsv.read_bytes()).hexdigest())
+    for f in sorted((work / "results").glob("*_first1000.*")):
+        f.unlink()
+    heading("MAX_READS = 1 on a file whose second record is truncated")
+    good = gzip_lines(work / "data/raw/SRR6357070_1.fastq.gz", 4)
+    trunc = work / "ch13/truncated.fastq.gz"
+    with gzip.open(trunc, "wt") as fh:
+        fh.write(good + "@broken\nACGT\n")
+    s1 = original.replace("MAX_READS = None ", "MAX_READS = 1 ")
+    script.write_text(s1.replace('"data/raw/SRR6357070_1.fastq.gz"', '"ch13/truncated.fastq.gz"'))
+    run(py, work)
+    for f in sorted((work / "results").glob("read_quality_truncated*")):
+        f.unlink()
     heading("break (a): misspelled path")
     use('"data/raw/SRR6357070_1.fastq.gz"', '"data/raw/SRR6357070_3.fastq.gz"')
     run(py, work)

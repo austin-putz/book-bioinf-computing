@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-75a2d25a7444150133399989c4f77bf7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-c1c5187458781da9ac28e2e9284c62de.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-75a2d25a7444150133399989c4f77bf7.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-2a5ea7c9fe0500c77e96e3497393bf8a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dfe96e8733392cfdd29aee23e1f9889a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -961,7 +961,7 @@ python3 is /usr/bin/python3</code></pre>
 <section id="vs-code" class="level3 page-columns page-full" data-number="13.2.4">
 <h3 data-number="13.2.4" class="anchored" data-anchor-id="vs-code"><span class="header-section-number">13.2.4</span> VS Code</h3>
 <p>VS Code needs Microsoft’s <strong>Python</strong> extension (<a href="02-book-setup.html#tbl-vscode-extensions" class="quarto-xref">Table&nbsp;<span>2.4</span></a> in <a href="02-book-setup.html#sec-book-setup-vscode" class="quarto-xref"><span>Section 2.3</span></a>). Install it, then open the project folder (<strong>File → Open Folder…</strong>, or <code>code ~/bioinf-computing</code>) and answer <strong>Yes, I trust the authors</strong> if VS Code asks: in Restricted Mode the Python extension stays off.</p>
-<p>The extension then needs to know which Python to use, and on most machines it does not find the book environment by itself. Tested in December 2026, it picked the system Python on an Intel Mac, under WSL, and in Ceres’s OnDemand VS Code; only Nova’s OnDemand VS Code found the <code>.pixi</code> Python unaided. So tell it, in the project’s own settings file. If you did <a href="12-r-essentials.html#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a>, <code>.vscode/settings.json</code> already exists with R’s lines; open it (<code>code .vscode/settings.json</code>) and make it read as below. If not, create it with the whole content: the R lines are harmless without the R extension.</p>
+<p>The extension then needs to know which Python to use, and on most machines it does not find the book environment by itself. Tested in December 2026, it picked the system Python on an Intel Mac, under WSL, and in Ceres’s OnDemand VS Code; only Nova’s OnDemand VS Code found the <code>.pixi</code> Python unaided. So tell it, in the project’s own settings file. If you did <a href="12-r-essentials.html#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a>, <code>.vscode/settings.json</code> already exists with R’s lines; open it (<code>code .vscode/settings.json</code>) and <strong>add</strong> the two lines that start with <code>"python.</code> and <code>"jupyter.</code>, before the closing <code>}</code>, with a comma after the line above them. Keep any other lines the file has. If the file does not exist, create it with the whole content below: the R lines are harmless without the R extension.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>.vscode/settings.json</strong></pre>
@@ -977,8 +977,16 @@ python3 is /usr/bin/python3</code></pre>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>${workspaceFolder}</code> is the folder you opened, so the file holds no personal path and works on every machine. <code>python.defaultInterpreterPath</code> names the Python; <code>jupyter.notebookFileRoot</code> comes up under <em>Cells</em> below. Run <strong>Developer: Reload Window</strong> from the Command Palette (Cmd + Shift + P on a Mac, Ctrl + Shift + P elsewhere) so VS Code reads the file.</p>
-<p>The status bar at the bottom right shows the Python in use; it should say 3.12.16. If it shows another version, set it by hand: Command Palette → <strong>Python: Select Interpreter</strong> → <strong>Enter interpreter path…</strong> → the <strong>absolute</strong> path that <code>sys.executable</code> printed (a relative path did nothing in the tests).</p>
-<p>Now run a script from the editor. Add the line <code>import sys; print(sys.executable)</code> to the end of <code>hello.py</code>, open it, and press the ▷ button at the top right (<strong>Run Python File in Terminal</strong>; it has no keyboard shortcut). VS Code opens a terminal and types the command it uses, the environment’s <code>python</code> with the full path of your file, from the project folder. The last line printed must be the same path as before. One script working from the editor is the goal of this section; the rest is optional comfort.</p>
+<p>The status bar at the bottom right shows the Python in use, as a version number (3.12.16). That is a hint, not the test: two Pythons can have the same version. The test is the path the editor actually runs. Add two lines to the end of <code>hello.py</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>ch13/hello.py (add)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="ch13/hello.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os, sys</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.executable, os.getcwd())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Open it and press the ▷ button at the top right (<strong>Run Python File in Terminal</strong>; it has no keyboard shortcut). VS Code opens a terminal and types the command it uses, a <code>python</code> with the full path of your file. The last line printed must show the same Python path as before and, after it, the project folder, which the relative paths in this book need.</p>
+<p>If the Python path is a different one, even with the same version, set it by hand: Command Palette → <strong>Python: Select Interpreter</strong> → <strong>Enter interpreter path…</strong> → the <strong>absolute</strong> path that <code>sys.executable</code> printed in the terminal (a relative path did nothing in the tests). Then press ▷ again. <code>python.defaultInterpreterPath</code> is only a default: VS Code uses it until an interpreter has been chosen for the folder, and ignores later changes to it after that (<a href="https://code.visualstudio.com/docs/python/settings-reference">VS Code’s Python settings</a>), so a folder where you once picked another Python keeps that choice. One script working from the editor is the goal of this section; the rest is optional comfort.</p>
 
 <div class="no-row-height column-margin column-container"><div class="">
 <p><strong>On Windows (WSL).</strong> The <strong>Install</strong> button puts the extensions into WSL, which is right. In Settings, use the <strong>Workspace</strong> tab, not <strong>Remote [WSL: Ubuntu]</strong>. Where the text says Cmd, press Ctrl.</p>
@@ -991,14 +999,14 @@ python3 is /usr/bin/python3</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/cells.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="ch13/cells.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co"># %%</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.executable)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Path.cwd())</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co"># %%</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">200000</span> <span class="op">//</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="ch13/cells.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># %%</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sys.executable)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(Path.cwd())</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># %%</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="dv">200000</span> <span class="op">//</span> <span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Click <strong>Run Cell</strong> above the first cell. The first line printed must be the <code>.pixi</code> Python. If it is not, use the <strong>kernel picker</strong> at the top right of the window: <strong>Select Kernel</strong> → <strong>Python Environments…</strong> → the one under <code>.pixi</code>. It has two levels, and it is a separate control from Select Interpreter.</p>
 <p>The second line is the folder the cells run in. Without the <code>jupyter.notebookFileRoot</code> line above, cells start in the <strong>file’s</strong> folder (here <code>ch13/</code>), so <code>data/…</code> paths fail with <code>FileNotFoundError</code>. With it, and after Reload Window, cells start in the project folder, as every command in this book does. (Restarting the kernel was not enough in the tests; reload the window, or close the Interactive tab and run a cell again.)</p>
@@ -1213,16 +1221,16 @@ Figure&nbsp;13.1: Four ways to start Python, one interpreter: the book environme
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>math.sqrt(<span class="dv">2</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">sorted</span>(Path(<span class="st">"data/raw"</span>).glob(<span class="st">"*.fastq.gz"</span>))</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>pd.__version__</span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>math.sqrt(<span class="dv">2</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="bu">sorted</span>(Path(<span class="st">"data/raw"</span>).glob(<span class="st">"*.fastq.gz"</span>))</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>pd.__version__</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>1.4142135623730951
 [PosixPath('data/raw/SRR6357070_1.fastq.gz'), PosixPath('data/raw/SRR6357070_2.fastq.gz')]
@@ -1407,11 +1415,11 @@ Table&nbsp;13.2: Install names and import names for the packages this book uses 
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> list pandas</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> list pandas</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Name    Version  Build                    Size  Kind   Source
 pandas  3.1.2    np2py312h95959d8_1  15.44 MiB  conda  https://conda.anaconda.org/conda-forge</code></pre>
-<p>(The build string differs by system.)</p>
+<p>(The build string differs by system.) If <code>pixi list pandas</code> finds nothing, or an import fails with <code>ModuleNotFoundError</code> though <code>pixi run</code> started the book’s Python, your environment predates this chapter’s packages: download <code>pixi.toml</code> and <code>pixi.lock</code> again as in <a href="02-book-setup.html#sec-book-setup-pixi" class="quarto-xref"><span>Section 2.2</span></a>, or run the catch-up script, which replaces an older book version of the pair and keeps a copy of yours.</p>
 </section>
 <section id="modulenotfounderror" class="level3" data-number="13.3.3">
 <h3 data-number="13.3.3" class="anchored" data-anchor-id="modulenotfounderror"><span class="header-section-number">13.3.3</span> <code>ModuleNotFoundError</code></h3>
@@ -1420,7 +1428,7 @@ pandas  3.1.2    np2py312h95959d8_1  15.44 MiB  conda  https://conda.anaconda.or
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">'from Bio import SeqIO'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">'from Bio import SeqIO'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Traceback (most recent call last):
   File "&lt;string&gt;", line 1, in &lt;module&gt;
@@ -1557,15 +1565,15 @@ sudo apt install python3-pip</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> init ~/bioinf-computing/ch13/try-env</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch13/try-env</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add python=3.12 polars</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> pixi.toml</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> pixi.lock</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'import polars; print(polars.__version__)'</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> ~/bioinf-computing/ch13/try-env</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> init ~/bioinf-computing/ch13/try-env</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch13/try-env</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> add python=3.12 polars</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> pixi.toml</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> pixi.lock</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'import polars; print(polars.__version__)'</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> ~/bioinf-computing/ch13/try-env</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>pixi add</code> wrote the request into <code>pixi.toml</code> and the exact versions of everything it needed into <code>pixi.lock</code>, which runs to thousands of lines. Packages are not small: on the author’s Mac, adding this chapter’s six packages took the book environment from 1.1 GB and about 12,000 files to 1.5 GB and about 33,000. Most of the growth is what they depend on (<code>jedi</code> through <code>ipykernel</code>; SciPy and statsmodels through seaborn).</p>
 <p>Each package has its own documentation: the <a href="https://pandas.pydata.org/docs/user_guide/">pandas User Guide</a>, the <a href="https://biopython.org/docs/latest/Tutorial/">Biopython Tutorial and Cookbook</a>, the <a href="https://matplotlib.org/stable/gallery/">matplotlib gallery</a>. They play the part of R’s vignettes. Check that the version of the documentation matches yours (<code>pd.__version__</code>): answers written for older pandas can be wrong for pandas 3.</p>
@@ -1604,16 +1612,16 @@ sudo apt install python3-pip</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> <span class="st">"SRR6357070"</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>n_lines <span class="op">=</span> <span class="dv">200000</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>n_reads <span class="op">=</span> n_lines <span class="op">//</span> <span class="dv">4</span></span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(run)</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>run.startswith(<span class="st">"SRR"</span>)</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070_1.fastq.gz"</span>.removesuffix(<span class="st">".fastq.gz"</span>)</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070_1"</span>.split(<span class="st">"_"</span>)</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(<span class="fl">35.21487</span>, <span class="dv">2</span>)</span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(<span class="fl">35.21487</span>, ndigits<span class="op">=</span><span class="dv">2</span>)</span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"reads"</span>, n_reads, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> <span class="st">"SRR6357070"</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>n_lines <span class="op">=</span> <span class="dv">200000</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>n_reads <span class="op">=</span> n_lines <span class="op">//</span> <span class="dv">4</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(run)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>run.startswith(<span class="st">"SRR"</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070_1.fastq.gz"</span>.removesuffix(<span class="st">".fastq.gz"</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070_1"</span>.split(<span class="st">"_"</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(<span class="fl">35.21487</span>, <span class="dv">2</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="bu">round</span>(<span class="fl">35.21487</span>, ndigits<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"reads"</span>, n_reads, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>10
 True
@@ -1628,8 +1636,8 @@ reads   50000</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>re.search(<span class="vs">r"</span><span class="dv">^</span><span class="vs">SRR</span><span class="pp">[0-9]</span><span class="op">+</span><span class="vs">"</span>, run)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>re.search(<span class="vs">r"</span><span class="dv">^</span><span class="vs">SRR</span><span class="pp">[0-9]</span><span class="op">+</span><span class="vs">"</span>, run)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>&lt;re.Match object; span=(0, 10), match='SRR6357070'&gt;</code></pre>
 <p>A match object counts as true in an <code>if</code>; no match returns <code>None</code>. The <code>r</code> before the quotes makes a <strong>raw string</strong>, in which a backslash is just a backslash; write every regular expression that way.</p>
@@ -1723,12 +1731,12 @@ Table&nbsp;13.4: The same small tasks in R and Python.
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="dv">50000</span>)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="dv">50000</span> <span class="op">/</span> <span class="dv">4</span>)</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="dv">7</span> <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="dv">7</span> <span class="op">//</span> <span class="dv">2</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="st">"50000"</span>)</span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="co">"50000"</span> <span class="op">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="dv">50000</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="dv">50000</span> <span class="op">/</span> <span class="dv">4</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="dv">7</span> <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="dv">7</span> <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span>(<span class="st">"50000"</span>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="co">"50000"</span> <span class="op">+</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>&lt;class 'int'&gt;
 &lt;class 'float'&gt;
@@ -1738,15 +1746,15 @@ Table&nbsp;13.4: The same small tasks in R and Python.
 Traceback (most recent call last):
   File "&lt;stdin&gt;", line 1, in &lt;module&gt;
 TypeError: can only concatenate str (not "int") to str</code></pre>
-<p><code>50000</code> is an <code>int</code>, a whole number. <code>/</code> always gives a <code>float</code>, a number with a decimal point, even when the answer is whole: since Python 3, <code>/</code> is true division, so its result does not depend on whether the inputs happen to be whole (<a href="https://peps.python.org/pep-0238/">PEP 238</a>). <code>//</code> is floor division, the whole-number part; bash’s <code>$(( 7 / 2 ))</code> in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a> gives <code>3</code> the same way. That is the answer <a href="11-language-landscape.html" class="quarto-xref"><span>Chapter 11</span></a> promised.</p>
+<p><code>50000</code> is an <code>int</code>, a whole number. <code>/</code> on two numbers like these gives a <code>float</code>, a number with a decimal point, even when the answer is whole: since Python 3, <code>/</code> is true division, so its result does not depend on whether the inputs happen to be whole (<a href="https://peps.python.org/pep-0238/">PEP 238</a>). <code>//</code> is floor division: with two <code>int</code>s it gives an <code>int</code>, rounded down. bash’s <code>$(( 7 / 2 ))</code> in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a> also gives <code>3</code>, but the two differ for negative numbers: bash cuts toward zero, so <code>$(( -7 / 2 ))</code> is <code>-3</code>, while Python’s <code>-7 // 2</code> is <code>-4</code>. That is the answer <a href="11-language-landscape.html" class="quarto-xref"><span>Chapter 11</span></a> promised.</p>
 <p><code>"50000"</code> in quotes is text, a <code>str</code>, and Python will not add a number to text. Convert first: <code>int("50000") + 1</code> is <code>50001</code>. Anything read from a text file starts as text until a reader, such as pandas, or you convert it. A comma in the number stops the conversion: <code>int("50,000")</code> raises <code>ValueError: invalid literal for int() with base 10: '50,000'</code>.</p>
 <p>Conditions give <strong>booleans</strong>, <code>True</code> or <code>False</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>padj <span class="op">=</span> <span class="fl">0.03</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>padj <span class="op">&lt;</span> <span class="fl">0.05</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>padj <span class="op">=</span> <span class="fl">0.03</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>padj <span class="op">&lt;</span> <span class="fl">0.05</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>True</code></pre>
 <p><code>==</code> asks “equal?”; <code>=</code> assigns. Now a surprise:</p>
@@ -1754,10 +1762,10 @@ TypeError: can only concatenate str (not "int") to str</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">==</span> <span class="fl">0.3</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>math.isclose(<span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>, <span class="fl">0.3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">==</span> <span class="fl">0.3</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>math.isclose(<span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>, <span class="fl">0.3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>0.30000000000000004
 False
@@ -1781,7 +1789,7 @@ True</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>(<span class="st">"nan"</span>) <span class="op">==</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">float</span>(<span class="st">"nan"</span>) <span class="op">==</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>False</code></pre>
 <p>So <code>x == float("nan")</code> never finds a missing value; tables use <code>.isna()</code> instead (<a href="#sec-python-essentials-pandas" class="quarto-xref"><span>Section 13.7</span></a>). pandas has one more marker, <code>&lt;NA&gt;</code>, which you will meet there.</p>
@@ -1876,12 +1884,12 @@ Table&nbsp;13.5: Python’s basic types.
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> [<span class="st">"SRR6357070"</span>, <span class="st">"SRR6357071"</span>, <span class="st">"SRR6357072"</span>, <span class="st">"SRR6357076"</span>]</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(runs)</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>runs[<span class="dv">0</span>]</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>runs[<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>runs[<span class="dv">1</span>:<span class="dv">3</span>]</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>[<span class="dv">10</span>, <span class="dv">20</span>] <span class="op">*</span> <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> [<span class="st">"SRR6357070"</span>, <span class="st">"SRR6357071"</span>, <span class="st">"SRR6357072"</span>, <span class="st">"SRR6357076"</span>]</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(runs)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>runs[<span class="dv">0</span>]</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>runs[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>runs[<span class="dv">1</span>:<span class="dv">3</span>]</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>[<span class="dv">10</span>, <span class="dv">20</span>] <span class="op">*</span> <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>4
 'SRR6357070'
@@ -1893,9 +1901,9 @@ Table&nbsp;13.5: Python’s basic types.
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>other <span class="op">=</span> runs</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>other.append(<span class="st">"SRR6357073"</span>)</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>runs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>other <span class="op">=</span> runs</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>other.append(<span class="st">"SRR6357073"</span>)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>runs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>['SRR6357070', 'SRR6357071', 'SRR6357072', 'SRR6357076', 'SRR6357073']</code></pre>
 <p><code>.append()</code> changes the list in place. <code>other = runs</code> made a second name for the <strong>same</strong> list, not a copy, so <code>runs</code> changed too.</p>
@@ -1904,12 +1912,12 @@ Table&nbsp;13.5: Python’s basic types.
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>sample_of <span class="op">=</span> {<span class="st">"SRR6357070"</span>: <span class="st">"WT_REP1"</span>, <span class="st">"SRR6357071"</span>: <span class="st">"WT_REP1"</span>,</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">"SRR6357072"</span>: <span class="st">"WT_REP2"</span>, <span class="st">"SRR6357076"</span>: <span class="st">"RAP1_IAA_30M_REP1"</span>}</span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>sample_of[<span class="st">"SRR6357072"</span>]</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070"</span> <span class="kw">in</span> sample_of</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample_of.get(<span class="st">"SRR0000000"</span>))</span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>sample_of[<span class="st">"SRR0000000"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>sample_of <span class="op">=</span> {<span class="st">"SRR6357070"</span>: <span class="st">"WT_REP1"</span>, <span class="st">"SRR6357071"</span>: <span class="st">"WT_REP1"</span>,</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>             <span class="st">"SRR6357072"</span>: <span class="st">"WT_REP2"</span>, <span class="st">"SRR6357076"</span>: <span class="st">"RAP1_IAA_30M_REP1"</span>}</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>sample_of[<span class="st">"SRR6357072"</span>]</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="co">"SRR6357070"</span> <span class="kw">in</span> sample_of</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample_of.get(<span class="st">"SRR0000000"</span>))</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>sample_of[<span class="st">"SRR0000000"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>'WT_REP2'
 True
@@ -1922,13 +1930,14 @@ KeyError: 'SRR0000000'</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Python (REPL)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>kept <span class="op">=</span> []</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> run <span class="kw">in</span> runs:</span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> run <span class="kw">in</span> sample_of:</span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>        kept.append(run)</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">: no sample label"</span>)</span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46" data-filename="Python (REPL)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>kept <span class="op">=</span> []</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> run <span class="kw">in</span> runs:</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> run <span class="kw">in</span> sample_of:</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>        kept.append(run)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">: no sample label"</span>)</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>SRR6357073: no sample label
 ['SRR6357070', 'SRR6357071', 'SRR6357072', 'SRR6357076']</code></pre>
@@ -1993,7 +2002,7 @@ Table&nbsp;13.6: Python’s collections.
 </figure>
 </div>
 <div class="check">
-<p><strong>Check yourself.</strong> On the four-run list, what does <code>runs[4]</code> give? And <code>runs[1:3]</code>?</p>
+<p><strong>Check yourself.</strong> <code>runs</code> now holds five runs (after the <code>.append()</code>). What does <code>runs[5]</code> give? And <code>runs[1:3]</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2006,7 +2015,7 @@ Table&nbsp;13.6: Python’s collections.
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>IndexError: list index out of range</code>: the indexes run from 0 to 3. <code>runs[1:3]</code> gives items 1 and 2, the second and third runs.</p>
+<p><code>IndexError: list index out of range</code>: the indexes run from 0 to 4. <code>runs[1:3]</code> gives items 1 and 2, the second and third runs.</p>
 </div>
 </div>
 </div>
@@ -2019,12 +2028,12 @@ Table&nbsp;13.6: Python’s collections.
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="ch13/explore.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>read_counts <span class="op">=</span> pd.read_csv(<span class="st">"results/read_counts.tsv"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.shape)</span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.dtypes)</span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48" data-filename="ch13/explore.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>read_counts <span class="op">=</span> pd.read_csv(<span class="st">"results/read_counts.tsv"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.shape)</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.dtypes)</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.head())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>(2, 8)
 file            str
@@ -2041,7 +2050,7 @@ dtype: object
 1  data/raw/SRR6357070_2.fastq.gz  FASTQ  DNA  ...      101    101.0      101
 
 [2 rows x 8 columns]</code></pre>
-<p>After <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s local data step or the catch-up script, the shape is <code>(8, 8)</code>: eight files. The name is <code>read_counts</code> on purpose: these are <strong>reads per file</strong>, not gene counts.</p>
+<p><code>.shape</code> describes the <strong>saved</strong> table, not the files in <code>data/raw/</code>: it has one row per file that <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>’s script counted when you last ran it. If you made it in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a> and then added <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s six files (by its local data step or the catch-up script, which keeps results you already have), it still says <code>(2, 8)</code>; compare its <code>file</code> column with <code>ls data/raw/</code>. Rerun the counting script from the project folder (<code>bash src/01_count_reads.sh</code>) to count all eight, and the shape becomes <code>(8, 8)</code>. A table made fresh by the catch-up script already has eight rows. The name is <code>read_counts</code> on purpose: these are <strong>reads per file</strong>, not gene counts.</p>
 <p><code>pd.read_csv()</code> read the tab-separated file (<code>sep="\t"</code>) into a <strong>DataFrame</strong>: a table with named columns, each of one type, and <strong>row labels</strong>, here 0 and 1, which pandas added. <code>.shape</code> is (rows, columns). <code>.dtypes</code> gives each column’s type: <code>str</code> for text, <code>int64</code> for whole numbers (64-bit, so with a size limit, unlike Python’s own <code>int</code>), <code>float64</code> for decimals. <code>.head()</code> shows the first five rows, with <code>...</code> where the screen is too narrow. <a href="#fig-dataframe-anatomy" class="quarto-xref">Figure&nbsp;<span>13.3</span></a> shows the parts.</p>
 <div id="fig-dataframe-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2191,16 +2200,16 @@ Figure&nbsp;13.3: <code>results/read_counts.tsv</code> as text and as a DataFram
 </figcaption>
 </figure>
 </div>
-<p>Now choose parts of it. Add these lines one at a time:</p>
+<p>Now choose parts of it. Add these lines one at a time. The output below is the two-file table; with eight rows, each column and selection lists eight files, and the first row (<code>.iloc[0]</code>) is the same:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[<span class="st">"num_seqs"</span>])</span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[[<span class="st">"file"</span>, <span class="st">"num_seqs"</span>]])</span>
-<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[<span class="st">"num_seqs"</span>] <span class="op">==</span> <span class="dv">50000</span>)</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.loc[read_counts[<span class="st">"num_seqs"</span>] <span class="op">==</span> <span class="dv">50000</span>, [<span class="st">"file"</span>, <span class="st">"num_seqs"</span>]])</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.iloc[<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[<span class="st">"num_seqs"</span>])</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[[<span class="st">"file"</span>, <span class="st">"num_seqs"</span>]])</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts[<span class="st">"num_seqs"</span>] <span class="op">==</span> <span class="dv">50000</span>)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.loc[read_counts[<span class="st">"num_seqs"</span>] <span class="op">==</span> <span class="dv">50000</span>, [<span class="st">"file"</span>, <span class="st">"num_seqs"</span>]])</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(read_counts.iloc[<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>0    50000
 1    50000
@@ -2229,11 +2238,11 @@ Name: 0, dtype: object</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>sheet <span class="op">=</span> pd.read_csv(<span class="st">"data/meta/samplesheet_upstream.csv"</span>)</span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet.shape)</span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"sample"</span>].is_unique)</span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"sample"</span>].value_counts())</span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"fastq_2"</span>].isna().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>sheet <span class="op">=</span> pd.read_csv(<span class="st">"data/meta/samplesheet_upstream.csv"</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet.shape)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"sample"</span>].is_unique)</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"sample"</span>].value_counts())</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sheet[<span class="st">"fastq_2"</span>].isna().<span class="bu">sum</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>(7, 4)
 False
@@ -2245,7 +2254,7 @@ RAP1_UNINDUCED_REP1    1
 RAP1_IAA_30M_REP1      1
 Name: count, dtype: int64
 3</code></pre>
-<p>Seven rows, and the <code>sample</code> labels are <strong>not unique</strong>: two labels appear twice, because those samples were sequenced in two runs. <code>.isna()</code> marks missing values, and <code>.sum()</code> counts the <code>True</code>s: three rows have no <code>fastq_2</code>, the three runs the test uses as single-end. The lesson: right after reading a table, check its shape, its IDs, and its missing values. Labels repeat here, which is why the project keys its tables on runs (<a href="03-organizing-projects.html#sec-organizing-projects-metadata" class="quarto-xref"><span>Section 3.7</span></a>).</p>
+<p>Seven rows, and the <code>sample</code> labels are <strong>not unique</strong>: two labels appear twice. They are labels the test fixture reuses to group runs; as <a href="03-organizing-projects.html#sec-organizing-projects-metadata" class="quarto-xref"><span>Section 3.7</span></a> found, ENA lists the seven runs as seven different biological samples. <code>.isna()</code> marks missing values, and <code>.sum()</code> counts the <code>True</code>s: three rows have no <code>fastq_2</code>, the rows the fixture treats as single-end (ENA lists all seven runs as paired-end). The lesson: right after reading a table, check its shape, its IDs, and its missing values. Labels repeat here, which is why the project keys its tables on runs (<a href="03-organizing-projects.html#sec-organizing-projects-metadata" class="quarto-xref"><span>Section 3.7</span></a>).</p>
 <p><a href="#tbl-pandas-first-checks" class="quarto-xref">Table&nbsp;<span>13.7</span></a> lists these first checks.</p>
 <div id="tbl-pandas-first-checks" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2309,10 +2318,10 @@ Table&nbsp;13.7: First checks after reading a table with pandas.
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> pd.DataFrame({<span class="st">"gene"</span>: [<span class="st">"g1"</span>, <span class="st">"g2"</span>, <span class="st">"g3"</span>, <span class="st">"g4"</span>],</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"padj"</span>: [<span class="fl">0.01</span>, <span class="bu">float</span>(<span class="st">"nan"</span>), <span class="fl">0.20</span>, <span class="fl">0.03</span>]})</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>keep <span class="op">=</span> res[<span class="st">"padj"</span>].notna() <span class="op">&amp;</span> (res[<span class="st">"padj"</span>] <span class="op">&lt;</span> <span class="fl">0.05</span>)</span>
-<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res.loc[keep])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> pd.DataFrame({<span class="st">"gene"</span>: [<span class="st">"g1"</span>, <span class="st">"g2"</span>, <span class="st">"g3"</span>, <span class="st">"g4"</span>],</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"padj"</span>: [<span class="fl">0.01</span>, <span class="bu">float</span>(<span class="st">"nan"</span>), <span class="fl">0.20</span>, <span class="fl">0.03</span>]})</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>keep <span class="op">=</span> res[<span class="st">"padj"</span>].notna() <span class="op">&amp;</span> (res[<span class="st">"padj"</span>] <span class="op">&lt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(res.loc[keep])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>  gene  padj
 0   g1  0.01
@@ -2327,16 +2336,16 @@ Table&nbsp;13.7: First checks after reading a table with pandas.
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>res.loc[keep].to_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"significant.tsv"</span>,</span>
-<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>                     sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>res.loc[keep].to_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"significant.tsv"</span>,</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>                     sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, index<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> ~/bioinf-computing/ch13/significant.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> ~/bioinf-computing/ch13/significant.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>gene    padj
 g1  0.01
@@ -2350,16 +2359,16 @@ g4  0.03</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>gtf_columns <span class="op">=</span> [<span class="st">"seqname"</span>, <span class="st">"source"</span>, <span class="st">"feature"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>,</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>               <span class="st">"score"</span>, <span class="st">"strand"</span>, <span class="st">"frame"</span>, <span class="st">"attribute"</span>]</span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>gtf <span class="op">=</span> pd.read_csv(<span class="st">"data/ref/genes.gtf.gz"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, comment<span class="op">=</span><span class="st">"#"</span>,</span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>                  header<span class="op">=</span><span class="va">None</span>, names<span class="op">=</span>gtf_columns)</span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gtf.shape)</span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a>mine <span class="op">=</span> gtf[<span class="st">"feature"</span>].value_counts().sort_index()</span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>shell <span class="op">=</span> pd.read_csv(<span class="st">"results/gtf_feature_counts.tsv"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>,</span>
-<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>                    index_col<span class="op">=</span><span class="st">"feature"</span>)[<span class="st">"count"</span>].sort_index()</span>
-<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mine)</span>
-<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mine.equals(shell))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>gtf_columns <span class="op">=</span> [<span class="st">"seqname"</span>, <span class="st">"source"</span>, <span class="st">"feature"</span>, <span class="st">"start"</span>, <span class="st">"end"</span>,</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>               <span class="st">"score"</span>, <span class="st">"strand"</span>, <span class="st">"frame"</span>, <span class="st">"attribute"</span>]</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>gtf <span class="op">=</span> pd.read_csv(<span class="st">"data/ref/genes.gtf.gz"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, comment<span class="op">=</span><span class="st">"#"</span>,</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>                  header<span class="op">=</span><span class="va">None</span>, names<span class="op">=</span>gtf_columns)</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gtf.shape)</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>mine <span class="op">=</span> gtf[<span class="st">"feature"</span>].value_counts().sort_index()</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>shell <span class="op">=</span> pd.read_csv(<span class="st">"results/gtf_feature_counts.tsv"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>,</span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>                    index_col<span class="op">=</span><span class="st">"feature"</span>)[<span class="st">"count"</span>].sort_index()</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mine)</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mine.equals(shell))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>(600, 9)
 feature
@@ -2376,9 +2385,9 @@ True</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>is_tx <span class="op">=</span> gtf[<span class="st">"feature"</span>] <span class="op">==</span> <span class="st">"transcript"</span></span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>gtf.loc[is_tx, <span class="st">"genomic_span_bp"</span>] <span class="op">=</span> gtf.loc[is_tx, <span class="st">"end"</span>] <span class="op">-</span> gtf.loc[is_tx, <span class="st">"start"</span>] <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gtf.loc[is_tx, <span class="st">"genomic_span_bp"</span>].describe())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>is_tx <span class="op">=</span> gtf[<span class="st">"feature"</span>] <span class="op">==</span> <span class="st">"transcript"</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>gtf.loc[is_tx, <span class="st">"genomic_span_bp"</span>] <span class="op">=</span> gtf.loc[is_tx, <span class="st">"end"</span>] <span class="op">-</span> gtf.loc[is_tx, <span class="st">"start"</span>] <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(gtf.loc[is_tx, <span class="st">"genomic_span_bp"</span>].describe())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>count     124.000000
 mean     1216.903226
@@ -2411,18 +2420,18 @@ Name: genomic_span_bp, dtype: float64</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/toy_counts.csv</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62" data-filename="ch13/toy_counts.csv"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>id,count</span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>00123,10</span>
-<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>00456,</span>
-<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>00789,30</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="ch13/toy_counts.csv"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>id,count</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>00123,10</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a>00456,</span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a>00789,30</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> pd.read_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"toy_counts.csv"</span>)</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy)</span>
-<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy.dtypes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> pd.read_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"toy_counts.csv"</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy)</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy.dtypes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>    id  count
 0  123   10.0
@@ -2441,9 +2450,9 @@ dtype: object</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> pd.read_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"toy_counts.csv"</span>,</span>
-<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>                  dtype<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"str"</span>, <span class="st">"count"</span>: <span class="st">"Int64"</span>})</span>
-<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>toy <span class="op">=</span> pd.read_csv(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"toy_counts.csv"</span>,</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>                  dtype<span class="op">=</span>{<span class="st">"id"</span>: <span class="st">"str"</span>, <span class="st">"count"</span>: <span class="st">"Int64"</span>})</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(toy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>      id  count
 0  00123     10
@@ -2455,9 +2464,9 @@ dtype: object</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/explore.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>files <span class="op">=</span> <span class="bu">sorted</span>(Path(<span class="st">"results"</span>).glob(<span class="st">"stats_*.tsv"</span>))</span>
-<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>stats <span class="op">=</span> pd.concat([pd.read_csv(f, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>) <span class="cf">for</span> f <span class="kw">in</span> files])</span>
-<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stats.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="ch13/explore.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>files <span class="op">=</span> <span class="bu">sorted</span>(Path(<span class="st">"results"</span>).glob(<span class="st">"stats_*.tsv"</span>))</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>stats <span class="op">=</span> pd.concat([pd.read_csv(f, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>) <span class="cf">for</span> f <span class="kw">in</span> files])</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(stats.shape)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Four files, four rows (the list comprehension from <a href="#sec-python-essentials-collections" class="quarto-xref"><span>Section 13.6</span></a> reads each one).</p>
 <p><em>Extension: Polars.</em> <a href="https://docs.pola.rs">Polars</a> is a newer data-frame library: fast, multi-threaded, with a different syntax (<code>pl.read_csv("results/read_counts.tsv", separator="\t")</code>). You will meet both in other people’s code. The book uses pandas because most bioinformatics code and answers do. Polars is not in the book environment; the throwaway workspace in <a href="#sec-python-essentials-packages" class="quarto-xref"><span>Section 13.3</span></a> installed it. Joining tables is <a href="14-tabular-data.html" class="quarto-xref"><span>Chapter 14</span></a>.</p>
@@ -2496,17 +2505,17 @@ dtype: object</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>ch13/reads.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="ch13/reads.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gzip</span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> <span class="st">"data/raw/SRR6357070_1.fastq.gz"</span></span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(path, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>    records <span class="op">=</span> SeqIO.parse(handle, <span class="st">"fastq"</span>)</span>
-<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> <span class="bu">next</span>(records)</span>
-<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(first.<span class="bu">id</span>)</span>
-<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">len</span>(first.seq))</span>
-<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(first.letter_annotations[<span class="st">"phred_quality"</span>][:<span class="dv">10</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69" data-filename="ch13/reads.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gzip</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span>
+<span id="cb69-4"><a href="#cb69-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb69-5"><a href="#cb69-5" aria-hidden="true" tabindex="-1"></a>path <span class="op">=</span> <span class="st">"data/raw/SRR6357070_1.fastq.gz"</span></span>
+<span id="cb69-6"><a href="#cb69-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(path, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
+<span id="cb69-7"><a href="#cb69-7" aria-hidden="true" tabindex="-1"></a>    records <span class="op">=</span> SeqIO.parse(handle, <span class="st">"fastq"</span>)</span>
+<span id="cb69-8"><a href="#cb69-8" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> <span class="bu">next</span>(records)</span>
+<span id="cb69-9"><a href="#cb69-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(first.<span class="bu">id</span>)</span>
+<span id="cb69-10"><a href="#cb69-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">len</span>(first.seq))</span>
+<span id="cb69-11"><a href="#cb69-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(first.letter_annotations[<span class="st">"phred_quality"</span>][:<span class="dv">10</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>SRR6357070.25017281
 101
@@ -2581,44 +2590,44 @@ Figure&nbsp;13.4: The first record of <code>SRR6357070_1.fastq.gz</code> and the
 <div class="code-with-filename-file">
 <pre><strong>ch13/reads.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statistics</span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio.SeqUtils <span class="im">import</span> gc_fraction</span>
-<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>qualities <span class="op">=</span> []</span>
-<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>gcs <span class="op">=</span> []</span>
-<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(path, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
-<span id="cb70-9"><a href="#cb70-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> SeqIO.parse(handle, <span class="st">"fastq"</span>):</span>
-<span id="cb70-10"><a href="#cb70-10" aria-hidden="true" tabindex="-1"></a>        n <span class="op">+=</span> <span class="dv">1</span></span>
-<span id="cb70-11"><a href="#cb70-11" aria-hidden="true" tabindex="-1"></a>        qualities.append(statistics.mean(record.letter_annotations[<span class="st">"phred_quality"</span>]))</span>
-<span id="cb70-12"><a href="#cb70-12" aria-hidden="true" tabindex="-1"></a>        gcs.append(gc_fraction(record.seq))</span>
-<span id="cb70-13"><a href="#cb70-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(n, <span class="bu">round</span>(statistics.mean(qualities), <span class="dv">2</span>), <span class="bu">round</span>(statistics.mean(gcs), <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statistics</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio.SeqUtils <span class="im">import</span> gc_fraction</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>qualities <span class="op">=</span> []</span>
+<span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a>gcs <span class="op">=</span> []</span>
+<span id="cb71-8"><a href="#cb71-8" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(path, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
+<span id="cb71-9"><a href="#cb71-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> SeqIO.parse(handle, <span class="st">"fastq"</span>):</span>
+<span id="cb71-10"><a href="#cb71-10" aria-hidden="true" tabindex="-1"></a>        n <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a>        qualities.append(statistics.mean(record.letter_annotations[<span class="st">"phred_quality"</span>]))</span>
+<span id="cb71-12"><a href="#cb71-12" aria-hidden="true" tabindex="-1"></a>        gcs.append(gc_fraction(record.seq))</span>
+<span id="cb71-13"><a href="#cb71-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(n, <span class="bu">round</span>(statistics.mean(qualities), <span class="dv">2</span>), <span class="bu">round</span>(statistics.mean(gcs), <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>50000 35.21 0.4025</code></pre>
-<p>50,000 reads. <code>n += 1</code> adds one to <code>n</code>. For each read, the loop keeps its <strong>mean quality</strong>, the arithmetic mean of its bases’ Phred scores, and its <strong>GC fraction</strong>, (G + C) / (A + C + G + T), which leaves out <code>N</code> bases (the <a href="https://biopython.org/docs/latest/api/Bio.SeqUtils.html"><code>gc_fraction</code></a> default). The printed numbers are averages over reads: 35.21, and 40.25% GC. The lowest read averages 15.86, the highest 36.80.</p>
-<p><strong>Check what can be checked.</strong> seqkit counted the reads in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>: 50,000, the same. It can also give each read’s GC, with the same definition:</p>
+<p>50,000 reads. <code>n += 1</code> adds one to <code>n</code>. For each read, the loop keeps its <strong>mean quality</strong>, the arithmetic mean of its bases’ Phred scores, and its <strong>GC fraction</strong>. For reads of A, C, G, T, and <code>N</code>, as here, that is (G + C) / (A + C + G + T): <code>N</code> bases are left out of the count (<a href="https://biopython.org/docs/latest/api/Bio.SeqUtils.html#Bio.SeqUtils.gc_fraction"><code>gc_fraction</code></a>’s default, which also has rules for other letters such as <code>S</code> and <code>W</code>). The printed numbers are averages over reads, each read counting once: 35.21, and 40.25% GC. The lowest read averages 15.86, the highest 36.80.</p>
+<p><strong>Check what can be checked.</strong> seqkit counted the reads in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>: 50,000, the same. It can also give each read’s GC, with the same definition for this file:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit fx2tab <span class="at">-n</span> <span class="at">-i</span> <span class="at">-g</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb73" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit fx2tab <span class="at">-n</span> <span class="at">-i</span> <span class="at">-g</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>SRR6357070.25017281 42.57
 SRR6357070.6710070  37.62
 SRR6357070.5843839  30.69</code></pre>
-<p>The first read: 42.57% here, 0.425743 from Biopython. Compared by read ID over all 50,000 reads, the two agree to seqkit’s two decimals (<code>scripts/ch13_values.py</code> in the book’s repository does the comparison). The mean quality cannot be checked the same way: seqkit’s <code>fx2tab -q</code> averages the error probabilities and converts the average back to a score (<a href="https://bioinf.shenwei.me/seqkit/usage/">seqkit’s usage page</a>), a different statistic. For the first read it gives 36.39, against 36.60 from the mean of the scores. Two tools can both be right and disagree, because they compute different things; <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> explains this one. A program that finishes without an error has not told you what it computed.</p>
+<p><code>head</code> stops reading after three lines, so seqkit is stopped early, with exit status 141 (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>): fine for a look in the terminal; in a script with <code>pipefail</code>, save the full output to a file and look at that. The first read: 42.57% here, 0.425743 from Biopython. Compared by read ID over all 50,000 reads of this file, the two agree to seqkit’s two decimals (<code>scripts/ch13_values.py</code> in the book’s repository does the comparison). The mean quality cannot be checked the same way: seqkit’s <code>fx2tab -q</code> averages the error probabilities and converts the average back to a score (<a href="https://bioinf.shenwei.me/seqkit/usage/">seqkit’s usage page</a>), a different statistic. For the first read it gives 36.39, against 36.60 from the mean of the scores. Two tools can both be right and disagree, because they compute different things; <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> explains this one. A program that finishes without an error has not told you what it computed.</p>
 <p><em>Then pysam, briefly.</em> <a href="https://pysam.readthedocs.io">pysam</a> reads the same file, and gives the qualities as characters:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>ch13/reads.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pysam</span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> pysam.FastxFile(path) <span class="im">as</span> fh:</span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> fh:</span>
-<span id="cb74-5"><a href="#cb74-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(record.name, record.sequence[:<span class="dv">20</span>], record.quality[:<span class="dv">20</span>])</span>
-<span id="cb74-6"><a href="#cb74-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pysam</span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> pysam.FastxFile(path) <span class="im">as</span> fh:</span>
+<span id="cb75-4"><a href="#cb75-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> fh:</span>
+<span id="cb75-5"><a href="#cb75-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(record.name, record.sequence[:<span class="dv">20</span>], record.quality[:<span class="dv">20</span>])</span>
+<span id="cb75-6"><a href="#cb75-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>SRR6357070.25017281 CCTGAATCGAGAAGGAGGTG BBBBBFFFFFFFBFFFFFFF</code></pre>
 <p><code>break</code> leaves the loop after the first record. pysam’s real job is BAM, CRAM, and VCF files (<a href="16-sam-bam-cram.html" class="quarto-xref"><span>Chapter 16</span></a>, <a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>), which is why it is in the environment.</p>
@@ -2708,29 +2717,30 @@ Table&nbsp;13.8: Python packages for biological data.
 <div class="code-with-filename-file">
 <pre><strong>ch13/reads.py (add)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
-<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a>sns.histplot(x<span class="op">=</span>qualities, binwidth<span class="op">=</span><span class="dv">1</span>, color<span class="op">=</span><span class="st">"#0072B2"</span>, ax<span class="op">=</span>ax)</span>
-<span id="cb76-6"><a href="#cb76-6" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Mean base quality per read (Phred)"</span>)</span>
-<span id="cb76-7"><a href="#cb76-7" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Reads"</span>)</span>
-<span id="cb76-8"><a href="#cb76-8" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"SRR6357070_1.fastq.gz"</span>)</span>
-<span id="cb76-9"><a href="#cb76-9" aria-hidden="true" tabindex="-1"></a>fig.savefig(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"quality_hist.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb76-10"><a href="#cb76-10" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77" data-filename="ch13/reads.py (add)"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> <span class="bu">range</span>(<span class="bu">int</span>(<span class="bu">min</span>(qualities)), <span class="bu">int</span>(<span class="bu">max</span>(qualities)) <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>sns.histplot(x<span class="op">=</span>qualities, bins<span class="op">=</span>edges, color<span class="op">=</span><span class="st">"#0072B2"</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Mean base quality per read (Phred)"</span>)</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Reads"</span>)</span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"SRR6357070_1.fastq.gz"</span>)</span>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>fig.savefig(Path.home() <span class="op">/</span> <span class="st">"bioinf-computing"</span> <span class="op">/</span> <span class="st">"ch13"</span> <span class="op">/</span> <span class="st">"quality_hist.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb77-11"><a href="#cb77-11" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(Add <code>from pathlib import Path</code> at the top if <code>reads.py</code> does not have it yet.) Open <code>ch13/quality_hist.png</code>:</p>
-<div id="fig-quality-hist" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, between 36 and 37, with about 4,000 between 35 and 36, and a long, low tail of reads down to about 16.">
+<div id="fig-quality-hist" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, about 34,000 reads between 36 and 37, with about 5,000 between 35 and 36, and a long, low tail of reads down to about 16.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-quality-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="../figures/quality-hist.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;13.5: Per-read mean base quality of SRR6357070_1.fastq.gz: most of the 50,000 reads sit between 35 and 37, with a tail down to about 16. The same plot as the supplied script’s (sec-python-essentials-script), made by scripts/ch13_values.py."><img src="../figures/quality-hist.png" class="img-fluid figure-img" alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, between 36 and 37, with about 4,000 between 35 and 36, and a long, low tail of reads down to about 16."></a>
+<a href="../figures/quality-hist.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;13.5: Per-read mean base quality of SRR6357070_1.fastq.gz: most of the 50,000 reads sit between 35 and 37, with a tail down to about 16. The same plot as the supplied script’s (sec-python-essentials-script), made by scripts/ch13_values.py."><img src="../figures/quality-hist.png" class="img-fluid figure-img" alt="Histogram of mean base quality per read for SRR6357070_1.fastq.gz. The x axis, mean base quality per read in Phred units, runs from about 15 to 37; the y axis, number of reads, to about 35,000. Most reads fall in the highest bar, about 34,000 reads between 36 and 37, with about 5,000 between 35 and 36, and a long, low tail of reads down to about 16."></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-quality-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;13.5: Per-read mean base quality of <code>SRR6357070_1.fastq.gz</code>: most of the 50,000 reads sit between 35 and 37, with a tail down to about 16. The same plot as the supplied script’s (<a href="#sec-python-essentials-script" class="quarto-xref"><span>Section 13.10</span></a>), made by <code>scripts/ch13_values.py</code>.
 </figcaption>
 </figure>
 </div>
-<p>A <strong>figure</strong> is the whole picture; it holds one or more <strong>axes</strong>, the area with the x and y axes where data is drawn. <code>plt.subplots()</code> makes both. seaborn’s <code>histplot()</code> draws a statistical plot onto those axes (<code>ax=ax</code>); the <code>ax.set_…</code> methods are matplotlib’s, for labels with units. <code>binwidth=1</code> makes each bar one Phred unit wide, and <code>#0072B2</code> is the Okabe-Ito blue the book uses for data. <code>savefig()</code> writes the file; <code>plt.close()</code> frees the figure, which matters when a loop makes many. <code>plt.show()</code> would open a window, which a cluster job does not have (<a href="#sec-python-essentials-cluster" class="quarto-xref"><span>Section 13.11</span></a>).</p>
+<p>A <strong>figure</strong> is the whole picture; it holds one or more <strong>axes</strong>, the area with the x and y axes where data is drawn. <code>plt.subplots()</code> makes both. seaborn’s <code>histplot()</code> draws a statistical plot onto those axes (<code>ax=ax</code>); the <code>ax.set_…</code> methods are matplotlib’s, for labels with units. <code>bins=edges</code> gives the bars whole-number edges, one Phred unit apart, from the lowest read’s whole number to one past the highest’s (<code>range()</code> stops before its end, hence <code>+ 2</code>): here 15, 16, …, 37, so a bar is “35 to 36”. (seaborn’s shorter <code>binwidth=1</code> starts the bars at the lowest value, 15.86, and fails when all the values lie within a fraction of a unit, as in a test run of one or two reads.) <code>#0072B2</code> is the Okabe-Ito blue the book uses for data. <code>savefig()</code> writes the file; <code>plt.close()</code> frees the figure, which matters when a loop makes many. <code>plt.show()</code> would open a window, which a cluster job does not have (<a href="#sec-python-essentials-cluster" class="quarto-xref"><span>Section 13.11</span></a>).</p>
 <p>What the plot says: most reads have a high mean quality, and a small tail of reads is much worse. What to do about them, filtering or trimming, is quality control in the Genomics book.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> Your loop makes 20 plots with <code>plt.subplots()</code> and <code>fig.savefig()</code>, and matplotlib warns that more than 20 figures are open. What is missing?</p>
@@ -2759,109 +2769,112 @@ Figure&nbsp;13.5: Per-read mean base quality of <code>SRR6357070_1.fastq.gz</cod
 <div class="code-with-filename-file">
 <pre><strong>src/05_read_quality.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-76" data-filename="src/05_read_quality.py"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-76-1"><a href="#annotated-cell-76-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
-<span id="annotated-cell-76-2"><a href="#annotated-cell-76-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""05_read_quality.py: per-read mean quality and GC for one FASTQ file.</span></span>
-<span id="annotated-cell-76-3"><a href="#annotated-cell-76-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-4"><a href="#annotated-cell-76-4" aria-hidden="true" tabindex="-1"></a><span class="co">Run from the project folder:  pixi run python src/05_read_quality.py</span></span>
-<span id="annotated-cell-76-5"><a href="#annotated-cell-76-5" aria-hidden="true" tabindex="-1"></a><span class="co">Written for the 50,000-read teaching file: it keeps one summary row per</span></span>
-<span id="annotated-cell-76-6"><a href="#annotated-cell-76-6" aria-hidden="true" tabindex="-1"></a><span class="co">read in memory (Chapter 35 covers large files).</span></span>
-<span id="annotated-cell-76-7"><a href="#annotated-cell-76-7" aria-hidden="true" tabindex="-1"></a><span class="co">Output:  results/read_quality_&lt;run&gt;.tsv  (read_id, mean_quality, gc_fraction)</span></span>
-<span id="annotated-cell-76-8"><a href="#annotated-cell-76-8" aria-hidden="true" tabindex="-1"></a><span class="co">         results/read_quality_&lt;run&gt;.png  (histogram of mean_quality)</span></span>
-<span id="annotated-cell-76-9"><a href="#annotated-cell-76-9" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-76-10" class="code-annotation-target"><a href="#annotated-cell-76-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gzip</span>
-<span id="annotated-cell-76-11"><a href="#annotated-cell-76-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="annotated-cell-76-12"><a href="#annotated-cell-76-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="annotated-cell-76-13"><a href="#annotated-cell-76-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-14"><a href="#annotated-cell-76-14" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="annotated-cell-76-15"><a href="#annotated-cell-76-15" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="annotated-cell-76-16"><a href="#annotated-cell-76-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="annotated-cell-76-17"><a href="#annotated-cell-76-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span>
-<span id="annotated-cell-76-18"><a href="#annotated-cell-76-18" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio.SeqUtils <span class="im">import</span> gc_fraction</span>
-<span id="annotated-cell-76-19"><a href="#annotated-cell-76-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-20"><a href="#annotated-cell-76-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- settings: edit these ----</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-76-21" class="code-annotation-target"><a href="#annotated-cell-76-21" aria-hidden="true" tabindex="-1"></a>INPUT <span class="op">=</span> Path(<span class="st">"data/raw/SRR6357070_1.fastq.gz"</span>)</span>
-<span id="annotated-cell-76-22"><a href="#annotated-cell-76-22" aria-hidden="true" tabindex="-1"></a>OUTDIR <span class="op">=</span> Path(<span class="st">"results"</span>)</span>
-<span id="annotated-cell-76-23"><a href="#annotated-cell-76-23" aria-hidden="true" tabindex="-1"></a>MAX_READS <span class="op">=</span> <span class="va">None</span>          <span class="co"># e.g. 1000 for a quick test run; None = all reads</span></span>
-<span id="annotated-cell-76-24"><a href="#annotated-cell-76-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-25"><a href="#annotated-cell-76-25" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-76-26" class="code-annotation-target"><a href="#annotated-cell-76-26" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_stats(record):</span>
-<span id="annotated-cell-76-27"><a href="#annotated-cell-76-27" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return (read ID, mean base quality, GC fraction) for one read."""</span></span>
-<span id="annotated-cell-76-28"><a href="#annotated-cell-76-28" aria-hidden="true" tabindex="-1"></a>    quals <span class="op">=</span> record.letter_annotations[<span class="st">"phred_quality"</span>]</span>
-<span id="annotated-cell-76-29"><a href="#annotated-cell-76-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> record.<span class="bu">id</span>, <span class="bu">sum</span>(quals) <span class="op">/</span> <span class="bu">len</span>(quals), gc_fraction(record.seq)</span>
-<span id="annotated-cell-76-30"><a href="#annotated-cell-76-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-31"><a href="#annotated-cell-76-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-32"><a href="#annotated-cell-76-32" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> INPUT.name.removesuffix(<span class="st">".fastq.gz"</span>)</span>
-<span id="annotated-cell-76-33"><a href="#annotated-cell-76-33" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-76-34" class="code-annotation-target"><a href="#annotated-cell-76-34" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(INPUT, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
-<span id="annotated-cell-76-35"><a href="#annotated-cell-76-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> SeqIO.parse(handle, <span class="st">"fastq"</span>):</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-76-36" class="code-annotation-target"><a href="#annotated-cell-76-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> MAX_READS <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="kw">and</span> <span class="bu">len</span>(rows) <span class="op">&gt;=</span> MAX_READS:</span>
-<span id="annotated-cell-76-37"><a href="#annotated-cell-76-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
-<span id="annotated-cell-76-38"><a href="#annotated-cell-76-38" aria-hidden="true" tabindex="-1"></a>        rows.append(read_stats(record))</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-76-39" class="code-annotation-target"><a href="#annotated-cell-76-39" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> rows:</span>
-<span id="annotated-cell-76-40"><a href="#annotated-cell-76-40" aria-hidden="true" tabindex="-1"></a>    sys.exit(<span class="ss">f"no reads found in </span><span class="sc">{</span>INPUT<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="annotated-cell-76-41"><a href="#annotated-cell-76-41" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-76-42" class="code-annotation-target"><a href="#annotated-cell-76-42" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame(rows, columns<span class="op">=</span>[<span class="st">"read_id"</span>, <span class="st">"mean_quality"</span>, <span class="st">"gc_fraction"</span>])</span>
-<span id="annotated-cell-76-43"><a href="#annotated-cell-76-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="annotated-cell-76-44"><a href="#annotated-cell-76-44" aria-hidden="true" tabindex="-1"></a>OUTDIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
-<span id="annotated-cell-76-45"><a href="#annotated-cell-76-45" aria-hidden="true" tabindex="-1"></a>tsv <span class="op">=</span> OUTDIR <span class="op">/</span> <span class="ss">f"read_quality_</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">.tsv"</span></span>
-<span id="annotated-cell-76-46"><a href="#annotated-cell-76-46" aria-hidden="true" tabindex="-1"></a>png <span class="op">=</span> OUTDIR <span class="op">/</span> <span class="ss">f"read_quality_</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">.png"</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-76-47" class="code-annotation-target"><a href="#annotated-cell-76-47" aria-hidden="true" tabindex="-1"></a>table.to_csv(<span class="ss">f"</span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss">.tmp"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
-<span id="annotated-cell-76-48"><a href="#annotated-cell-76-48" aria-hidden="true" tabindex="-1"></a>Path(<span class="ss">f"</span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss">.tmp"</span>).replace(tsv)</span>
-<span id="annotated-cell-76-49"><a href="#annotated-cell-76-49" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-76-50" class="code-annotation-target"><a href="#annotated-cell-76-50" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
-<span id="annotated-cell-76-51"><a href="#annotated-cell-76-51" aria-hidden="true" tabindex="-1"></a>sns.histplot(x<span class="op">=</span>table[<span class="st">"mean_quality"</span>], binwidth<span class="op">=</span><span class="dv">1</span>, color<span class="op">=</span><span class="st">"#0072B2"</span>, ax<span class="op">=</span>ax)</span>
-<span id="annotated-cell-76-52"><a href="#annotated-cell-76-52" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Mean base quality per read (Phred)"</span>)</span>
-<span id="annotated-cell-76-53"><a href="#annotated-cell-76-53" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Reads"</span>)</span>
-<span id="annotated-cell-76-54"><a href="#annotated-cell-76-54" aria-hidden="true" tabindex="-1"></a>ax.set_title(INPUT.name)</span>
-<span id="annotated-cell-76-55"><a href="#annotated-cell-76-55" aria-hidden="true" tabindex="-1"></a>fig.savefig(png, dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="annotated-cell-76-56"><a href="#annotated-cell-76-56" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
-<span id="annotated-cell-76-57"><a href="#annotated-cell-76-57" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-76" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-76-58" class="code-annotation-target"><a href="#annotated-cell-76-58" aria-hidden="true" tabindex="-1"></a>note <span class="op">=</span> <span class="ss">f" (first </span><span class="sc">{</span>MAX_READS<span class="sc">}</span><span class="ss"> reads only)"</span> <span class="cf">if</span> MAX_READS <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> <span class="st">""</span></span>
-<span id="annotated-cell-76-59"><a href="#annotated-cell-76-59" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>INPUT<span class="sc">.</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(table)<span class="sc">}</span><span class="ss"> reads</span><span class="sc">{</span>note<span class="sc">}</span><span class="ss">; "</span></span>
-<span id="annotated-cell-76-60"><a href="#annotated-cell-76-60" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"mean of per-read mean base quality </span><span class="sc">{</span>table[<span class="st">'mean_quality'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> (Phred); "</span></span>
-<span id="annotated-cell-76-61"><a href="#annotated-cell-76-61" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"mean per-read GC </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> table[<span class="st">'gc_fraction'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">%"</span>)</span>
-<span id="annotated-cell-76-62"><a href="#annotated-cell-76-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"wrote </span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>png<span class="sc">}</span><span class="ss">"</span>)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-77" data-filename="src/05_read_quality.py"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-77-1"><a href="#annotated-cell-77-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env python3</span></span>
+<span id="annotated-cell-77-2"><a href="#annotated-cell-77-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""05_read_quality.py: per-read mean quality and GC for one FASTQ file.</span></span>
+<span id="annotated-cell-77-3"><a href="#annotated-cell-77-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-4"><a href="#annotated-cell-77-4" aria-hidden="true" tabindex="-1"></a><span class="co">Run from the project folder:  pixi run python src/05_read_quality.py</span></span>
+<span id="annotated-cell-77-5"><a href="#annotated-cell-77-5" aria-hidden="true" tabindex="-1"></a><span class="co">Written for the 50,000-read teaching file: it keeps one summary row per</span></span>
+<span id="annotated-cell-77-6"><a href="#annotated-cell-77-6" aria-hidden="true" tabindex="-1"></a><span class="co">read in memory (Chapter 35 covers large files).</span></span>
+<span id="annotated-cell-77-7"><a href="#annotated-cell-77-7" aria-hidden="true" tabindex="-1"></a><span class="co">Output:  results/read_quality_&lt;run&gt;.tsv  (read_id, mean_quality, gc_fraction)</span></span>
+<span id="annotated-cell-77-8"><a href="#annotated-cell-77-8" aria-hidden="true" tabindex="-1"></a><span class="co">         results/read_quality_&lt;run&gt;.png  (histogram of mean_quality)</span></span>
+<span id="annotated-cell-77-9"><a href="#annotated-cell-77-9" aria-hidden="true" tabindex="-1"></a><span class="co">         A test run (MAX_READS set) adds _first&lt;N&gt; to &lt;run&gt;.</span></span>
+<span id="annotated-cell-77-10"><a href="#annotated-cell-77-10" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-77-11" class="code-annotation-target"><a href="#annotated-cell-77-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> gzip</span>
+<span id="annotated-cell-77-12"><a href="#annotated-cell-77-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="annotated-cell-77-13"><a href="#annotated-cell-77-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> islice</span>
+<span id="annotated-cell-77-14"><a href="#annotated-cell-77-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="annotated-cell-77-15"><a href="#annotated-cell-77-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-16"><a href="#annotated-cell-77-16" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="annotated-cell-77-17"><a href="#annotated-cell-77-17" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="annotated-cell-77-18"><a href="#annotated-cell-77-18" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="annotated-cell-77-19"><a href="#annotated-cell-77-19" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio <span class="im">import</span> SeqIO</span>
+<span id="annotated-cell-77-20"><a href="#annotated-cell-77-20" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> Bio.SeqUtils <span class="im">import</span> gc_fraction</span>
+<span id="annotated-cell-77-21"><a href="#annotated-cell-77-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-22"><a href="#annotated-cell-77-22" aria-hidden="true" tabindex="-1"></a><span class="co"># ---- settings: edit these ----</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-77-23" class="code-annotation-target"><a href="#annotated-cell-77-23" aria-hidden="true" tabindex="-1"></a>INPUT <span class="op">=</span> Path(<span class="st">"data/raw/SRR6357070_1.fastq.gz"</span>)</span>
+<span id="annotated-cell-77-24"><a href="#annotated-cell-77-24" aria-hidden="true" tabindex="-1"></a>OUTDIR <span class="op">=</span> Path(<span class="st">"results"</span>)</span>
+<span id="annotated-cell-77-25"><a href="#annotated-cell-77-25" aria-hidden="true" tabindex="-1"></a>MAX_READS <span class="op">=</span> <span class="va">None</span>          <span class="co"># e.g. 1000 for a quick test run; None = all reads</span></span>
+<span id="annotated-cell-77-26"><a href="#annotated-cell-77-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-27"><a href="#annotated-cell-77-27" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-77-28" class="code-annotation-target"><a href="#annotated-cell-77-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_stats(record):</span>
+<span id="annotated-cell-77-29"><a href="#annotated-cell-77-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return (read ID, mean base quality, GC fraction) for one read."""</span></span>
+<span id="annotated-cell-77-30"><a href="#annotated-cell-77-30" aria-hidden="true" tabindex="-1"></a>    quals <span class="op">=</span> record.letter_annotations[<span class="st">"phred_quality"</span>]</span>
+<span id="annotated-cell-77-31"><a href="#annotated-cell-77-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> record.<span class="bu">id</span>, <span class="bu">sum</span>(quals) <span class="op">/</span> <span class="bu">len</span>(quals), gc_fraction(record.seq)</span>
+<span id="annotated-cell-77-32"><a href="#annotated-cell-77-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-33"><a href="#annotated-cell-77-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-34"><a href="#annotated-cell-77-34" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> INPUT.name.removesuffix(<span class="st">".fastq.gz"</span>)</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-77-35" class="code-annotation-target"><a href="#annotated-cell-77-35" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> MAX_READS <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:  <span class="co"># a test run gets its own output names</span></span>
+<span id="annotated-cell-77-36"><a href="#annotated-cell-77-36" aria-hidden="true" tabindex="-1"></a>    run <span class="op">+=</span> <span class="ss">f"_first</span><span class="sc">{</span>MAX_READS<span class="sc">}</span><span class="ss">"</span></span>
+<span id="annotated-cell-77-37"><a href="#annotated-cell-77-37" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="5" onclick="event.preventDefault();">5</a><span id="annotated-cell-77-38" class="code-annotation-target"><a href="#annotated-cell-77-38" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> gzip.<span class="bu">open</span>(INPUT, <span class="st">"rt"</span>) <span class="im">as</span> handle:</span>
+<span id="annotated-cell-77-39"><a href="#annotated-cell-77-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> record <span class="kw">in</span> islice(SeqIO.parse(handle, <span class="st">"fastq"</span>), MAX_READS):</span>
+<span id="annotated-cell-77-40"><a href="#annotated-cell-77-40" aria-hidden="true" tabindex="-1"></a>        rows.append(read_stats(record))</span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="6" onclick="event.preventDefault();">6</a><span id="annotated-cell-77-41" class="code-annotation-target"><a href="#annotated-cell-77-41" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">not</span> rows:</span>
+<span id="annotated-cell-77-42"><a href="#annotated-cell-77-42" aria-hidden="true" tabindex="-1"></a>    sys.exit(<span class="ss">f"no reads found in </span><span class="sc">{</span>INPUT<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="annotated-cell-77-43"><a href="#annotated-cell-77-43" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="7" onclick="event.preventDefault();">7</a><span id="annotated-cell-77-44" class="code-annotation-target"><a href="#annotated-cell-77-44" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame(rows, columns<span class="op">=</span>[<span class="st">"read_id"</span>, <span class="st">"mean_quality"</span>, <span class="st">"gc_fraction"</span>])</span>
+<span id="annotated-cell-77-45"><a href="#annotated-cell-77-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-77-46"><a href="#annotated-cell-77-46" aria-hidden="true" tabindex="-1"></a>OUTDIR.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="annotated-cell-77-47"><a href="#annotated-cell-77-47" aria-hidden="true" tabindex="-1"></a>tsv <span class="op">=</span> OUTDIR <span class="op">/</span> <span class="ss">f"read_quality_</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">.tsv"</span></span>
+<span id="annotated-cell-77-48"><a href="#annotated-cell-77-48" aria-hidden="true" tabindex="-1"></a>png <span class="op">=</span> OUTDIR <span class="op">/</span> <span class="ss">f"read_quality_</span><span class="sc">{</span>run<span class="sc">}</span><span class="ss">.png"</span></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="8" onclick="event.preventDefault();">8</a><span id="annotated-cell-77-49" class="code-annotation-target"><a href="#annotated-cell-77-49" aria-hidden="true" tabindex="-1"></a>table.to_csv(<span class="ss">f"</span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss">.tmp"</span>, sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="annotated-cell-77-50"><a href="#annotated-cell-77-50" aria-hidden="true" tabindex="-1"></a>Path(<span class="ss">f"</span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss">.tmp"</span>).replace(tsv)</span>
+<span id="annotated-cell-77-51"><a href="#annotated-cell-77-51" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="9" onclick="event.preventDefault();">9</a><span id="annotated-cell-77-52" class="code-annotation-target"><a href="#annotated-cell-77-52" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="annotated-cell-77-53"><a href="#annotated-cell-77-53" aria-hidden="true" tabindex="-1"></a>edges <span class="op">=</span> <span class="bu">range</span>(<span class="bu">int</span>(table[<span class="st">"mean_quality"</span>].<span class="bu">min</span>()), <span class="bu">int</span>(table[<span class="st">"mean_quality"</span>].<span class="bu">max</span>()) <span class="op">+</span> <span class="dv">2</span>)</span>
+<span id="annotated-cell-77-54"><a href="#annotated-cell-77-54" aria-hidden="true" tabindex="-1"></a>sns.histplot(x<span class="op">=</span>table[<span class="st">"mean_quality"</span>], bins<span class="op">=</span>edges, color<span class="op">=</span><span class="st">"#0072B2"</span>, ax<span class="op">=</span>ax)</span>
+<span id="annotated-cell-77-55"><a href="#annotated-cell-77-55" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Mean base quality per read (Phred)"</span>)</span>
+<span id="annotated-cell-77-56"><a href="#annotated-cell-77-56" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Reads"</span>)</span>
+<span id="annotated-cell-77-57"><a href="#annotated-cell-77-57" aria-hidden="true" tabindex="-1"></a>ax.set_title(INPUT.name)</span>
+<span id="annotated-cell-77-58"><a href="#annotated-cell-77-58" aria-hidden="true" tabindex="-1"></a>fig.savefig(png, dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="annotated-cell-77-59"><a href="#annotated-cell-77-59" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
+<span id="annotated-cell-77-60"><a href="#annotated-cell-77-60" aria-hidden="true" tabindex="-1"></a></span>
+<a class="code-annotation-anchor" data-target-cell="annotated-cell-77" data-target-annotation="10" onclick="event.preventDefault();">10</a><span id="annotated-cell-77-61" class="code-annotation-target"><a href="#annotated-cell-77-61" aria-hidden="true" tabindex="-1"></a>note <span class="op">=</span> <span class="ss">f" (test run: MAX_READS = </span><span class="sc">{</span>MAX_READS<span class="sc">}</span><span class="ss">)"</span> <span class="cf">if</span> MAX_READS <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span> <span class="cf">else</span> <span class="st">""</span></span>
+<span id="annotated-cell-77-62"><a href="#annotated-cell-77-62" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>INPUT<span class="sc">.</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(table)<span class="sc">}</span><span class="ss"> reads</span><span class="sc">{</span>note<span class="sc">}</span><span class="ss">; "</span></span>
+<span id="annotated-cell-77-63"><a href="#annotated-cell-77-63" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"mean of per-read mean base quality </span><span class="sc">{</span>table[<span class="st">'mean_quality'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> (Phred); "</span></span>
+<span id="annotated-cell-77-64"><a href="#annotated-cell-77-64" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"mean per-read GC </span><span class="sc">{</span><span class="dv">100</span> <span class="op">*</span> table[<span class="st">'gc_fraction'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss">%"</span>)</span>
+<span id="annotated-cell-77-65"><a href="#annotated-cell-77-65" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"wrote </span><span class="sc">{</span>tsv<span class="sc">}</span><span class="ss"> and </span><span class="sc">{</span>png<span class="sc">}</span><span class="ss">"</span>)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-76" data-target-annotation="1">1</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="1">1</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="10" data-code-annotation="1"><strong>Imports</strong>: the standard library first (<code>gzip</code>, <code>sys</code>, <code>pathlib</code>), then the installed packages, as PEP 8 suggests. Lines 1–9 above are the shebang and a <strong>docstring</strong>, the text in triple quotes that says what the script does, how to run it, and what it writes.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="11" data-code-annotation="1"><strong>Imports</strong>: the standard library first (<code>gzip</code>, <code>sys</code>, <code>pathlib</code>), then the installed packages, as PEP 8 suggests. Lines 1–10 above are the shebang and a <strong>docstring</strong>, the text in triple quotes that says what the script does, how to run it, and what it writes.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="2">2</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="2">2</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="21" data-code-annotation="2">The <strong>settings block</strong>: the input file, the output folder, and <code>MAX_READS</code>. This is the part you change. <code>Path(…)</code> makes a path object, so <code>INPUT.name</code> is the file name without its folders.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="23" data-code-annotation="2">The <strong>settings block</strong>: the input file, the output folder, and <code>MAX_READS</code>. This is the part you change. <code>Path(…)</code> makes a path object, so <code>INPUT.name</code> is the file name without its folders.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="3">3</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="3">3</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="26" data-code-annotation="3">The script’s one <strong>function</strong>. <code>def</code> names it and its input, <code>record</code>; the indented lines are its body; <code>return</code> hands back three values, the read ID, its mean quality, and its GC fraction.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="28" data-code-annotation="3">The script’s one <strong>function</strong>. <code>def</code> names it and its input, <code>record</code>; the indented lines are its body; <code>return</code> hands back three values, the read ID, its mean quality, and its GC fraction.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="4">4</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="4">4</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="34" data-code-annotation="4">The loop from <a href="#sec-python-essentials-biopython" class="quarto-xref"><span>Section 13.8</span></a>: open the file, take one record at a time, and <code>.append()</code> one row per read to <code>rows</code>.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="35" data-code-annotation="4"><code>MAX_READS is not None</code>: a setting that is set. Then this is a test run, and <code>run += …</code> adds <code>_first1000</code> (for 1000) to the output names, so a test run never replaces the full run’s files.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="5">5</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="5">5</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="36" data-code-annotation="5"><code>MAX_READS is not None</code>: a setting that is set. Then stop (<code>break</code>) once enough rows are in.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="38" data-code-annotation="5">The loop from <a href="#sec-python-essentials-biopython" class="quarto-xref"><span>Section 13.8</span></a>: open the file, take one record at a time, and <code>.append()</code> one row per read to <code>rows</code>. <code>islice(records, MAX_READS)</code> hands on at most <code>MAX_READS</code> records and then stops, without reading the next one; with <code>None</code>, it hands on all of them.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="6">6</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="6">6</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="39" data-code-annotation="6">A check that stops early with a clear message, and exit status 1, if the file held no reads (<code>sys.exit()</code> with a message).</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="41" data-code-annotation="6">A check that stops early with a clear message, and exit status 1, if the file held no reads (<code>sys.exit()</code> with a message).</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="7">7</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="7">7</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="42" data-code-annotation="7">The rows become a DataFrame with named columns.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="44" data-code-annotation="7">The rows become a DataFrame with named columns.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="8">8</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="8">8</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="47" data-code-annotation="8">The table is written under a temporary name (<code>….tsv.tmp</code>) and renamed only when complete, so a crash cannot leave half a table under the real name. (It does not tie the table and the plot together: a failed run can still leave an older PNG.)</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="49" data-code-annotation="8">The table is written under a temporary name (<code>….tsv.tmp</code>) and renamed only when complete, so a crash cannot leave half a table under the real name. (It does not tie the table and the plot together: a failed run can still leave an older PNG.)</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="9">9</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="9">9</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="50" data-code-annotation="9">The plot from <a href="#sec-python-essentials-plot" class="quarto-xref"><span>Section 13.9</span></a>, titled with the input file’s name.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="52" data-code-annotation="9">The plot from <a href="#sec-python-essentials-plot" class="quarto-xref"><span>Section 13.9</span></a>, titled with the input file’s name.</span>
 </dd>
-<dt data-target-cell="annotated-cell-76" data-target-annotation="10">10</dt>
+<dt data-target-cell="annotated-cell-77" data-target-annotation="10">10</dt>
 <dd>
-<span data-code-cell="annotated-cell-76" data-code-lines="58" data-code-annotation="10">The <strong>summary line</strong>, printed only after both files are saved. It says when <code>MAX_READS</code> stopped the run early.</span>
+<span data-code-cell="annotated-cell-77" data-code-lines="61" data-code-annotation="10">The <strong>summary line</strong>, printed only after both files are saved. It gives the number of reads actually read, and says when <code>MAX_READS</code> was set.</span>
 </dd>
 </dl>
 <p>Run it from the project folder, in a fresh terminal: the <strong>Outcome check</strong> for this chapter.</p>
@@ -2869,10 +2882,10 @@ Figure&nbsp;13.5: Per-read mean base quality of <code>SRR6357070_1.fastq.gz</cod
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python src/05_read_quality.py</span>
-<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> results/read_quality_SRR6357070_1.tsv</span>
-<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 3 results/read_quality_SRR6357070_1.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb78" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python src/05_read_quality.py</span>
+<span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> results/read_quality_SRR6357070_1.tsv</span>
+<span id="cb78-4"><a href="#cb78-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 3 results/read_quality_SRR6357070_1.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>SRR6357070_1.fastq.gz: 50000 reads; mean of per-read mean base quality 35.21 (Phred); mean per-read GC 40.25%
 wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png
@@ -2880,29 +2893,30 @@ wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_
 read_id mean_quality    gc_fraction
 SRR6357070.25017281 36.603960396039604  0.42574257425742573
 SRR6357070.6710070  36.76237623762376   0.37623762376237624</code></pre>
-<p>A header and 50,000 rows, one per read. <code>gc_fraction</code> is a <strong>fraction</strong> (0 to 1); the summary line prints it as a percentage. The PNG is the plot in <a href="#fig-quality-hist" class="quarto-xref">Figure&nbsp;<span>13.5</span></a>. Both numbers in the summary are averages over reads. Every read here is 101 bases long, so the average over reads equals the average over all bases; with reads of different lengths it would not. The run takes a few seconds and about 200 MB of memory: the script keeps one row per read, which is fine for this file and not for a full-size one (<a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a>).</p>
-<p>Then save it with git, as in <a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>:</p>
+<p>A header and 50,000 rows, one per read. <code>gc_fraction</code> is a <strong>fraction</strong> (0 to 1); the summary line prints it as a percentage. The PNG is the plot in <a href="#fig-quality-hist" class="quarto-xref">Figure&nbsp;<span>13.5</span></a>. Both numbers in the summary are averages over reads, each read counting once. For quality, that equals the average over all bases, because every read here has 101 quality scores; with reads of different lengths it would not. For GC it is close but not the same: 63 reads contain <code>N</code>s, which leave those reads with fewer counted bases, so pooling all the G and C over all counted bases gives 40.2516% against 40.2517%. Both round to 40.25%, but they are different statistics, and a cross-check must compare like with like. The run takes a few seconds and about 200 MB of memory: the script keeps one row per read, which is fine for this file and not for a full-size one (<a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a>).</p>
+<p>Then save it with git, as in <a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>, with the settings file if you made it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/05_read_quality.py .vscode/settings.json</span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add 05_read_quality.py: per-read quality and GC"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add src/05_read_quality.py</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .vscode/settings.json     <span class="co"># only if you made or changed it</span></span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add 05_read_quality.py: per-read quality and GC"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The results stay out of git (<code>.gitignore</code> leaves out <code>results/</code>); the script can make them again.</p>
 <p><strong>Adapt it.</strong> Change <code>INPUT</code> to <code>data/raw/SRR6357070_2.fastq.gz</code>, save, and rerun:</p>
 <pre class="console"><code>SRR6357070_2.fastq.gz: 50000 reads; mean of per-read mean base quality 34.88 (Phred); mean per-read GC 40.26%
 wrote results/read_quality_SRR6357070_2.tsv and results/read_quality_SRR6357070_2.png</code></pre>
-<p>Read 2 of each pair is a little lower in quality, as is usual. The output names came from the input name, so read 1’s files are still there. <strong>Then a quick test run:</strong> set <code>MAX_READS = 1000</code> and run again:</p>
-<pre class="console"><code>SRR6357070_1.fastq.gz: 1000 reads (first 1000 reads only); mean of per-read mean base quality 35.19 (Phred); mean per-read GC 40.34%
-wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png</code></pre>
-<p>The summary says so, so a partial run cannot pass for a full one. Put <code>INPUT</code> and <code>MAX_READS</code> back (<code>SRR6357070_1</code>, <code>None</code>) and rerun before you go on.</p>
+<p>Read 2 of each pair is a little lower in quality, as is usual. The output names came from the input name, so read 1’s files are still there. <strong>Then a quick test run:</strong> put <code>INPUT</code> back to <code>SRR6357070_1</code>, set <code>MAX_READS = 1000</code>, and run again:</p>
+<pre class="console"><code>SRR6357070_1.fastq.gz: 1000 reads (test run: MAX_READS = 1000); mean of per-read mean base quality 35.19 (Phred); mean per-read GC 40.34%
+wrote results/read_quality_SRR6357070_1_first1000.tsv and results/read_quality_SRR6357070_1_first1000.png</code></pre>
+<p>The summary says so, and the files get their own names, so neither a partial run’s message nor its files can pass for the full run’s: the 50,001-line <code>read_quality_SRR6357070_1.tsv</code> is untouched. Put <code>MAX_READS</code> back to <code>None</code> before you go on, and delete the test files (<code>rm results/read_quality_SRR6357070_1_first1000.*</code>).</p>
 <section id="break-it-on-purpose" class="level3" data-number="13.10.1">
 <h3 data-number="13.10.1" class="anchored" data-anchor-id="break-it-on-purpose"><span class="header-section-number">13.10.1</span> Break it on purpose</h3>
 <p>Make each change below, run the script, read the message, and undo the change before the next one.</p>
 <p><strong>(a) A misspelled path.</strong> Change <code>SRR6357070_1</code> in <code>INPUT</code> to <code>SRR6357070_3</code>:</p>
 <pre class="console"><code>Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 34, in &lt;module&gt;
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 38, in &lt;module&gt;
     with gzip.open(INPUT, "rt") as handle:
          ^^^^^^^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/gzip.py", line 65, in open
@@ -2912,7 +2926,7 @@ wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_
     fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 FileNotFoundError: [Errno 2] No such file or directory: 'data/raw/SRR6357070_3.fastq.gz'</code></pre>
-<p>This is a <strong>traceback</strong>: the chain of calls that was running when the error happened. “Most recent call last” means it reads from the top, where your script started, down to where it failed. Each <strong>frame</strong> is two or three lines: the file and line number, the code on that line, and carets (<code>^</code>) under the part that failed. The <strong>last line</strong> names the error type and its message: no such file, and which one. The first frame is in your file, line 34; the next two are inside Python’s <code>gzip</code> module, which you do not edit. Python prints your script’s <strong>full</strong> path even though you typed <code>src/05_read_quality.py</code>.</p>
+<p>This is a <strong>traceback</strong>: the chain of calls that was running when the error happened. “Most recent call last” means it reads from the top, where your script started, down to where it failed. Each <strong>frame</strong> is two or three lines: the file and line number, the code on that line, and carets (<code>^</code>) under the part that failed. The <strong>last line</strong> names the error type and its message: no such file, and which one. The first frame is in your file, line 38; the next two are inside Python’s <code>gzip</code> module, which you do not edit. Python prints your script’s <strong>full</strong> path even though you typed <code>src/05_read_quality.py</code>.</p>
 <p>The script stopped before writing anything, so the previous run’s TSV and PNG are still there, unchanged, and no summary line was printed. A results file on disk is not proof that the last run worked; the summary line is.</p>
 <p><strong>(b) A wrong column name.</strong> In the summary at the end, change <code>table['mean_quality']</code> to <code>table['Mean_quality']</code>:</p>
 <pre class="console"><code>Traceback (most recent call last):
@@ -2928,7 +2942,7 @@ KeyError: 'Mean_quality'
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 60, in &lt;module&gt;
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 63, in &lt;module&gt;
     f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "
                                           ~~~~~^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/frame.py", line 4330, in __getitem__
@@ -2937,12 +2951,12 @@ Traceback (most recent call last):
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/indexes/base.py", line 3823, in get_loc
     raise KeyError(key) from err
 KeyError: 'Mean_quality'</code></pre>
-<p>Longer, and two tracebacks, not one. pandas met its own <code>KeyError</code> deep inside, then raised a second one for your code: “The above exception was the direct cause of the following exception”. <a href="#fig-traceback-anatomy" class="quarto-xref">Figure&nbsp;<span>13.6</span></a> shows how to read it: start at the last line (the error: no column <code>Mean_quality</code>), then go up to the last frame that names <strong>your</strong> file, line 60, with the carets under <code>table['Mean_quality']</code>. The frames inside pandas are not where to edit.</p>
+<p>Longer, and two tracebacks, not one. pandas met its own <code>KeyError</code> deep inside, then raised a second one for your code: “The above exception was the direct cause of the following exception”. <a href="#fig-traceback-anatomy" class="quarto-xref">Figure&nbsp;<span>13.6</span></a> shows how to read it: start at the last line (the error: no column <code>Mean_quality</code>), then go up to the last frame that names <strong>your</strong> file, line 63, with the carets under <code>table['Mean_quality']</code>. The frames inside pandas are not where to edit.</p>
 <div id="fig-traceback-anatomy" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-traceback-anatomy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <svg class="diagram" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 720 600" role="img" aria-labelledby="traceback-anatomy-title">
-  <title id="traceback-anatomy-title">How to read a Python traceback, using the real KeyError from src/05_read_quality.py with the column name misspelled as Mean_quality. It is two tracebacks chained together. The first starts "Traceback (most recent call last):" and lists five frames, all inside pandas, ending in KeyError: 'Mean_quality'. Then the line "The above exception was the direct cause of the following exception:". The second traceback's first frame names your file, /home/you/bioinf-computing/src/05_read_quality.py, line 60, with the line of code that used table['Mean_quality'] and carets under it; this is your line, where to look. Two more frames inside pandas follow, which you do not edit. The last line, KeyError: 'Mean_quality', gives the error type and its message. Numbered markers: 1, most recent call last: frames run from where the code started, at the top, to where it failed, at the bottom; 2, frames inside libraries such as pandas, shown grey, not where to edit; 3, direct cause: pandas' own error came first, then the one from your code; 4, the frame that names your file, your line; 5, the last line: error type, colon, message. Library paths are shortened with an ellipsis.</title>
+  <title id="traceback-anatomy-title">How to read a Python traceback, using the real KeyError from src/05_read_quality.py with the column name misspelled as Mean_quality. It is two tracebacks chained together. The first starts "Traceback (most recent call last):" and lists five frames, all inside pandas, ending in KeyError: 'Mean_quality'. Then the line "The above exception was the direct cause of the following exception:". The second traceback's first frame names your file, /home/you/bioinf-computing/src/05_read_quality.py, line 63, with the line of code that used table['Mean_quality'] and carets under it; this is your line, where to look. Two more frames inside pandas follow, which you do not edit. The last line, KeyError: 'Mean_quality', gives the error type and its message. Numbered markers: 1, most recent call last: frames run from where the code started, at the top, to where it failed, at the bottom; 2, frames inside libraries such as pandas, shown grey, not where to edit; 3, direct cause: pandas' own error came first, then the one from your code; 4, the frame that names your file, your line; 5, the last line: error type, colon, message. Library paths are shortened with an ellipsis.</title>
   <text x="10" y="22" font-size="13" font-weight="700">A real traceback <tspan font-weight="400" class="fill-muted">(<tspan class="mono">'mean_quality'</tspan> misspelled as <tspan class="mono">'Mean_quality'</tspan>)</tspan></text>
   <rect x="34" y="32" width="682" height="414" rx="6" class="fill-surface stroke-line"></rect>
   <!-- the chain line and your frame, highlighted -->
@@ -2962,7 +2976,7 @@ KeyError: 'Mean_quality'</code></pre>
     <text x="44" y="196">KeyError: 'Mean_quality'</text>
     <text x="44" y="225">The above exception was the direct cause of the following exception:</text>
     <text x="44" y="256">Traceback (most recent call last):</text>
-    <text x="44" y="279" font-weight="700">  File "/home/you/bioinf-computing/src/05_read_quality.py", line 60, in &lt;module&gt;</text>
+    <text x="44" y="279" font-weight="700">  File "/home/you/bioinf-computing/src/05_read_quality.py", line 63, in &lt;module&gt;</text>
     <text x="44" y="297">    f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "</text>
     <text x="44" y="315">                                          ~~~~~^^^^^^^^^^^^^^^^</text>
     <g class="fill-muted">
@@ -3007,7 +3021,7 @@ KeyError: 'Mean_quality'</code></pre>
     <text x="34" y="525"><tspan class="mono">direct cause</tspan>: two tracebacks chained. Pandas' own error first, then the one from your code.</text>
     <circle cx="14" cy="544" r="9" class="fill-surface stroke-warn" stroke-width="1.5"></circle>
     <text x="14" y="548" font-size="12" font-weight="700" text-anchor="middle" class="fill-warn">4</text>
-    <text x="34" y="549"><tspan font-weight="700">Your line:</tspan> the frame that names your file, line 60. Look here first.</text>
+    <text x="34" y="549"><tspan font-weight="700">Your line:</tspan> the frame that names your file, line 63. Look here first.</text>
     <circle cx="14" cy="568" r="9" class="fill-surface stroke-ink"></circle>
     <text x="14" y="572" font-size="12" font-weight="700" text-anchor="middle">5</text>
     <text x="34" y="573">The last line: error type, then the message. Read it first, then go up to your line.</text>
@@ -3021,13 +3035,13 @@ Figure&nbsp;13.6: Reading the <code>KeyError</code> traceback. Read the last lin
 </figcaption>
 </figure>
 </div>
-<p>The TSV and the PNG were written before line 60 ran, so this time the files were replaced, but no summary line was printed.</p>
+<p>The TSV and the PNG were written before line 63 ran, so this time the files were replaced, but no summary line was printed.</p>
 <p><strong>(c) A misspelled import.</strong> Change <code>from Bio import SeqIO</code> to <code>from Bio import SeqIo</code>:</p>
 <pre class="console"><code>Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 17, in &lt;module&gt;
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 19, in &lt;module&gt;
     from Bio import SeqIo
 ImportError: cannot import name 'SeqIo' from 'Bio' (/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/Bio/__init__.py)</code></pre>
-<p>One frame, your line 17. <code>ImportError</code>, not <code>ModuleNotFoundError</code>: Python found the package <code>Bio</code> (the message says where) but no name <code>SeqIo</code> inside it. Names are case-sensitive.</p>
+<p>One frame, your line 19. <code>ImportError</code>, not <code>ModuleNotFoundError</code>: Python found the package <code>Bio</code> (the message says where) but no name <code>SeqIo</code> inside it. Names are case-sensitive.</p>
 <p>Undo the last change and rerun; the summary line must come back.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -3148,7 +3162,7 @@ Table&nbsp;13.9: Common Python errors.
 </div>
 <div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>At the last frame that names your script: here, line 60 of <code>src/05_read_quality.py</code>, where the carets point at <code>table['Mean_quality']</code>.</p>
+<p>At the last frame that names your script: here, line 63 of <code>src/05_read_quality.py</code>, where the carets point at <code>table['Mean_quality']</code>.</p>
 </div>
 </div>
 </div>
@@ -3162,28 +3176,28 @@ Table&nbsp;13.9: Common Python errors.
 <div class="code-with-filename-file">
 <pre><strong>jobs/05_read_quality.sbatch</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85" data-filename="jobs/05_read_quality.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
-<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=05_read_quality</span></span>
-<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
-<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
-<span id="cb85-5"><a href="#cb85-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --ntasks=1</span></span>
-<span id="cb85-6"><a href="#cb85-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=1</span></span>
-<span id="cb85-7"><a href="#cb85-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=2G</span></span>
-<span id="cb85-8"><a href="#cb85-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:15:00</span></span>
-<span id="cb85-9"><a href="#cb85-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID</span></span>
-<span id="cb85-10"><a href="#cb85-10" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
-<span id="cb85-11"><a href="#cb85-11" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MPLBACKEND</span><span class="op">=</span>Agg             <span class="co"># plots without a screen</span></span>
-<span id="cb85-12"><a href="#cb85-12" aria-hidden="true" tabindex="-1"></a><span class="va">job_id</span><span class="op">=</span><span class="va">${SLURM_JOB_ID</span><span class="op">:-</span>local<span class="va">}</span>     <span class="co"># set by SLURM in a job; "local" with plain bash</span></span>
-<span id="cb85-13"><a href="#cb85-13" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"job </span><span class="va">$job_id</span><span class="st"> on </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">, started </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
-<span id="cb85-14"><a href="#cb85-14" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python src/05_read_quality.py</span>
-<span id="cb85-15"><a href="#cb85-15" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"job </span><span class="va">$job_id</span><span class="st"> finished </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb86" data-filename="jobs/05_read_quality.sbatch"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --job-name=05_read_quality</span></span>
+<span id="cb86-3"><a href="#cb86-3" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --account=&lt;project&gt;       # SCINet; Nova: delete this line</span></span>
+<span id="cb86-4"><a href="#cb86-4" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --nodes=1</span></span>
+<span id="cb86-5"><a href="#cb86-5" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --ntasks=1</span></span>
+<span id="cb86-6"><a href="#cb86-6" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --cpus-per-task=1</span></span>
+<span id="cb86-7"><a href="#cb86-7" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --mem=2G</span></span>
+<span id="cb86-8"><a href="#cb86-8" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --time=00:15:00</span></span>
+<span id="cb86-9"><a href="#cb86-9" aria-hidden="true" tabindex="-1"></a><span class="co">#SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID</span></span>
+<span id="cb86-10"><a href="#cb86-10" aria-hidden="true" tabindex="-1"></a><span class="bu">set</span> <span class="at">-euo</span> pipefail</span>
+<span id="cb86-11"><a href="#cb86-11" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">MPLBACKEND</span><span class="op">=</span>Agg             <span class="co"># plots without a screen</span></span>
+<span id="cb86-12"><a href="#cb86-12" aria-hidden="true" tabindex="-1"></a><span class="va">job_id</span><span class="op">=</span><span class="va">${SLURM_JOB_ID</span><span class="op">:-</span>local<span class="va">}</span>     <span class="co"># set by SLURM in a job; "local" with plain bash</span></span>
+<span id="cb86-13"><a href="#cb86-13" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"job </span><span class="va">$job_id</span><span class="st"> on </span><span class="va">$(</span><span class="fu">hostname</span><span class="va">)</span><span class="st">, started </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb86-14"><a href="#cb86-14" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python src/05_read_quality.py</span>
+<span id="cb86-15"><a href="#cb86-15" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"job </span><span class="va">$job_id</span><span class="st"> finished </span><span class="va">$(</span><span class="fu">date</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Copy the new files to the cluster with the <code>rsync</code> line from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>, test inside an interactive job (<code>pixi run python src/05_read_quality.py</code>), then submit from the project folder after <code>mkdir -p logs</code>. A finished job is two checks, not one (<a href="10-hpc-slurm.html#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>): <code>sacct</code> shows <code>COMPLETED 0:0</code>, <strong>and</strong> the result is right: <code>wc -l</code> gives 50001 lines, and <code>md5sum</code> of the TSV matches the laptop’s. (It did on Nova, Ceres, Atlas, and WSL, in December 2026: the same inputs and the same locked environment give the same file. The PNG may differ by a few bytes between systems.)</p>
+<p>Copy the new files to the cluster with the <code>rsync</code> line from <a href="09-working-remotely.html#sec-working-remotely-move-project" class="quarto-xref"><span>Section 9.7.1</span></a>; it sends <code>pixi.toml</code> and <code>pixi.lock</code> too. On the cluster, in an interactive job (<a href="10-hpc-slurm.html#sec-hpc-slurm-interactive" class="quarto-xref"><span>Section 10.5</span></a>) in the project folder, run <code>pixi install --locked</code> first: an environment installed there before this chapter has no Python packages, and this adds them from the new lock. Test in the same job (<code>pixi run python src/05_read_quality.py</code>; it makes <code>results/</code> itself), then submit from the project folder after <code>mkdir -p logs</code>. A finished job is two checks, not one (<a href="10-hpc-slurm.html#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>): <code>sacct</code> shows <code>COMPLETED 0:0</code>, <strong>and</strong> the result is right: <code>wc -l</code> gives 50001 lines, and <code>md5sum</code> of the TSV matches the laptop’s. (It did on Nova, Ceres, Atlas, and WSL, in December 2026: the same inputs and the same locked environment give the same file. The PNG may differ by a few bytes between systems.)</p>
 <p>Three points about Python on a cluster:</p>
 <ol type="1">
 <li><strong>The same environment, through <code>pixi run</code>.</strong> Not <code>module load python</code> plus a separate <code>pip install</code>. The clusters’ Python modules are not the book’s: every pandas module on Nova was older than pandas 3 in December 2026, so its outputs would not match this chapter’s.</li>
 <li><strong>One CPU is right for this script.</strong> Ordinary Python (CPython 3.12) runs its own Python code on one core at a time (the GIL row of <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s table). Compiled parts of libraries can use more, so importing NumPy proves nothing about parallel work. Running many files at once is a job array’s work (<a href="10-hpc-slurm.html#sec-hpc-slurm-arrays" class="quarto-xref"><span>Section 10.10</span></a>); depth is <a href="35-performance.html" class="quarto-xref"><span>Chapter 35</span></a>.</li>
-<li><strong>What Python sees is not your share.</strong> <code>os.cpu_count()</code> counts the node’s cores: 96 on a Ceres node, inside a job that held 2. On Linux, <code>len(os.sched_getaffinity(0))</code> counts the cores this process may use (2 there). Use <code>SLURM_CPUS_PER_TASK</code> when a script must choose a thread count.</li>
+<li><strong>What Python sees is not your share.</strong> <code>os.cpu_count()</code> counts the node’s logical CPUs: 96 on a Ceres node, inside a job that held 2. On Linux, <code>len(os.sched_getaffinity(0))</code> counts the logical CPUs this process may use (2 there). Use <code>SLURM_CPUS_PER_TASK</code> when a script must choose a thread count.</li>
 </ol>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -3195,7 +3209,7 @@ Table&nbsp;13.9: Common Python errors.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Libraries with their own thread pools, such as Polars and the maths library under NumPy, start one thread per core they see. On the author’s laptop that was 16 each. On Nova, Ceres, and Atlas in December 2026 they already saw only the job’s 2 cores, but not every cluster does that, and a workstation shared with others never does. Set the limit in the job script <strong>before Python starts</strong>: <code>export POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK</code>, and for NumPy the variable for its maths library (<code>OPENBLAS_NUM_THREADS</code> for OpenBLAS, which conda-forge’s NumPy uses; <code>MKL_NUM_THREADS</code> for Intel’s MKL; <code>OMP_NUM_THREADS</code> is common but not universal).</p>
+<p>Libraries with their own thread pools, such as Polars and the maths library under NumPy, start one thread per logical CPU they see. On the author’s laptop that was 16 each. In the author’s 2-CPU test jobs on Nova, Ceres, and Atlas in December 2026, Polars and OpenBLAS already used only 2 threads, but that was those libraries in those jobs; not every cluster limits what a job sees, and a workstation shared with others never does. Set the limit in the job script <strong>before Python starts</strong>: <code>export POLARS_MAX_THREADS=$SLURM_CPUS_PER_TASK</code>, and for NumPy the variable for its maths library (<code>OPENBLAS_NUM_THREADS</code> for OpenBLAS, which conda-forge’s NumPy uses; <code>MKL_NUM_THREADS</code> for Intel’s MKL; <code>OMP_NUM_THREADS</code> is common but not universal).</p>
 </div>
 </div>
 <div class="check">
@@ -3224,7 +3238,7 @@ Table&nbsp;13.9: Common Python errors.
 <li>Run Python with <code>pixi run python</code> from the project folder: as a script, in the REPL, or from VS Code. A script prints only what you <code>print()</code>. <code>sys.executable</code> says which Python ran; a bare <code>python3</code> may be another one, with other packages.</li>
 <li>Packages are installed into an environment once and imported in every run. Install name and import name can differ (<code>biopython</code>, <code>Bio</code>). In the book environment, add packages with <code>pixi add</code> and <code>pixi install</code>, never <code>pip</code> or <code>sudo</code>. <code>ModuleNotFoundError</code>: check the interpreter first.</li>
 <li><code>=</code> names a value; functions take arguments by position or keyword; methods are called with a dot.</li>
-<li><code>/</code> gives a <code>float</code>, <code>//</code> a whole number. Text from files must be converted. Compare computed decimals with <code>math.isclose()</code>; counts, IDs, and thresholds exactly. NaN equals nothing; use <code>.isna()</code>.</li>
+<li><code>/</code> gives a <code>float</code>; <code>//</code> rounds down, and gives an <code>int</code> for two <code>int</code>s. Text from files must be converted. Compare computed decimals with <code>math.isclose()</code>; counts, IDs, and thresholds exactly. NaN equals nothing; use <code>.isna()</code>.</li>
 <li>Lists are indexed from 0 and slices stop before their end; dicts look up by key; a block is its indented lines.</li>
 <li>In pandas, check <code>.shape</code>, <code>.dtypes</code>, unique IDs, and missing values right after reading. Filter with <code>.loc</code> and <code>&amp;</code>, keep NaN choices visible with <code>.notna()</code>, save with <code>index=False</code>. A missing value makes a count column <code>float64</code> unless you ask for <code>Int64</code>.</li>
 <li>Read FASTQ with a parser (<code>SeqIO.parse</code>), and cross-check what you can with another tool, knowing what each one computes.</li>
@@ -3359,7 +3373,7 @@ Table&nbsp;13.10: The Python of this chapter.
 <h2 data-number="13.14" class="anchored" data-anchor-id="sec-python-essentials-exercises"><span class="header-section-number">13.14</span> Exercises</h2>
 <p>Record answers in <code>NOTEBOOK.md</code>. Exercises 1, 2, 3, and 5 are core; 4 and 6 are optional.</p>
 <div class="check">
-<p><strong>Exercise 1. Which Python?</strong> Record the <code>sys.executable</code> printed by <code>pixi run python</code>, by VS Code’s Run Python File in Terminal, and (if you used it) by the Interactive Window; they should match. Then run <code>type -a python3</code> outside pixi, and explain any difference in one sentence.</p>
+<p><strong>Exercise 1. Which Python?</strong> Record the <code>sys.executable</code> printed by <code>pixi run python</code>, and, if you use VS Code, by its Run Python File in Terminal and (if you used it) by the Interactive Window; they should match. Then run <code>type -a python3</code> outside pixi, and explain any difference in one sentence.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3372,13 +3386,13 @@ Table&nbsp;13.10: The Python of this chapter.
 </div>
 <div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>All three print <code>…/bioinf-computing/.pixi/envs/default/bin/python</code>. <code>type -a python3</code> lists the system’s Pythons (or nothing): they are other installations, which pixi does not use.</p>
+<p>All of them print <code>…/bioinf-computing/.pixi/envs/default/bin/python</code>. <code>type -a python3</code> lists the system’s Pythons (or nothing): they are other installations, which pixi does not use.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 2. Explore the upstream sample sheet.</strong> In <code>explore.py</code>: print its shape; the runs of one repeated label (<code>sheet.loc[sheet["sample"] == "WT_REP1"]</code>); how many rows lack <code>fastq_2</code>. Then save the rows that have both files to <code>~/bioinf-computing/ch13/paired_runs.tsv</code> with <code>index=False</code>, and <code>head</code> the file.</p>
+<p><strong>Exercise 2. Explore the upstream sample sheet.</strong> In <code>explore.py</code>: print its shape; the runs of one repeated label (<code>sheet.loc[sheet["sample"] == "WT_REP1"]</code>); how many rows lack <code>fastq_2</code>. Then save the runs listed with both mates in the fixture to <code>~/bioinf-computing/ch13/paired_runs.tsv</code> with <code>index=False</code>, and <code>head</code> the file.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3449,7 +3463,7 @@ Table&nbsp;13.10: The Python of this chapter.
 <div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
-<li><code>FileNotFoundError</code>, line 34; (b) <code>KeyError</code>, line 60; (c) <code>ImportError</code>, line 17. After each fix, <code>pixi run python src/05_read_quality.py</code> prints the 50,000-read summary.</li>
+<li><code>FileNotFoundError</code>, line 38; (b) <code>KeyError</code>, line 63; (c) <code>ImportError</code>, line 19. After each fix, <code>pixi run python src/05_read_quality.py</code> prints the 50,000-read summary.</li>
 </ol>
 </div>
 </div>

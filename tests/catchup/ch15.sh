@@ -5,7 +5,8 @@
 # home is always in the four-run state, and scripts/ch14_values.py checks
 # the one-run MD5). Then the breakage sets of the chapter's "Break it on
 # purpose", plus three more: each must exit nonzero with its message and
-# leave the previous output alone. Then Chapter 15's first command.
+# leave the previous output alone. Then Biostrings loads (Chapter 15's
+# post-link setting, made by the setup script) and Chapter 15's first command.
 # shellcheck source=tests/catchup/_lib.sh
 source "$(dirname "$0")/_lib.sh"
 summary='run table: 4 runs, 3 sample labels; every run has metadata and read counts; read 1 = read 2 for every run'
@@ -70,6 +71,10 @@ e_count|num_seqs is not a whole number >= 0: -1
 f_path|read counts come from other files than
 EOF
 done
+
+step "Chapter 15's setting and Biostrings (the setup script made the setting)"
+grep -q '^run-post-link-scripts *= *"insecure"' .pixi/config.toml
+pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))'
 
 step "Chapter 15's first command"
 pixi run seqkit stats -T data/raw/SRR6357070_1.fastq.gz data/ref/genome.fa.gz

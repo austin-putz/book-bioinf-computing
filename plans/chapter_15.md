@@ -1,11 +1,12 @@
 ---
 title: "Chapter 15 — Sequence formats: FASTA and FASTQ"
-subtitle: "Chapter plan · core · agreed"
+subtitle: "Chapter plan · core · agreed · drafted"
 date: 2026-12-09
 ---
 
 **Part:** IV — Data, formats, and references · **Label:** core ·
-**Status:** agreed 2026-12-10 (final review the same day; topics
+**Status:** drafted 2026-12-10 (`chapters/15-fasta-fastq.qmd`; *Drafting
+notes* at the end). Agreed 2026-12-10 (final review the same day; topics
 updated in `PLAN_CHAPTERS.md` and the chapter stub, misconceptions added
 to `misconceptions.yml`). Plan drafted 2026-12-09. Cluster checks on Nova and Ceres
 2026-12-10 (`chapter_15_checks.md`). Numbers marked
@@ -15,8 +16,9 @@ book environment in `~/bioinf-computing` (seqkit 2.14.0, Python
 `data/ref/genome.fa.gz`; MD5s as in `data/README.md`), with practice
 copies in a scratch folder, not in the reader's folder. Anything not
 checked is marked *to check* and listed under *Checks to capture*.
-Builds on the Chapter 14 plan draft of the same day (`chapter_14.md`,
-not yet agreed). All open questions decided by Austin on 2026-12-10 (*Decisions* near
+Built on the Chapter 14 plan of the same day; checked against Chapter
+14's draft (`chapters/14-tabular-data.qmd`, 2026-12-10; *Chapter 14
+pass* at the end). All open questions decided by Austin on 2026-12-10 (*Decisions* near
 the end); the plan text follows them. Revised 2026-12-09 after
 `chapter_15_codex_review.md` (what changed
 and why: *Review response* at the end; every testable claim re-run
@@ -131,16 +133,18 @@ here; all are `@sec-fasta-fastq` links in the chapter text):
   explains this one"; `tbl-python-bio-packages` rows Biopython and
   pyfaidx ("@sec-fasta-fastq"); misconception `parse-it-myself` (lists
   `15-fasta-fastq`). Kept in §3, §6, §7.
-- **Chapter 14** (plan draft, 2026-12-09): "Chapter 15 owns reference
-  builds and chromosome names (`chr1` vs `1`, a join key problem in
-  disguise: one sentence and a forward link)"; its anti-join is the
-  optional tabset in §4. `tests/catchup/ch15.sh` (written with Chapter
-  14) ends with "Chapter 15's first command": this plan's §1 command.
+- **Chapter 14** (drafted): in @sec-tabular-data-joins, "chromosome
+  names `chr1` in one annotation file and `1` in another are a key
+  spelled two ways (@sec-fasta-fastq)"; its anti-join (`anti_join()` in
+  R; an outer merge with `indicator=True`, keeping `left_only`, in
+  pandas) is the optional tabset in §4. `tests/catchup/ch15.sh` (written
+  with Chapter 14) ends with "Chapter 15's first command", exactly this
+  plan's §1 command (*checked*).
 
 **Either language (Chapter 14's tabsets).** The required path is the
 shell with seqkit, which every reader has. Wherever R or Python code
-appears, it is an **R | Python tabset**, exactly as Chapter 14's plan
-sets out: `::: {.panel-tabset group="language"}` (STYLE-GUIDE §6:
+appears, it is an **R | Python tabset**, exactly as Chapter 14's draft
+does it: `::: {.panel-tabset group="language"}` (STYLE-GUIDE §6:
 allowed in this book only; Chapter 11 already uses it), **R first, then
 Python**, both tabs doing the same thing with the same output. The
 group makes a reader's choice stick for the page (and, with Chapter
@@ -159,7 +163,7 @@ to the book environment in this chapter) and **Biopython** in Python
 |:-------:|:------------------|:--|:-------|
 | §2 | read `toy.fa` and `genome.fa.gz`: names, lengths | `Biostrings::readDNAStringSet()`, `names()`, `width()` | `SeqIO.parse(…, "fasta")`, `.id`, `.description`, `len()` |
 | §3 | the same ten bases as `seqkit faidx … I:121-130` | `subseq(g[["I"]], 121, 130)` (1-based, inclusive) | `g[0].seq[120:130]` (0-based, end excluded) |
-| §4 | anti-join: GTF sequence names missing from the `.fai` | `readr::read_tsv()` + `dplyr::distinct()` + `anti_join()` | `pd.read_csv(sep="\t")` + `drop_duplicates()` + `~isin()` |
+| §4 | anti-join: GTF sequence names missing from the `.fai` | `readr::read_tsv()` + `dplyr::distinct()` + `anti_join()` | `pd.read_csv(sep="\t")` + `drop_duplicates()` + `merge(how="outer", indicator=True)`, keep `left_only` (Chapter 14's form) |
 | §5 | read the wrapped toy `multi.fastq`: 2 records, lengths 6 and 4 | `readQualityScaledDNAStringSet()`, `length()`, `width()` | `SeqIO.parse(…, "fastq")` |
 | §6 | decode quality characters | `utf8ToInt("BF") - 33` | `[ord(c) - 33 for c in "BF"]` |
 | §7 | both averages over every base of R1, from records | `quality()` → `as(…, "IntegerList")` | `.letter_annotations["phred_quality"]` |
@@ -295,8 +299,8 @@ Same form as Chapters 11–14 (`plans/book_folder_setup.md`; checklist in
   `@sec-shell-scripts-git`). Chapters 12–14 are **not** needed: "The
   optional R and Python blocks use @sec-r-essentials or
   @sec-python-essentials, and §4's optional join uses
-  @sec-tabular-data." Section ids to confirm against the drafted
-  chapters at drafting time (Chapter 14's are not written yet).
+  @sec-tabular-data." Every section id here exists in the drafted
+  chapters (*checked* 2026-12-10, after Chapter 14's draft).
 - **Have:** on the laptop, the book folder as Chapter 14 leaves it:
   the book environment (seqkit; the optional tabsets use Biopython,
   pandas, dplyr, and readr, already in the tagged environment, and
@@ -630,8 +634,9 @@ aids*.
    needs both inputs sorted the same way (Chapter 6). Chapter 6 found
    this line by counting; nf-core added it on purpose. *Optional R |
    Python tabset* (`group="language"`; Chapter 14's join): the same
-   check as an anti-join; both tabs print `not_in_genome`
-   (*checked*). Readers who skipped Chapter 14 use the `comm` line.
+   check as an anti-join in Chapter 14's forms (`anti_join()`; pandas'
+   outer merge with `indicator=True`); both tabs print `not_in_genome`
+   (*checked* again in these forms, 2026-12-10). Readers who skipped Chapter 14 use the `comm` line.
    One sentence on the fixture: its FASTA holds **only chromosome I**,
    a deliberately reduced reference, so real annotations for the other
    15 chromosomes would all fail this check; a cut-down reference
@@ -1052,9 +1057,12 @@ labeled in text, never color alone.
   script's table checks and four result columns.
 - **Tabsets (seven, listed under *Either language*):** every step with R or Python code is a
   `group="language"` tabset, R first, then Python (Chapter 14's and
-  Chapter 11's order), labels `filename="R console (laptop)"`
-  (Chapter 12's label) and the Python REPL label Chapter 13 used (or
-  `ch15/averages.R` / `ch15/averages.py` for §7's longer block). Shell-only steps
+  Chapter 11's order). Labels follow Chapter 14's draft: two practice
+  files, `filename="ch15/explore.R"` and `filename="ch15/explore.py"`,
+  for every tab, §7's longer block included, with Chapter 14's *Where
+  code runs* paragraph in short (R lines in the R console of
+  @sec-r-essentials-vscode; Python with `pixi run python
+  ch15/explore.py` or cell by cell; each value in `print()`). Shell-only steps
   are not in tabsets. Nothing required depends on them.
 - **Tier for the tabsets:** captured, as Chapter 14 decided for both
   languages: `scripts/ch15_values.R` and `scripts/ch15_values.py` print
@@ -1378,6 +1386,99 @@ averages. Still to capture:
 13. `tests/catchup/ch16.sh` and the `STATE` ≥ 16 step: fresh home,
     repeat run (no change), correct `genome.fa` with a missing or stale
     `.fai`, a reader-owned conflicting `genome.fa`.
+
+## Chapter 14 pass (2026-12-10)
+
+Chapter 14 is drafted (commit `0e426d9`), so the plan was checked
+against what it actually leaves behind. Matches, no change: the
+catch-up script's `LAST_KNOWN=15`; snapshots `src/06_run_table.R` and
+`.py` (so this chapter's script stays `src/07_check_fastq.sh`, and
+Chapter 16's `08`); `tests/catchup/ch15.sh` ends with §1's `seqkit
+stats -T` line, byte for byte; Chapter 14 adds no packages, so
+Biostrings's `env-versions.tsv` row follows Chapter 13's
+(`2026-12-09-ch13`); Chapter 14 already links forward to
+@sec-fasta-fastq for `chr1` vs `1`; every section id in *Before you
+start* exists. Changed: the plan's references to Chapter 14 now cite the
+draft, not its plan; §4's Python tab uses Chapter 14's anti-join (outer
+merge with `indicator=True`), not `~isin()`, which Chapter 14 shows only
+as a membership test (both tabs re-run: `not_in_genome`); tab labels
+are the practice files `ch15/explore.R` / `ch15/explore.py`, as in
+Chapter 14, not console labels. No new checks on the clusters needed.
+
+## Drafting notes (2026-12-10)
+
+Drafted from this plan. Every value in the chapter comes from
+`scripts/ch15_values.sh` (shell; it builds a four-run stand-in project
+from the pinned data and runs `scripts/ch15_values.R` and
+`scripts/ch15_values.py` for the tabs), or from the commands run
+exactly as printed. **Changed from the plan, and why:**
+
+- **Biostrings refuses wrapped FASTQ** (*checked*: `"+" expected at
+  beginning of line 3`). §5's tabset now reads `at_quality.fastq` in
+  both tabs (2 records) and `multi.fastq` in both: Biopython reads 2
+  records, Biostrings stops with that error (`try()`). The text makes
+  it the lesson: a format-aware reader reads it right or refuses;
+  neither says 2.5. `names()` keeps the whole header (*checked*).
+- **The Biostrings rows are checked** on osx-64 with the post-link
+  setting: `I` 230,218; `ACCCTCCATT`; R1 35.21 / 26.89 from records,
+  5,050,000 scores; R2 34.88 / 23.28; R1 reads in 0.3 s.
+  `library(Biostrings)` prints a page of masking messages, so the tab
+  uses `suppressPackageStartupMessages()`.
+- **The check script uses no shell functions.** shellcheck 0.11.0 (the
+  book's) reports SC2218 ("defined later") for any function called
+  inside a pipeline, including `{ … } | tee`, a false positive; Chapter
+  8 teaches shellcheck, so the script must pass clean. 114 lines with
+  comments, against the plan's ~90.
+- **Check script, details settled at drafting:** arguments `[table]
+  [outdir]`, defaults `data/meta/reads.tsv results` (*to decide* in
+  §9). The same file twice is a table check (MD5s compared), stopping
+  before any FASTQ is read. The table is written even when a run
+  fails (it records the failure) and exit status is 1; only pending
+  counts give 0. The capture found three bugs, all fixed: `[[ a < b ]]`
+  compares in locale order, not ASCII (the encoding check now uses
+  `printf '%d' "'c"`, as §6 teaches); `cmp` inside `$( … | awk)` killed
+  the script under `pipefail` on a shuffled mate; a lost plural.
+- **Exercise 1** uses `head -c 135 | tail -c 10`, not `tail -c +126 |
+  head -c 10`, which gives status 141 under `pipefail` (*checked*).
+- **§9's breakages** are one-run tables in `ch15/breaks/`, as Chapter
+  14's sets; exercise 5 became three more breakages (`space`, `empty`,
+  `dangling`: *checked* messages), since the text already runs the four
+  in the plan.
+- **`tests/catchup/ch16.sh` ends without Chapter 16's first command**
+  (`pixi run samtools --version`): samtools joins the default
+  environment in Chapter 16, so Chapter 16's drafting appends it. A
+  comment in the file says so.
+- **Catch-up script:** the snapshot loop accepts the four-entry
+  `checksums.md5` at `STATE` ≥ 16 (Chapter 3's two lines plus the
+  derived two) instead of reporting it as the reader's; the repair for
+  an environment installed before the setting tests for
+  `lib/R/library/GenomeInfoDbData` (no R start on every run).
+- **`fig-fastq-record` is referenced, not repeated** (a label can exist
+  once per book); the header's fields are the new `fig-fastq-header`.
+- **Figures use the `ref` role** (STYLE-GUIDE §2) for genome and index
+  bytes, which the plan's color list left out.
+- **Chapter 2** shows the full post-link warning under its install
+  (captured from a fresh install) with the sentence, and the
+  `tbl-setup-by-chapter` row for 16. **Chapter 3**'s sentence is
+  changed as *Decisions* 4 says. **`data/README.md`** lists the two
+  derived files and their MD5s, under the reference rows.
+- **New citations**, scite-verified, BibTeX from the DOI:
+  `cock2010sanger` (the DOI record says 2009, online; the printed issue
+  is 2010, noted in `references.bib`) and `ewing1998basecalling`.
+- **Checked while drafting:** instrument Illumina HiSeq 2500, paired
+  (ENA filereport); Ensembl's `dna` / `dna_sm` / `dna_rm` wording
+  (README); RefSeq assembly `GCF_000146045.2` (NCBI Datasets, paired
+  with `GCA_000146045.2`). **Still to check:** Illumina's FASTQ header
+  page (its old BaseSpace URL returns 404; the chapter names the fields
+  and links no page); who added `kraken:taxid|4932` (the text says only
+  "added while the test data were prepared"); the seqkit usage page's
+  exact `AvgQual` wording (the text paraphrases and links it); whether
+  `samtools faidx` notices a stale index (the text tells readers to
+  rerun it, no claim either way); Chapter 2's warning on WSL.
+  **The Biostrings tabs on linux-64 are checked** (Nova, 2026-12-10,
+  in the Chapter 16 check folder's environment, R 4.4.3, Biostrings
+  2.74.0, from a scratch folder since deleted): every R output the same
+  as on the Mac, the wrapped-FASTQ error included.
 
 ## Austin's notes
 

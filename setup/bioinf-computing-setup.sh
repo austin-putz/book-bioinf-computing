@@ -38,11 +38,13 @@ SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/m
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=15              # the last chapter whose start this version knows
+LAST_KNOWN=16              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
 PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist
 BLOCK_START="# >>> bioinf-computing >>>"
+FA_MD5=e050100d0a9a7d06a8accf8424ad0d98    # genome.fa, decompressed (Chapter 15)
+FAI_MD5=2cd76d936cbfa386b14154506c2041b2   # its genome.fa.fai, from seqkit faidx
 BLOCK_END="# <<< bioinf-computing <<<"
 
 # --- Report ----------------------------------------------------------------
@@ -407,10 +409,35 @@ for f in pixi.toml pixi.lock; do
     hint "If you did not change it on purpose, get the book's: curl -fLO $SETUP_URL/$f"
   fi
 done
+# Chapter 15: Biostrings needs GenomeInfoDbData, which installs through a
+# post-link script; pixi skips those unless this project allows them.
+if [ "$STATE" -ge 15 ]; then
+  if grep -qs '^run-post-link-scripts *= *"insecure"' .pixi/config.toml; then
+    ok "pixi setting run-post-link-scripts = insecure (this project only)"
+  elif "$PIXI" config set --local run-post-link-scripts insecure >"$WORK/config.log" 2>&1; then
+    added "pixi setting run-post-link-scripts = insecure (this project only; Chapter 15 explains it)"
+  else
+    bad "could not set pixi's run-post-link-scripts:"
+    tail -n 3 "$WORK/config.log" | sed 's/^/    /'
+  fi
+fi
 had_env=0; [ -d .pixi/envs/default ] && had_env=1
 [ "$had_env" = 0 ] && echo "    Installing the book environment with pixi; the first time takes a few minutes."
 if "$PIXI" install --locked >"$WORK/pixi.log" 2>&1; then
   if [ "$had_env" = 1 ]; then ok "book environment (pixi install --locked)"; else added "book environment (pixi install --locked)"; fi
+  # Installed before the setting was made: its post-link script never ran,
+  # and pixi install does not rerun it (Chapter 15).
+  if [ "$STATE" -ge 15 ] && ls .pixi/envs/default/conda-meta/bioconductor-genomeinfodbdata-*.json >/dev/null 2>&1 &&
+     [ ! -d .pixi/envs/default/lib/R/library/GenomeInfoDbData ]; then
+    if "$PIXI" reinstall bioconductor-genomeinfodbdata >"$WORK/pixi.log" 2>&1 &&
+       [ -d .pixi/envs/default/lib/R/library/GenomeInfoDbData ]; then
+      added "GenomeInfoDbData installed (pixi reinstall bioconductor-genomeinfodbdata; Biostrings needs it)"
+    else
+      bad "GenomeInfoDbData could not be installed (Biostrings needs it):"
+      tail -n 4 "$WORK/pixi.log" | sed 's/^/    /'
+      hint "It downloads from bioconductor.org; check the connection and rerun."
+    fi
+  fi
 else
   bad "pixi install --locked failed:"
   tail -n 6 "$WORK/pixi.log" | sed 's/^/    /'
@@ -515,6 +542,9 @@ while IFS="$(printf '\t')" read -r target file; do
     case "$target" in ch07/bin/count_lines.sh) chmod u+x "$dest" ;; esac
   elif cmp -s "$dest" "$WORK/snap"; then
     ok "$label"
+  elif [ "$target" = "@shared/checksums.md5" ] && [ "$STATE" -ge 16 ] &&
+       cmp -s "$dest" <(cat "$WORK/snap"; printf '%s  genome.fa\n%s  genome.fa.fai\n' "$FA_MD5" "$FAI_MD5"); then
+    ok "$label (with Chapter 15's genome.fa and genome.fa.fai)"
   elif same_but_account "$target" "$dest" "$WORK/snap"; then
     ok "$label (yours: only the --account line differs)"
   elif older_book_version "$target" "$file" "$dest"; then
@@ -596,6 +626,52 @@ if [ "$STATE" -ge 4 ]; then
   fi
 fi
 relock
+
+# --- The indexed reference (Chapter 15) -----------------------------------------
+# genome.fa, genome.fa.fai, and checksums.md5 in the shared folder are one
+# unit: whatever is missing is built and checked in a folder beside it, and
+# moved in only when both checksums match. A file of yours is never replaced.
+if [ "$STATE" -ge 16 ] && [ "$n_bad" -eq 0 ]; then
+  fa="$SHARED/genome.fa"; fai="$SHARED/genome.fa.fai"; sums="$SHARED/checksums.md5"
+  ref_ok=1
+  if [ -f "$fa" ] && [ "$(md5of "$fa")" != "$FA_MD5" ]; then
+    kept "$(shown @shared/genome.fa) differs from the book's (MD5 $FA_MD5); kept yours, not indexed"
+    ref_ok=0
+  fi
+  get_setup_file snapshots/ch03/_shared/checksums.md5 "$WORK/sums2" || ref_ok=0
+  { cat "$WORK/sums2"; printf '%s  genome.fa\n%s  genome.fa.fai\n' "$FA_MD5" "$FAI_MD5"; } > "$WORK/sums4"
+  if [ "$ref_ok" = 1 ] && [ -f "$sums" ] && ! cmp -s "$sums" "$WORK/sums2" && ! cmp -s "$sums" "$WORK/sums4"; then
+    kept "$(shown @shared/checksums.md5) has other entries than the book's; kept yours, not indexed"
+    ref_ok=0
+  fi
+  if [ "$ref_ok" = 1 ] && [ -f "$fa" ] && [ -f "$fai" ] && [ "$(md5of "$fai")" = "$FAI_MD5" ] && cmp -s "$sums" "$WORK/sums4"; then
+    ok "$(shown @shared/genome.fa), genome.fa.fai  checksums OK"
+  elif [ "$ref_ok" = 1 ]; then
+    stage=$(mktemp -d "$(dirname "$SHARED")/.stage.XXXXXX")
+    if [ -f "$fa" ]; then cp "$fa" "$stage/genome.fa"
+    else gzip -dc "$SHARED/genome.fa.gz" > "$stage/genome.fa"
+    fi
+    "$PIXI" run seqkit faidx "$stage/genome.fa" >"$WORK/faidx.log" 2>&1
+    cp "$WORK/sums4" "$stage/checksums.md5"
+    if [ "$(md5of "$stage/genome.fa")" = "$FA_MD5" ] && [ -f "$stage/genome.fa.fai" ] &&
+       [ "$(md5of "$stage/genome.fa.fai")" = "$FAI_MD5" ]; then
+      unlock "$SHARED"
+      chmod u+w "$fai" "$sums" 2>/dev/null
+      [ -f "$fa" ] || mv "$stage/genome.fa" "$fa"
+      mv -f "$stage/genome.fa.fai" "$fai" && mv -f "$stage/checksums.md5" "$sums"
+      relock
+      if (cd "$SHARED" && md5sum -c --quiet checksums.md5 >/dev/null 2>&1); then
+        added "$(shown @shared/genome.fa), genome.fa.fai  built, checked, installed (Chapter 15)"
+      else
+        bad "$(shown @shared/checksums.md5): md5sum -c fails after installing genome.fa and genome.fa.fai"
+      fi
+    else
+      bad "genome.fa or genome.fa.fai did not match the book's checksums; nothing installed"
+      tail -n 3 "$WORK/faidx.log" | sed 's/^/    /'
+    fi
+    rm -rf "$stage"
+  fi
+fi
 
 # --- Results the next chapters read ------------------------------------------------
 

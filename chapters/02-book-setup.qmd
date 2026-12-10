@@ -146,8 +146,20 @@ pixi install --locked
 ```
 
 ```{.console}
+ WARN Skipped running the post-link scripts because `run-post-link-scripts` = `false`
+	- bin/.bioconductor-genomeinfodbdata-post-link.sh
+
+To enable them, run:
+	pixi config set --local run-post-link-scripts insecure
+
+More info:
+	https://pixi.sh/latest/reference/pixi_configuration/#run-post-link-scripts
+
 ✔ The default environment has been installed.
 ```
+
+The warning is expected: one package needs a setting that you turn on
+in @sec-fasta-fastq, where it is first used. Leave it for now.
 
 `--locked` means "install exactly what `pixi.lock` lists, and stop with an
 error if it does not match `pixi.toml`", instead of quietly choosing new
@@ -1331,6 +1343,7 @@ the rows above it. {#tbl-setup-by-chapter}
 | 13 | @sec-r-essentials's count tables (checked, read-only), sample metadata, script, report, and job script |
 | 14 | @sec-python-essentials's script `src/05_read_quality.py`, its VS Code settings, and job script |
 | 15 | @sec-tabular-data's scripts `src/06_run_table.R` and `src/06_run_table.py` |
+| 16 | @sec-fasta-fastq's check script `src/07_check_fastq.sh`, the indexed reference genome, and pixi's post-link setting |
 
 **On a cluster.** The script knows it is on a cluster when it finds the
 scheduler (`sbatch`). Download it there with the same `curl` line. The

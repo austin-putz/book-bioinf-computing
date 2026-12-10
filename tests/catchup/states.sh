@@ -100,6 +100,32 @@ run 4; expect_status 1; expect_line "it is a clone of the book repository"
 rm -rf "$B" && ln -s "$root/no-such-folder" "$B"
 run 4; expect_status 1; expect_line "is a link to a folder that does not exist"
 
+new_home indexed-reference   # Chapter 15's genome.fa, genome.fa.fai, checksums.md5 as one unit
+S="$HOME/bioinf-computing-shared/references/yeast_R64-1-1_test"
+run 16; expect_status 0; expect_line "genome.fa.fai  built, checked, installed (Chapter 15)"
+run 16; expect_status 0
+if grep -q '^+ ' "$HOME/out.txt"; then fail "second run added something"; else ok "second run adds nothing"; fi
+chmod u+w "$S"; rm -f "$S/genome.fa.fai"; chmod a-w "$S"
+run 16; expect_status 0; expect_line "genome.fa.fai  built, checked, installed (Chapter 15)"
+chmod u+w "$S" "$S/genome.fa.fai"; printf 'I\t230218\t9\t60\t61\n' > "$S/genome.fa.fai"; chmod a-w "$S" "$S/genome.fa.fai"
+run 16; expect_status 0; expect_line "genome.fa.fai  built, checked, installed (Chapter 15)"
+if [ "$(md5sum < "$S/genome.fa.fai" | cut -c1-32)" = 2cd76d936cbfa386b14154506c2041b2 ] && (cd "$S" && md5sum -c --quiet checksums.md5); then
+  ok "stale .fai replaced, md5sum -c passes"; else fail "stale .fai not replaced"; fi
+chmod u+w "$S" "$S"/*; printf '>I\nACGT\n' > "$S/genome.fa"; rm -f "$S/genome.fa.fai"; chmod a-w "$S" "$S"/*
+run 16; expect_line "genome.fa differs from the book's (MD5 e050100d0a9a7d06a8accf8424ad0d98); kept yours, not indexed"
+if [ "$(cat "$S/genome.fa")" = "$(printf '>I\nACGT')" ] && [ ! -e "$S/genome.fa.fai" ]; then ok "the reader's genome.fa kept, nothing indexed"; else fail "the reader's genome.fa changed"; fi
+
+new_home post-link-repair   # installed before the setting: GenomeInfoDbData missing
+run 15; expect_status 0
+rm -f "$B/.pixi/config.toml"; chmod -R u+w "$B/.pixi/envs/default/lib/R/library/GenomeInfoDbData"
+rm -rf "$B/.pixi/envs/default/lib/R/library/GenomeInfoDbData"
+run 15; expect_status 0
+expect_line "+ pixi setting run-post-link-scripts = insecure (this project only; Chapter 15 explains it)"
+expect_line "+ GenomeInfoDbData installed (pixi reinstall bioconductor-genomeinfodbdata; Biostrings needs it)"
+pixi_bin=$(command -v pixi || echo "$HOME/.pixi/bin/pixi")
+if (cd "$B" && "$pixi_bin" run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))' >/dev/null 2>&1); then
+  ok "Biostrings loads"; else fail "Biostrings does not load"; fi
+
 # The environment pair (Chapter 12 is the first chapter that changes it).
 # A copy of setup/ whose env-versions.tsv also lists a made-up older pair.
 fake=$root/fake-repo

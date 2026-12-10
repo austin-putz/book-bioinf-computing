@@ -49,6 +49,19 @@ Files added in Chapter 3 (same source and license):
 the sample sheet as `data/meta/samplesheet_upstream.csv` and keep the
 reference in a stand-in shared folder linked into the project.
 
+Derived in Chapter 15 (not downloaded; made from `genome.fa.gz` above,
+same source and license). Readers install both into the shared
+reference folder and add their MD5s to its `checksums.md5`; the
+catch-up script builds and checks them the same way. Assembly: Ensembl
+R64-1-1 (`GCA_000146045.2`), UCSC `sacCer3`; chromosome I is `I` here,
+`chrI` at UCSC, `BK006935.2` in GenBank, `NC_001133.9` in RefSeq (UCSC's
+`sacCer3.chromAlias.txt`, checked 2026-12-10).
+
+| File | Made by | Size (bytes) | MD5 |
+|:-----|:--------|-------------:|:----|
+| `genome.fa` | `gzip -dc genome.fa.gz` | 234,058 | `e050100d0a9a7d06a8accf8424ad0d98` |
+| `genome.fa.fai` | `seqkit faidx genome.fa` (seqkit 2.14.0; Samtools 1.24 writes the same file) | 17 | `2cd76d936cbfa386b14154506c2041b2` |
+
 ENA records for the seven runs (Chapter 3, §7 and exercise 3), checked
 2026-11-17 with ENA's file-report API: SRR6357070–75 are GSM2879618–23,
 wild type biological replicates 1–3 and "Rap1-AID degron no induction"

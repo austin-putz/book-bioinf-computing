@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="check-script-flow-title"
+     data-step-labels="Table|Structure|Mates|Encoding|Counts">
+  <title id="check-script-flow-title">What src/07_check_fastq.sh checks for one run, in five stages. 1, table: reads.tsv has exactly the header sample, run, fastq_1, fastq_2; every run is unique; both paths are given, exist, and differ; the two files have different MD5s. 2, structure: gzip -t passes for both files; seqkit seq -n -i reads every record; seqkit stats says FASTQ, with more than 0 reads and a shortest read longer than 0; every quality byte is in ASCII 33 to 126. 3, mates: the two ID lists are identical, in order. 4, encoding: Phred+33 is taken as declared, not guessed; the lowest and highest quality characters are reported. 5, counts: the read counts are compared with results/read_counts.tsv: match; mismatch, which is a failure; or pending, when the table has no row for the file yet, which is reported apart and does not fail the run. Any failure stops the run with exit status 1 and names the check.</title>
+  <desc data-caption="1">Before reading any FASTQ, the script checks the table: the right header, unique runs, two paths that exist and differ, and two files that are not the same file.</desc>
+  <desc data-caption="2">Structure: gzip says each file is complete, seqkit reads every record, the format is FASTQ with reads in it, and every quality byte is printable ASCII.</desc>
+  <desc data-caption="3">Mates: the two lists of read IDs must be identical, in the same order.</desc>
+  <desc data-caption="4">Encoding: the script does not guess; it takes Phred+33 as declared and reports the lowest and highest quality characters.</desc>
+  <desc data-caption="5">Counts: the read counts are compared with results/read_counts.tsv. A mismatch fails the run; a missing row is pending, reported apart, with exit status 0.</desc>
+  <g data-show="1">
+    <rect x="20" y="20" width="124" height="44" rx="6" class="fill-surface stroke-ink"/>
+    <text x="82.0" y="40" font-size="13" text-anchor="middle" font-weight="700">1 · Table</text>
+    <line x1="144" y1="42" x2="159" y2="42" class="stroke-muted" stroke-width="1.5"/>
+  </g>
+  <g data-show="2">
+    <rect x="20" y="20" width="124" height="44" rx="6" class="fill-good-soft stroke-good"/>
+    <text x="82.0" y="40" font-size="13" text-anchor="middle" font-weight="700">1 · Table</text>
+    <text x="82.0" y="57" font-size="12" text-anchor="middle" class="fill-good" font-weight="700">✓ passed</text>
+  </g>
+  <g data-show="2">
+    <rect x="159" y="20" width="124" height="44" rx="6" class="fill-surface stroke-ink"/>
+    <text x="221.0" y="40" font-size="13" text-anchor="middle" font-weight="700">2 · Structure</text>
+    <line x1="283" y1="42" x2="298" y2="42" class="stroke-muted" stroke-width="1.5"/>
+  </g>
+  <g data-show="3">
+    <rect x="159" y="20" width="124" height="44" rx="6" class="fill-good-soft stroke-good"/>
+    <text x="221.0" y="40" font-size="13" text-anchor="middle" font-weight="700">2 · Structure</text>
+    <text x="221.0" y="57" font-size="12" text-anchor="middle" class="fill-good" font-weight="700">✓ passed</text>
+  </g>
+  <g data-show="3">
+    <rect x="298" y="20" width="124" height="44" rx="6" class="fill-surface stroke-ink"/>
+    <text x="360.0" y="40" font-size="13" text-anchor="middle" font-weight="700">3 · Mates</text>
+    <line x1="422" y1="42" x2="437" y2="42" class="stroke-muted" stroke-width="1.5"/>
+  </g>
+  <g data-show="4">
+    <rect x="298" y="20" width="124" height="44" rx="6" class="fill-good-soft stroke-good"/>
+    <text x="360.0" y="40" font-size="13" text-anchor="middle" font-weight="700">3 · Mates</text>
+    <text x="360.0" y="57" font-size="12" text-anchor="middle" class="fill-good" font-weight="700">✓ passed</text>
+  </g>
+  <g data-show="4">
+    <rect x="437" y="20" width="124" height="44" rx="6" class="fill-surface stroke-ink"/>
+    <text x="499.0" y="40" font-size="13" text-anchor="middle" font-weight="700">4 · Encoding</text>
+    <line x1="561" y1="42" x2="576" y2="42" class="stroke-muted" stroke-width="1.5"/>
+  </g>
+  <g data-show="5">
+    <rect x="437" y="20" width="124" height="44" rx="6" class="fill-good-soft stroke-good"/>
+    <text x="499.0" y="40" font-size="13" text-anchor="middle" font-weight="700">4 · Encoding</text>
+    <text x="499.0" y="57" font-size="12" text-anchor="middle" class="fill-good" font-weight="700">✓ passed</text>
+  </g>
+  <g data-show="5">
+    <rect x="576" y="20" width="124" height="44" rx="6" class="fill-surface stroke-ink"/>
+    <text x="638.0" y="40" font-size="13" text-anchor="middle" font-weight="700">5 · Counts</text>
+  </g>
+  <g data-show="1" data-hide="2">
+    <rect x="20" y="84" width="680" height="258" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="112" font-size="15" font-weight="700">1 · Table checks: before any FASTQ is read</text>
+    <text x="52" y="140" font-size="13">• header is exactly <tspan class="mono">sample run fastq_1 fastq_2</tspan>, with at least one row</text>
+    <text x="52" y="162" font-size="13">• every <tspan class="mono">run</tspan> appears once</text>
+    <text x="52" y="184" font-size="13">• both paths are given, exist, and are different paths</text>
+    <text x="52" y="206" font-size="13">• the two files have different MD5s (the same file twice would pass the ID check)</text>
+    <text x="40" y="236" font-size="13" font-weight="700">Result column</text>
+    <text x="52" y="256" font-size="13">none: a table problem stops everything</text>
+    <text x="40" y="286" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="306" font-size="13">the script stops before scanning and names the table problem; exit status 1</text>
+  </g>
+  <g data-show="2" data-hide="3">
+    <rect x="20" y="84" width="680" height="258" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="112" font-size="15" font-weight="700">2 · Structure: is each file complete, readable FASTQ?</text>
+    <text x="52" y="140" font-size="13">• <tspan class="mono">gzip -t</tspan> passes for both files (complete gzip)</text>
+    <text x="52" y="162" font-size="13">• <tspan class="mono">seqkit seq -n -i</tspan> reads every record (its own exit status is checked)</text>
+    <text x="52" y="184" font-size="13">• <tspan class="mono">seqkit stats</tspan>: format <tspan class="mono">FASTQ</tspan>, <tspan class="mono">num_seqs</tspan> &gt; 0, <tspan class="mono">min_len</tspan> &gt; 0</text>
+    <text x="52" y="206" font-size="13">• every quality byte is printable ASCII, 33 to 126</text>
+    <text x="40" y="236" font-size="13" font-weight="700">Result column</text>
+    <text x="52" y="256" font-size="13"><tspan class="mono">structure</tspan>: <tspan class="mono">ok</tspan>, or the first failure</text>
+    <text x="40" y="286" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="306" font-size="13">the first failing check and its file; exit status 1</text>
+    <text x="52" y="326" font-size="13">not checked: a <tspan class="mono">+</tspan> line that repeats a different header</text>
+  </g>
+  <g data-show="3" data-hide="4">
+    <rect x="20" y="84" width="680" height="258" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="112" font-size="15" font-weight="700">3 · Mates: are the two files in step?</text>
+    <text x="52" y="140" font-size="13">• the two lists of read IDs are identical, in the same order</text>
+    <text x="52" y="162" font-size="13">• the read counts of both files are recorded (<tspan class="mono">reads_1</tspan>, <tspan class="mono">reads_2</tspan>)</text>
+    <text x="52" y="184" font-size="13">• IDs are compared exactly: no /1 /2 suffixes are removed</text>
+    <text x="40" y="214" font-size="13" font-weight="700">Result column</text>
+    <text x="52" y="234" font-size="13"><tspan class="mono">mates</tspan>: <tspan class="mono">ok</tspan>, or the failure</text>
+    <text x="40" y="264" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="284" font-size="13">the run is named and its mates reported as out of step; exit status 1</text>
+  </g>
+  <g data-show="4" data-hide="5">
+    <rect x="20" y="84" width="680" height="258" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="112" font-size="15" font-weight="700">4 · Encoding: declared, not guessed</text>
+    <text x="52" y="140" font-size="13">• Phred+33 is taken as declared: modern Illumina and SRA files</text>
+    <text x="52" y="162" font-size="13">• the lowest and highest quality characters are reported (<tspan class="mono">qual_min</tspan>, <tspan class="mono">qual_max</tspan>)</text>
+    <text x="52" y="184" font-size="13">• a byte outside 33–126 has already failed the structure check</text>
+    <text x="40" y="214" font-size="13" font-weight="700">Result column</text>
+    <text x="52" y="234" font-size="13"><tspan class="mono">encoding</tspan>: <tspan class="mono">phred+33 (declared)</tspan></text>
+    <text x="40" y="264" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="284" font-size="13">nothing new fails here; an alphabet with nothing below ; gets a note: ambiguous on its own</text>
+  </g>
+  <g data-show="5">
+    <rect x="20" y="84" width="680" height="258" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="112" font-size="15" font-weight="700">5 · Counts: compared with <tspan class="mono">results/read_counts.tsv</tspan></text>
+    <text x="52" y="140" font-size="13">• <tspan class="mono">match</tspan>: both counts equal the table’s rows for these exact paths</text>
+    <text x="52" y="162" font-size="13">• <tspan class="mono">mismatch</tspan>: a row exists but the count differs (a failure)</text>
+    <text x="52" y="184" font-size="13">• <tspan class="mono">pending</tspan>: no row yet, e.g. after new downloads (reported apart, not a failure)</text>
+    <text x="40" y="214" font-size="13" font-weight="700">Result column</text>
+    <text x="52" y="234" font-size="13"><tspan class="mono">counts</tspan>: <tspan class="mono">match</tspan>, <tspan class="mono">mismatch</tspan>, or <tspan class="mono">pending</tspan></text>
+    <text x="40" y="264" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="284" font-size="13">mismatch: exit status 1, naming the run</text>
+    <text x="52" y="304" font-size="13">pending only: exit status 0, and the summary names the command that updates the counts</text>
+  </g>
+</svg>

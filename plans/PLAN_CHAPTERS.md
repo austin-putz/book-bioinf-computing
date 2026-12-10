@@ -362,6 +362,15 @@ linking to the Proteomics & Metabolomics book.
 - Joining counts to metadata: unmatched rows, row multiplication, order
 - Missing value vs zero
 - Reading and writing tables in R and Python, including gzipped files
+- Also (from the chapter plan, agreed 2026-12-10): quoting, CRLF, and
+  the byte order mark (what `cut` and `while read` cannot do); readers'
+  differing defaults (readr, base R, pandas) and choosing missing-value
+  tokens; exact vs conflicting duplicates and the table vs the files
+  on disk; missing keys and repeated keys as separate join checks;
+  lining metadata up with a count matrix; a shell-readable TSV
+  (reserved `NA` marker); supplied scripts `src/06_run_table.R` and
+  `src/06_run_table.py` writing the same checked run table; R | Python
+  tabsets throughout
 
 ### 15. Sequence formats: FASTA and FASTQ [core]
 

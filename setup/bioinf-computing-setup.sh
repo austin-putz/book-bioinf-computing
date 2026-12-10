@@ -33,12 +33,12 @@
 # shellcheck disable=SC2088  # a "~" in a message is text for the reader, not a path
 set -u
 
-SETUP_VERSION="2026-12-09"
+SETUP_VERSION="2026-12-10"
 SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/main/setup"
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=14              # the last chapter whose start this version knows
+LAST_KNOWN=15              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
 PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist

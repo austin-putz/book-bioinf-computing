@@ -16,5 +16,6 @@ grep -qx 'SRR6357070_1.fastq.gz: 50000 reads; mean of per-read mean base quality
 [[ $(wc -l < results/read_quality_SRR6357070_1.tsv) -eq 50001 ]]
 has_md5 results/read_quality_SRR6357070_1.tsv 9400ad7be7e0fde59c7e5bb06804b10b
 rm -f results/read_quality_SRR6357070_1.tsv results/read_quality_SRR6357070_1.png
-step "Chapter 14's first command"
-pixi run python -c 'import pandas as pd; print(pd.read_csv("results/read_counts.tsv", sep="\t").shape)'
+step "Chapter 14's first command: samples.tsv read in R and in Python (four runs, five columns)"
+[[ $(pixi run Rscript --vanilla -e 'cat(dim(readr::read_tsv("data/meta/samples.tsv", show_col_types = FALSE)))') == "4 5" ]]
+[[ $(pixi run python -c 'import pandas as pd; print(pd.read_csv("data/meta/samples.tsv", sep="\t").shape)') == "(4, 5)" ]]

@@ -215,7 +215,7 @@
   probe: >
     `as.integer(c("12","7","n/a"))` finished without an error. Is the
     result fine? (Correct: only if `n/a` means missing in that column.)
-  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials]
+  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 14-tabular-data]
 
 - id: last-line-is-the-error
   claim: "The last line of the output is the error that matters."
@@ -274,7 +274,7 @@
     A flag from the tool's website gives `unknown flag`. What is the
     likely reason? (Correct: your installed version is older than the
     one the website describes.)
-  chapters: [04-getting-help, 12-r-essentials, 13-python-essentials, 23-environments]
+  chapters: [04-getting-help, 12-r-essentials, 13-python-essentials, 14-tabular-data, 23-environments]
 
 # Chapter 3 -----------------------------------------------------------------
 
@@ -453,7 +453,7 @@
     `cut -f1 samples.tsv | uniq -c` on the practice table shows
     `sample_B` twice with count 1. Why? (Correct: the two rows are not
     adjacent; use `sort | uniq -c`.)
-  chapters: [06-text-tools]
+  chapters: [06-text-tools, 14-tabular-data]
 
 - id: sort-is-numeric
   claim: "`sort` puts numbers in numeric order."
@@ -937,7 +937,7 @@
     base-R line 22. How many genes pass, and what did each form do with
     the 18? (Correct: 4 pass; filter() dropped the 18 silently, base R
     added an all-NA row for each.)
-  chapters: [12-r-essentials, 13-python-essentials]
+  chapters: [12-r-essentials, 13-python-essentials, 14-tabular-data]
 
 - id: membership-means-matched
   claim: "If every count column is in the sample table, the two tables match."
@@ -1054,3 +1054,60 @@
     Why can't you count reads by counting lines that start with @?
     (Correct: a quality line can also start with @.)
   chapters: [13-python-essentials, 15-fasta-fastq]
+
+# Chapter 14 ----------------------------------------------------------------
+
+- id: spreadsheet-is-harmless
+  claim: "Opening a CSV in Excel and saving it changes nothing."
+  reality: >
+    Spreadsheet programs convert some gene symbols to dates, drop leading
+    zeros, and round long numbers when they open a file, and saving writes
+    the converted values. Reading a converted cell as text does not undo
+    the conversion. Keep the original read-only, import identifier columns
+    as text, and read the exported table with code.
+  probe: >
+    A gene list goes through Excel and back; SEPT2 is now 2-Sep. Can you
+    recover it from the file? (Correct: not reliably, and reading the cell
+    as text does not help; go back to the original.)
+  chapters: [14-tabular-data]
+
+- id: reader-keeps-text
+  claim: "A table reader gives me exactly what is in the file."
+  reality: >
+    Readers guess column types and apply defaults: leading zeros are lost,
+    spaces trimmed, n/a or a sample called NA turned into missing values,
+    column names changed. readr, base R, and pandas each have different
+    defaults, so choose the column types and the missing-value tokens
+    yourself.
+  probe: >
+    readr and pandas read the same CSV; a join works in R and fails in
+    Python. One likely cause? (Correct: readr trimmed a trailing space from
+    an ID; pandas kept it.)
+  chapters: [14-tabular-data]
+
+- id: join-keeps-rows
+  claim: "A join gives back as many rows as my table had."
+  reality: >
+    A repeated key multiplies rows, and an inner join drops keys without a
+    partner, both silently in pandas. The two can cancel, so an unchanged
+    row count proves nothing. Check for keys without a partner (anti-joins)
+    and for repeated keys separately, and state the relationship you
+    expect.
+  probe: >
+    Four runs joined to a sample table give six rows. What do you check?
+    (Correct: repeated keys on both sides, then join by the unique key or
+    state the relationship; and separately, anti-joins for keys with no
+    partner.)
+  chapters: [14-tabular-data]
+
+- id: blank-means-zero
+  claim: "An empty cell, NA, or NaN in a count column is a zero."
+  reality: >
+    Missing means not measured, not computed, or no matching record found;
+    zero means counted and none assigned under the tool's rules. Replace
+    missing values with 0 only when the tool's documentation says absent
+    rows are zeros.
+  probe: >
+    After a left join, three runs have NaN reads. Replace them with 0?
+    (Correct: no; they were never counted, and 0 would claim they were.)
+  chapters: [14-tabular-data]

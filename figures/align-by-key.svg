@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 560" role="img" aria-labelledby="align-by-key-title">
+  <title id="align-by-key-title">Lining up a table of sample information with the columns of a count matrix by key. Top: the count matrix's columns, left to right, with gene_id set aside because it is not a sample: labels is WT_REP1, WT_REP2, RAP1_IAA_30M_REP1, RAP1_UNINDUCED_REP1, RAP1_UNINDUCED_REP2, in positions 1 to 5. On the left, the rows of count_samples in shuffled order: WT_REP1, RAP1_UNINDUCED_REP2, RAP1_IAA_30M_REP1, WT_REP2, RAP1_UNINDUCED_REP1. A line runs from each row to the column with the same sample name. match(labels, shuffled$sample) gives 1 4 3 5 2: for each column, the row of shuffled that holds its sample. Indexing the rows with those numbers in R, or with .loc[labels] in pandas, reorders them so that row 1 goes with column 1, row 2 with column 2, and so on: the lines now run straight along the diagonal. The check identical(aligned$sample, labels) returns TRUE.</title>
+
+  <!-- Column labels across the top (staggered so the long names fit) -->
+  <text x="12" y="22" font-size="13" font-weight="700">The count matrix's columns, left to right</text>
+  <text x="708" y="22" font-size="12" text-anchor="end" class="mono">labels &lt;- colnames(counts)[-1]</text>
+  <g font-size="12" class="mono">
+    <text x="270.6" y="50" text-anchor="middle">WT_REP1</text>
+    <text x="367.8" y="68" text-anchor="middle">WT_REP2</text>
+    <text x="465.0" y="50" text-anchor="middle">RAP1_IAA_30M_REP1</text>
+    <text x="562.2" y="68" text-anchor="middle">RAP1_UNINDUCED_REP1</text>
+    <text x="708" y="50" text-anchor="end">RAP1_UNINDUCED_REP2</text>
+  </g>
+  <g class="stroke-muted" stroke-width="1">
+    <line x1="270.6" y1="54" x2="270.6" y2="84"/>
+    <line x1="367.8" y1="72" x2="367.8" y2="84"/>
+    <line x1="465.0" y1="54" x2="465.0" y2="84"/>
+    <line x1="562.2" y1="72" x2="562.2" y2="84"/>
+    <line x1="659.4" y1="54" x2="659.4" y2="84"/>
+  </g>
+  <rect x="222" y="84" width="486" height="22" class="fill-muted-soft stroke-line"/>
+  <g class="stroke-line">
+    <line x1="319.2" y1="84" x2="319.2" y2="106"/>
+    <line x1="416.4" y1="84" x2="416.4" y2="106"/>
+    <line x1="513.6" y1="84" x2="513.6" y2="106"/>
+    <line x1="610.8" y1="84" x2="610.8" y2="106"/>
+  </g>
+  <g font-size="12" font-weight="700" text-anchor="middle" class="fill-muted">
+    <text x="270.6" y="99">1</text>
+    <text x="367.8" y="99">2</text>
+    <text x="465.0" y="99">3</text>
+    <text x="562.2" y="99">4</text>
+    <text x="659.4" y="99">5</text>
+  </g>
+  <!-- gene_id set aside -->
+  <rect x="12" y="84" width="202" height="22" rx="3" class="fill-muted-soft stroke-muted" stroke-dasharray="4 3"/>
+  <text x="20" y="99" font-size="12" class="mono fill-muted">gene_id</text>
+  <text x="12" y="68" font-size="12" class="fill-muted">set aside: not a sample</text>
+
+  <!-- Before: shuffled rows, each joined to its column -->
+  <g class="stroke-line">
+    <line x1="222.0" y1="106" x2="222.0" y2="244"/>
+    <line x1="319.2" y1="106" x2="319.2" y2="244"/>
+    <line x1="416.4" y1="106" x2="416.4" y2="244"/>
+    <line x1="513.6" y1="106" x2="513.6" y2="244"/>
+    <line x1="610.8" y1="106" x2="610.8" y2="244"/>
+    <line x1="708.0" y1="106" x2="708.0" y2="244"/>
+  </g>
+  <rect x="12" y="112" width="202" height="22" class="fill-muted-soft"/>
+  <rect x="12" y="112" width="202" height="132" fill="none" class="stroke-line"/>
+  <g class="stroke-line">
+    <line x1="12" y1="134" x2="214" y2="134"/>
+    <line x1="12" y1="156" x2="214" y2="156"/>
+    <line x1="12" y1="178" x2="214" y2="178"/>
+    <line x1="12" y1="200" x2="214" y2="200"/>
+    <line x1="12" y1="222" x2="214" y2="222"/>
+    <line x1="68" y1="112" x2="68" y2="244"/>
+  </g>
+  <g font-size="12" class="mono">
+    <text x="60" y="127" text-anchor="end" font-weight="700">row</text>
+    <text x="74" y="127" font-weight="700">shuffled$sample</text>
+    <text x="60" y="149" text-anchor="end" class="mono fill-muted">1</text>
+    <text x="74" y="149" class="mono fill-given" font-weight="700">WT_REP1</text>
+    <text x="60" y="171" text-anchor="end" class="mono fill-muted">2</text>
+    <text x="74" y="171" class="mono fill-given" font-weight="700">RAP1_UNINDUCED_REP2</text>
+    <text x="60" y="193" text-anchor="end" class="mono fill-muted">3</text>
+    <text x="74" y="193" class="mono fill-given" font-weight="700">RAP1_IAA_30M_REP1</text>
+    <text x="60" y="215" text-anchor="end" class="mono fill-muted">4</text>
+    <text x="74" y="215" class="mono fill-given" font-weight="700">WT_REP2</text>
+    <text x="60" y="237" text-anchor="end" class="mono fill-muted">5</text>
+    <text x="74" y="237" class="mono fill-given" font-weight="700">RAP1_UNINDUCED_REP1</text>
+  </g>
+  <g fill="none" class="stroke-ink" stroke-width="1.25">
+    <path d="M214 145.0 H270.6 V106"/>
+    <path d="M214 167.0 H659.4 V106"/>
+    <path d="M214 189.0 H465.0 V106"/>
+    <path d="M214 211.0 H367.8 V106"/>
+    <path d="M214 233.0 H562.2 V106"/>
+  </g>
+  <g class="fill-ink">
+    <circle cx="270.6" cy="145.0" r="3.5"/>
+    <circle cx="659.4" cy="167.0" r="3.5"/>
+    <circle cx="465.0" cy="189.0" r="3.5"/>
+    <circle cx="367.8" cy="211.0" r="3.5"/>
+    <circle cx="562.2" cy="233.0" r="3.5"/>
+  </g>
+
+  <!-- match() positions -->
+  <text x="12" y="266" font-size="12" class="mono">match(labels,</text>
+  <text x="26" y="282" font-size="12" class="mono">shuffled$sample)</text>
+  <rect x="255.60000000000002" y="256" width="30" height="24" rx="4" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <rect x="352.8" y="256" width="30" height="24" rx="4" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <rect x="450.0" y="256" width="30" height="24" rx="4" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <rect x="547.2" y="256" width="30" height="24" rx="4" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <rect x="644.4" y="256" width="30" height="24" rx="4" class="fill-surface stroke-ink" stroke-width="1.25"/>
+  <g font-size="13" font-weight="700" text-anchor="middle" class="mono">
+    <text x="270.6" y="273">1</text>
+    <text x="367.8" y="273">4</text>
+    <text x="465.0" y="273">3</text>
+    <text x="562.2" y="273">5</text>
+    <text x="659.4" y="273">2</text>
+  </g>
+  <text x="465.0" y="300" font-size="12" text-anchor="middle" class="fill-muted">for each column, the row of <tspan class="mono">shuffled</tspan> that holds its sample</text>
+
+  <!-- Reorder -->
+  <line x1="12" y1="318" x2="708" y2="318" class="stroke-line"/>
+  <text x="12" y="340" font-size="12" class="fill-muted">R</text>
+  <text x="70" y="340" font-size="12" class="mono">aligned &lt;- shuffled[match(labels, shuffled$sample), ]</text>
+  <text x="12" y="358" font-size="12" class="fill-muted">pandas</text>
+  <text x="70" y="358" font-size="12" class="mono">aligned = shuffled.set_index("sample").loc[labels]</text>
+
+  <!-- After: rows in column order -->
+  <rect x="222" y="372" width="486" height="22" class="fill-muted-soft stroke-line"/>
+  <g class="stroke-line">
+    <line x1="319.2" y1="372" x2="319.2" y2="394"/>
+    <line x1="416.4" y1="372" x2="416.4" y2="394"/>
+    <line x1="513.6" y1="372" x2="513.6" y2="394"/>
+    <line x1="610.8" y1="372" x2="610.8" y2="394"/>
+  </g>
+  <g font-size="12" font-weight="700" text-anchor="middle" class="fill-muted">
+    <text x="270.6" y="387">1</text>
+    <text x="367.8" y="387">2</text>
+    <text x="465.0" y="387">3</text>
+    <text x="562.2" y="387">4</text>
+    <text x="659.4" y="387">5</text>
+  </g>
+  <g class="stroke-line">
+    <line x1="222.0" y1="394" x2="222.0" y2="504"/>
+    <line x1="319.2" y1="394" x2="319.2" y2="504"/>
+    <line x1="416.4" y1="394" x2="416.4" y2="504"/>
+    <line x1="513.6" y1="394" x2="513.6" y2="504"/>
+    <line x1="610.8" y1="394" x2="610.8" y2="504"/>
+    <line x1="708.0" y1="394" x2="708.0" y2="504"/>
+  </g>
+  <rect x="12" y="372" width="202" height="22" class="fill-muted-soft"/>
+  <rect x="12" y="372" width="202" height="132" fill="none" class="stroke-line"/>
+  <g class="stroke-line">
+    <line x1="12" y1="394" x2="214" y2="394"/>
+    <line x1="12" y1="416" x2="214" y2="416"/>
+    <line x1="12" y1="438" x2="214" y2="438"/>
+    <line x1="12" y1="460" x2="214" y2="460"/>
+    <line x1="12" y1="482" x2="214" y2="482"/>
+    <line x1="68" y1="372" x2="68" y2="504"/>
+  </g>
+  <g font-size="12" class="mono">
+    <text x="60" y="387" text-anchor="end" font-weight="700">old row</text>
+    <text x="74" y="387" font-weight="700">aligned$sample</text>
+    <text x="60" y="409" text-anchor="end" class="mono fill-muted">1</text>
+    <text x="74" y="409" class="mono fill-given" font-weight="700">WT_REP1</text>
+    <text x="60" y="431" text-anchor="end" class="mono fill-muted">4</text>
+    <text x="74" y="431" class="mono fill-given" font-weight="700">WT_REP2</text>
+    <text x="60" y="453" text-anchor="end" class="mono fill-muted">3</text>
+    <text x="74" y="453" class="mono fill-given" font-weight="700">RAP1_IAA_30M_REP1</text>
+    <text x="60" y="475" text-anchor="end" class="mono fill-muted">5</text>
+    <text x="74" y="475" class="mono fill-given" font-weight="700">RAP1_UNINDUCED_REP1</text>
+    <text x="60" y="497" text-anchor="end" class="mono fill-muted">2</text>
+    <text x="74" y="497" class="mono fill-given" font-weight="700">RAP1_UNINDUCED_REP2</text>
+  </g>
+  <g fill="none" class="stroke-ink" stroke-width="1.25">
+    <path d="M214 405.0 H270.6 V394"/>
+    <path d="M214 427.0 H367.8 V394"/>
+    <path d="M214 449.0 H465.0 V394"/>
+    <path d="M214 471.0 H562.2 V394"/>
+    <path d="M214 493.0 H659.4 V394"/>
+  </g>
+  <g class="fill-ink">
+    <circle cx="270.6" cy="405.0" r="3.5"/>
+    <circle cx="367.8" cy="427.0" r="3.5"/>
+    <circle cx="465.0" cy="449.0" r="3.5"/>
+    <circle cx="562.2" cy="471.0" r="3.5"/>
+    <circle cx="659.4" cy="493.0" r="3.5"/>
+  </g>
+  <text x="513.6" y="411" font-size="12" text-anchor="middle" class="fill-muted">row k goes</text>
+  <text x="513.6" y="427" font-size="12" text-anchor="middle" class="fill-muted">with column k</text>
+
+  <!-- The check -->
+  <rect x="12" y="518" width="696" height="30" rx="6" class="fill-good-soft stroke-good" stroke-width="1.5"/>
+  <text x="26" y="538" font-size="13"><tspan class="mono">identical(aligned$sample, labels)</tspan> → <tspan class="mono fill-good" font-weight="700">TRUE</tspan> <tspan class="fill-good">✓ every row lines up with its column</tspan></text>
+</svg>

@@ -22,7 +22,7 @@ The Linux command line, HPC and SLURM, R and Python, file formats,
 reproducibility, workflows, and a high-level tour of the algorithms behind
 common tools.
 
-**Status:** under construction. Chapters 1–13 are drafted; the rest are
+**Status:** under construction. Chapters 1–14 are drafted; the rest are
 placeholders.
 
 ## Build
@@ -56,6 +56,16 @@ output with the chapter's console blocks and `figures/traceback-anatomy.svg`:
 
 ```bash
 pixi run --manifest-path setup/pixi.toml python scripts/ch13_values.py
+```
+
+**Precomputed R and Python (Chapter 14).** Chapter 14 shows both tabs
+captured by `scripts/ch14_values.py` (which runs `scripts/ch14_values.R`
+last): every value in the chapter, both supplied scripts in the one-run,
+four-run, and mixed states, their MD5s, and every breakage. After the
+book environment changes, rerun it and compare with the chapter:
+
+```bash
+pixi run --manifest-path setup/pixi.toml python scripts/ch14_values.py
 ```
 
 The shared theme lives in `_extensions/bioinf/`, copied from

@@ -869,7 +869,17 @@ div.csl-indent {
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install <span class="at">--locked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>✔ The default environment has been installed.</code></pre>
+<pre class="console"><code> WARN Skipped running the post-link scripts because `run-post-link-scripts` = `false`
+    - bin/.bioconductor-genomeinfodbdata-post-link.sh
+
+To enable them, run:
+    pixi config set --local run-post-link-scripts insecure
+
+More info:
+    https://pixi.sh/latest/reference/pixi_configuration/#run-post-link-scripts
+
+✔ The default environment has been installed.</code></pre>
+<p>The warning is expected: one package needs a setting that you turn on in <a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a>, where it is first used. Leave it for now.</p>
 <p><code>--locked</code> means “install exactly what <code>pixi.lock</code> lists, and stop with an error if it does not match <code>pixi.toml</code>”, instead of quietly choosing new versions.</p>
 <p><strong>Step 4. Check it.</strong> The book’s setup file defines a small task, <code>check</code>, that prints the version of each main tool and stops with an error if any of them fails to run:</p>
 <div class="code-with-filename">
@@ -2750,6 +2760,14 @@ Table&nbsp;2.11: What the catch-up script builds for each starting chapter, on t
 <tr class="odd">
 <td style="text-align: left;">15</td>
 <td style="text-align: left;"><a href="14-tabular-data.html" class="quarto-xref"><span>Chapter 14</span></a>’s scripts <code>src/06_run_table.R</code> and <code>src/06_run_table.py</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">16</td>
+<td style="text-align: left;"><a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a>’s check script <code>src/07_check_fastq.sh</code>, the indexed reference genome, and pixi’s post-link setting</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">17</td>
+<td style="text-align: left;"><a href="16-sam-bam-cram.html" class="quarto-xref"><span>Chapter 16</span></a>’s STAR index (in the shared reference folder), <code>src/08_align.sh</code> (also run by <code>src/run_all.sh</code>), its job script, and the alignment in <code>results/align/</code></td>
 </tr>
 </tbody>
 </table>

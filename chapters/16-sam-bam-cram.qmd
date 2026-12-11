@@ -1,28 +1,1988 @@
 # Alignment formats: SAM, BAM, CRAM {#sec-sam-bam-cram}
 
-::: {.callout-important icon=false}
-## Under construction
-
-This chapter is a placeholder. The topics below are the current plan and
-will change as the chapter is written.
-:::
-
 **Core.** Work through it, with the exercises.
 
-## Planned topics
+::: {.callout-note .goals icon=false}
+## Learning goals
 
-- Where a BAM comes from: readers align `SRR6357070` to chromosome I
-  with a supplied script (STAR, then samtools; `src/08_align.sh`, a
-  `run_all.sh` step); the aligner stays a black box
-- SAM fields and flags: the header and the eleven fields; FLAG bits;
-  records vs reads vs pairs in `flagstat`
-- CIGAR, MAPQ (each aligner's own scale), and tags; a region returns
-  every record that overlaps it
-- BAM and CRAM: binary and compressed; CRAM needs its exact reference
-- `samtools` basics
-- Sorting and indexing (`.bai`)
-- A BAM, its index, and its reference must stay matched: what
-  `quickcheck` does and does not prove; a stale index; chromosome
-  names; a pipeline's header (`@PG`, an extra `@SQ`)
-- Reading a BAM in code: Rsamtools or pysam (R | Python tabset)
-- Sorting on a cluster (extension): memory per thread, temporary files
+By the end of this chapter you should be able to:
+
+1. Make a sorted, indexed BAM from paired FASTQ files with a supplied
+   script, and check its header, end of file, and index.
+2. Read a SAM header and a SAM record field by field, decoding the
+   FLAG and reading the CIGAR string.
+3. Explain why the same alignments take 31 MB as SAM, 3.8 MB as BAM,
+   and 1.8 MB as CRAM, and what CRAM needs to be read back.
+4. Count and filter alignments with `samtools view` and in R or
+   Python, and tell records, reads, and pairs apart in `samtools
+   flagstat`.
+5. Query a region through an index, and recognize the errors that come
+   from an unsorted file, a stale index, a truncated file, or a
+   mismatched reference or chromosome name.
+:::
+
+::: {.callout-note .before-start icon=false}
+## Before you start
+
+**Know:** how `pixi run` finds the environment (@sec-book-setup-pixi) ·
+the project layout and the read-only shared reference
+(@sec-organizing-projects-layout, @sec-organizing-projects-shared) ·
+`less -S` and `head` (@sec-shell-basics-viewing) · pipes and `cut | sort
+| uniq -c` (@sec-text-tools-pipes, @sec-text-tools-counting) · running
+a supplied script (@sec-shell-scripts-pipeline) · FASTA and its `.fai`,
+paired FASTQ files, and chromosome names (@sec-fasta-fastq-fasta,
+@sec-fasta-fastq-index, @sec-fasta-fastq-pairs,
+@sec-fasta-fastq-reference). §10 reads a BAM in R **or** Python: either
+@sec-r-essentials or @sec-python-essentials is enough. Everything else
+is samtools in the terminal.
+
+**Have:** on the laptop, the book folder as @sec-fasta-fastq leaves it:
+the book environment, with @sec-fasta-fastq's post-link setting made
+(this chapter's version of the environment adds samtools, STAR, and
+Rsamtools: if you installed it before this chapter, update it as
+@sec-book-setup-versions shows), `data/raw/SRR6357070_1.fastq.gz`
+and `SRR6357070_2.fastq.gz`, and the `data/ref` link to the shared
+reference with `genes.gtf.gz` (@sec-organizing-projects-shared) and
+`genome.fa` and `genome.fa.fai` from @sec-fasta-fastq.
+Files from Chapters 8–15 may be there too; this chapter does not use
+them. It adds a STAR index to the shared reference folder,
+`src/08_align.sh`, and `results/align/` with the sorted BAM, its index,
+and its counts.
+
+Skipped ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 16`
+(@sec-book-setup-skipping).
+:::
+
+## What this chapter does {#sec-sam-bam-cram-intro}
+
+An aligner takes reads (FASTQ, @sec-fasta-fastq) and a reference
+(FASTA) and writes down where each read fits. The file it writes, SAM,
+or its compressed forms BAM and CRAM, is the read-level file most
+analyses pass through: counting reads per gene, calling variants,
+looking at reads in a genome browser. You will use BAM files far more
+often than you make them, and many of them will come from someone
+else's pipeline. This chapter makes one, then takes it apart.
+
+The tool for all three formats is samtools. It is in the book
+environment from this chapter on:
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+pixi run samtools --version | head -n 2
+```
+
+```{.console}
+samtools 1.24
+Using htslib 1.24
+```
+
+[samtools](https://www.htslib.org/) is a C program built on
+**HTSlib**, the library that reads and writes these formats. The same
+library sits inside bcftools, pysam, Rsamtools, and many aligners
+(@sec-language-landscape-tools), which is why they all agree on what a
+BAM file contains.
+
+::: {.callout-important}
+## Key idea
+A BAM file is your reads plus where each one fits on one particular
+reference. It means nothing without that reference.
+:::
+
+**Where code runs.** Everything runs on the laptop, from the project
+folder, and takes seconds, except the alignment itself (about a
+minute). Practice files go in `~/bioinf-computing/ch16/`; the project's
+BAM is written once, by the script, and never edited by hand: every
+experiment that breaks something works on a copy in `ch16/`. Shell
+steps are the same for everyone. §10 is an **R | Python** tabset, as in
+@sec-tabular-data: do it in your language.
+
+There are two sittings. The first (§1–§5) makes the BAM and reads one
+record field by field. The second (§6–§10) compresses, sorts, indexes,
+and checks it, and reads it in code. §11 (the cluster) is an
+extension.
+
+Every output shown was captured on the book's laptop with STAR 2.7.11b
+and samtools 1.24; `scripts/ch16_values.sh` in the book's repository
+reruns them all and stops if one of the numbers the text relies on
+differs.
+
+## Make a BAM to study {#sec-sam-bam-cram-make}
+
+Before you can read a BAM you need one. The book's reads are RNA-seq
+reads, so the aligner here is [STAR](https://github.com/alexdobin/STAR)
+[@dobin2013star], the aligner nf-core/rnaseq uses by default. How it
+finds where a read fits is @sec-indexing-genomes's subject; which
+settings to choose for a real experiment is the Transcriptomics
+book's. Here it is a supplied tool, run as given.
+
+::: {.callout-note}
+## Background: the aligner is a black box here
+@sec-indexing-genomes explains the idea behind aligners (an index of
+the genome, seeds, extension). The Transcriptomics book explains
+STAR's settings. @sec-nf-core runs a fuller version of these steps in
+a pipeline. This chapter is about the file the aligner writes.
+:::
+
+**First, once: the index.** STAR needs an index of the genome, built
+from `genome.fa` and the annotation, `genes.gtf.gz`, which gives it the
+known splice junctions. The index belongs with the reference it was
+built from, so it goes in the shared reference folder, which is
+read-only (@sec-organizing-projects-shared). Build it the way
+@sec-fasta-fastq built the `.fai` ("Index the shared reference,
+once"): in a staging folder first, with a record of how it was made,
+then install it:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch16/stage/star_index
+gzip -dc data/ref/genes.gtf.gz > ch16/stage/genes.gtf &&
+pixi run STAR --runMode genomeGenerate --runThreadN 2 \
+  --genomeDir ch16/stage/star_index \
+  --genomeFastaFiles data/ref/genome.fa \
+  --sjdbGTFfile ch16/stage/genes.gtf \
+  --genomeSAindexNbases 7 \
+  --outFileNamePrefix ch16/stage/ &&
+{ echo "star $(pixi run STAR --version)"
+  echo "settings --genomeSAindexNbases 7, annotation genes.gtf.gz"
+  (cd data/ref && md5sum genome.fa genes.gtf.gz)
+} > ch16/stage/star_index/BUILD.txt
+cat ch16/stage/star_index/BUILD.txt
+```
+
+```{.console}
+star 2.7.11b
+settings --genomeSAindexNbases 7, annotation genes.gtf.gz
+e050100d0a9a7d06a8accf8424ad0d98  genome.fa
+504334f6741ee771c665ae845429087f  genes.gtf.gz
+```
+
+STAR prints its progress and `..... finished successfully` in about a
+second: chromosome I is small. The two `&&`s write `BUILD.txt` only if
+the unzipping and STAR both succeeded, so a failed build leaves no
+record that says it worked. STAR cannot read a gzipped GTF, so the
+annotation is unzipped into the staging folder; `--outFileNamePrefix`
+keeps STAR's own log out of the project folder. `--genomeSAindexNbases
+7` is for a small genome: STAR's manual says to use min(14,
+log2(genome length)/2 − 1), and 230,218 bases gives 7.9
+(@sec-software explains it for the tool cards).
+
+`BUILD.txt` is the index's record: the STAR version that built it, the
+setting, and the MD5s of the two files it was built from. A folder
+called `star_index` tells you none of that. STAR itself refuses an
+index from an incompatible version; the book's script goes further and
+asks for exactly the version that built it, so every BAM traces back to
+one STAR. Install it:
+
+```{.bash filename="Terminal (laptop, writes the shared reference)"}
+SHARED=~/bioinf-computing-shared/references/yeast_R64-1-1_test
+if [[ -e "$SHARED/star_index" ]]; then
+  echo "star_index is already there: nothing moved"
+else
+  chmod u+w "$SHARED"
+  mv ch16/stage/star_index "$SHARED"/ && chmod -R a-w "$SHARED/star_index"
+  chmod a-w "$SHARED"
+fi
+ls data/ref/star_index | head -n 4
+```
+
+```{.console}
+BUILD.txt
+chrLength.txt
+chrName.txt
+chrNameLength.txt
+```
+
+`mv` within one disk is a single step, a rename, so the index appears
+in the shared folder whole or not at all; a copy that stopped halfway
+would leave a folder that looks installed. If `star_index` was already
+there (from an earlier edition, or the catch-up script), the script
+below checks it in its first step. If that check fails, make the old
+one writable and rename it (`chmod u+w "$SHARED" && chmod -R u+w
+"$SHARED/star_index" && mv "$SHARED/star_index" "$SHARED/star_index.old"`),
+then run the install again.
+
+The index is 2.3 MB. It is not added to the folder's `checksums.md5`:
+STAR writes the folder it was built in into one of its files, so its
+checksums differ from machine to machine, and an index can always be
+rebuilt from the reference. `BUILD.txt` is how the script below knows
+the index matches.
+
+**Then the script.** Save it as `src/08_align.sh`:
+
+```{.bash filename="src/08_align.sh"}
+#!/usr/bin/env bash
+# 08_align.sh: align one run's reads to the reference; sort, index, check.
+# Run from the project folder:  pixi run bash src/08_align.sh
+# Needs: the run's two FASTQ files in data/raw/; in data/ref/, genome.fa,
+# genome.fa.fai, genes.gtf.gz, and star_index/ with its BUILD.txt (Chapter 16).
+# Writes results/align/: RUN.sorted.bam, its .bai, RUN.flagstat.txt, and
+# STAR's logs. Everything is made in a temporary folder and moved in at the
+# end, the BAM last, so a run that stops leaves no half-made BAM there.
+# Run one copy at a time for a run: two at once would mix their files.
+set -euo pipefail
+[[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
+
+RUN=SRR6357070                       # the run to align
+SAMPLE=WT_REP1                       # its sample (data/meta/reads.tsv)
+THREADS=${SLURM_CPUS_PER_TASK:-2}    # a job's CPUs, or 2 on a laptop
+REF=data/ref
+OUT=results/align
+REGION=I:164000-165000               # a region with reads, for the last check
+
+mkdir -p "$OUT" logs
+log="$(mktemp "logs/08_align_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
+tmp="$(mktemp -d "$OUT/.tmp.XXXXXX")"                   # same disk as $OUT
+sort_tmp="$(mktemp -d "${TMPDIR:-/tmp}/08_align.XXXXXX")" # sort's temporary files
+trap 'rm -rf "$tmp" "$sort_tmp"' EXIT
+
+{
+  echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
+  echo "script:   $(md5sum "$0")"
+  echo "STAR:     $(STAR --version)"
+  echo "samtools: $(samtools --version | head -n 1)"
+  echo "run:      $RUN ($SAMPLE), $THREADS threads"
+
+  # 1. Inputs: both reads files, the reference, and an index built from it.
+  fq1=data/raw/${RUN}_1.fastq.gz fq2=data/raw/${RUN}_2.fastq.gz
+  for f in "$fq1" "$fq2" "$REF"/{genome.fa,genome.fa.fai,genes.gtf.gz} \
+           "$REF"/star_index/{Genome,SA,SAindex}; do
+    [[ -s $f ]] || { echo "$f: not found or empty" >&2; exit 1; }
+  done
+  build_record() {   # what BUILD.txt says for an index built now
+    echo "star $(STAR --version)"
+    echo "settings --genomeSAindexNbases 7, annotation genes.gtf.gz"
+    (cd "$REF" && md5sum genome.fa genes.gtf.gz)
+  }
+  diff <(build_record) "$REF/star_index/BUILD.txt" >&2 ||
+    { echo "$REF/star_index: not built by this STAR from this reference" >&2; exit 1; }
+
+  # 2. Align: STAR writes an unsorted BAM, unmapped reads kept.
+  STAR --runThreadN "$THREADS" --runRNGseed 777 \
+    --genomeDir "$REF/star_index" \
+    --readFilesIn "$fq1" "$fq2" --readFilesCommand gzip -dc \
+    --outSAMtype BAM Unsorted --outSAMunmapped Within \
+    --outSAMattrRGline ID:"$RUN" SM:"$SAMPLE" \
+    --outFileNamePrefix "$tmp/${RUN}_"
+
+  # 3. Sort by position, index, count, and check: still in the temporary folder.
+  bam=$tmp/$RUN.sorted.bam
+  samtools sort -@ "$THREADS" -T "$sort_tmp/part" -o "$bam" "$tmp/${RUN}_Aligned.out.bam"
+  rm "$tmp/${RUN}_Aligned.out.bam"
+  samtools index "$bam"
+  samtools flagstat "$bam" > "$tmp/$RUN.flagstat.txt"
+  samtools quickcheck "$bam"
+  n_region=$(samtools view -c "$bam" "$REGION")
+  [[ $n_region -gt 0 ]] ||
+    { echo "no records in $REGION: is this the right reference?" >&2; exit 1; }
+
+  # 4. Move in together, the BAM last; never an old BAM beside a new index.
+  # (.csi files: an old index of another kind, which samtools would prefer.)
+  rm -f "$OUT/$RUN.sorted.bam" "$OUT/$RUN.sorted.bam.csi" "$OUT/$RUN.sorted.csi"
+  mv -f "$tmp/${RUN}_Log.final.out" "$tmp/${RUN}_Log.out" "$tmp/${RUN}_SJ.out.tab" \
+    "$tmp/$RUN.flagstat.txt" "$bam.bai" "$OUT"/
+  mv -f "$bam" "$OUT"/
+  [[ $(samtools view -c "$OUT/$RUN.sorted.bam" "$REGION") == "$n_region" ]] ||
+    { echo "$OUT: the BAM and its index disagree after the move" >&2; exit 1; }
+  unique=$(grep 'Uniquely mapped reads %' "$OUT/${RUN}_Log.final.out" | cut -f 2)
+  primary=$(samtools view -c -F 0x904 "$OUT/$RUN.sorted.bam")
+  echo "output:   $(md5sum "$OUT/$RUN.sorted.bam")"
+  echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
+  echo "$RUN: $unique of read pairs uniquely mapped; $primary primary mapped records"
+} 2>&1 | tee "$log"
+```
+
+The four numbered steps are the whole job:
+
+1. **Check the inputs**: the files are there and not empty, the index
+   has its main files, and its `BUILD.txt` says, line for line, what a
+   build with the STAR on your `PATH` and the reference as it is now
+   would say. `diff` prints any line that differs. A script that stops
+   here, with a message, costs you nothing; one that aligns to the
+   wrong index costs a wrong result.
+2. **Align.** STAR writes an unsorted BAM. Two settings matter for this
+   chapter: `--outSAMunmapped Within` keeps the reads that did not
+   align, so the file holds every read; and `--outSAMattrRGline`
+   labels every record with the run and its sample (a **read group**,
+   §3). `--runRNGseed 777` is STAR's default seed, written out so the
+   run is repeatable.
+3. **Sort, index, count, check**, all in the temporary folder: sorted
+   by position (§8), an index beside it, `flagstat`'s counts (§4), and
+   two checks (§9).
+4. **Move in together.** Only a run that passed every step reaches
+   `results/align/`. The old BAM is deleted first and the new one moves
+   last, so a run that stops halfway leaves no BAM at all, never one
+   that looks finished or an old BAM beside a new index: run the script
+   again. Old `.csi` indexes go too (§8: samtools would prefer them to
+   the new `.bai`), and the moved BAM must answer the region query as
+   before. Sort's temporary files go to `$TMPDIR` (§11). Run one copy at
+   a time per run; two would mix their files.
+
+Run it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run bash src/08_align.sh
+```
+
+STAR prints a few progress lines; about 35 seconds later, on the
+book's laptop, the last line is the summary:
+
+```{.console}
+SRR6357070: 81.79% of read pairs uniquely mapped; 83718 primary mapped records
+```
+
+```{.bash filename="Terminal (laptop)"}
+wc -c results/align/*
+mkdir -p ch16
+```
+
+```{.console}
+   1987 results/align/SRR6357070_Log.final.out
+   5916 results/align/SRR6357070_Log.out
+    635 results/align/SRR6357070_SJ.out.tab
+    496 results/align/SRR6357070.flagstat.txt
+3767701 results/align/SRR6357070.sorted.bam
+   1936 results/align/SRR6357070.sorted.bam.bai
+3778671 total
+```
+
+Your BAM's size will differ by a few bytes: its header records the
+commands that made it, including the temporary folder's random name
+(§3). Every count in this chapter is the same on every machine the
+book was checked on (an Intel Mac, and the Nova and Ceres clusters).
+
+**Make it a pipeline step.** The alignment is a real step from reads
+to results, so `src/run_all.sh` (@sec-shell-scripts-pipeline) should
+run it too. Add one line after `02_gtf_summary.sh`:
+
+```{.bash filename="src/run_all.sh"}
+#!/usr/bin/env bash
+# run_all.sh: run every numbered step in order; stop at the first failure.
+# Run from the project folder:  pixi run bash src/run_all.sh
+# Log: logs/run_all_<date>_XXXX.log (01 also keeps its own log)
+set -euo pipefail
+[[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
+mkdir -p logs
+log="$(mktemp "logs/run_all_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
+{
+  bash src/01_count_reads.sh
+  bash src/02_gtf_summary.sh
+  bash src/08_align.sh
+} 2>&1 | tee "$log"
+```
+
+`pixi run bash src/run_all.sh` now redoes everything from the raw
+reads, the alignment included (about a minute more). Commit the two
+scripts (@sec-shell-scripts-git); `results/` stays out of git.
+
+::: {#fig-bam-pipeline}
+{{< svg ../figures/bam-pipeline.svg >}}
+
+What `src/08_align.sh` does. The reads and the reference go in; STAR
+writes an unsorted BAM; samtools sorts it and indexes it; `flagstat`
+and STAR's log are side outputs. Sizes are from the book's run.
+:::
+
+::: {.check}
+**Check yourself.** Why does the STAR index live in the shared
+reference folder and not in `results/`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+It is built from the reference, not from this project's data, so
+every project that uses the reference can use it, and it is tied to
+the STAR version and the exact reference files, which `BUILD.txt`
+records beside it.
+:::
+:::
+
+## SAM: the header and the eleven fields {#sec-sam-bam-cram-sam}
+
+@sec-orientation opened with one read, `SRR6357070.25017281`. Here it
+is again, now placed on the genome. `samtools view` prints a BAM's
+records as text, one per line; given a region, it prints only the
+records there. The region must reach the second mate's start too, so
+it runs to 164,567:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam I:164478-164567 \
+  | awk '$1 == "SRR6357070.25017281"' | less -S
+```
+
+Two lines, one per mate (shown here cut to their first nine fields):
+
+```{.console}
+SRR6357070.25017281	99	I	164478	255	101M	=	164566	189
+SRR6357070.25017281	147	I	164566	255	101M	=	164478	-189
+```
+
+`less -S` keeps each long line on one screen line; scroll right with
+the arrow keys (@sec-shell-basics-viewing). `awk` with an exact match
+reads the whole stream, so, unlike `grep -m 1` or `head`, it cannot
+trip `pipefail` by closing the pipe early (@sec-shell-scripts-strict).
+
+The first record in full:
+
+```{.console}
+SRR6357070.25017281	99	I	164478	255	101M	=	164566	189	CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT	BBBBBFFFFFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFBFFFFFFF	NH:i:1	HI:i:1	AS:i:200	nM:i:0	RG:Z:SRR6357070
+```
+
+It says: the read `SRR6357070.25017281` aligned to sequence `I`, its
+first base on position 164,478, all 101 bases aligned (`101M`). Check
+that against the reference, with samtools' version of @sec-fasta-fastq's
+`seqkit faidx`:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools faidx data/ref/genome.fa I:164478-164578
+```
+
+```{.console}
+>I:164478-164578
+CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACT
+GTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT
+```
+
+The same 101 letters as the record's sequence, and STAR's tag `nM:i:0`
+says so too: no mismatches. Two details make the arithmetic work.
+`POS` is **1-based** and **inclusive**: the first base of chromosome I
+is position 1, so the read covers 164,478 to 164,478 + 101 − 1 =
+164,578 (@sec-intervals-variants compares the counting systems tools
+use). And the second mate's record (flag 147) holds its read
+**reverse-complemented**: for mapped records SAM stores the sequence as
+it lies on the reference's forward strand. Its sequence matches
+`I:164566-164666` as it stands, and its quality string is the FASTQ's
+read 2 quality line reversed (checked for this read). A record's `SEQ`
+and `QUAL` can also be `*` (not stored), and a hard-clipped read (`H`,
+§5) leaves bases out of `SEQ` altogether.
+
+**The header.** Before the records come header lines, which start
+with `@`. The specification lets a SAM file leave them out, but every
+aligner writes them, and the tools need the `@SQ` lines to make sense
+of the positions. `-H` prints only those; `--no-PG` stops samtools
+from adding a line of its own for the viewing command:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view --no-PG -H results/align/SRR6357070.sorted.bam | cut -c 1-72
+cut -f 1,2 data/ref/genome.fa.fai
+```
+
+```{.console}
+@HD	VN:1.4	SO:coordinate
+@SQ	SN:I	LN:230218
+@PG	ID:STAR	PN:STAR	VN:2.7.11b	CL:STAR   --runThreadN 2   --runRNGseed 7
+@PG	ID:samtools	PN:samtools	PP:STAR	VN:1.24	CL:samtools sort -@ 2 -T /va
+@RG	ID:SRR6357070	SM:WT_REP1
+@CO	user command line: STAR --runThreadN 2 --runRNGseed 777 --genomeDir
+I	230218
+```
+
+(`cut -c 1-72` keeps the long command lines short here; look at them
+whole without it.) The `@SQ` line **declares** the reference: one
+sequence, named `I`, 230,218 bases long, the same name and length as
+the first two columns of the reference's `.fai`. Every record's `RNAME`
+must be one of these names. The `@PG` lines record the programs that
+made the file and their full command lines, in order (`PP` points to
+the program before); that is why your header, and so your file size,
+differs from the book's by a few bytes: your temporary folders had
+other names.
+
+| Line | Records | In your BAM |
+|:-----|:--------|:------------|
+| `@HD` | format version and sort order | `VN:1.4 SO:coordinate` |
+| `@SQ` | one reference sequence: name, length, optionally its MD5 (`M5`) | `SN:I LN:230218` |
+| `@RG` | a read group: one run of one sample, so merged files stay traceable | `ID:SRR6357070 SM:WT_REP1` |
+| `@PG` | a program that touched the file, with its command line | STAR, then `samtools sort` |
+| `@CO` | a free-text comment | STAR's command line as typed |
+
+: SAM header lines. Each starts with `@` and two capital letters; `TAG:value` pairs follow, separated by tabs, except in `@CO`, whose text is free. {#tbl-header-lines}
+
+**The records.** Each record (one line below the header) is one
+**alignment** with 11 required fields, separated by tabs, then any
+number of optional **tags**. @fig-sam-record labels the record above,
+and @tbl-sam-fields lists the fields.
+
+::: {#fig-sam-record}
+{{< svg ../figures/sam-record.svg >}}
+
+The read-1 record of `SRR6357070.25017281`, field by field. Its
+sequence matches the reference from position 164,478, as `samtools
+faidx` showed.
+:::
+
+| Column | Name | Meaning | "Missing" value | Chapter 1's read, mate 1 |
+|:------:|:-----|:--------|:----------------|:-------------------------|
+| 1 | `QNAME` | read name, the same for both mates | `*` | `SRR6357070.25017281` |
+| 2 | `FLAG` | yes/no facts as bits (§4) | — | `99` |
+| 3 | `RNAME` | reference sequence, from `@SQ` | `*` (no reference: an unplaced read) | `I` |
+| 4 | `POS` | leftmost aligned position, 1-based | `0` | `164478` |
+| 5 | `MAPQ` | mapping quality, on the aligner's scale (§5) | `255` (not available) | `255` |
+| 6 | `CIGAR` | how the read lines up with the reference (§5) | `*` | `101M` |
+| 7 | `RNEXT` | the mate's reference sequence; `=` for the same one | `*` | `=` |
+| 8 | `PNEXT` | the mate's position | `0` | `164566` |
+| 9 | `TLEN` | template length: from the leftmost to the rightmost mapped base of the pair; negative on the right-hand mate | `0` | `189` |
+| 10 | `SEQ` | the read's bases, on the reference's forward strand | `*` | 101 bases |
+| 11 | `QUAL` | the base qualities, Phred+33 as in FASTQ (@sec-fasta-fastq-quality) | `*` | 101 characters |
+
+: The 11 required fields of a SAM record ([SAM specification](https://samtools.github.io/hts-specs/SAMv1.pdf), §1.4). {#tbl-sam-fields}
+
+An unmapped read whose mate aligned is usually **placed** beside its
+mate: it has the mate's `RNAME` and `POS` but no CIGAR. So `RNAME` and
+`POS` do not tell you whether a read is mapped; the FLAG does (§4).
+
+::: {.check}
+**Check yourself.** A record has `POS` 1000 and CIGAR `50M`. Which
+reference positions does it cover?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1000 to 1049: 50 positions, starting at 1000 and counting it (1000 +
+50 − 1).
+:::
+:::
+
+## FLAG: records, reads, and pairs {#sec-sam-bam-cram-flags}
+
+The second field, `FLAG`, is a number. `samtools flags` translates it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools flags 99
+pixi run samtools flags 147
+pixi run samtools flags 77
+```
+
+```{.console}
+0x63	99	PAIRED,PROPER_PAIR,MREVERSE,READ1
+0x93	147	PAIRED,PROPER_PAIR,REVERSE,READ2
+0x4d	77	PAIRED,UNMAP,MUNMAP,READ1
+```
+
+Read 1 of a proper pair whose **m**ate is reversed (99); read 2,
+itself reversed (147); read 1 of a pair where neither mate aligned
+(77). How many records have each flag? @sec-text-tools's counting
+pipeline, on field 2:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam \
+  | cut -f 2 | sort | uniq -c | sort -k1,1nr
+```
+
+```{.console}
+  32910 147
+  32910 99
+   8949 163
+   8949 83
+   8141 141
+   8141 77
+   1522 355
+   1522 403
+     94 339
+     94 419
+```
+
+Ten values, in pairs of equal counts (exercise 6 makes the same table
+in R or Python). Decode two more yourself, `samtools flags 83` and
+`samtools flags 355`, before reading on.
+
+**Name it.** A FLAG is a sum of powers of two. Each power, a **bit**,
+answers one yes/no question about the record, and the FLAG adds up the
+answers that are yes: 99 = 1 + 2 + 32 + 64 (@fig-flag-bits).
+
+::: {#fig-flag-bits}
+{{< svg ../figures/flag-bits.svg >}}
+
+FLAG 99 as twelve bits, drawn lowest value first, from left to right
+(the reverse of how binary numbers are usually written): paired (1), proper pair (2), mate reversed
+(32), and first in pair (64) are set, and add up to 99. Its mate's
+flag, 147, sets paired, proper pair, reversed (16), and second in pair
+(128).
+:::
+
+| Bit | Decimal | Name in `samtools flags` | The record is… | Records in your BAM |
+|:----|--------:|:-------------------------|:---------------|-------------------:|
+| `0x1` | 1 | `PAIRED` | from a paired read | 103,232 |
+| `0x2` | 2 | `PROPER_PAIR` | in a pair the aligner judged properly aligned, by its own rules | 86,950 |
+| `0x4` | 4 | `UNMAP` | unmapped | 16,282 |
+| `0x8` | 8 | `MUNMAP` | one whose mate is unmapped | 16,282 |
+| `0x10` | 16 | `REVERSE` | stored reverse-complemented (for a mapped record: on the reverse strand) | 43,475 |
+| `0x20` | 32 | `MREVERSE` | one whose mate is on the reverse strand | 43,475 |
+| `0x40` | 64 | `READ1` | read 1 of the pair | 51,616 |
+| `0x80` | 128 | `READ2` | read 2 of the pair | 51,616 |
+| `0x100` | 256 | `SECONDARY` | a secondary alignment: another place a multi-mapped read fits | 3,232 |
+| `0x200` | 512 | `QCFAIL` | failed a quality check | 0 |
+| `0x400` | 1024 | `DUP` | a PCR or optical duplicate (marked by a later tool, Genomics) | 0 |
+| `0x800` | 2048 | `SUPPLEMENTARY` | part of a read split across distant places (long reads, fusions) | 0 |
+
+: The twelve FLAG bits ([SAM specification](https://samtools.github.io/hts-specs/SAMv1.pdf), §1.4). Counts are sums over the table of ten FLAG values above. {#tbl-flag-bits}
+
+Mates come in pairs of values (99 with 147, 83 with 163) because each
+mate states its own strand and its mate's. Which strand most read 1s
+fall on depends on how the library was made; the count ratio here is a
+hint, not proof, and the Transcriptomics book infers it properly.
+Nobody memorizes the bits: `samtools flags`, @tbl-flag-bits, and the
+interactive decoder below do the work.
+
+```{ojs}
+//| echo: false
+viewof flagValue = Inputs.number([0, 4095], {label: "FLAG", value: 99, step: 1, width: 140})
+```
+
+::: {#fig-flag-decoder}
+```{ojs}
+//| echo: false
+{
+  const bits = [
+    [1, "PAIRED", "paired"], [2, "PROPER_PAIR", "proper pair"], [4, "UNMAP", "unmapped"],
+    [8, "MUNMAP", "mate unmapped"], [16, "REVERSE", "reverse strand"],
+    [32, "MREVERSE", "mate reverse strand"], [64, "READ1", "read 1"], [128, "READ2", "read 2"],
+    [256, "SECONDARY", "secondary"], [512, "QCFAIL", "failed QC"], [1024, "DUP", "duplicate"],
+    [2048, "SUPPLEMENTARY", "supplementary"]];
+  const inFile = {99: 32910, 147: 32910, 83: 8949, 163: 8949, 77: 8141, 141: 8141,
+                  355: 1522, 403: 1522, 339: 94, 419: 94};
+  const v = Math.max(0, Math.min(4095, Math.round(flagValue || 0)));
+  const set = bits.filter(([b]) => v & b);
+  const W = 720, bw = 56, x0 = 24;
+  const fig = htl.svg`<svg class="diagram" viewBox="0 0 ${W} 150" role="img"
+      aria-label="${`FLAG ${v}: ${set.map((s) => s[1]).join(", ") || "no bits set"}`}">
+    ${bits.map(([b, name], i) => {
+      const x = x0 + i * bw, on = (v & b) !== 0;
+      return htl.svg`<g>
+        <rect x="${x}" y="30" width="${bw - 6}" height="40" rx="4"
+              class="${on ? "fill-given-soft stroke-given" : "fill-surface stroke-line"}"/>
+        <text x="${x + (bw - 6) / 2}" y="56" font-size="15" text-anchor="middle"
+              class="mono" font-weight="${on ? 700 : 400}">${on ? 1 : 0}</text>
+        <text x="${x + (bw - 6) / 2}" y="22" font-size="11" text-anchor="middle" class="mono fill-muted">${b}</text>
+        <text x="${x + (bw - 6) / 2}" y="88" font-size="10" text-anchor="middle"
+              class="${on ? "" : "fill-muted"}">${name.length > 9 ? name.slice(0, 8) + "…" : name}</text>
+      </g>`;
+    })}
+    <text x="${x0}" y="122" font-size="15">${v} = ${set.length ? set.map((s) => s[0]).join(" + ") : "0 (no bits set)"}</text>
+    <text x="${x0}" y="142" font-size="13" class="fill-muted">${
+      v in inFile ? `${inFile[v].toLocaleString("en-US")} records in your BAM have exactly this FLAG.`
+                  : "No record in your BAM has exactly this FLAG."}</text>
+  </svg>`;
+  const list = htl.html`<p>${set.length ? set.map((s, i) => htl.html`${i ? ", " : ""}<code>${s[1]}</code> (${s[2]})`) : "No bits set: an unpaired read, mapped, on the forward strand."}</p>`;
+  return htl.html`<div>${fig}${list}</div>`;
+}
+```
+
+A FLAG decoder (interactive). Type a FLAG from 0 to 4,095: the boxes
+show which of the twelve defined bits are set, lowest value first as in
+@fig-flag-bits, and the line below says how many records in this
+chapter's BAM carry exactly that value. Try 355 and find the secondary
+bit. A FLAG is only the sum of the yes answers.
+:::
+
+If the decoder does not load, `samtools flags` gives the same answer.
+
+**Filter by bits.** `samtools view -f N` keeps records with **all** the
+bits in N set; `-F N` drops records with **any** of them:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view -c -f 4 results/align/SRR6357070.sorted.bam
+pixi run samtools view -c -F 4 results/align/SRR6357070.sorted.bam
+pixi run samtools view -c -F 0x904 results/align/SRR6357070.sorted.bam
+```
+
+```{.console}
+16282
+86950
+83718
+```
+
+16,282 unmapped records, 86,950 mapped ones, and 83,718 records that
+are mapped and **primary**: `0x904` is 4 + 256 + 2048, so `-F 0x904`
+drops unmapped, secondary, and supplementary records alike.
+
+**Records, reads, pairs.** Which of these numbers is "how many reads"?
+None of them on its own. The script saved `samtools flagstat`'s
+summary:
+
+```{.bash filename="Terminal (laptop)"}
+cat results/align/SRR6357070.flagstat.txt
+```
+
+```{.console}
+103232 + 0 in total (QC-passed reads + QC-failed reads)
+100000 + 0 primary
+3232 + 0 secondary
+0 + 0 supplementary
+0 + 0 duplicates
+0 + 0 primary duplicates
+86950 + 0 mapped (84.23% : N/A)
+83718 + 0 primary mapped (83.72% : N/A)
+100000 + 0 paired in sequencing
+50000 + 0 read1
+50000 + 0 read2
+83718 + 0 properly paired (83.72% : N/A)
+83718 + 0 with itself and mate mapped
+0 + 0 singletons (0.00% : N/A)
+0 + 0 with mate mapped to a different chr
+0 + 0 with mate mapped to a different chr (mapQ>=5)
+```
+
+(The `+ 0` column counts records that failed QC; none did.) Set it
+beside STAR's log, which counts something else again:
+
+```{.bash filename="Terminal (laptop)"}
+grep -E 'input reads|Uniquely mapped reads|multiple loci' results/align/SRR6357070_Log.final.out
+```
+
+```{.console}
+                          Number of input reads |	50000
+                   Uniquely mapped reads number |	40895
+                        Uniquely mapped reads % |	81.79%
+        Number of reads mapped to multiple loci |	964
+             % of reads mapped to multiple loci |	1.93%
+```
+
+| Number | From | Counts | Out of |
+|-------:|:-----|:-------|:-------|
+| 50,000 | STAR "input reads" | read **pairs** (STAR counts a pair as one read) | — |
+| 40,895 (81.79 %) | STAR "uniquely mapped" | pairs aligned to one place | 50,000 pairs |
+| 103,232 | `flagstat` total, `view -c` | **records**, all of them | — |
+| 100,000 | `flagstat` primary | one record per read end: 2 per pair | — |
+| 3,232 | `flagstat` secondary | extra records for reads that fit more than one place | — |
+| 86,950 (84.23 %) | `flagstat` mapped | mapped records, secondary ones included | 103,232 records |
+| 83,718 (83.72 %) | `flagstat` primary mapped | mapped read ends | 100,000 primary records |
+
+: One BAM, seven numbers. A percentage means something only with what it is a percentage of. {#tbl-records-reads-pairs}
+
+@fig-flagstat-annotated draws the same reading onto `flagstat`'s
+output. Every read end in a BAM has at most one **primary** record,
+and in this one every read end has exactly one, because the script kept
+the unmapped reads; so 100,000 primary records are STAR's 50,000 input
+pairs. 83,718 ÷ 2 = 41,859 mapped pairs, which is STAR's 40,895 unique
+plus 964 multi-mapped pairs, and 83.72 % equals the fraction of pairs
+that mapped, **only because** every read here is paired, both ends of
+every pair are in the file, and there are no **singletons** (pairs
+with only one mate mapped). In a BAM with singletons, or with single
+reads mixed in, halving the primary mapped records does not give
+pairs.
+
+::: {#fig-flagstat-annotated}
+{{< svg ../figures/flagstat-annotated.svg >}}
+
+`flagstat`'s first lines, read as records, read ends, and pairs.
+:::
+
+You may have seen a different number for the same reads: Appendix B's
+STAR card shows `flagstat` saying 100 % mapped
+(@sec-software). That run used STAR's default, which leaves
+unmapped reads **out** of the BAM; this chapter's script keeps them
+(`--outSAMunmapped Within`), so 84.23 % of the records are mapped. A
+command that runs without an error has not told you what its
+percentage is out of; read the aligner's log too.
+
+::: {.callout-caution .misconception}
+## Misconception: "`samtools view -c` tells me how many reads I sequenced"
+**Reality.** It counts **records**. A pair is two records, a read that
+fits several places adds secondary records, and unmapped reads are in
+the file only if the aligner kept them. The number of reads sequenced
+comes from the FASTQ files (@sec-fasta-fastq) or the aligner's log; the
+primary records give it only when every read is in the file, as here.
+:::
+
+::: {.check}
+**Check yourself.** What does FLAG 83 say, and what will its mate's
+FLAG most likely be? And to keep only mapped records, `-f 4` or `-F
+4`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+83 = 1 + 2 + 16 + 64: paired, proper pair, this read reversed, read 1.
+Its mate is read 2, not reversed, with its mate reversed: 1 + 2 + 32 +
+128 = 163. To keep mapped records, drop the unmapped bit: `-F 4`.
+:::
+:::
+
+::: {.check}
+**Check yourself.** `flagstat` says 103,232 in total and 3,232
+secondary, and the script kept unmapped reads, so every read end has
+one primary record. How many read pairs went into this run? Can you
+halve "primary mapped" to get mapped pairs?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+103,232 − 3,232 = 100,000 primary records, one per read end, so 50,000
+pairs, as STAR's "Number of input reads" confirms. Halving primary
+mapped gives mapped pairs only when every read is paired and there are
+no singletons; `flagstat`'s `singletons` line says whether there are.
+:::
+:::
+
+## CIGAR, MAPQ, tags, and what a region returns {#sec-sam-bam-cram-cigar}
+
+The record above was the simplest kind: `101M`, all 101 bases aligned
+in one block. RNA-seq reads often are not. The yeast gene *EFB1*
+(YAL003W) has a 366-base intron, the most-used splice junction in this
+file (STAR's `SJ.out.tab` lists 210 uniquely mapped reads across it,
+at I:142,254–142,619). One read across it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam I:142204-142204 \
+  | awk '$1 == "SRR6357070.42692509"' | cut -f 1-6
+```
+
+```{.console}
+SRR6357070.42692509	163	I	142176	255	78M366N23M
+SRR6357070.42692509	83	I	142204	255	50M366N51M
+```
+
+Both mates cross the intron. Read the second one's CIGAR, `50M366N51M`:
+50 bases aligned, then 366 reference bases skipped (`N`), then 51 bases
+aligned. Add it up: 50 + 51 = 101 bases of the read, and 50 + 366 + 51
+= 467 bases of the reference spanned, the intron included.
+
+**Name it.** A **CIGAR string** is a list of length-and-operation
+pairs that say how the read lines up with the reference. Each
+operation either uses bases of the read, or positions of the
+reference, or both. @fig-cigar shows one of each on a toy: a 30-base
+reference and five short reads written for this book (a SAM file of
+them parses, and `samtools calmd` confirms the mismatch and the
+deletion).
+
+::: {#fig-cigar}
+{{< svg ../figures/cigar.svg >}}
+
+Five toy reads on a 30-base reference. The first is `M` only; the
+other four each add one more operation. `M` uses read and reference (a match **or** a mismatch, like read
+1's base at position 8); `I` uses read bases only; `D` and `N` use reference
+positions only; `S` keeps read bases in `SEQ` that are not aligned.
+The *EFB1* read below them is drawn with its intron shortened.
+:::
+
+| Op | Meaning | Uses read bases? | Uses reference positions? | In your BAM's primary mapped records |
+|:--:|:--------|:----------------:|:-------------------------:|------------------:|
+| `M` | aligned: match or mismatch | yes | yes | 85,978 |
+| `I` | insertion: in the read, not the reference | yes | no | 330 |
+| `D` | deletion: in the reference, not the read | no | yes | 1,138 |
+| `N` | skipped reference: an intron, for RNA-seq | no | yes | 792 (in 720 records) |
+| `S` | soft clip: in `SEQ`, not aligned | yes | no | 11,839 |
+| `H` | hard clip: not in `SEQ` at all | no | no | 0 |
+| `P` | padding: for alignments of several reads to each other; rare | no | no | 0 |
+| `=`, `X` | match, mismatch (written by some aligners instead of `M`) | yes | yes | 0 |
+
+: CIGAR operations ([SAM specification](https://samtools.github.io/hts-specs/SAMv1.pdf), §1.4). Counts are occurrences, not records: `50M366N51M` counts two `M`s and one `N`. {#tbl-cigar-ops}
+
+The counts come from one pipeline:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view -F 0x904 results/align/SRR6357070.sorted.bam | cut -f 6 \
+  | grep -o '[0-9]*[MIDNSHP=X]' | sed 's/[0-9]*//' | sort | uniq -c | sort -k1,1nr
+```
+
+**MAPQ.** The fifth field, the same pipeline as for FLAG:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam \
+  | cut -f 5 | sort | uniq -c | sort -k1,1nr
+```
+
+```{.console}
+  81790 255
+  16410 0
+   3500 1
+   1532 3
+```
+
+Four values. In the SAM specification, MAPQ is meant to be a
+Phred-scaled estimate of the probability that the position is wrong
+(−10 log~10~ p, as for base qualities), and 255 means "not
+available". STAR uses its own four-value scale
+([STAR manual](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)):
+255 for a read that aligned to one place (its default
+`--outSAMmapqUnique 255`), 3 for two places, 1 for three
+or four, 0 for more. The 0 bin here also holds every unmapped record
+(all 16,282 have MAPQ 0), so drop unmapped reads with `-F 4`, not with
+a MAPQ filter. BWA and Bowtie2, aligners for DNA, write a scale closer
+to the specification's, from 0 to about 60; a rule like "keep MAPQ ≥
+30" means one thing in their files and another in STAR's.
+
+::: {.callout-caution .misconception}
+## Misconception: "MAPQ 255, or MAPQ ≥ 30, means the same thing in every BAM"
+**Reality.** Each aligner sets its own scale. STAR's 255 means "aligned
+to one place" and is not a probability; BWA's 30 is its Phred-scaled
+estimate of a 1-in-1,000 chance that the position is wrong, as good as
+BWA's model. Look up the aligner's manual (the `@PG` line says which
+aligner made the file) before you filter on MAPQ.
+:::
+
+**Tags.** After the 11 fields, a record has optional **tags**, each
+`TAG:TYPE:VALUE` (`i` integer, `Z` text, `f` number, …). STAR's are:
+`NH`, the number of places this read aligned; `HI`, which of them this
+record is; `AS`, the alignment score; `nM`, mismatches in the pair; and
+the `RG` the script asked for. One multi-mapped pair shows them
+working together:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam \
+  | awk '$1 == "SRR6357070.14517941"' | cut -f 1-6,12-
+```
+
+```{.console}
+SRR6357070.14517941	419	I	12622	3	58M48N43M	NH:i:2	HI:i:2	AS:i:192	nM:i:4	RG:Z:SRR6357070
+SRR6357070.14517941	163	I	12670	3	101M	NH:i:2	HI:i:1	AS:i:192	nM:i:4	RG:Z:SRR6357070
+SRR6357070.14517941	83	I	12903	3	101M	NH:i:2	HI:i:1	AS:i:192	nM:i:4	RG:Z:SRR6357070
+SRR6357070.14517941	339	I	12903	3	101M	NH:i:2	HI:i:2	AS:i:192	nM:i:4	RG:Z:SRR6357070
+```
+
+The pair fits two places equally well (`NH:i:2`, the same `AS`), so
+each mate has two records: the **primary** one (`HI:i:1`, flags 163 and
+83) and a **secondary** one (`HI:i:2`, flags 419 and 339, which add 256
+to them). MAPQ is 3 on all four: STAR's "two places". Standard tags
+are listed in the [SAM tags specification](https://samtools.github.io/hts-specs/SAMtags.pdf);
+tags that start with `X`, `Y`, `Z`, or a lower-case letter, like STAR's
+`nM`, are left for tools to define for themselves.
+
+| Tag | Meaning | Written by |
+|:----|:--------|:-----------|
+| `NH` | number of places this read aligned | STAR, HISAT2 |
+| `HI` | which of those places this record is | STAR |
+| `AS` | alignment score (higher is better; scale is the aligner's) | most aligners |
+| `NM` | edit distance to the reference (mismatches + inserted + deleted bases) | BWA, minimap2; STAR on request |
+| `MD` | which reference bases differ, as text | BWA; `samtools calmd`; CRAM decoding (§6) |
+| `nM` | mismatches in the pair (lower-case: STAR's own) | STAR |
+| `RG` | read group, matching an `@RG` header line | any tool given one |
+
+: Common tags. {#tbl-common-tags}
+
+**What a region returns.** `samtools view` with a region returns every
+record whose alignment **overlaps** the region, from its first to its
+last aligned position. A spliced record can start far away and jump
+over the region with an `N`:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam I:164478-164478 \
+  | head -n 1 | cut -f 1-6
+```
+
+```{.console}
+SRR6357070.18004460	355	I	3546	1	25S8M105436N10M112736N58M
+```
+
+This secondary record starts at position 3,546 and puts no aligned
+base on 164,478; its second `N` gap (112,736 positions) spans it. Gaps
+of 100,000 bases on a yeast chromosome are not real introns; they are
+STAR alignments to distrust, a judgment the Transcriptomics book
+teaches. So a count of records in a region is not the read depth
+there. Depth and coverage belong to the Genomics and Transcriptomics
+books.
+
+::: {.check}
+**Check yourself.** CIGAR `5S20M100N76M`: how many read bases, and how
+many reference positions from the first aligned base to the last? And
+two BAMs from different aligners; you keep MAPQ ≥ 30 in both. Is that
+the same rule?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Read: 5 + 20 + 76 = 101 (`S` counts, `N` does not). Reference: 20 +
+100 + 76 = 196 (`S` does not count, `N` does). Not the same rule: STAR
+never writes 30 (its values are 0, 1, 3, 255), so the filter keeps only
+its unique reads, while in a BWA file 30 is a cut-off on BWA's
+Phred-scaled estimate.
+:::
+:::
+
+## BAM and CRAM: the same records, smaller {#sec-sam-bam-cram-cram}
+
+You have been reading a BAM, but every command printed SAM text.
+Convert the BAM to SAM, to plain gzipped SAM, and to CRAM, in `ch16/`.
+CRAM needs the reference (`-T`); use a copy of it in `ch16/` so §9 can
+take it away safely:
+
+```{.bash filename="Terminal (laptop)"}
+cp data/ref/genome.fa ch16/ && chmod u+w ch16/genome.fa
+pixi run samtools faidx ch16/genome.fa
+pixi run samtools view -h --no-PG -o ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam
+pixi run samtools view -h --no-PG results/align/SRR6357070.sorted.bam | gzip > ch16/SRR6357070.sam.gz
+pixi run samtools view -C -T ch16/genome.fa \
+  -o ch16/SRR6357070.cram results/align/SRR6357070.sorted.bam
+pixi run samtools index ch16/SRR6357070.cram
+wc -c data/raw/SRR6357070_?.fastq.gz ch16/SRR6357070.* results/align/SRR6357070.sorted.bam*
+```
+
+```{.console}
+ 2239317 data/raw/SRR6357070_1.fastq.gz
+ 2232117 data/raw/SRR6357070_2.fastq.gz
+ 1754424 ch16/SRR6357070.cram
+     193 ch16/SRR6357070.cram.crai
+31281575 ch16/SRR6357070.sam
+ 3540413 ch16/SRR6357070.sam.gz
+ 3767701 results/align/SRR6357070.sorted.bam
+    1936 results/align/SRR6357070.sorted.bam.bai
+44817676 total
+```
+
+`-h` keeps the header; `-C` writes CRAM. Each file holds the same
+records:
+
+```{.bash filename="Terminal (laptop)"}
+for f in ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam ch16/SRR6357070.cram; do
+  echo "$f: $(pixi run samtools view -c "$f") records, first bytes $(head -c 4 "$f" | xxd -p)"
+done
+```
+
+```{.console}
+ch16/SRR6357070.sam: 103232 records, first bytes 40484409
+results/align/SRR6357070.sorted.bam: 103232 records, first bytes 1f8b0804
+ch16/SRR6357070.cram: 103232 records, first bytes 4352414d
+```
+
+The SAM file starts with the text `@HD` and a tab (`40 48 44 09`); the
+BAM with gzip's two magic bytes, `1f 8b` (@sec-text-tools-compression);
+the CRAM with the letters `CRAM`.
+
+| File | Size (MB) | Records | Notes |
+|:-----|----------:|--------:|:------|
+| the two FASTQ files | 4.47 | 50,000 pairs | where the reads came from |
+| SAM | 31.28 | 103,232 | text, one line per record |
+| SAM through plain `gzip` | 3.54 | 103,232 | smaller than the BAM, but no random access |
+| STAR's unsorted BAM | 6.33 | 103,232 | mates together, positions jumping; the script deletes it |
+| sorted BAM | 3.77 | 103,232 | your file; a few bytes differ between machines |
+| CRAM (external reference) | 1.75 | 103,232 | needs `genome.fa` to be read back |
+| `.bai` (BAM index) | 1,936 bytes | — | |
+| `.crai` (CRAM index) | 193 bytes | — | |
+
+: The same alignments in each format (STAR 2.7.11b, samtools 1.24; decimal MB, 1 MB = 1,000,000 bytes). {#tbl-alignment-sizes}
+
+**Name it.** **BAM** is SAM encoded in binary and compressed in
+**BGZF** blocks: gzip blocks of at most 64 KB, each of which can be
+decompressed on its own. That is why `zcat` on a BAM gives binary, not
+text, and why counting alignments takes `samtools view -c`
+(@sec-text-tools's format-aware tools). One surprise: plain gzip of the
+SAM is slightly **smaller** than the sorted BAM. But try to index it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools index ch16/SRR6357070.sam.gz
+```
+
+```{.console}
+[E::sam_index_build3] SAM file "ch16/SRR6357070.sam.gz" not BGZF compressed
+samtools index: failed to create index for "ch16/SRR6357070.sam.gz"
+```
+
+Ordinary gzip is one long stream with nowhere to jump in; the BAM's
+blocks are what an index points into (§8). The extra 0.2 MB buys
+random access. Sorted records also compress better than unsorted ones,
+because neighbors are alike: STAR's unsorted BAM was 6.33 MB.
+
+**CRAM** goes further by using the reference. As written here, it is
+**reference-based** with an external reference: for each read it
+stores how it differs from the reference, not its bases. To give the
+sequences back, a reader needs that reference. The CRAM's header says
+which one:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view --no-PG -H ch16/SRR6357070.cram | grep '^@SQ' | tr '\t' '\n'
+```
+
+```{.console}
+@SQ
+SN:I
+LN:230218
+M5:6681ac2f62509cfc220d78751b8dc524
+UR:/home/you/bioinf-computing/ch16/genome.fa
+```
+
+`M5` is the MD5 of the **sequence** of `I` (its bases in upper case,
+newlines removed), not of the FASTA file, so a re-wrapped or
+re-compressed FASTA with the same sequence still matches; it is the
+digest @sec-fasta-fastq-reference mentioned. `samtools dict` computes
+the same digest for any FASTA, so it is how you check that a FASTA is
+the CRAM's reference:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools dict data/ref/genome.fa | cut -f 1-4
+```
+
+```{.console}
+@HD	VN:1.0	SO:unsorted
+@SQ	SN:I	LN:230218	M5:6681ac2f62509cfc220d78751b8dc524
+```
+
+The same name, length, and `M5`. `UR` is where the reference was when
+the CRAM was written: an absolute path on your machine.
+
+::: {.callout-warning}
+## Pitfall: a CRAM records your reference's path
+A CRAM written with `-T` stores the reference's absolute path in its
+`UR:` field. It shows your folder names to anyone you share the file
+with, and the path is wrong on any other machine. What travels is the
+`M5` digest: the other person needs a reference with that digest.
+:::
+
+Two smaller differences. Decoding a CRAM can add tags the BAM did not
+have: the first record from each file,
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 1 | cut -f 12-
+pixi run samtools view ch16/SRR6357070.cram | head -n 1 | cut -f 12-
+```
+
+```{.console}
+NH:i:1	HI:i:1	AS:i:172	nM:i:4	RG:Z:SRR6357070
+NH:i:1	HI:i:1	AS:i:172	nM:i:4	MD:Z:14A8G67	NM:i:2	RG:Z:SRR6357070
+```
+
+The CRAM's record gained `MD` and `NM`, computed from the reference
+as it was decoded. The 11 required fields of every record are the
+same; compare records field by field, not line by line. And CRAM can
+also be written with the reference embedded, or with no reference at
+all; this chapter uses the common external-reference kind. Large
+archives such as [ENA](https://www.ebi.ac.uk/ena/) and the 1000 Genomes
+Project store reads as CRAM; most tools and pipelines still write BAM
+by default.
+
+| Format | Text or binary | Needs the reference to read | Index | Typical use |
+|:-------|:---------------|:---------------------------|:------|:------------|
+| SAM | text | no | none (`bgzip`-compressed: `.bai` or `.csi`) | reading, small examples, piping |
+| BAM | binary, BGZF-compressed | no | `.bai`, or `.csi` | what most tools read and write |
+| CRAM | binary, usually reference-based | yes, when reference-based: the exact sequence (by `M5`) | `.crai` | archives, large projects |
+
+: SAM, BAM, and CRAM side by side. {#tbl-sam-bam-cram}
+
+::: {.callout-caution .misconception}
+## Misconception: "CRAM is just BAM with better compression; I can read it anywhere"
+**Reality.** A reference-based CRAM stores differences from a
+reference, and needs that exact reference, matched by its `M5` digest,
+to give back the sequences. Share the reference, or its accession and
+release, with the CRAM.
+:::
+
+::: {.check}
+**Check yourself.** You send a colleague a CRAM. What else must they
+have?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+For a reference-based CRAM, the usual kind: the same reference
+sequence, a FASTA whose sequences have the `M5` digests in the CRAM's
+`@SQ` lines (`samtools dict` shows them). A file with the same name is
+not enough; the `UR` path points into your machine, not theirs.
+:::
+:::
+
+## samtools basics: the everyday commands {#sec-sam-bam-cram-samtools}
+
+You have used most of the commands already. Two more, one line each:
+predict the output before you run it.
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools idxstats results/align/SRR6357070.sorted.bam
+pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 2 | cut -f 1-6
+```
+
+```{.console}
+I	230218	86950	0
+*	0	0	16282
+SRR6357070.7627075	99	I	1904	255	91M10S
+SRR6357070.7627075	147	I	1904	255	10S91M
+```
+
+`idxstats` reads the index when there is one, so it is instant even on
+a large file: per reference sequence, its length, mapped records, and
+unmapped records placed there. (Without an index it warns, then reads
+every record.) The unmapped pairs sit at the end of the file, under
+`*`. `view | head` shows the first records without converting
+anything; with `-h` the header comes first. (`head` stops the pipe
+early; that is fine at the prompt, not in a strict-mode script.)
+
+| Command | Does | Needs sorted? | Needs index? | In this book |
+|:--------|:-----|:-------------:|:------------:|:-------------|
+| `view` | print, filter (`-f`, `-F`, `-q`, region), convert (`-b`, `-C`, `-o`) | for a region | for a region | here |
+| `sort` | by position, or by name with `-n` | — | no | here, §8 |
+| `index` | write `.bai` / `.csi` / `.crai` | yes | — | here, §8 |
+| `flagstat` | counts by flag | no | no | here, §4 |
+| `idxstats` | records per reference sequence | for speed | no, but fast with one | here |
+| `stats` | many statistics (`grep ^SN` for a summary) | no | no | exercise |
+| `faidx` | index a FASTA, print a region | — | writes `.fai` | here, @sec-fasta-fastq |
+| `quickcheck` | header and end-of-file check | no | no | here, §9 |
+| `merge`, `cat` | combine BAMs (sorted, or as they are) | `merge`: yes | no | §9's nf-core header |
+| `fastq` | back to FASTQ | no (name-sorted is best) | no | — |
+| `markdup` | mark duplicates | yes | no | Genomics |
+| `depth`, `coverage` | read depth per position, coverage per sequence | yes | optional | Genomics, Transcriptomics |
+
+: samtools commands ([samtools manual](https://www.htslib.org/doc/samtools.html)). `view -L regions.bed` filters by the regions of a BED file (@sec-intervals-variants). {#tbl-samtools-commands}
+
+## Sorting and indexing: why a region query is fast {#sec-sam-bam-cram-index}
+
+The script sorted and indexed the BAM. Here is what that bought you:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view -c results/align/SRR6357070.sorted.bam I:164000-165000
+```
+
+```{.console}
+13267
+```
+
+13,267 records overlap those 1,001 positions, found without reading
+the other 90,000. Now make a copy sorted by read **name** instead, the
+order some tools want, with mates side by side, and try to index it:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools sort -n -o ch16/byname.bam results/align/SRR6357070.sorted.bam
+pixi run samtools view --no-PG -H ch16/byname.bam | head -n 1
+pixi run samtools index ch16/byname.bam
+```
+
+```{.console}
+@HD	VN:1.4	SO:queryname	SS:queryname:natural
+[E::hts_idx_push] Unsorted positions on sequence #1: 164566 followed by 72289
+[E::sam_index] Read 'SRR6357070.1367' with ref_name='I', ref_length=230218, flags=83, pos=72289 cannot be indexed
+samtools index: failed to create index for "ch16/byname.bam"
+```
+
+An index needs records in position order. And a sorted BAM without its
+index cannot answer a region query at all:
+
+```{.bash filename="Terminal (laptop)"}
+cp results/align/SRR6357070.sorted.bam ch16/noindex.bam
+pixi run samtools view -c ch16/noindex.bam I:164000-165000
+```
+
+```{.console}
+[E::idx_find_and_load] Could not retrieve index file for 'ch16/noindex.bam'
+samtools view: Random alignment retrieval only works for indexed SAM.gz, BAM or CRAM files.
+```
+
+**Name it.** **Coordinate sorting** puts the records in reference order,
+sequence by sequence, and the header says so (`SO:coordinate`). The
+**index** (`.bai`, beside the BAM with the same name plus `.bai`) maps
+stretches of each reference sequence to the places in the file, block
+and offset within the block, where records that may overlap them
+start. A query reads only those **candidate chunks** (a few blocks)
+and keeps the records that really overlap. That is how a 1.9 KB index
+finds 13,267 records in a 3.8 MB file. For a reference sequence longer
+than 2^29^ bases (about 537 million; a few plant and amphibian
+chromosomes), BAM files use the `.csi` index instead (when both are
+beside a BAM, samtools uses the `.csi`); CRAM uses `.crai`. Sorting by
+**name** (`sort -n`), or grouping mates together without a full sort
+(`samtools collate`), suits tools that want both mates side by side,
+such as `samtools fastq`; the header's `SO` says which order a file is
+in. @sec-thinking-algorithms
+explains why sorted plus an index is fast.
+
+::: {#fig-sort-index}
+{{< svg ../figures/sort-index-steps.svg >}}
+
+From STAR's output to a region query, step by step. Step 4 is
+simplified: a real `.bai` also groups records into bins of several
+sizes to find the candidate chunks.
+:::
+
+::: {.callout-tip}
+## Optional: look at the reads
+[IGV](https://igv.org/), the Integrative Genomics Viewer, draws a BAM's
+reads against the reference. [IGV-Web](https://igv.org/app/) runs in
+the browser: choose the genome from file (`genome.fa` and its `.fai`),
+then the tracks (`SRR6357070.sorted.bam` and its `.bai`), and go to
+`I:142100-142700`. IGV-Web's documentation says local files are read in
+the browser, not uploaded. The *EFB1* intron shows as hundreds of reads
+split by thin lines across the same 366 bases. IGV desktop does the
+same offline; Appendix B lists viewers.
+:::
+
+::: {.check}
+**Check yourself.** `samtools index` stops with "Unsorted positions".
+What do you run first?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`samtools sort` (by position, without `-n`), then `samtools index` on
+the sorted file.
+:::
+:::
+
+## Keep the BAM, its index, and its reference matched {#sec-sam-bam-cram-matched}
+
+A BAM works only together with two other files: its index and the
+reference it was aligned to. Each link can break, often silently. This
+section breaks each one on purpose, always on a copy in `ch16/`, by the
+question each check answers: is the file **whole**, does this index
+**belong** to this BAM, is this the **reference** the reads were
+aligned to.
+
+**(a) Is the file whole? A truncated BAM.** Keep only the first 2 MB, as
+a transfer that stopped would:
+
+```{.bash filename="Terminal (laptop)"}
+head -c 2000000 results/align/SRR6357070.sorted.bam > ch16/trunc.bam
+pixi run samtools quickcheck -v ch16/trunc.bam; echo "status $?"
+pixi run samtools view -c ch16/trunc.bam; echo "status $?"
+```
+
+```{.console}
+ch16/trunc.bam was missing EOF block when one should be present.
+ch16/trunc.bam
+status 16
+[W::bam_hdr_read] EOF marker is absent. The input is probably truncated
+[E::bgzf_read_block] Failed to read BGZF block data at offset 1996081 expected 9567 bytes; hread returned 3901
+[E::bgzf_read] Read block operation failed with error 4 after 0 of 4 bytes
+samtools view: error reading file "ch16/trunc.bam"
+samtools view: error closing "ch16/trunc.bam": -1
+status 1
+```
+
+A BAM ends with an empty BGZF block, its **end-of-file marker**, so a
+cut-off file is detectable without a checksum. `samtools quickcheck`
+checks the header and that marker and nothing else; `-v` names the bad
+file.
+
+**(b) Is the file whole? Damage inside.** Overwrite eight bytes in the
+middle of a copy:
+
+```{.bash filename="Terminal (laptop)"}
+cp results/align/SRR6357070.sorted.bam ch16/damaged.bam
+printf 'XXXXXXXX' | dd of=ch16/damaged.bam bs=1 seek=1800000 conv=notrunc 2>/dev/null
+pixi run samtools quickcheck -v ch16/damaged.bam; echo "status $?"
+pixi run samtools view -c ch16/damaged.bam; echo "status $?"
+```
+
+```{.console}
+status 0
+[E::bgzf_uncompress] CRC32 checksum mismatch
+[E::bgzf_read] Read block operation failed with error 33 after 0 of 4 bytes
+samtools view: error reading file "ch16/damaged.bam"
+samtools view: error closing "ch16/damaged.bam": -1
+status 1
+```
+
+`quickcheck` passes: the header and the end are intact. Reading every
+record finds the damage, because each BGZF block carries its own
+checksum. After a copy, the real test is a checksum against the source
+(@sec-working-remotely-transfer), when the source has one, or a full
+read.
+
+::: {.callout-caution .misconception}
+## Misconception: "`samtools quickcheck` passed, so the BAM is intact"
+**Reality.** `quickcheck` reads the header and the end-of-file block
+only. A copy damaged in the middle passes it and fails a full read.
+Use it as a fast first filter; compare checksums, or read the whole
+file, to know.
+:::
+
+**(c) Does this index belong to this BAM?** Copy the BAM and its index,
+then make the index an hour older than the BAM, as if the BAM had been
+changed after it was indexed (`touch -d` sets a file's time):
+
+```{.bash filename="Terminal (laptop)"}
+cp results/align/SRR6357070.sorted.bam ch16/stale.bam
+cp results/align/SRR6357070.sorted.bam.bai ch16/stale.bam.bai
+touch -d '1 hour ago' ch16/stale.bam.bai
+pixi run samtools view -c ch16/stale.bam I:164000-165000
+```
+
+```{.console}
+[W::hts_idx_load3] The index file is older than the data file: ch16/stale.bam.bai
+13267
+```
+
+A warning, and the right answer, because the records have not really
+changed. samtools compares only the files' times, to the second: a BAM
+touched in the same second as its index gets no warning. Now the worse
+case:
+the same records written into a new BAM (recompressed, so every block
+moves), with the old index copied beside it, newer than the BAM:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view --no-PG -O bam,level=1 -o ch16/recomp.bam results/align/SRR6357070.sorted.bam
+cp results/align/SRR6357070.sorted.bam.bai ch16/recomp.bam.bai
+pixi run samtools quickcheck ch16/recomp.bam; echo "status $?"
+pixi run samtools view -c ch16/recomp.bam I:164000-165000; echo "status $?"
+```
+
+```{.console}
+status 0
+[E::bgzf_read_block] Invalid BGZF header at offset 501
+[E::bgzf_read] Read block operation failed with error 2 after 0 of 4 bytes
+samtools view: retrieval of region #0 failed
+samtools view: error closing "ch16/recomp.bam": -1
+status 1
+```
+
+No warning: the index is newer. The old index points to places in the
+old file, which in the new one are the middle of a block. Here the
+query failed; an index whose offsets happen to land on block starts
+would return wrong records instead. `pixi run samtools index
+ch16/recomp.bam` and the query returns 13,267 again. The rule: make the
+index from the file, after every change, and copy the two together
+(`rsync` both, @sec-working-remotely-transfer). A newer timestamp
+proves nothing. A known region query that returns the expected count is
+a good spot check, of one region only; for a BAM from elsewhere, the
+sure way is an index you make yourself from the BAM, once the BAM
+itself checks out.
+
+::: {.callout-caution .misconception}
+## Misconception: "The `.bai` is a cache; any index next to the BAM will do"
+**Reality.** Region queries need the index, and it must be made from
+this exact file. An index from an earlier version of the file points to
+the wrong places: a failed query at best, wrong records at worst, and
+no warning when the index looks newer.
+:::
+
+**(d) Is this the right reference? A wrong chromosome name.** Ask for
+`chrI`, the UCSC-style name (@sec-fasta-fastq-reference), and for a
+region of `I` that really has no reads:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view -c results/align/SRR6357070.sorted.bam chrI:164000-165000; echo "status $?"
+pixi run samtools view -c results/align/SRR6357070.sorted.bam I:1-1000; echo "status $?"
+```
+
+```{.console}
+[main_samview] region "chrI:164000-165000" specifies an invalid region or unknown reference. Continue anyway.
+0
+status 0
+0
+status 0
+```
+
+Both print 0 with exit status 0. Only the first prints a warning: the
+name `chrI` is not in the BAM's `@SQ` lines. A script that checks only
+the exit status sees two successes. The names a BAM knows are the names
+of the reference its reads were aligned to, its `@SQ` lines, not the
+names in an annotation file or a paper.
+
+::: {.callout-caution .misconception}
+## Misconception: "My region query returned 0, so there are no reads there"
+**Reality.** A chromosome name that is not in the BAM gives 0 too,
+with a warning and exit status 0. Check the name against `samtools view
+-H` (the `@SQ` lines) before you believe a zero.
+:::
+
+**(e) Is this the right reference? CRAM without it.** Move the CRAM's
+reference away (it is the copy in `ch16/`, so nothing else breaks), then
+read every record, then count. The parentheses run the lines in a
+subshell. `trap '…' EXIT` runs its commands when that subshell ends,
+however it ends, even after Ctrl-C, so the files always move back
+(`src/08_align.sh` uses a `trap` the same way, to delete its temporary
+folders). `REF_PATH` and `REF_CACHE` point at an empty folder, so
+samtools has nowhere else to look:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch16/no-refs
+(
+  trap 'mv ch16/genome.fa.away ch16/genome.fa; mv ch16/genome.fa.fai.away ch16/genome.fa.fai' EXIT
+  mv ch16/genome.fa ch16/genome.fa.away && mv ch16/genome.fa.fai ch16/genome.fa.fai.away
+  export REF_PATH="$PWD/ch16/no-refs/%s" REF_CACHE="$PWD/ch16/no-refs/%s"
+  pixi run samtools view -o /dev/null ch16/SRR6357070.cram; echo "status $?"
+  pixi run samtools view -c ch16/SRR6357070.cram
+)
+```
+
+```{.console}
+[E::fai_build3_core] Failed to open the file /home/you/bioinf-computing/ch16/genome.fa : No such file or directory
+[E::refs_load_fai] Failed to open reference file '/home/you/bioinf-computing/ch16/genome.fa'
+[W::cram_get_ref] Failed to populate reference "I"
+[W::cram_get_ref] See https://www.htslib.org/doc/reference_seqs.html for further suggestions
+[E::cram_decode_slice] Unable to fetch reference I:1904-228859
+[E::cram_next_slice] Failure to decode slice
+samtools view: error reading file "ch16/SRR6357070.cram": No such file or directory
+status 1
+103232
+```
+
+Decoding the records fails; the count succeeds, because counting does
+not need the sequences. So "it opened" is not proof that the reference
+is there, or right. With the reference back, the same full read is the
+proof:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools view -T ch16/genome.fa -o /dev/null ch16/SRR6357070.cram; echo "status $?"
+```
+
+```{.console}
+status 0
+```
+
+Give samtools a **different** sequence with the same name and length,
+one base changed, and decoding catches it by the digest:
+
+```{.bash filename="Terminal (laptop)"}
+awk 'NR == 100 { $0 = (substr($0, 1, 1) == "A" ? "C" : "A") substr($0, 2) } { print }' \
+  ch16/genome.fa > ch16/wrong.fa
+pixi run samtools view -T ch16/wrong.fa -o /dev/null ch16/SRR6357070.cram; echo "status $?"
+```
+
+```{.console}
+[E::cram_decode_slice] MD5 checksum reference mismatch at I:1904-228859
+[E::cram_decode_slice] CRAM  : 2772aba3dcdcd6312d3817ca48a1791c
+[E::cram_decode_slice] Ref   : f58c3b5c747d3b36b7230d5ff024a4ea
+[E::cram_decode_slice] @SQ M5: 6681ac2f62509cfc220d78751b8dc524
+[E::cram_decode_slice] Please check the reference given is correct
+[E::cram_next_slice] Failure to decode slice
+samtools view: error reading file "ch16/SRR6357070.cram"
+status 1
+```
+
+Where else could samtools look for a missing reference? Only where you
+tell it: the `REF_PATH` and `REF_CACHE` settings described on HTSlib's
+[reference sequences page](https://www.htslib.org/doc/reference_seqs.html).
+Older versions fetched missing references from EBI's server by default;
+HTSlib 1.22 stopped that ("HTSlib no longer fetches CRAM reference data
+from EBI's server by default", its
+[NEWS](https://github.com/samtools/htslib/blob/develop/NEWS)), and the
+book's 1.24 fetched nothing.
+
+**(f) Is this the right reference? Someone else's BAM.** nf-core keeps
+its own test BAM for `WT_REP1` beside the FASTQ files (6.6 MB; listed
+in `data/README.md`). Its header, printed with `--no-PG` and cut to 100
+columns:
+
+```{.console}
+@HD	VN:1.4	SO:coordinate
+@SQ	SN:I	LN:230218
+@SQ	SN:Gfp_transgene	LN:729
+@PG	ID:STAR	PN:STAR	VN:2.7.11b	CL:/opt/conda/bin/STAR-plain   --runThreadN 4   --runRNGseed 0   --ge
+@PG	ID:samtools	PN:samtools	PP:STAR	VN:1.21	CL:samtools cat WT_REP1.Aligned.out.bam
+@PG	ID:samtools.1	PN:samtools	PP:samtools	VN:1.21	CL:samtools sort -T WT_REP1.sorted --threads 4 --r
+@RG	ID:WT_REP1	SM:WT_REP1
+@CO	user command line: /opt/conda/bin/STAR-plain --genomeDir star --readFilesIn input1/WT_REP1_trimm
+```
+
+Read it as provenance, the way @sec-organizing-projects-provenance
+asked you to record your own: STAR 2.7.11b aligned **trimmed** reads,
+one pair of files named after the sample
+(`WT_REP1_trimmed_1_val_1.fq.gz`), although the pinned sample sheet
+lists two runs for `WT_REP1`, SRR6357070 and SRR6357071
+(@sec-organizing-projects): the pipeline had joined their FASTQ files
+before trimming. `samtools cat` ran on that one BAM, so it joined
+nothing, and `samtools sort` ran with `--reference
+genome_gfp.fasta`. Now compare its whole `@SQ` dictionary with your
+reference's `.fai`: `I` matches, but there is a second sequence,
+`Gfp_transgene`, 729 bases, that your `genome.fa` does not have. The
+pipeline aligned to the yeast genome **plus** a GFP transgene. (No
+read aligned to it: `samtools idxstats` gives `Gfp_transgene 729 0
+0`.) For a reader who downloads it, the conversion shows why to check
+first:
+
+```{.bash filename="Terminal (laptop, optional download)"}
+curl -fL -o ch16/WT_REP1.sorted.bam {{< var testdata-url >}}/testdata/GSE110004/WT_REP1.sorted.bam
+sha256sum ch16/WT_REP1.sorted.bam    # compare with data/README.md
+pixi run samtools view --no-PG -H ch16/WT_REP1.sorted.bam | grep '^@SQ'
+pixi run samtools view -C -T data/ref/genome.fa -o ch16/nfcore.cram ch16/WT_REP1.sorted.bam; echo "status $?"
+```
+
+The checksum and the two `@SQ` lines come first; then the conversion:
+
+```{.console}
+[W::cram_get_ref] Reference file given, but ref 'Gfp_transgene' not present
+[W::cram_get_ref] Failed to populate reference "Gfp_transgene"
+[W::cram_get_ref] See https://www.htslib.org/doc/reference_seqs.html for further suggestions
+[W::cram_write_SAM_hdr] No M5 tags present and could not find reference
+[W::cram_write_SAM_hdr] Enabling embed_ref=2 option
+[W::cram_write_SAM_hdr] NOTE: the CRAM file will be bigger than using an external reference
+status 0
+```
+
+Warnings, then exit status 0: samtools wrote a CRAM against a reference
+that is not the one the reads were aligned to, and worked around the
+gap by embedding a reference made from the reads themselves
+(`embed_ref=2`), which says nothing about whether your FASTA matches. Names and lengths can expose a mismatch like this one; proving the
+same sequence needs a digest (`M5`) or a trusted record of which
+reference was used. Its `flagstat` makes §4's point once more: 187,109
+records, none unmapped (nf-core left them out), and 3 singletons, so
+halving its primary mapped records does not give pairs exactly.
+
+@fig-matched-files puts the three questions together, and
+@tbl-matched-files-errors lists every symptom.
+
+::: {#fig-matched-files}
+{{< svg ../figures/matched-files.svg >}}
+
+A BAM, its index, and its reference, and the question each link
+answers. Each broken link shows the message you saw in this section.
+:::
+
+| Question | Symptom (exact text) | What it proves | Fix |
+|:---------|:---------------------|:---------------|:----|
+| whole? | `missing EOF block`; `EOF marker is absent` | the file was cut short | copy it again; compare checksums |
+| whole? | `quickcheck` passes; full read: `CRC32 checksum mismatch` | damage inside; `quickcheck` cannot see it | copy again from the source; checksum |
+| index belongs? | `The index file is older than the data file` | only that the times differ | `samtools index` again |
+| index belongs? | no warning; `Invalid BGZF header`, `retrieval of region #0 failed` | an index from another version of the file | `samtools index` again; copy BAM and index together |
+| right reference? | `specifies an invalid region or unknown reference. Continue anyway.`, then 0, status 0 | the name is not in `@SQ` | use the names in `samtools view -H` |
+| right reference? | `Unable to fetch reference`; `MD5 checksum reference mismatch` | the CRAM's reference is missing, or another sequence | give the reference with the matching `M5` |
+| right reference? | an extra `@SQ` line; `ref '…' not present`, status 0 | aligned to another reference | compare the whole `@SQ` dictionary with your `.fai` first |
+
+: What breaks the BAM, index, and reference link, and how each shows. {#tbl-matched-files-errors}
+
+::: {.callout-warning}
+## Pitfall: re-index after any change, and copy the pair together
+After you sort, filter, merge, or recompress a BAM, run `samtools
+index` on the result. Copy a BAM and its index together, and spot-check
+the pair with a region query whose answer you know.
+:::
+
+Before you trust a BAM, from anyone:
+
+- a checksum after copying, when the source has one;
+- `samtools quickcheck` for a quick header and end check;
+- a full `samtools view -c` when in doubt;
+- `samtools view --no-PG -H`: `SO:coordinate`, the whole `@SQ`
+  dictionary against your reference's `.fai` (names and lengths), any
+  `M5` against `samtools dict` of your FASTA, and `@PG` for how it was
+  made; with no `M5`, ask the sender which reference, by accession and
+  release;
+- an index made from this file: make it yourself, or spot-check theirs
+  with a region query whose answer you know.
+
+::: {.check}
+**Check yourself.** A region query prints a warning and 0. Name two
+possible causes, and what tells them apart. And `quickcheck` passes
+after a copy: is the file intact?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+A name not in the BAM's `@SQ` lines (the warning says so), or, without
+the warning, a region with no reads. Check the header. `quickcheck`
+proves the header and the end are there, not the middle: compare a
+checksum or read the whole file.
+:::
+:::
+
+## Reading a BAM in code: R or Python {#sec-sam-bam-cram-code}
+
+When numbers from a BAM feed an analysis (@sec-r-essentials,
+@sec-python-essentials), read it with a package built on HTSlib, never
+with a parser of your own: BAM is binary and compressed. In R that is
+Bioconductor's [Rsamtools](https://bioconductor.org/packages/Rsamtools/);
+in Python, [pysam](https://pysam.readthedocs.io/). Both are in the book
+environment. Do this section in your language's tab. Keep the code in
+`ch16/bam_count.R` or `ch16/bam_count.py`, run from the project folder.
+
+::: {.column-margin}
+**R readers:** if `library(Rsamtools)` fails with `there is no package
+called 'GenomeInfoDbData'`, the post-link setting of @sec-fasta-fastq
+was not made: run its two commands ("Background: pixi's post-link
+setting") and try again.
+:::
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{.r filename="ch16/bam_count.R"}
+# ch16/bam_count.R: count and read a BAM with Rsamtools (Chapter 16, section 10).
+# Run from the project folder: pixi run Rscript --vanilla ch16/bam_count.R
+suppressPackageStartupMessages(library(Rsamtools))
+bf <- BamFile("results/align/SRR6357070.sorted.bam")
+
+# 1. The reference sequences named in the header (@SQ)
+seqinfo(bf)
+
+# 2. Records that overlap I:164000-165000 (1-based, as in samtools)
+region <- GenomicRanges::GRanges("I", IRanges::IRanges(164000, 165000))
+countBam(bf, param = ScanBamParam(which = region))$records
+
+# 3. Primary mapped records: not unmapped, not secondary, not supplementary
+primary <- scanBamFlag(isUnmappedQuery = FALSE, isSecondaryAlignment = FALSE,
+                       isSupplementaryAlignment = FALSE)
+countBam(bf, param = ScanBamParam(flag = primary))$records
+
+# 4. One record: Chapter 1's read
+at <- GenomicRanges::GRanges("I", IRanges::IRanges(164478, 164478))
+fields <- c("qname", "flag", "pos", "cigar", "mapq")
+rec <- scanBam(bf, param = ScanBamParam(which = at, what = fields, tag = "NH"))[[1]]
+records <- data.frame(rec[fields], NH = rec$tag$NH)
+records[records$qname == "SRR6357070.25017281", ]
+```
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript --vanilla ch16/bam_count.R
+```
+
+```{.console}
+Seqinfo object with 1 sequence from an unspecified genome:
+  seqnames seqlengths isCircular genome
+  I            230218         NA   <NA>
+[1] 13267
+[1] 83718
+                   qname flag    pos cigar mapq NH
+1996 SRR6357070.25017281   99 164478  101M  255  1
+```
+
+The same 13,267 records in the region and 83,718 primary mapped
+records as samtools gave. `GRanges` and `IRanges` come from two other
+Bioconductor packages, written with `::` so you can see which.
+`scanBam()` returns a list of vectors per region, not a data frame,
+hence `[[1]]` and `data.frame()`. For the Bioconductor workflows of the
+Transcriptomics book, GenomicAlignments' `readGAlignments()` reads the
+same file into alignment objects.
+
+## Python
+
+```{.python filename="ch16/bam_count.py"}
+# ch16/bam_count.py: count and read a BAM with pysam (Chapter 16, section 10).
+# Run from the project folder: pixi run python ch16/bam_count.py
+import pysam
+
+path = "results/align/SRR6357070.sorted.bam"
+
+# %% 1. The reference sequences named in the header (@SQ)
+with pysam.AlignmentFile(path, "rb") as bam:
+    print(bam.references, bam.lengths)
+
+# %% 2. Records that overlap I:164000-165000 (0-based start, end not included)
+with pysam.AlignmentFile(path, "rb") as bam:
+    print(bam.count("I", 163999, 165000))
+
+# %% 3. Primary mapped records: not unmapped, not secondary, not supplementary
+with pysam.AlignmentFile(path, "rb") as bam:
+    n = sum(1 for a in bam.fetch(until_eof=True)
+            if not (a.is_unmapped or a.is_secondary or a.is_supplementary))
+print(n)
+
+# %% 4. One record: Chapter 1's read
+with pysam.AlignmentFile(path, "rb") as bam:
+    for a in bam.fetch("I", 164477, 164478):
+        if a.query_name == "SRR6357070.25017281":
+            print(a.query_name, a.flag, a.reference_start, a.cigarstring,
+                  a.mapping_quality, a.get_tag("NH"))
+```
+
+```{.bash filename="Terminal (laptop)"}
+pixi run python ch16/bam_count.py
+```
+
+```{.console}
+('I',) (230218,)
+13267
+83718
+SRR6357070.25017281 99 164477 101M 255 1
+```
+
+The same 13,267 records in the region and 83,718 primary mapped
+records as samtools gave. Each step opens the file again, in a `with`
+block. Two loops on **one** open file share its position: a
+`next(bam.fetch(...))` before the loop in step 3 made it count 83,708,
+not 83,718, when the book tried it. A fresh handle per step avoids that.
+`fetch(until_eof=True)` reads every record, unmapped ones included,
+without the index.
+
+:::
+
+Two things hold in both tabs. The packages carry HTSlib inside another
+language, each with its own copy (Rsamtools through the Rhtslib
+package, pysam bundled), so their HTSlib version can differ from
+samtools'; they read the same formats and the same index, and name the
+same flag bits as `samtools flags`. And one difference to remember:
+**Rsamtools keeps SAM's 1-based positions** (`pos` 164478, a region
+written 164000 to 165000, as in samtools); **pysam counts from 0 and
+leaves the end out** (`reference_start` 164477, the region written
+163999 to 165000). @sec-intervals-variants explains both systems.
+
+For counting and checking, samtools in the terminal is shorter. Code is
+for when the numbers feed the next step of an analysis.
+
+::: {.check}
+**Check yourself.** Rsamtools gives `pos` 164478 for Chapter 1's read
+and pysam gives `reference_start` 164477. Which one is wrong?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Neither. Rsamtools keeps SAM's 1-based positions; pysam is 0-based, so
+the same first base is 164477 there (@sec-intervals-variants).
+:::
+:::
+
+## BAMs on the cluster {#sec-sam-bam-cram-cluster}
+
+*Extension.* The same script runs as a job, with @sec-hpc-slurm's
+pattern:
+
+```{.bash filename="jobs/08_align.sbatch"}
+#!/usr/bin/env bash
+#SBATCH --job-name=08_align
+#SBATCH --account=<project>       # SCINet; Nova: delete this line
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=4         # STAR and samtools threads (the script reads it)
+#SBATCH --mem=4G                  # peak was 0.6 GB; sort -m is per thread
+#SBATCH --time=00:30:00
+#SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+set -euo pipefail
+job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
+echo "job $job_id on $(hostname), started $(date)"
+echo "temporary files in TMPDIR=${TMPDIR:-unset}"
+pixi run bash src/08_align.sh
+echo "job $job_id finished $(date)"
+```
+
+The cluster's copy of the project needs the same pieces as the
+laptop's: the book environment at this chapter's version, the reads,
+and a shared reference with a matching `star_index` (build it there as
+in §2, or run the catch-up script there). Then submit from the project
+folder; `logs/` must exist first, because SLURM opens the output file
+before the script runs:
+
+```{.bash filename="Terminal (login node)"}
+cd ~/bioinf-computing
+mkdir -p logs
+sbatch jobs/08_align.sbatch
+```
+
+The script sets `THREADS` from `$SLURM_CPUS_PER_TASK`, so STAR's
+`--runThreadN` and samtools' `-@` use the CPUs the job asked for, no
+more (@sec-hpc-slurm-resources). On Nova and on Ceres the job took
+about a minute and `sacct` showed a peak memory (`MaxRSS`) of 0.6 GB;
+every count matched the laptop's. Three points matter more for real
+BAMs, which are a few GB per sample (@sec-orientation):
+
+1. **Memory is per thread.** `samtools sort -m` (768 MiB by default) is
+   an approximate amount **per thread**, not a ceiling for the job:
+   `-@ 4 -m 2G` can use about 8 GiB plus overhead once the BAM is big
+   enough to fill the buffers (a small BAM like this one uses far
+   less). Plan for it in `--mem`, or a large sort is killed for memory
+   (@sec-hpc-slurm-failures).
+2. **Temporary files go beside the output, unless `-T` says
+   otherwise.** When the records do not fit in memory, sort writes
+   them out in pieces and merges them. With `-m 1M` and `TMPDIR` set to
+   another folder, the book saw 28 temporary files appear beside the
+   output and none in `TMPDIR`: samtools does not read `TMPDIR`
+   (@sec-linux-system). The script passes `-T` with a folder that
+   `mktemp` made in `$TMPDIR`, so its temporary files land on the
+   node's local disk (@sec-hpc-slurm-storage) in a folder no other job
+   uses. On Nova and Ceres, `$TMPDIR` in a job is `/tmp`, a folder
+   private to the job and emptied when it ends; on a cluster where
+   `/tmp` is shared, the `mktemp` name keeps jobs apart. Never point
+   them at a home folder with a small quota.
+3. **Move a BAM with its index, and check it.** Copy both, check them
+   with a checksum after the transfer (`quickcheck` sees only the
+   header and the end), and keep them in project storage, not `$HOME`.
+
+::: {.callout-warning}
+## Pitfall: sort's memory is per thread, and its temporary files go beside the output
+`samtools sort -@ 8 -m 4G` can use about 32 GiB on a large BAM. Without `-T`, its
+temporary files land next to the output file, wherever that is.
+:::
+
+::: {.check}
+**Check yourself.** A job runs `samtools sort -@ 8 -m 4G` with
+`--mem=8G`. When can it use more memory than it asked for?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Whenever the BAM is large enough to fill the buffers: sort may then
+use about 8 × 4 GiB = 32 GiB, four times the request, and SLURM kills
+the job for memory (`OUT_OF_MEMORY` in `sacct`). A small BAM never
+fills them and finishes. Plan `--mem` for the largest input, or lower
+`-m`.
+:::
+:::
+
+## Summary {#sec-sam-bam-cram-summary}
+
+- An aligner writes SAM, BAM, or CRAM: your reads, each placed on one
+  particular reference. `src/08_align.sh` made one, with an index built
+  once in the shared reference folder and recorded in `BUILD.txt`.
+- A SAM record is one alignment: 11 tab-separated fields and optional
+  tags; the header declares the reference (`@SQ`), the sort order, the
+  read groups, and the programs that made the file.
+- FLAG is a sum of yes/no bits. Records are not reads and reads are not
+  pairs: one primary record per read end, secondary records for
+  multi-mapped reads, unmapped reads only if the aligner kept them.
+- CIGAR says how a read lines up (`N` for an intron); MAPQ is on each
+  aligner's own scale; a region returns every record that overlaps it.
+- BAM is binary SAM in BGZF blocks; a reference-based CRAM, the usual
+  kind, stores differences from a reference and needs that exact
+  sequence (`M5`, checked with `samtools dict`) to be read back.
+- Sorting by position and an index make a region query fast. The index
+  must be made from this exact file.
+- Check a BAM before you trust it: whole (checksum, full read;
+  `quickcheck` sees only the ends), index belongs (made from this file;
+  a known query is a spot check), right reference (`@SQ` against the
+  `.fai`, `M5` against `samtools dict`).
+- Rsamtools (1-based) and pysam (0-based) read the same files with the
+  same HTSlib ideas.
+- On a cluster, sort's memory is per thread and its temporary files go
+  where `-T` says.
+
+## Check your understanding {#sec-sam-bam-cram-check}
+
+The chapter's outcome, in three commands from the project folder:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run samtools quickcheck -v results/align/SRR6357070.sorted.bam && echo "header and EOF check passed"
+pixi run samtools view -c -F 0x904 results/align/SRR6357070.sorted.bam
+pixi run samtools view -c results/align/SRR6357070.sorted.bam I:164000-165000
+```
+
+1. What do the three commands print, and what does each prove?
+2. Why is the second number not 103,232, and why not 50,000?
+3. A colleague sends you `sample.bam` and `sample.bam.bai` aligned to
+   "the yeast genome". What do you run before using them with your
+   `genome.fa`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+1. `header and EOF check passed` (the file has its header and end
+   marker), `83718` (mapped primary records; counting them read the
+   whole file, so every block decompressed), and `13267` (the index
+   answers a known query with the expected count: a spot check that it
+   belongs to this BAM, for one region).
+2. 103,232 counts every record, secondary and unmapped ones included.
+   83,718 counts mapped read **ends**: 41,859 pairs, not 50,000,
+   because 16,282 read ends (8,141 pairs) did not align.
+3. `samtools quickcheck`, then `samtools view --no-PG -H`: compare the
+   whole `@SQ` dictionary (names and lengths) with `genome.fa.fai`,
+   any `M5` with `samtools dict genome.fa`, and read `@PG` for the
+   aligner and its reference; then a full `view -c`, and make the index
+   yourself with `samtools index` rather than trust the one sent. Ask
+   for checksums, and for the reference's accession and release.
+:::
+
+## Exercises {#sec-sam-bam-cram-exercises}
+
+1. **Read one record.** Pick a record with flag 163 from your BAM.
+   In `NOTEBOOK.md`, fill in the last column of @tbl-sam-fields for it:
+   decode the flag, add up the CIGAR, and find its mate.
+2. **Flags by hand, then by samtools.** Decode 77, 141, and 355 on
+   paper with @tbl-flag-bits, then check with `samtools flags`. Count
+   the records with bit `0x100` set two ways, `samtools view -c -f
+   0x100` and the `cut | sort | uniq -c` table of §4; both must give
+   3,232.
+3. **Sizes.** Make the SAM and the CRAM of §6 if you have not. Then
+   compress the SAM with `pixi run bgzip -c ch16/SRR6357070.sam >
+   ch16/SRR6357070.sam.bgz` (bgzip comes with HTSlib) and index the
+   result with `samtools index`. Does it index, unlike the plain `.sam.gz`? Does a region
+   query on it give 13,267? What does that tell you about BGZF? (bgzip
+   itself is @sec-intervals-variants's.)
+4. **Break it, read it, fix it.** For each of §9's cases (a) to (e),
+   record the exact message and exit status in `NOTEBOOK.md`, then fix
+   it and show that the fix worked: (a) and (b) a fresh copy that
+   passes a full `view -c` with 103,232; (c) `samtools index` on the
+   copy, then the region query with 13,267 and no warning; (d) the name
+   from `samtools view -H`, then 13,267; (e) the restored FASTA, then a
+   full read with exit status 0.
+5. **(Optional; needs @sec-hpc-slurm's local data step.) A second
+   run.** In a copy of the script, change `RUN` to `SRR6357072` and
+   `SAMPLE` to `WT_REP2`, run it, and compare the two `flagstat` files
+   and STAR logs in one small table. Then compare your `SRR6357072`
+   BAM's size with Chapter 1's 3.3 MB for nf-core's `WT_REP2` BAM
+   (@sec-orientation) and give one reason they differ.
+6. **(Optional) Flags in code.** In your tab, count records per FLAG
+   value (R: `table()` of `scanBam(bf, param = ScanBamParam(what =
+   "flag"))[[1]]$flag`; Python: a `collections.Counter` of `a.flag`
+   over `fetch(until_eof=True)`) and compare with §4's table: the ten
+   values must match.
+
+## Further reading {#sec-sam-bam-cram-reading}
+
+- The [SAM format specification](https://samtools.github.io/hts-specs/SAMv1.pdf),
+  §1.4 (the 11 fields and the FLAG bits), with
+  [SAMtags](https://samtools.github.io/hts-specs/SAMtags.pdf) and
+  [CRAM v3](https://samtools.github.io/hts-specs/CRAMv3.pdf) --- the
+  documents every tool follows; short and readable.
+- @li2009sequence, "The Sequence Alignment/Map format and SAMtools"
+  --- the original two-page paper: why one format for every aligner.
+- @danecek2021twelve, "Twelve years of SAMtools and BCFtools" --- what
+  changed since, including CRAM and the split into HTSlib.
+- @bonfield2021htslib, "HTSlib: C library for reading/writing
+  high-throughput sequencing data" --- BGZF, indexes, and CRAM, for
+  readers who want the "how".
+- @hsiyangfritz2011efficient, "Efficient storage of high throughput DNA
+  sequencing data using reference-based compression" --- where CRAM's
+  idea comes from.
+- The [samtools manual](https://www.htslib.org/doc/samtools.html) and
+  HTSlib's [reference sequences page](https://www.htslib.org/doc/reference_seqs.html)
+  --- every command of this chapter, and how CRAM finds its reference.

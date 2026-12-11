@@ -46,6 +46,7 @@ r-languageserver = "*"     # VS Code's R extension: completion, help
 r-httpgd = "*"             # VS Code's R extension: plot pane
 r-later = "*"              # VS Code's R extension: needed by its sess package
 bioconductor-biostrings = "*" # FASTA and FASTQ records (Chapter 15)
+bioconductor-rsamtools = "*"  # BAM files in R (Chapter 16)
 quarto = "*"               # renders reports
 
 # Python packages (Chapter 13): in the default environment only, like R's.
@@ -57,8 +58,15 @@ biopython = "*"            # FASTQ and FASTA records (Bio.SeqIO)
 pysam = "*"                # BAM, CRAM, VCF (Chapters 16-17)
 ipykernel = "*"            # VS Code's # %% cells and notebooks
 
+# Alignment tools (Chapter 16): in the default environment, so every reader
+# can make and read a BAM. Pinned to the versions the chapter's numbers
+# were checked with (the same builds as the tools environment's).
+[feature.formats.dependencies]
+star = "2.7.11b.*"         # aligns the reads (src/08_align.sh)
+samtools = "1.24.*"        # SAM, BAM, CRAM
+
 [environments]
-default = ["r", "python"]
+default = ["formats", "r", "python"]
 tools = ["tools"]
 
 # Ignore any R user library (e.g. ~/Library/R/x86_64/4.4/library left by

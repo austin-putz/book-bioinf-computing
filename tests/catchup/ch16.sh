@@ -58,6 +58,7 @@ has_md5 data/ref/genome.fa.fai 2cd76d936cbfa386b14154506c2041b2
 (cd data/ref && md5sum -c --quiet checksums.md5)
 cannot_write data/ref/
 [[ $(pixi run seqkit faidx data/ref/genome.fa I:121-130 | tail -n 1) == ACCCTCCATT ]]
-# Chapter 16's first command (pixi run samtools --version) needs samtools in
-# the default environment, which Chapter 16 adds: append it when Chapter 16
-# is drafted.
+
+step "Chapter 16's first command: samtools in the book environment"
+[[ $(pixi run samtools --version | head -n 1) == "samtools 1.24" ]]
+[[ $(pixi run STAR --version) == 2.7.11b ]]

@@ -1221,11 +1221,15 @@
   reality: >
     It counts records. A pair is two records, a multi-mapped read adds
     secondary records, and unmapped reads are there only if the aligner
-    kept them. Each read end has exactly one primary record, so count
-    primary records, and say which denominator a percentage uses.
+    kept them. Each read end has at most one primary record, exactly one
+    when the aligner kept every read; the reads sequenced come from the
+    FASTQ files or the aligner's log. Say which denominator a percentage
+    uses.
   probe: >
-    flagstat says 103,232 in total and 3,232 secondary. How many read
-    pairs went in? (Correct: 50,000; 100,000 primary records divided by 2.)
+    flagstat says 103,232 in total and 3,232 secondary, and the aligner
+    kept unmapped reads. How many read pairs went into this run?
+    (Correct: 50,000; 100,000 primary records divided by 2, as STAR's
+    input count confirms.)
   chapters: [16-sam-bam-cram]
 
 - id: mapq-is-universal
@@ -1233,7 +1237,8 @@
   reality: >
     In the SAM specification 255 means "not available". Each aligner
     sets its own scale: STAR uses only 0, 1, 3, and 255 (255 for reads
-    that map to one place), while other aligners give a wider range. A
+    that map to one place, its default --outSAMmapqUnique), while BWA
+    gives a Phred-scaled estimate whose meaning depends on its model. A
     MAPQ filter written for one aligner does not carry over to another.
   probe: >
     Two BAMs from different aligners; you keep MAPQ 30 and above in both.
@@ -1244,9 +1249,11 @@
 - id: cram-is-just-smaller-bam
   claim: "CRAM is BAM with better compression; I can read it anywhere."
   reality: >
-    CRAM stores reads as differences from a reference and needs that
+    A reference-based CRAM (the usual kind) stores reads as differences
+    from a reference and needs that
     exact reference, matched by each sequence's MD5 digest, to give back
-    the bases. Without it, counting may work but decoding fails, and
+    the bases; samtools dict shows a FASTA's digests. Without it,
+    counting may work but decoding fails, and
     recent HTSlib no longer fetches references from the internet by
     default.
   probe: >
@@ -1271,8 +1278,8 @@
     Region queries need the index, and it must have been made from this
     exact file. An index from an earlier version of the BAM points to
     the wrong places, and a newer timestamp proves nothing. Re-index
-    after any change, and test the pair with a query whose answer you
-    know.
+    after any change; a query whose answer you know is a spot check of
+    the pair, and an index you make yourself is the sure fix.
   probe: >
     You re-sorted a BAM, kept the old .bai, and touched it so it looks
     newer. What happens? (Correct: no warning, and the query fails or

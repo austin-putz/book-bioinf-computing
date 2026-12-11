@@ -1,19 +1,19 @@
 ---
 title: "Chapter 16 — Alignment formats: SAM, BAM, CRAM"
-subtitle: "Chapter plan · core · agreed"
+subtitle: "Chapter plan · core · agreed · drafted"
 date: 2026-12-09
 ---
 
 **Part:** IV — Data, formats, and references · **Label:** core ·
 **Status:** plan draft, 2026-12-09; revised the same day after
 `chapter_16_codex_review.md` (*Review response* at the end).
-**Agreed (Austin, 2026-12-10):** `PLAN_CHAPTERS.md` and
+**Agreed (Austin, 2026-12-10; final review the same day, Open question 11 decided):** `PLAN_CHAPTERS.md` and
 `misconceptions.yml` updated to match. Written while
 `chapter_14.md` and `chapter_15.md` were being planned; reconciled with
 both the same day (script number 08 after Chapter 14's `06` and Chapter
 15's `07`; `genome.fa` and `genome.fa.fai` from Chapter 15; the shared
 reference folder is read-only). Section labels in Chapter 15 are left
-for its draft (marked *label from Ch 15*). Numbers marked *checked* were run on the
+for its draft (marked *label from Ch 15*; filled in 2026-12-10 from the Chapter 15 draft). Numbers marked *checked* were run on the
 Intel Mac on 2026-12-09 in a scratch folder (not the reader's project),
 with the pinned test data (`testdata-url`, commit `9dd6d01`), samtools
 1.24 (HTSlib 1.24) and STAR 2.7.11b, the versions already in
@@ -220,7 +220,9 @@ checklist in `setup/README.md`, *Adding a chapter*):
   (`@sec-shell-basics`'s viewing section); pipes, `cut`, `sort`,
   `uniq -c` (`@sec-text-tools-pipes` or the matching labels); running
   a supplied script (`@sec-shell-scripts-pipeline`); FASTA and its
-  `.fai`, paired FASTQ files, chromosome names (*labels from Ch 15*).
+  `.fai`, paired FASTQ files, chromosome names
+  (`@sec-fasta-fastq-fasta`, `@sec-fasta-fastq-index`,
+  `@sec-fasta-fastq-pairs`, `@sec-fasta-fastq-reference`).
   Reading code in one language (`@sec-r-essentials` **or**
   `@sec-python-essentials`; either is enough, as in Chapter 14, and
   the callout says so) is needed only for §10. Everything else is
@@ -266,7 +268,13 @@ checklist in `setup/README.md`, *Adding a chapter*):
     `run_all.sh` (*Open questions* 3), the existing STATE ≥ 9 check
     (which skips `run_all.sh` when Chapter 8's two outputs exist) is
     not enough: the alignment needs this separate readiness check
-    (*checked*: `setup/bioinf-computing-setup.sh` line ~612).
+    (*checked*: `setup/bioinf-computing-setup.sh` line ~612). The
+    index build follows Chapter 15's step (a `mktemp -d` stage beside
+    the shared folder, moved in only when checked) and leaves
+    `checksums.md5` alone: Chapter 15's step accepts that file only as
+    the book's two or four lines and keeps a reader's file with "other
+    entries" without indexing (*read*, lines ~545 and ~642; *Open
+    questions* 11).
     No new download, so no manifest row (the nf-core BAM in §9 is a
     practice download into `ch16/`; *Open questions* 4).
   - **Environment:** samtools and STAR (a `formats` feature) and
@@ -291,8 +299,19 @@ checklist in `setup/README.md`, *Adding a chapter*):
     @sec-sam-bam-cram's alignment `results/align/SRR6357070.sorted.bam`
     |".
   - **Done when** `make check` and `HOME=$(mktemp -d) bash
-    tests/catchup/run.sh 17` pass. Chapters 14 and 15 must be drafted
-    first (`LAST_KNOWN` is 14 today; Chapter 15 raises it to 16).
+    tests/catchup/run.sh 17` pass. Chapters 14 and 15 are drafted
+    (Chapter 15's draft raised `LAST_KNOWN` to 16, not yet committed
+    on 2026-12-10).
+  - **`tests/catchup/ch16.sh`** (Chapter 15's test, the start of this
+    chapter): append this chapter's first command, `pixi run samtools
+    --version`, once samtools is in the default environment (the file's
+    last comment asks for it).
+  - **`tools.yml`:** the `star` and `samtools` entries gain a second
+    package line for the default environment (`environment: default`;
+    `tests/check-tools.R` checks each against `pixi.lock`), and the
+    samtools use that says "in the book's `tools` environment" changes;
+    `make tools-tables` regenerates Appendix B. An Rsamtools entry
+    beside pysam's if Appendix B lists R packages.
 
 ## Sections
 
@@ -331,14 +350,20 @@ same for everyone.
    each one fits on one particular reference; it means nothing without
    that reference." [key idea]
 
-2. **Make a BAM to study.** *First, once, the index* (following Chapter 15's pattern for the
-   read-only shared folder): `chmod u+w .` in the shared folder, `pixi
-   run STAR --runMode genomeGenerate …` into `star_index/` from the
+2. **Make a BAM to study.** *First, once, the index*, in Chapter 15's pattern for the read-only
+   shared folder (`@sec-fasta-fastq-index`, "Index the shared
+   reference, once": build in a staging folder, check, then install
+   with a guard so pasting twice does nothing): `pixi run STAR
+   --runMode genomeGenerate …` into `ch16/stage/star_index/` from the
    shared `genome.fa` and `genes.gtf` (`--genomeSAindexNbases 7`,
-   Appendix B's reason; 1 s, *checked*), then a record of how it was
-   built written beside it, `star_index/BUILD.txt`: STAR version, the
-   full command, and the MD5s of the FASTA and GTF it read; then
-   `chmod -R a-w star_index` and the folder read-only again. The
+   Appendix B's reason; 1 s, *checked*; `--outFileNamePrefix
+   ch16/stage/` so STAR's `Log.out` does not land in the project
+   folder), then a record of how it was built written beside it,
+   `BUILD.txt`: STAR version, the full command, and the MD5s of the
+   FASTA and GTF it read. Then the install block: `chmod u+w "$SHARED"`
+   (not `checksums.md5`: *Open questions* 11), `cp -r` the staged
+   folder to `$SHARED/star_index`, `chmod -R a-w` it and the folder
+   read-only again. The
    script checks that record against the current FASTA and GTF (MD5)
    and the installed STAR version, and stops with a message if any
    differs or if `BUILD.txt` is missing (an interrupted build leaves no
@@ -529,7 +554,7 @@ same for everyone.
    `ch16/`:
 
    ```bash
-   pixi run samtools view -h -o ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam
+   pixi run samtools view -h --no-PG -o ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam
    pixi run samtools view -h --no-PG results/align/SRR6357070.sorted.bam | gzip > ch16/SRR6357070.sam.gz
    pixi run samtools view -C -T data/ref/genome.fa \
      -o ch16/SRR6357070.cram results/align/SRR6357070.sorted.bam
@@ -686,8 +711,9 @@ same for everyone.
      `@SQ SN:Gfp_transgene LN:729`, with **zero** records on
      `Gfp_transgene` (`idxstats`, *checked*), and `@PG` lines recording
      trimming (`WT_REP1_trimmed_1_val_1.fq.gz`), STAR 2.7.11b,
-     `samtools cat` (two runs merged: `WT_REP1` is SRR6357070 **and**
-     SRR6357071, Chapter 3), and `samtools sort --reference
+     `samtools cat` (on one BAM: the two runs of `WT_REP1`, SRR6357070
+     **and** SRR6357071, were joined as FASTQ before trimming; corrected
+     after the draft review), and `samtools sort --reference
      genome_gfp.fasta`. Then the reason to check **before** converting:
      `samtools view -C -T genome.fa` on that BAM (optional, for readers
      who downloaded it) prints `ref 'Gfp_transgene' not present`,
@@ -824,7 +850,7 @@ figure covers the only process.
 | `tbl-flag-bits` | 4 | Bit (hex, decimal) · name in `samtools flags` · meaning · records in your BAM with it set |
 | `tbl-cigar-ops` | 5 | Op · meaning · uses read bases? · uses reference bases? · occurrences in your BAM's primary mapped records |
 | `tbl-common-tags` | 5 | Tag · meaning · written by — NH, HI, AS, NM, MD, nM, RG |
-| `tbl-alignment-sizes` | 6 | File · size (bytes) · records · notes — FASTQ pair, SAM, unsorted BAM, sorted BAM, CRAM, `.bai`, `.crai` (measured) |
+| `tbl-alignment-sizes` | 6 | File · size (decimal MB, rounded; bytes only for the small index files) · records · notes — FASTQ pair, SAM, unsorted BAM, sorted BAM, CRAM, `.bai`, `.crai` (measured) |
 | `tbl-sam-bam-cram` | 6 | Format · text/binary · needs reference to read · index · use |
 | `tbl-records-reads-pairs` | 4 | Number · from · counts · denominator (the table in §4) |
 | `tbl-samtools-commands` | 7 | Command · does · needs sorted? · needs index? · in this book |
@@ -847,18 +873,20 @@ figure covers the only process.
 - **`src/08_align.sh` behavior** (to write and test before drafting):
   `set -euo pipefail`; run from the project folder; settings block
   (`RUN=SRR6357070`, `THREADS=2`, `REF_DIR` = the shared folder);
-  checks `genome.fa`, `.fai`, and `star_index/` exist (never writes
-  to the shared folder);
-  writes STAR's output to `results/align/${RUN}_` and the sorted BAM
-  through a temporary name, then renames it, so an interrupted run
-  never leaves a BAM that looks finished; indexes after the rename;
-  `samtools quickcheck` before the summary line; prints the summary
-  (uniquely mapped %, primary mapped records) only at the end; removes
-  STAR's unsorted BAM (*Open questions* 2, decided). Fixed
+  `THREADS=${SLURM_CPUS_PER_TASK:-2}` so the same script serves §11's
+  job; checks the FASTQ files, `genome.fa`, `.fai`, and
+  `star_index/BUILD.txt` against the current inputs and STAR version
+  (never writes to the shared folder); aligns, sorts, indexes, runs
+  `flagstat`, `quickcheck`, and the known region query in a temporary
+  folder, and only then moves the BAM, `.bai`, flagstat file, and STAR
+  logs into `results/align/` together (§2), so an interrupted run never
+  leaves a BAM that looks finished; removes STAR's unsorted BAM (*Open
+  questions* 2, decided); prints the summary (uniquely mapped %,
+  primary mapped records) only at the end. Fixed
   `--runRNGseed` (STAR's default 777 stated) and STAR's thread count
   from `THREADS`. No `argparse`-style options (Chapter 34).
 - **Annotations** on the script (the four steps), the §3 `view |
-  grep` line, and the §4 pipeline.
+  awk` line, and the §4 pipeline.
 - **Breakages** use copies: `cp results/align/SRR6357070.sorted.bam
   ch16/stale.bam` etc.; the CRAM demo renames a **copy** of
   `genome.fa` made in `ch16/`, never the shared file (the CRAM is
@@ -954,19 +982,19 @@ figure covers the only process.
 
 ## Examples and data
 
-- **Toy examples:** the `fig-cigar` toy (30-base reference, four reads;
+- **Toy examples:** the `fig-cigar` toy (30-base reference, five reads;
   written for the book, shown, not downloaded); the five breakages.
 - **Running dataset:** `data/raw/SRR6357070_1/_2.fastq.gz` (Chapter 3);
   the yeast chromosome I reference (`genome.fa.gz`, 230,218 bases,
   one sequence `I`; `genes.gtf.gz`) in the shared folder. Derived here:
-  `results/align/SRR6357070.sorted.bam` (3,767,614 bytes on the Mac
-  with STAR 2.7.11b and samtools 1.24, 103,232 records; size *to
-  check* on Linux, same versions).
+  `results/align/SRR6357070.sorted.bam` (about 3.77 MB, 103,232 records;
+  3,767,614 bytes on the Mac, 3,767,693 on Nova, 3,767,708 on Ceres,
+  same versions: the `@PG` command lines differ, so the chapter rounds).
 - **Third-party practice file:** nf-core's
   `testdata/GSE110004/WT_REP1.sorted.bam` at the pinned commit
   (6,582,836 bytes, already listed in `data/README.md` for Chapter 1's
-  sizes; same SHA-256 to confirm at the pinned commit). §9(e) downloads
-  it into `ch16/`; `data/README.md` gets a line that Chapter 16 uses
+  sizes; same SHA-256 to confirm at the pinned commit). §9(f) can download
+  it into `ch16/` (optional, *Open questions* 4); `data/README.md` gets a line that Chapter 16 uses
   it too, and its MD5.
 - **Book environment:** `setup/pixi.toml` gains `samtools` (if Chapter
   15 has not) and `star` in the default environment (a `formats`
@@ -1144,11 +1172,10 @@ Before drafting (laptop unless said):
    apply to both chapters, run once). *Nova and Ceres login nodes done
    (2026-12-10, `chapter_16_checks.md` §2):* the same warning, the
    same failure, the same repair; the cold download works and lands in
-   `~/.conda/pkgs/bioc_data_cache` in home (13 MB). Remaining: a first install with an empty `~/.conda/pkgs/bioc_data_cache`
-   (does the post-link script download from Bioconductor, and what
-   does it print?); linux-64 (WSL, CI) and osx-arm64; Nova and Ceres
-   login nodes; environment size with Rsamtools added; that
-   `tests/catchup/ch17.sh` loads it in CI. *Done on osx-64
+   `~/.conda/pkgs/bioc_data_cache` in home (13 MB). Remaining: linux-64 on WSL and in CI, osx-arm64, and that
+   `tests/catchup/ch17.sh` loads Rsamtools in CI. (The cold-cache
+   install and the environment size are done: osx-64 below, Nova and
+   Ceres above, check 2.) *Done on osx-64
    (2026-12-09):* with the data cache emptied, the post-link script
    downloaded `GenomeInfoDbData` and Rsamtools loaded; without the
    setting, pixi warns `Skipped running the post-link scripts …` and
@@ -1162,8 +1189,9 @@ Before drafting (laptop unless said):
 
 ## Open questions
 
-All answered by 2026-12-10 (questions 1–4, 6, 7, 10 by interactive
-selection; 5, 8, 9 earlier). Kept as a record.
+Questions 1–10 answered by 2026-12-10 (1–4, 6, 7, 10 by interactive
+selection; 5, 8, 9 earlier), kept as a record. Question 11 came from the final
+review and was decided the same day. None are open.
 
 1. **Where samtools and STAR come from.** Options: (a) a `formats`
    feature in the default environment with samtools and STAR
@@ -1290,6 +1318,20 @@ selection; 5, 8, 9 earlier). Kept as a record.
     points to Chapter 15, and the item belongs to Chapter 15's plan
     (listed there as its *Decisions* 10, 2026-12-10).
 
+11. **Does the STAR index go into `checksums.md5`?** (New, 2026-12-10,
+    from reading the Chapter 15 draft.) Chapter 15 appends `genome.fa`
+    and `genome.fa.fai` to the shared folder's `checksums.md5`, and its
+    catch-up step accepts that file only as the book's exact two or
+    four lines. Options: (a) leave `checksums.md5` as Chapter 15 left
+    it; `star_index/BUILD.txt` is the index's record (recommended: the
+    index is derived and rebuildable, its `genomeParameters.txt` holds
+    the build path, so its MD5s differ between machines and the book
+    cannot print them, and Chapter 15's catch-up logic stays as it is);
+    (b) append the index files too, which needs Chapter 15's step and
+    its tests changed to accept machine-specific lines.
+    *Decided (Austin, 2026-12-10):* (a). `checksums.md5` stays as
+    Chapter 15 left it; `star_index/BUILD.txt` is the index's record.
+
 ## Review response (2026-12-09)
 
 Response to `chapter_16_codex_review.md`. Every claim was rerun on the
@@ -1381,3 +1423,102 @@ Changed here: §2 no longer starts with the setting (*Review response*
 15; *Have*, the catch-up environment item, the environment bullet,
 *Checks to capture* 9, and *Open questions* 9–10 updated; §10 now says
 Rsamtools (Rhtslib) and pysam each carry their own HTSlib copy.
+
+## Drafted (2026-12-10)
+
+`chapters/16-sam-bam-cram.qmd` written from this plan, with the
+catch-up script raised to `LAST_KNOWN` 17. Every number in the chapter
+is rebuilt and checked by `scripts/ch16_values.sh` (with
+`ch16_values.R` and `.py`, identical to §10's tabs); it passed on the
+Intel Mac with the tagged lock. `make check` passes, and so does
+`HOME=$(mktemp -d) bash tests/catchup/run.sh 17`.
+
+What the draft does differently from the plan, and why:
+
+- **Sort's temporary files.** `src/08_align.sh` makes its own folder
+  with `mktemp -d "${TMPDIR:-/tmp}/08_align.XXXXXX"` and passes it to
+  `-T`, instead of `-T "$TMPDIR/sort_$SLURM_JOB_ID"`. The same script
+  works on a laptop and in a job, and the random name keeps jobs apart
+  on clusters where `/tmp` is shared. §11 explains it.
+- **No `scripts/ch16_align.sh`.** The snapshot
+  `setup/snapshots/ch16/src/08_align.sh` is the only copy outside the
+  chapter; `make check` compares the two, and `ch16_values.sh` runs the
+  snapshot.
+- **`BUILD.txt`** has four lines: `star <version>`, the settings, and
+  the MD5s of `genome.fa` and `genes.gtf.gz` (the shared folder's
+  files). The script checks them with `md5sum -c`. STAR cannot read a
+  gzipped GTF, so §2 unzips it into `ch16/stage/`.
+- **Catch-up:** when an index's `BUILD.txt` does not match, or is
+  missing (an interrupted build), the index is renamed `star_index.bak`
+  and built again, like `pixi.toml.bak`. If a `.bak` already exists,
+  the script stops with a ✗. The alignment step runs
+  `src/08_align.sh` unless the BAM, `.bai`, and flagstat file are all
+  there and the region query returns 13,267. At `STATE` ≥ 17,
+  `run_all.sh` (Chapter 16's version) also aligns.
+- **`jobs/08_align.sbatch`** asks for `--mem=4G` (peak 0.6 GB).
+- **The secondary-record example** in §5 is `SRR6357070.14517941`
+  (flags 163/83 primary, 419/339 secondary, `101M`, NH 2, MAPQ 3), not
+  the plan's 355 example, which had a 138-kb `N` gap.
+- **Exercise 3** was checked: `bgzip -c` of the sorted SAM indexes
+  (`.bai`), and the region query gives 13,267.
+- **The HTSlib 1.22 NEWS line** is quoted (checks item 4, done).
+- **Figures:** all seven hand-drawn SVGs, plus the FLAG decoder
+  (`{ojs}`, low bit on the left like `fig-flag-bits`).
+
+Still open, as before: Linux numbers in CI and on WSL, osx-arm64 (checks
+1, 2, 9); the IGV-Web offline check and screenshot (check 5; the box
+has no screenshot yet); `file`'s output (check 3; it is not in the
+chapter).
+
+## After the Codex review of the draft (2026-12-10)
+
+`reviews/chapter_16_codex_review.md`. Every finding was checked before
+it was acted on; all seven were real. Changes:
+
+- **The STAR index.** The build writes `BUILD.txt` only after the
+  unzip and STAR succeed (`&&`), and the install is one `mv` from
+  staging, so it is whole or absent. `08_align.sh` (and the catch-up
+  script and `ch17.sh`) now require `Genome`, `SA`, and `SAindex`, and
+  a `BUILD.txt` identical to what a build now would write (`diff`
+  against `build_record`), not just the checksum lines present. The
+  text no longer says STAR needs the exact version: STAR refuses only
+  incompatible indexes (this one says `versionGenome 2.7.4a`); the
+  book's script asks for the exact version as a reproducibility rule.
+  New state tests: an incomplete index with a plausible `BUILD.txt`.
+- **Publishing.** `08_align.sh` also deletes old `.csi` indexes
+  (samtools prefers `.csi` to `.bai`; checked), checks the moved BAM
+  with the region query, and logs `md5sum "$0"`, the script that
+  actually ran. The text states the guarantee: a failure while moving
+  leaves no BAM; run it again. One copy per run at a time (stated, no
+  lock).
+- **Spot check.** The region query is called a spot check in the text,
+  the matched-files figure, the checklist, and the outcome answer. The
+  catch-up readiness check adds `quickcheck` and a full `flagstat`
+  equal to the saved file. New state tests: damaged inside, EOF block
+  removed, a wrong `.csi`.
+- **Records and pairs** scoped to this run (unmapped reads kept);
+  `PROPER_PAIR` and `REVERSE` reworded; decoder caption says twelve
+  defined bits, lowest value first, and suggests 355.
+- **Format rules.** Header optional, `@CO` free text, placed unmapped
+  reads, `P` in the CIGAR table, MAPQ as a Phred-scaled estimate,
+  STAR's 255 tied to `--outSAMmapqUnique`; `idxstats` works without an
+  index (slowly; checked); §7's second command now shows records;
+  `collate` groups without a full sort; the `.bai` step is labeled
+  simplified.
+- **CRAM.** A successful full read with `-T`; `samtools dict` to check
+  `M5`; "reference-based" where the rule needs it; §9(e) runs in a
+  subshell with a `trap` and empty `REF_PATH`/`REF_CACHE`.
+- **Capture.** `ch16_values.sh` checks exit statuses and quoted
+  messages, the CIGAR, MAPQ and idxstats tables, runs `08_align.sh`
+  itself on a mismatched and an incomplete index, uses the printed
+  QNAME, and no longer pre-indexes `wrong.fa`.
+- **§9(c) was wrong on a fast machine:** `touch` right after `cp` can
+  share the second, and samtools then prints no warning (reproduced).
+  The index is now made an hour older with `touch -d`.
+- **§9(f) was wrong:** the nf-core header shows one input pair and a
+  `samtools cat` of one BAM; the runs were joined as FASTQ.
+- **Teaching:** `genes.gtf.gz` in Have; updating the environment;
+  cluster submission with `mkdir -p logs`; MiB/GiB; the memory
+  self-check asks when the request can be exceeded; exercise 4 says how
+  to show each fix; the CIGAR caption and exercise 6 cross-references
+  fixed; the optional download checks SHA-256 and `@SQ` first.

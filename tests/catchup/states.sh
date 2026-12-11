@@ -127,6 +127,38 @@ pixi_bin=$(command -v pixi || echo "$HOME/.pixi/bin/pixi")
 if (cd "$B" && "$pixi_bin" run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))' >/dev/null 2>&1); then
   ok "Biostrings loads"; else fail "Biostrings does not load"; fi
 
+new_home alignment   # Chapter 16's STAR index and BAM: kept when ready, rebuilt when not
+S="$HOME/bioinf-computing-shared/references/yeast_R64-1-1_test"
+run 17; expect_status 0
+expect_line "star_index  built, checked, installed (Chapter 16)"
+expect_line "+ results/ made by running src/run_all.sh"   # run_all.sh aligns from Chapter 16 on
+expect_line "results/align/SRR6357070.sorted.bam, .bai, flagstat (full read and region check passed)"
+run 17; expect_status 0
+expect_line "BUILD.txt matches STAR 2.7.11b and the reference"
+expect_line "results/align/SRR6357070.sorted.bam, .bai, flagstat (full read and region check passed)"
+rm -f "$B/results/align/SRR6357070.sorted.bam.bai"   # a BAM without its index
+run 17; expect_status 0; expect_line "+ results/align/ made by running src/08_align.sh"
+(cd "$B" && cp results/align/SRR6357070.sorted.bam x.bam && pixi run samtools view --no-PG -O bam,level=1 -o y.bam x.bam &&
+  pixi run samtools index y.bam && mv y.bam.bai results/align/SRR6357070.sorted.bam.bai && rm -f x.bam y.bam) >/dev/null 2>&1
+run 17; expect_status 0; expect_line "+ results/align/ made by running src/08_align.sh"   # a wrong, newer .bai
+bam=$B/results/align/SRR6357070.sorted.bam
+printf 'XXXXXXXX' | dd of="$bam" bs=1 seek=1800000 conv=notrunc 2>/dev/null   # damage inside; .bai and flagstat kept
+run 17; expect_status 0; expect_line "+ results/align/ made by running src/08_align.sh"
+head -c "$(( $(wc -c < "$bam") - 28 ))" "$bam" > "$bam.cut" && mv "$bam.cut" "$bam"   # the end-of-file block gone
+run 17; expect_status 0; expect_line "+ results/align/ made by running src/08_align.sh"
+(cd "$B" && pixi run samtools view --no-PG -O bam,level=1 -o x.bam results/align/SRR6357070.sorted.bam >/dev/null 2>&1 &&
+  pixi run samtools index -c -o results/align/SRR6357070.sorted.bam.csi x.bam >/dev/null 2>&1 && rm -f x.bam)   # a wrong .csi, which samtools prefers
+run 17; expect_status 0; expect_line "+ results/align/ made by running src/08_align.sh"
+if [ ! -e "$bam.csi" ]; then ok "the wrong .csi removed"; else fail "the wrong .csi is still there"; fi
+chmod -R u+w "$S/star_index"   # an incomplete index with a plausible BUILD.txt
+rm -f "$S/star_index/SA"; sed -i '/genes.gtf.gz$/d; /^settings/d' "$S/star_index/BUILD.txt"; chmod -R a-w "$S/star_index"
+run 17; expect_status 0; expect_line "(yours did not match; saved as star_index.bak)"
+if [ -d "$S/star_index.bak" ] && [ -s "$S/star_index/SA" ]; then ok "incomplete index kept as .bak, new one built"; else fail "index not rebuilt"; fi
+chmod u+w "$S" && chmod -R u+w "$S/star_index.bak" && rm -rf "$S/star_index.bak"; chmod a-w "$S"
+chmod -R u+w "$S/star_index"; rm -f "$S/star_index/BUILD.txt"; chmod a-w "$S/star_index"   # an interrupted build
+run 17; expect_status 0; expect_line "(yours did not match; saved as star_index.bak)"
+if [ -d "$S/star_index.bak" ] && [ -f "$S/star_index/BUILD.txt" ]; then ok "old index kept as .bak, new one built"; else fail "index not rebuilt"; fi
+
 # The environment pair (Chapter 12 is the first chapter that changes it).
 # A copy of setup/ whose env-versions.tsv also lists a made-up older pair.
 fake=$root/fake-repo

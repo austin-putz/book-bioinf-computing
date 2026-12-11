@@ -61,6 +61,7 @@ R64-1-1 (`GCA_000146045.2`), UCSC `sacCer3`; chromosome I is `I` here,
 |:-----|:--------|-------------:|:----|
 | `genome.fa` | `gzip -dc genome.fa.gz` | 234,058 | `e050100d0a9a7d06a8accf8424ad0d98` |
 | `genome.fa.fai` | `seqkit faidx genome.fa` (seqkit 2.14.0; Samtools 1.24 writes the same file) | 17 | `2cd76d936cbfa386b14154506c2041b2` |
+| `star_index/` | STAR 2.7.11b `--runMode genomeGenerate --genomeSAindexNbases 7` from `genome.fa` and `genes.gtf.gz` (Chapter 16); its `BUILD.txt` lists the STAR version and the two inputs' MD5s | 2.3 MB | not fixed: STAR records the build folder in `genomeParameters.txt` |
 
 ENA records for the seven runs (Chapter 3, §7 and exercise 3), checked
 2026-11-17 with ENA's file-report API: SRR6357070–75 are GSM2879618–23,
@@ -84,6 +85,10 @@ source and license as above. Checked 2026-11-13.
 | `RAP1_UNINDUCED_REP1.sorted.bam` | 1,576,089 | `449c373ddcd9d3f538952d6e6e7596be364439e1c64a91a27407d48b8512ff3b` |
 | `RAP1_UNINDUCED_REP2.sorted.bam` | 3,017,901 | `ae5ac34d142ed93563b92e800c95538d2a9f33f703dc9f053f5b31c8b49784ec` |
 | `genes.gtf` | 204,286 | `8d9e66311d90f14517cdb8683066d4b376547ea7c2153b05b510fb9ba7988835` |
+
+Chapter 16 (§9) also uses `WT_REP1.sorted.bam`: its header is printed in
+the chapter, and readers may download it into `ch16/` (MD5
+`f92344d444d7395c1a6544100b41ac44`, checked 2026-12-10).
 
 The script also reads `SRR6357072_1.fastq.gz` and `SRR6357072_2.fastq.gz`
 (sample WT_REP2) for their sizes: 2,148,269 and 2,167,239 bytes.

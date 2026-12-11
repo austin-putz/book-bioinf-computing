@@ -38,7 +38,7 @@ SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/m
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=16              # the last chapter whose start this version knows
+LAST_KNOWN=17              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
 PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist
@@ -677,6 +677,57 @@ if [ "$STATE" -ge 16 ] && [ "$n_bad" -eq 0 ]; then
   fi
 fi
 
+# --- The STAR index (Chapter 16) ---------------------------------------------------
+# star_index/ in the shared folder, with BUILD.txt last: the STAR version, the
+# setting, and the checksums of genome.fa and genes.gtf.gz it was built from.
+# Built in a folder beside the shared one and moved in (one rename) only when
+# STAR finished. An index is kept when it has its main files and its BUILD.txt
+# says exactly what a build now would say (the check src/08_align.sh makes);
+# any other (another STAR version, a changed reference, an interrupted or
+# incomplete build) is renamed star_index.bak and built again.
+star_build_record() {
+  echo "star $STAR_V"
+  echo "settings --genomeSAindexNbases 7, annotation genes.gtf.gz"
+  (cd "$SHARED" && md5sum genome.fa genes.gtf.gz)
+}
+star_index_ok() {   # folder
+  [ -s "$1/Genome" ] && [ -s "$1/SA" ] && [ -s "$1/SAindex" ] &&
+    [ "$(cat "$1/BUILD.txt" 2>/dev/null)" = "$(star_build_record 2>/dev/null)" ]
+}
+if [ "$STATE" -ge 17 ] && [ "$n_bad" -eq 0 ]; then
+  idx="$SHARED/star_index"
+  STAR_V=$("$PIXI" run STAR --version 2>/dev/null)
+  if star_index_ok "$idx"; then
+    ok "$(shown @shared/star_index)  BUILD.txt matches STAR $STAR_V and the reference"
+  elif [ -e "$idx.bak" ] && [ -e "$idx" ]; then
+    bad "$(shown @shared/star_index) does not match its BUILD.txt, and star_index.bak exists too"
+    hint "Delete one of them (chmod -R u+w first), then run this script again (Chapter 16 builds the index)."
+  else
+    stage=$(mktemp -d "$(dirname "$SHARED")/.stage.XXXXXX")
+    mkdir "$stage/star_index"
+    gzip -dc "$SHARED/genes.gtf.gz" > "$stage/genes.gtf"
+    if "$PIXI" run STAR --runMode genomeGenerate --runThreadN 2 \
+         --genomeDir "$stage/star_index" --genomeFastaFiles "$SHARED/genome.fa" \
+         --sjdbGTFfile "$stage/genes.gtf" --genomeSAindexNbases 7 \
+         --outFileNamePrefix "$stage/" >"$WORK/star.log" 2>&1; then
+      star_build_record > "$stage/star_index/BUILD.txt"
+      unlock "$SHARED"
+      moved=""
+      if [ -e "$idx" ]; then chmod -R u+w "$idx" && mv "$idx" "$idx.bak" && moved=" (yours did not match; saved as star_index.bak)"; fi
+      if [ ! -e "$idx" ] && mv "$stage/star_index" "$idx" && chmod -R a-w "$idx" && star_index_ok "$idx"; then
+        added "$(shown @shared/star_index)  built, checked, installed (Chapter 16)$moved"
+      else
+        bad "$(shown @shared/star_index): could not install the new index"
+      fi
+      relock
+    else
+      bad "the STAR index could not be built; the last lines:"
+      tail -n 4 "$WORK/star.log" | sed 's/^/    /'
+    fi
+    rm -rf "$stage"
+  fi
+fi
+
 # --- Results the next chapters read ------------------------------------------------
 
 run_step() {   # description, command...
@@ -693,6 +744,22 @@ if [ "$n_bad" -eq 0 ]; then
       ok "results/read_counts.tsv, results/gtf_feature_counts.tsv"
     else
       run_step "results/ made by running src/run_all.sh" "$PIXI" run bash src/run_all.sh
+    fi
+    # Chapter 16's alignment (src/run_all.sh runs it too, from Chapter 16 on):
+    # ready only when the BAM, its index, and flagstat are all there, the BAM
+    # passes quickcheck, a full read gives exactly the saved flagstat, and the
+    # index (as samtools finds it) answers a known region with the book's count.
+    if [ "$STATE" -ge 17 ] && [ "$n_bad" -eq 0 ]; then
+      bam=results/align/SRR6357070.sorted.bam fs=results/align/SRR6357070.flagstat.txt
+      if [ -f "$bam" ] && [ -f "$bam.bai" ] && [ -f "$fs" ] &&
+         "$PIXI" run samtools quickcheck "$bam" >/dev/null 2>&1 &&
+         [ "$("$PIXI" run samtools flagstat "$bam" 2>/dev/null)" = "$(cat "$fs")" ] &&
+         [ "$("$PIXI" run samtools view -c "$bam" I:164000-165000 2>/dev/null)" = 13267 ]; then
+        ok "results/align/SRR6357070.sorted.bam, .bai, flagstat (full read and region check passed)"
+      else
+        echo "    Aligning SRR6357070 with src/08_align.sh; about a minute."
+        run_step "results/align/ made by running src/08_align.sh" "$PIXI" run bash src/08_align.sh
+      fi
     fi
   elif [ "$STATE" -ge 4 ]; then
     if [ -f results/read_counts.tsv ]; then ok "results/read_counts.tsv"

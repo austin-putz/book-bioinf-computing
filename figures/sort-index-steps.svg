@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-labelledby="sort-index-steps-title"
+     data-step-labels="STAR's order|Sorted|Blocks|The index|A query">
+  <title id="sort-index-steps-title">From STAR's output to a region query, in five steps, with 12 records standing for the file's 103,232. Step 1: records in STAR's order, mates together, positions jumping: 164478, 164566, 72289, and so on. Step 2: the same records sorted by position, from 3546 to 164950. Step 3: the sorted records stored in BGZF blocks, compressed blocks of at most 64 KB, here three records each, four blocks. Step 4, simplified: the index divides chromosome I into windows of 16,384 bases and records, for each window, the place in the file, block and offset, where records that may overlap it start. Step 5: a query for I:164000-165000 looks up its window, jumps to the candidate chunk, blocks 3 and 4, decompresses them, and keeps the 4 records that overlap the region; the records at 142176 and 142204 are read but dropped.</title>
+  <desc data-caption="1">STAR writes records in the order it aligns the reads: mates side by side, positions jumping around the chromosome.</desc>
+  <desc data-caption="2">samtools sort puts the same records in position order; the header now says SO:coordinate.</desc>
+  <desc data-caption="3">In a BAM the sorted records are stored in BGZF blocks: compressed blocks of at most 64 KB, each readable on its own.</desc>
+  <desc data-caption="4">samtools index divides each sequence into windows and records where in the file (which block, which offset) records that may overlap each window start. (Simplified: a real .bai also groups records into bins of several sizes.)</desc>
+  <desc data-caption="5">A query for I:164000-165000 jumps to its candidate chunk (blocks 3 and 4), reads only those, and keeps the records that overlap: 13,267 in the real file.</desc>
+  <defs><marker id="sort-index-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-muted"/></marker></defs>
+  <g data-hide="2">
+    <text x="30" y="30" font-size="12" font-weight="700">Aligned.out.bam · STAR's order</text>
+    <rect x="30" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="56" y="64" font-size="11.5" text-anchor="middle" class="mono">164478</text>
+    <rect x="86" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="112" y="64" font-size="11.5" text-anchor="middle" class="mono">164566</text>
+    <rect x="142" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="168" y="64" font-size="11.5" text-anchor="middle" class="mono">72289</text>
+    <rect x="198" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="224" y="64" font-size="11.5" text-anchor="middle" class="mono">72380</text>
+    <rect x="254" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="280" y="64" font-size="11.5" text-anchor="middle" class="mono">12903</text>
+    <rect x="310" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="336" y="64" font-size="11.5" text-anchor="middle" class="mono">12670</text>
+    <rect x="366" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="392" y="64" font-size="11.5" text-anchor="middle" class="mono">142204</text>
+    <rect x="422" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="448" y="64" font-size="11.5" text-anchor="middle" class="mono">142176</text>
+    <rect x="478" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="504" y="64" font-size="11.5" text-anchor="middle" class="mono">3546</text>
+    <rect x="534" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="560" y="64" font-size="11.5" text-anchor="middle" class="mono">12622</text>
+    <rect x="590" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="616" y="64" font-size="11.5" text-anchor="middle" class="mono">164020</text>
+    <rect x="646" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="672" y="64" font-size="11.5" text-anchor="middle" class="mono">164950</text>
+  </g>
+  <g data-show="2">
+    <text x="30" y="30" font-size="12" font-weight="700">sorted.bam · <tspan class="mono">SO:coordinate</tspan></text>
+    <rect x="30" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="56" y="64" font-size="11.5" text-anchor="middle" class="mono">3546</text>
+    <rect x="86" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="112" y="64" font-size="11.5" text-anchor="middle" class="mono">12622</text>
+    <rect x="142" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="168" y="64" font-size="11.5" text-anchor="middle" class="mono">12670</text>
+    <rect x="198" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="224" y="64" font-size="11.5" text-anchor="middle" class="mono">12903</text>
+    <rect x="254" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="280" y="64" font-size="11.5" text-anchor="middle" class="mono">72289</text>
+    <rect x="310" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="336" y="64" font-size="11.5" text-anchor="middle" class="mono">72380</text>
+    <rect x="366" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="392" y="64" font-size="11.5" text-anchor="middle" class="mono">142176</text>
+    <rect x="422" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="448" y="64" font-size="11.5" text-anchor="middle" class="mono">142204</text>
+    <rect x="478" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="504" y="64" font-size="11.5" text-anchor="middle" class="mono">164020</text>
+    <rect x="534" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="560" y="64" font-size="11.5" text-anchor="middle" class="mono">164478</text>
+    <rect x="590" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="616" y="64" font-size="11.5" text-anchor="middle" class="mono">164566</text>
+    <rect x="646" y="44" width="52" height="30" rx="4" class="fill-surface stroke-ink"/>
+    <text x="672" y="64" font-size="11.5" text-anchor="middle" class="mono">164950</text>
+  </g>
+  <g data-show="5">
+    <rect x="366" y="44" width="52" height="30" rx="4" class="fill-surface stroke-line"/>
+    <text x="392" y="64" font-size="11.5" text-anchor="middle" class="mono fill-muted">142176</text>
+    <rect x="422" y="44" width="52" height="30" rx="4" class="fill-surface stroke-line"/>
+    <text x="448" y="64" font-size="11.5" text-anchor="middle" class="mono fill-muted">142204</text>
+    <rect x="478" y="44" width="52" height="30" rx="4" class="fill-good-soft stroke-good"/>
+    <text x="504" y="64" font-size="11.5" text-anchor="middle" class="mono">164020</text>
+    <rect x="534" y="44" width="52" height="30" rx="4" class="fill-good-soft stroke-good"/>
+    <text x="560" y="64" font-size="11.5" text-anchor="middle" class="mono">164478</text>
+    <rect x="590" y="44" width="52" height="30" rx="4" class="fill-good-soft stroke-good"/>
+    <text x="616" y="64" font-size="11.5" text-anchor="middle" class="mono">164566</text>
+    <rect x="646" y="44" width="52" height="30" rx="4" class="fill-good-soft stroke-good"/>
+    <text x="672" y="64" font-size="11.5" text-anchor="middle" class="mono">164950</text>
+    <text x="420" y="38" font-size="10.5" text-anchor="middle" class="fill-muted">read, dropped: no overlap</text>
+  </g>
+  <g data-show="3">
+    <path d="M28,82 v8 H196 v-8" fill="none" class="stroke-muted" stroke-width="1.5"/>
+    <text x="112" y="106" font-size="12" text-anchor="middle">block 1</text>
+    <path d="M196,82 v8 H364 v-8" fill="none" class="stroke-muted" stroke-width="1.5"/>
+    <text x="280" y="106" font-size="12" text-anchor="middle">block 2</text>
+    <path d="M364,82 v8 H532 v-8" fill="none" class="stroke-muted" stroke-width="1.5"/>
+    <text x="448" y="106" font-size="12" text-anchor="middle">block 3</text>
+    <path d="M532,82 v8 H700 v-8" fill="none" class="stroke-muted" stroke-width="1.5"/>
+    <text x="616" y="106" font-size="12" text-anchor="middle">block 4</text>
+    <text x="30" y="122" font-size="11" class="fill-muted">BGZF: each block ≤ 64 KB, compressed, readable on its own</text>
+  </g>
+  <g data-show="4">
+    <line x1="30" y1="236" x2="700" y2="236" class="stroke-ref" stroke-width="3"/>
+    <text x="30" y="262" font-size="11" class="mono fill-muted">I:1</text>
+    <text x="700" y="262" font-size="11" text-anchor="end" class="mono fill-muted">230218</text>
+    <text x="365" y="282" font-size="11" text-anchor="middle" class="fill-muted">the index (.bai): windows of 16,384 bases → where their records start in the file</text>
+    <line x1="30.0" y1="228" x2="30.0" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="77.7" y1="228" x2="77.7" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="125.4" y1="228" x2="125.4" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="173.0" y1="228" x2="173.0" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="220.7" y1="228" x2="220.7" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="268.4" y1="228" x2="268.4" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="316.1" y1="228" x2="316.1" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="363.8" y1="228" x2="363.8" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="411.5" y1="228" x2="411.5" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="459.1" y1="228" x2="459.1" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="506.8" y1="228" x2="506.8" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="554.5" y1="228" x2="554.5" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="602.2" y1="228" x2="602.2" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="649.9" y1="228" x2="649.9" y2="244" class="stroke-ref" stroke-width="1"/>
+    <line x1="697.5" y1="228" x2="697.5" y2="244" class="stroke-ref" stroke-width="1"/>
+    <path d="M53.8,226 C53.8,180 36,170 36,132" fill="none" class="stroke-muted" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#sort-index-arrow)"/>
+    <path d="M244.6,226 C244.6,180 204,170 204,132" fill="none" class="stroke-muted" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#sort-index-arrow)"/>
+    <path d="M435.3,226 C435.3,180 372,170 372,132" fill="none" class="stroke-muted" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#sort-index-arrow)"/>
+  </g>
+  <g data-show="5">
+    <rect x="506.8" y="226" width="47.7" height="20" class="fill-good-soft stroke-good"/>
+    <line x1="507.3" y1="236" x2="512.2" y2="236" class="stroke-good" stroke-width="5"/>
+    <text x="567.3" y="218" font-size="12" text-anchor="start" class="mono">I:164000-165000</text>
+    <path d="M507.3,224 C507.3,180 372,170 372,140" fill="none" class="stroke-good" stroke-width="1.6" marker-end="url(#sort-index-arrow)"/>
+    <path d="M364,82 v8 H700 v-8" fill="none" class="stroke-good" stroke-width="2.5"/>
+    <text x="396" y="160" font-size="11.5">candidate chunk: blocks 3–4</text>
+  </g>
+</svg>

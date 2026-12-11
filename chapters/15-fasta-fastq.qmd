@@ -20,6 +20,9 @@ By the end of this chapter you should be able to:
 5. Check that a pair of FASTQ files is complete and in step, with a
    supplied script that fails when a file is broken, and name what that
    script does not check.
+6. Download a run's reads from a public archive and check them against
+   the archive's MD5s and read count, and say why a `.sra` file is not
+   FASTQ and when its qualities are simplified.
 :::
 
 ::: {.callout-note .before-start icon=false}
@@ -86,7 +89,7 @@ them apart from the first character of the file, `@` or `>`.
 | Lines per record | any: the sequence may wrap over many lines | usually four; the format allows more (§5) |
 | Typical extensions | `.fa`, `.fasta`, `.fna` (nucleotides), `.faa` (protein) | `.fq`, `.fastq`; `.gz` when compressed |
 | Index | `.fai` (§3) | none in everyday use |
-| Where you meet it | genomes, transcripts, proteins, databases | reads from a sequencer |
+| Where you meet it | genomes, transcripts, proteins, databases | reads from a sequencer or a public archive (§10) |
 
 : FASTA and FASTQ side by side. {#tbl-fasta-fastq}
 
@@ -114,7 +117,10 @@ rerun it:
 There are two sittings. The first (§1–§4) is FASTA, its index, and
 reference names; it ends with an indexed genome in the shared folder.
 The second (§5–§9) is FASTQ, quality, pairs, and a check script; it
-ends with `results/fastq_checks.tsv`.
+ends with `results/fastq_checks.tsv`. §10, on downloading reads from
+the public archives, needs an internet connection and can be a short
+third sitting; if you already have `.sra` files from NCBI, it explains
+them.
 
 ## FASTA: names and sequences {#sec-fasta-fastq-fasta}
 
@@ -882,7 +888,7 @@ Headers differ by where the file came from (@tbl-fastq-headers).
 
 | Header style | Example | Fields | Where you meet it |
 |:-------------|:--------|:-------|:------------------|
-| SRA download | `@SRR6357070.1 1/1` | run and spot; sometimes the original name or the length | files from SRA or ENA (@sec-reference-data) |
+| Archive download | `@SRR6357070.1 1/1` | run and spot, then the spot with `/1` or `/2`; NCBI's `fasterq-dump` writes the spot and `length=` instead | files from ENA or NCBI's SRA (§10) |
 | This book's file | `@SRR6357070.25017281 25017281/1 kraken:taxid\|4932` | SRA's fields plus a tag | nf-core's test data |
 | Illumina, current | `@<instrument>:<run>:<flowcell>:<lane>:<tile>:<x>:<y> <read>:<filtered>:<control>:<sample>` | where the cluster was on the flow cell; read 1 or 2; `Y` if the read failed the filter; sample number (the index sequence, in undetermined reads) | straight from the sequencer |
 | Older | `@read7/1` | a name with `/1` or `/2` on the ID | old Illumina software, many tools' output |
@@ -893,6 +899,11 @@ with the example `@SIM:1:FCX:1:15:6329:1045 1:N:0:2`. {#tbl-fastq-headers}
 
 The lesson: the ID before the first space is what tools compare. Do not
 parse the rest unless you know who wrote it.
+
+**Got a `.sra` file?** Reads downloaded from NCBI often arrive as a
+file ending in `.sra` or `.sralite`. That is not FASTQ, and no tool in
+this chapter reads it. §10 shows how to turn it into FASTQ, and how to
+get FASTQ files directly from ENA.
 
 **Files that break the four-line habit.** Make two small files: one
 with its sequence and quality wrapped over two lines, one with a
@@ -1986,6 +1997,311 @@ the format, that there are reads, and the quality bytes.
 :::
 :::
 
+## Reads from the archives: SRA and ENA {#sec-fasta-fastq-archives}
+
+Published sequencing studies deposit their reads in a public archive,
+and sooner or later you will download someone else's. The book's reads
+came from one too. Ask the European Nucleotide Archive (ENA) about the
+run named in every file name of the project, `SRR6357070`:
+
+```{.bash filename="Terminal (laptop)"}
+curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR6357070&result=read_run&fields=sample_alias,experiment_accession,library_layout,read_count,fastq_bytes'
+```
+
+```{.console}
+run_accession	sample_alias	experiment_accession	library_layout	read_count	fastq_bytes
+SRR6357070	GSM2879618	SRX3453465	PAIRED	47629288	2508204897;2523412524
+```
+
+The answer is a table with the fields you asked for, after the run's
+accession. The run is paired-end, with 47,629,288 read pairs: ENA's
+`read_count` counts pairs, which the archives call **spots**. Its two
+FASTQ files are about 2.5 GB each. The book's files hold 50,000 of
+those pairs, which nf-core picked for its test data. That is why the
+first read's spot number, 25017281, is so large (§5).
+
+**Three archives, one set of accessions.** NCBI's Sequence Read
+Archive (SRA) in the US, ENA in Europe, and DDBJ in Japan exchange
+their data, so a run has the same accession in all three. Its prefix
+says where it was first submitted: `SRR`, `ERR`, or `DRR`. A study
+links its accessions as in @tbl-archive-accessions, from the study down
+to the run. You download a run, but a paper usually cites the study,
+so you start at the top and work down.
+
+| Level | Accession(s) for the book's run | What it is |
+|:------|:--------------------------------|:-----------|
+| Study | `GSE110004` (GEO), `PRJNA421472` (BioProject), `SRP126328` (SRA) | the whole study; GEO also holds the authors' processed results |
+| Sample | `GSM2879618` (GEO), `SAMN08143838` (BioSample), `SRS2742168` (SRA) | one biological sample |
+| Experiment | `SRX3453465` | one library from that sample, and how it was sequenced |
+| Run | `SRR6357070` | the reads: what you download |
+
+: The accessions of one run, from the study down. ENA lists them in
+its `filereport` fields (`study_accession`,
+`secondary_study_accession`, `sample_accession`,
+`secondary_sample_accession`, `experiment_accession`). {#tbl-archive-accessions}
+
+### From ENA: gzipped FASTQ, with MD5s
+
+ENA keeps gzipped FASTQ files for every run, with an MD5 for each file.
+The book's run is 5 GB, so practice on a small one: `SRR3198504`, a
+yeast genome-sequencing run of 11,664 pairs of 76-base reads (NextSeq
+500), about 1.3 MB in all. First the list of files and their MD5s,
+saved in a table:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch15/ena
+curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR3198504&result=read_run&fields=fastq_ftp,fastq_md5' > ch15/ena/SRR3198504.tsv
+cat ch15/ena/SRR3198504.tsv
+```
+
+```{.console}
+run_accession	fastq_ftp	fastq_md5
+SRR3198504	ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_2.fastq.gz	a41ca0892d2240c2899d555a75715c80;1d61fe3aa542cec5a150cf2b97bd2adf
+```
+
+`fastq_ftp` lists the run's files, separated by `;`, without
+`https://` in front. ENA serves the same paths over HTTPS.
+`fastq_md5` gives their MD5s, in the same order. Download each file,
+then check it against ENA's MD5:
+
+```{.bash filename="Terminal (laptop)"}
+cd ch15/ena
+tail -n +2 SRR3198504.tsv | cut -f2 | tr ';' '\n' |
+  while read -r url; do
+    curl -fsSL --retry 3 --retry-connrefused -O "https://$url" && echo "downloaded ${url##*/}"
+  done
+tail -n +2 SRR3198504.tsv |
+  awk -F'\t' '{ n = split($2, f, ";"); split($3, m, ";")
+                for (i = 1; i <= n; i++) { sub(".*/", "", f[i]); print m[i] "  " f[i] } }' > SRR3198504.md5
+md5sum -c SRR3198504.md5
+cd ../..
+```
+
+```{.console}
+curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 114 ms: Couldn't connect to server
+downloaded SRR3198504_1.fastq.gz
+curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 112 ms: Couldn't connect to server
+downloaded SRR3198504_2.fastq.gz
+SRR3198504_1.fastq.gz: OK
+SRR3198504_2.fastq.gz: OK
+```
+
+Your first two lines may differ. Here ENA's server refused the first
+connection for each file, as it did about one time in three while this
+chapter was written. `--retry 3 --retry-connrefused` made curl try
+again. Without them the loop would have gone on with a file missing,
+and only the MD5 check would say so (`FAILED open or read`). The `awk`
+step turns ENA's two lists into the `md5sum -c` format of
+@sec-organizing-projects-raw: an MD5, two spaces, a file name.
+
+Read what arrived with the tools of this chapter:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run seqkit stats -T ch15/ena/SRR3198504_1.fastq.gz ch15/ena/SRR3198504_2.fastq.gz
+gzip -dc ch15/ena/SRR3198504_1.fastq.gz | head -n 4
+gzip -dc ch15/ena/SRR3198504_2.fastq.gz | head -n 1
+```
+
+```{.console}
+file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+ch15/ena/SRR3198504_1.fastq.gz	FASTQ	DNA	11664	886464	76	76.0	76
+ch15/ena/SRR3198504_2.fastq.gz	FASTQ	DNA	11664	886464	76	76.0	76
+@SRR3198504.1 1/1
+GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
++
+<AAAAFFFAFFFFFFFFF..F.F<FFFA<.FFFFFFFF.F<FFF.FFFFFAFFF<F7FFFFFFF7FFAFFFFFFFF
+@SRR3198504.1 1/2
+```
+
+11,664 reads in each file, one per spot. The header is the "Archive
+download" row of @tbl-fastq-headers: run and spot as the ID, then the
+spot again with `/1` or `/2`. It has the same layout as the book's
+files, without nf-core's tag.
+
+### From NCBI: `.sra` files
+
+NCBI's SRA hands you its own format instead. Its SRA Toolkit fetches a
+run with `prefetch` and turns it into FASTQ with `fasterq-dump`. The
+book environment does not have the toolkit yet: @sec-reference-data
+adds it. For now, read the output below (captured with sra-tools 3.4.1
+on the same run).
+
+```{.bash filename="Terminal (laptop, after Chapter 20)"}
+pixi run prefetch -O ch15/sra SRR3198504
+```
+
+```{.console}
+2026-12-11T03:43:02 prefetch.3.4.1: 1) Resolving 'SRR3198504'...
+2026-12-11T03:43:03 prefetch.3.4.1: Current preference is set to retrieve SRA Normalized Format files with full base quality scores
+2026-12-11T03:43:03 prefetch.3.4.1: 1) Downloading 'SRR3198504'...
+2026-12-11T03:43:03 prefetch.3.4.1:  SRA Normalized Format file is being retrieved
+2026-12-11T03:43:03 prefetch.3.4.1:  Downloading via HTTPS...
+2026-12-11T03:43:04 prefetch.3.4.1:  HTTPS download succeed
+2026-12-11T03:43:04 prefetch.3.4.1:  'SRR3198504' is valid: 995589 bytes were streamed from 988988
+2026-12-11T03:43:04 prefetch.3.4.1: 1) 'SRR3198504' was downloaded successfully
+2026-12-11T03:43:04 prefetch.3.4.1: 1) Resolving 'SRR3198504's dependencies...
+2026-12-11T03:43:04 prefetch.3.4.1: 'SRR3198504' has 0 unresolved dependencies
+```
+
+`prefetch` makes a folder named after the run (here inside
+`ch15/sra`, from `-O`), with one file in it:
+
+```{.bash filename="Terminal (laptop, after Chapter 20)"}
+wc -c ch15/sra/SRR3198504/SRR3198504.sra
+head -c 8 ch15/sra/SRR3198504/SRR3198504.sra; echo
+gzip -dc ch15/sra/SRR3198504/SRR3198504.sra | head -n 1
+```
+
+```{.console}
+995589 ch15/sra/SRR3198504/SRR3198504.sra
+NCBI.sra
+gzip: ch15/sra/SRR3198504/SRR3198504.sra: not in gzip format
+```
+
+A `.sra` file is not FASTQ, compressed or not. It is NCBI's own binary
+database format, and its first bytes name it. `gzip`, `head`, and
+seqkit cannot read it; only the toolkit can. Convert it:
+
+```{.bash filename="Terminal (laptop, after Chapter 20)"}
+pixi run fasterq-dump -O ch15/sra ch15/sra/SRR3198504
+wc -c ch15/sra/SRR3198504_1.fastq ch15/sra/SRR3198504_2.fastq
+head -n 4 ch15/sra/SRR3198504_1.fastq
+```
+
+```{.console}
+spots read      : 11,664
+reads read      : 23,328
+reads written   : 23,328
+2544984 ch15/sra/SRR3198504_1.fastq
+2544984 ch15/sra/SRR3198504_2.fastq
+5089968 total
+@SRR3198504.1 1 length=76
+GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
++SRR3198504.1 1 length=76
+<AAAAFFFAFFFFFFFFF..F.F<FFFA<.FFFFFFFF.F<FFF.FFFFFAFFF<F7FFFFFFF7FFAFFFFFFFF
+```
+
+`fasterq-dump` read the folder `prefetch` made and wrote its files
+into `ch15/sra` (`-O`). Given a bare accession instead of a folder, it
+fetches the run from NCBI itself. What you get:
+
+- **Two files for a paired run**, `_1.fastq` and `_2.fastq`, in step.
+  Reads whose mate is missing would go to a third file, `SRR3198504.fastq`,
+  made only when there are such reads. This is the toolkit's default
+  ("split-3"); its
+  [`fasterq-dump` guide](https://github.com/ncbi/sra-tools/wiki/HowTo:-fasterq-dump)
+  lists the other layouts.
+- **Uncompressed files.** 5 MB of FASTQ from a 1 MB `.sra` file.
+  `fasterq-dump` has no option to compress, so run `gzip` on its files
+  yourself. It also needs temporary space while it works. NCBI's
+  [`prefetch` and `fasterq-dump` page](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
+  puts the total at about 17 times the size of the `.sra` file. For the
+  book's run, whose `.sra` file is 3.5 GB, that is about 60 GB of free
+  disk. `prefetch` also stops at runs over 20 GB unless you raise its
+  `--max-size`.
+- **A different header for the same reads.** `@SRR3198504.1 1
+  length=76`: the ID is the same as ENA's, but there is no `/1`, and
+  the `+` line repeats the header, which makes the file larger. The
+  bases and qualities are the same as in ENA's files (compared with
+  `seqkit fx2tab`). So the header style comes from the tool that wrote
+  the file, not from the reads.
+- **Counts to check.** "spots read" is the number of pairs and should
+  match the run's entry in the archive (ENA's `read_count`). Each file
+  should hold that many reads.
+
+**SRA Lite: qualities you did not get.** SRA stores many runs in two
+forms (@tbl-sra-formats), as its
+[data formats page](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
+explains. The same run, fetched after setting the toolkit to prefer
+the smaller form with `pixi run vdb-config -Q yes` (`prefetch`'s
+output trimmed to the lines that changed):
+
+```{.bash filename="Terminal (laptop, after Chapter 20)"}
+pixi run prefetch -O ch15/lite SRR3198504
+pixi run fasterq-dump -O ch15/lite ch15/lite/SRR3198504
+head -n 4 ch15/lite/SRR3198504_1.fastq
+pixi run seqkit seq -q ch15/lite/SRR3198504_1.fastq | tr -d '\n' | fold -w1 | sort | uniq -c
+```
+
+```{.console}
+2026-12-11T03:43:07 prefetch.3.4.1: Current preference is set to retrieve SRA Lite files with simplified base quality scores
+2026-12-11T03:43:07 prefetch.3.4.1: 1) Downloading 'SRR3198504.sralite'...
+2026-12-11T03:43:07 prefetch.3.4.1:  SRA Lite file is being retrieved
+2026-12-11T03:43:08 prefetch.3.4.1:  'SRR3198504.sralite' is valid: 534571 bytes were streamed from 531853
+spots read      : 11,664
+reads read      : 23,328
+reads written   : 23,328
+@SRR3198504.1 1 length=76
+GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
++SRR3198504.1 1 length=76
+????????????????????????????????????????????????????????????????????????????
+ 886464 ?
+```
+
+The bases are the same, but every one of the 886,464 quality
+characters is `?`: code 63, Phred 30 (§6). The sequencer's scores are
+gone. NCBI gives every base of a read 30 if the read passed the
+filter, and 3 (`$`) if it was rejected. Nothing in the FASTQ file says
+it came from SRA Lite. Only the quality characters show it: §9's
+script would report `?` as both `qual_min` and `qual_max`. Set the
+preference back with `pixi run vdb-config -Q no`.
+
+| Form | Extension | Qualities | Size (this run) |
+|:-----|:----------|:----------|----------------:|
+| SRA Normalized | `.sra` | as the sequencer wrote them | 995,589 bytes |
+| SRA Lite | `.sralite` | 30 for every base of a read that passed the filter, 3 if it failed | 534,571 bytes |
+
+: SRA's two forms of a run. The toolkit fetches the normalized form
+unless it is set to prefer SRA Lite; `prefetch` says which it is
+retrieving. {#tbl-sra-formats}
+
+::: {.callout-warning}
+## Pitfall: a quality line of `?` is not real data
+Check the quality characters of every download: one character
+throughout means simplified scores, not perfect reads. Quality
+trimming and quality plots mean nothing on such files. Fetch the full
+form, or download the run from ENA.
+:::
+
+::: {.callout-caution .misconception}
+## Misconception: "A `.sra` file is a compressed FASTQ file"
+**Reality.** It is NCBI's own binary format: `gzip` refuses it, and
+only the SRA Toolkit reads it. `fasterq-dump` writes the FASTQ files,
+and it chooses their names, their headers, and whether they hold the
+full qualities.
+:::
+
+**Which route?** @tbl-read-downloads compares the three ways to get a
+run's reads.
+
+| Route | You get | Limits | Check after |
+|:------|:--------|:-------|:------------|
+| ENA: `filereport`, then `curl` | gzipped FASTQ, `_1` and `_2` | none stated | ENA's MD5 for each file (`md5sum -c`) |
+| NCBI's SRA Run Browser, "FASTA/FASTQ download" tab | FASTQ, from the browser | one run at a time, under 5 billion bases | read counts against the run's spots |
+| SRA Toolkit: `prefetch`, then `fasterq-dump` | `.sra` file, then uncompressed FASTQ | `prefetch` stops at 20 GB unless told otherwise; about 17 times the `.sra` size in disk | "spots read" against the run's spots; quality characters (SRA Lite) |
+
+: Three ways to download a run's reads. NCBI's limits are from its
+[download guide](https://www.ncbi.nlm.nih.gov/sra/docs/sradownload/). {#tbl-read-downloads}
+
+For a few runs, ENA's files are the shortest route: they are already
+gzipped, ENA gives their MD5s, and they carry the full qualities. The
+SRA Toolkit pays off for many runs and in scripts.
+@sec-reference-data installs it in the book environment and covers
+the rest: downloading every run of a study from a sample sheet, in a
+job on the cluster, and recording where each file came from.
+
+::: {.check}
+**Check yourself.** You downloaded a run from NCBI, and every quality
+character in it is `?`. Are the reads broken?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The bases are fine, but the qualities are not the sequencer's: it is
+SRA Lite, which sets every base of a passing read to Phred 30. Fetch
+the full form (`.sra`) or ENA's FASTQ files if you need qualities.
+:::
+:::
+
 ## Summary {#sec-fasta-fastq-summary}
 
 - **FASTA** is a header (`>`, an ID up to the first space, a
@@ -2015,6 +2331,11 @@ the format, that there are reads, and the quality bytes.
   each check promises, and combine them. `src/07_check_fastq.sh` does,
   for every run in `data/meta/reads.tsv`, and says what it does not
   check.
+- **Public reads** come in runs (`SRR…`, `ERR…`, `DRR…`), linked to a
+  study and a sample. ENA serves gzipped FASTQ with an MD5 per file;
+  NCBI's toolkit downloads a `.sra` file, which is not FASTQ, and
+  `fasterq-dump` converts it. A quality line of nothing but `?` means
+  SRA Lite: the sequencer's scores were not kept.
 
 ::: {.wide-table}
 : The commands of this chapter. {#tbl-ch15-commands}
@@ -2031,6 +2352,8 @@ the format, that there are reads, and the quality bytes.
 | both average qualities | `seqkit stats -a` (`AvgQual`), `fx2tab -q` | — | `as(quality(x), "IntegerList")` | `letter_annotations["phred_quality"]` | Genomics book |
 | mate IDs in step | `seqkit seq -n -i` and `cmp`; `seqkit pair` | — | — | — | Genomics book |
 | file complete | — | `gzip -t` | — | — | — |
+| a run's files and MD5s | — | `curl` on ENA's `filereport` | — | — | @sec-reference-data |
+| `.sra` to FASTQ | — | `prefetch`, `fasterq-dump` (SRA Toolkit, from Chapter 20) | — | — | @sec-reference-data |
 :::
 
 ## Check your understanding {#sec-fasta-fastq-check}
@@ -2192,6 +2515,37 @@ very little.
 :::
 :::
 
+::: {.check}
+**Exercise 7: every run of the study.** The book's runs belong to GEO
+series GSE110004, BioProject `PRJNA421472`. Ask ENA's `filereport`
+for all runs of the study, with the fields `sample_alias`,
+`library_layout`, and `read_count`, and save the table in `ch15/ena/`.
+How many runs are there, are they all paired, and which are the
+book's seven? Then try `GSE110004` as the accession, without `-f`.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.bash filename="Terminal (laptop)"}
+curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA421472&result=read_run&fields=sample_alias,library_layout,read_count' > ch15/ena/PRJNA421472.tsv
+tail -n +2 ch15/ena/PRJNA421472.tsv | wc -l
+tail -n +2 ch15/ena/PRJNA421472.tsv | cut -f3 | sort | uniq -c
+```
+
+```{.console}
+18
+     18 PAIRED
+```
+
+18 runs, all paired, from 47.5 to 68.6 million pairs each (their
+FASTQ files total about 108 GB). The book's seven are `SRR6357070` to
+`SRR6357076` (samples `GSM2879618` to `GSM2879624`); `sort` the table
+to see them together. ENA rows come in no fixed order. Given
+`GSE110004`, ENA answers with an error message that lists the
+accession types it accepts: GEO's are not among them. Find the
+BioProject on the GEO series page and use that.
+:::
+:::
+
 ## Further reading {#sec-fasta-fastq-reading}
 
 - @cock2010sanger, "The Sanger FASTQ file format for sequences with
@@ -2210,6 +2564,15 @@ very little.
   the [SAM specification](https://samtools.github.io/hts-specs/)
   (`@SQ` `LN` and `M5`) --- the index format, and where sequence
   lengths and digests appear in alignment files (@sec-sam-bam-cram).
+- NCBI's SRA [download guide](https://www.ncbi.nlm.nih.gov/sra/docs/sradownload/),
+  its [data formats page](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
+  (SRA Lite), and the SRA Toolkit's
+  [`fasterq-dump` guide](https://github.com/ncbi/sra-tools/wiki/HowTo:-fasterq-dump)
+  --- the routes from NCBI, and what each one does to the files.
+- ENA's [file download page](https://ena-docs.readthedocs.io/en/latest/retrieval/file-download.html)
+  and [file reports](https://ena-docs.readthedocs.io/en/latest/retrieval/programmatic-access/file-reports.html)
+  --- the `filereport` query of §10, and the FASTQ files and MD5s it
+  points to.
 - Bioconductor's [Biostrings](https://bioconductor.org/packages/Biostrings/)
   and Biopython's [SeqIO](https://biopython.org/wiki/SeqIO) --- the two
   readers of this chapter's tabs.

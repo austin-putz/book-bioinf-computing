@@ -1191,6 +1191,29 @@
     files do not hold the same reads, compared decompressed.)
   chapters: [01-orientation, 06-text-tools, 15-fasta-fastq]
 
+- id: sra-file-is-fastq
+  claim: "A .sra file from NCBI is a compressed FASTQ file."
+  reality: >
+    It is NCBI's own binary format: gzip refuses it and only the SRA
+    Toolkit reads it. fasterq-dump writes the FASTQ files, and it chooses
+    their names, their headers, and whether they hold full qualities.
+  probe: >
+    `gzip -dc run.sra | head` prints "not in gzip format". Is the download
+    broken? (Correct: no; convert it with `fasterq-dump`, or download
+    ENA's gzipped FASTQ instead.)
+  chapters: [15-fasta-fastq, 20-reference-data]
+
+- id: downloaded-qualities-are-original
+  claim: "The quality scores in a FASTQ file downloaded from SRA are the sequencer's."
+  reality: >
+    Not always. SRA Lite keeps the bases but sets every base of a read to
+    Phred 30 (3 if the read failed the filter), and nothing in the FASTQ
+    file says so; only a quality line of nothing but `?` shows it.
+  probe: >
+    Every quality character in a downloaded run is `?`. Are these perfect
+    reads? (Correct: no; it is SRA Lite, so the scores are not real.)
+  chapters: [15-fasta-fastq, 20-reference-data]
+
 # Chapter 16 ----------------------------------------------------------------
 
 - id: records-are-reads

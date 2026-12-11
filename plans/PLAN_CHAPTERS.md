@@ -406,6 +406,11 @@ linking to the Proteomics & Metabolomics book.
 - Checking files before trusting them: what `gzip -t`, `seqkit`, and
   checksums do and do not prove; a supplied check script
   (`src/07_check_fastq.sh`)
+- Reads from the archives (first look): runs and their study/sample/
+  experiment accessions; ENA's `filereport` and gzipped FASTQ checked
+  against its MD5s; `.sra` files are not FASTQ (`prefetch`,
+  `fasterq-dump`, shown, run in Chapter 20); SRA Lite's constant
+  qualities
 
 ### 16. Alignment formats: SAM, BAM, CRAM [core]
 
@@ -453,7 +458,11 @@ linking to the Proteomics & Metabolomics book.
 - Ensembl, NCBI, UCSC: where references come from
 - Basic downloads with `curl` / `wget`; verify the file and record its
   source
-- Downloading reads: SRA, ENA, `fasterq-dump`
+- Downloading reads: SRA, ENA, `fasterq-dump`, building on Chapter
+  15 §10's first look; adds the SRA Toolkit (sra-tools) to the book
+  environment, so readers run Chapter 15's `prefetch`/`fasterq-dump`
+  listings; every run of a study from a sample sheet, in a cluster job;
+  recording each file's source
 - NCBI Datasets, GEO
 - Programmatic access (Entrez, biomaRt, REST APIs)
 - Licenses and citation for public data

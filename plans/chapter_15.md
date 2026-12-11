@@ -1560,6 +1560,51 @@ conflicting `genome.fa`. `scripts/ch15_values.sh` captures every
 changed output (install repairs, per-name digests, swapped names, the
 new examples) and now runs `pixi run --frozen`.
 
+## SRA and ENA: section 10 (added 2026-12-10)
+
+Austin hit `.sra` files on his first try at getting reads from NCBI,
+and asked for enough on SRA in this chapter, with Chapter 20 for more.
+New section `sec-fasta-fastq-archives` (§10), placed after the script
+so §1–§9 keep their numbers; an early pointer sits after the header
+table in §5, and the intro calls §10 a short third sitting.
+
+- **Checked against NCBI first** (2026-12-10): the SRA data formats
+  page (`.sra` = SRA Normalized; `.sralite` = SRA Lite, every base of
+  a passing read Phred 30, of a rejected read 3; the toolkit defaults
+  to Normalized), the download guide (Run Browser: one run, under
+  5 Gbases), and the toolkit wiki (`prefetch` 20 GB default
+  `--max-size`; `fasterq-dump` split-3 default, uncompressed, about
+  17x the `.sra` size in disk). The wiki's header format shows `/1` for
+  split output; real `fasterq-dump` 3.4.1 output has none
+  (`@SRR3198504.1 1 length=76`, `+` line repeats it). The chapter
+  shows the real output.
+- **Readers run** only the ENA part (curl is already there): the
+  `filereport` for SRR6357070 (47,629,288 pairs, 2 × 2.5 GB), then the
+  small run SRR3198504 (yeast WGS, 11,664 pairs, 1.3 MB) downloaded and
+  checked with `md5sum -c` against ENA's MD5s. ENA's HTTPS server
+  refused about one connection in three during capture, so the loop
+  uses `curl --retry 3 --retry-connrefused` (curl 7.52+, fine on RHEL 8
+  clusters), and the chapter shows the real refusal lines.
+- **SRA Toolkit listings are shown, not run**: the book environment
+  has no sra-tools until Chapter 20 (the other session was relocking
+  `pixi.toml` for Chapter 16, and the package belongs with Chapter 20's
+  downloads). Listings are labeled "Terminal (laptop, after Chapter
+  20)" and use `pixi run`. Chapter 20 must add sra-tools (its post-link
+  script runs under §2's setting) so they work as printed.
+- **SRA Lite** shown with `vdb-config -Q yes`: quality line all `?`
+  (886,464 of 886,464 characters); pitfall callout and misconception
+  (`sra-file-is-fastq`, `downloaded-qualities-are-original` in
+  `misconceptions.yml`).
+- Also: learning goal 6, accession table (study → sample → experiment →
+  run, GEO/BioProject/SRA), routes table, summary bullet, two command
+  rows, exercise 7 (all 18 runs of PRJNA421472; GEO accessions refused
+  by ENA), further reading (NCBI and ENA pages), `data/README.md` entry
+  for SRR3198504, Chapter 20 stub and `PLAN_CHAPTERS.md`.
+- Values: `scripts/ch15_archives.sh` (own pixi environment with
+  sra-tools 3.4.1 and seqkit 2.14.0, HOME in the work folder so
+  `vdb-config` never touches the real one). Run 2026-12-10, exit 0,
+  every value matches the chapter.
+
 ## Austin's notes
 
 -

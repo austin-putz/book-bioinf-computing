@@ -26,7 +26,7 @@ set -euo pipefail
 BOOK=$(cd "$(dirname "$0")/.." && pwd)
 W=${1:-$(mktemp -d)}
 TESTDATA="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
-px() { pixi run --manifest-path "$BOOK/setup/pixi.toml" "$@"; }
+px() { pixi run --frozen --manifest-path "$BOOK/setup/pixi.toml" "$@"; }
 h() { printf '\n=== %s\n' "$*"; }
 status() { if "$@"; then echo "status 0"; else echo "status $?"; fi; }
 
@@ -101,22 +101,35 @@ gzip -dc data/ref/genome.fa.gz > ch15/stage/genome.fa
 px seqkit faidx ch15/stage/genome.fa
 (cd ch15/stage && md5sum genome.fa genome.fa.fai) > ch15/stage/new.md5
 cat ch15/stage/new.md5
-if [[ -e "$SHARED/genome.fa" ]]; then
-  echo "already installed: nothing to do"
+install_block() {   # the chapter's block, as printed
+if (cd "$SHARED" && grep -q '  genome\.fa\.fai$' checksums.md5 &&
+    md5sum -c --quiet checksums.md5 > /dev/null 2>&1); then
+  echo "already installed and checked: nothing to do"
 else
   chmod u+w "$SHARED" "$SHARED/checksums.md5"
-  cp ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/
-  cat ch15/stage/new.md5 >> "$SHARED/checksums.md5"
+  cp -f ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/
+  grep -v -E '  genome\.fa(\.fai)?$' "$SHARED/checksums.md5" > ch15/stage/old.md5
+  cat ch15/stage/old.md5 ch15/stage/new.md5 > "$SHARED/checksums.md5"
   chmod a-w "$SHARED" "$SHARED"/*
 fi
 (cd "$SHARED" && md5sum -c checksums.md5)
+}
+install_block
 h "3. second paste"
-if [[ -e "$SHARED/genome.fa" ]]; then echo "already installed: nothing to do"; fi
+install_block
 h "3. the append that fails without chmod (on a second copy)"
 cp -a "$S" "$W/shared-copy2"
 if cat ch15/stage/new.md5 >> "$W/shared-copy2/checksums.md5"; then echo "status 0"; else echo "status $?"; fi 2>&1 | sed "s#$W#<scratch>#"
 (cd "$W/shared-copy2" && md5sum -c checksums.md5)
 ls -l "$SHARED" | sed "s#$W#<scratch>#"
+h "3. an install cut short (genome.fa only, two-entry list), then a stale .fai: the block repairs both (copies)"
+cp -a "$SHARED" "$W/shared-copy3"; chmod u+w "$W/shared-copy3" "$W/shared-copy3/checksums.md5"
+rm -f "$W/shared-copy3/genome.fa.fai"
+head -n 2 "$W/shared-copy3/checksums.md5" > "$W/two.md5"; cat "$W/two.md5" > "$W/shared-copy3/checksums.md5"
+chmod a-w "$W/shared-copy3" "$W/shared-copy3"/*
+SHARED=$W/shared-copy3 install_block | sed "s#$W#<scratch>#"
+chmod u+w "$W/shared-copy3" "$W/shared-copy3/genome.fa.fai"; printf 'I\t230218\t9\t60\t61\n' > "$W/shared-copy3/genome.fa.fai"; chmod a-w "$W/shared-copy3" "$W/shared-copy3"/*
+SHARED=$W/shared-copy3 install_block | sed "s#$W#<scratch>#"
 
 # --- Section 4 ---------------------------------------------------------------------
 h "4. names missing from the genome"
@@ -129,12 +142,18 @@ printf '>I\nACGTACGTAC\n' > ch15/same_length_a.fa
 printf '>I\nACGTACCTAC\n' > ch15/same_length_b.fa
 px seqkit fx2tab -n -l ch15/same_length_a.fa ch15/same_length_b.fa
 px seqkit sum ch15/same_length_a.fa ch15/same_length_b.fa
+px seqkit fx2tab -n -i -s -I ch15/same_length_a.fa ch15/same_length_b.fa
+h "4. seqkit sum leaves names out: two sequences swapped between names"
+printf '>I\nACGTACGTAC\n>II\nTTTTTTTTTT\n' > ch15/swap_a.fa
+printf '>I\nTTTTTTTTTT\n>II\nACGTACGTAC\n' > ch15/swap_b.fa
+px seqkit sum ch15/swap_a.fa ch15/swap_b.fa 2>/dev/null
+px seqkit fx2tab -n -i -s -I ch15/swap_a.fa ch15/swap_b.fa
 h "4. exercise 3: a BED with chrI"
 printf 'chrI\t100\t200\tfeature1\nchrI\t230000\t230218\tfeature2\n' > ch15/toy_chr.bed
 cut -f1 ch15/toy_chr.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt
 sed 's/^chrI\t/I\t/' ch15/toy_chr.bed > ch15/toy.bed
 cut -f1 ch15/toy.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt | wc -l
-awk -F'\t' 'NR == FNR { len[$1] = $2; next } !($1 in len) || $3 > len[$1] { bad++ } END { print bad + 0, "intervals out of bounds" }' ch15/genome.fa.fai ch15/toy.bed
+awk -F'\t' 'NR == FNR { len[$1] = $2; next } !($1 in len) || $2 < 0 || $2 >= $3 || $3 > len[$1] { bad++ } END { print bad + 0, "intervals out of bounds" }' ch15/genome.fa.fai ch15/toy.bed
 
 # --- Section 5 ---------------------------------------------------------------------
 h "5. the first record"
@@ -203,16 +222,20 @@ awk -F, 'NR > 1 && $3 == ""' "$W/samplesheet.csv" | cut -d, -f1,2 | sed 's#.*/##
 h "8. /1 /2 toys"
 printf '@read7/1\nACGT\n+\nIIII\n@read8/1\nACGT\n+\nIIII\n' > ch15/slash_1.fastq
 printf '@read7/2\nTTTT\n+\nIIII\n@read8/2\nTTTT\n+\nIIII\n' > ch15/slash_2.fastq
-px seqkit seq -n -i ch15/slash_1.fastq | grep -cv '/1$' || true
-px seqkit seq -n -i ch15/slash_2.fastq | grep -cv '/2$' || true
-if cmp -s <(px seqkit seq -n -i ch15/slash_1.fastq | sed 's#/1$##') <(px seqkit seq -n -i ch15/slash_2.fastq | sed 's#/2$##'); then echo "same IDs after removing /1 and /2"; fi
+px seqkit seq -n -i ch15/slash_1.fastq > ch15/slash_1.ids &&
+  px seqkit seq -n -i ch15/slash_2.fastq > ch15/slash_2.ids && echo "both read"
+grep -cv '/1$' ch15/slash_1.ids || true
+grep -cv '/2$' ch15/slash_2.ids || true
+cmp <(sed 's#/1$##' ch15/slash_1.ids) <(sed 's#/2$##' ch15/slash_2.ids) && echo "same IDs"
 h "8. broken pair and seqkit pair"
 printf '@r1\nAAAA\n+\nIIII\n@r2\nCCCC\n+\nIIII\n' > ch15/p_1.fastq
 printf '@r2\nGGGG\n+\nIIII\n@r1\nTTTT\n+\nIIII\n' > ch15/p_2.fastq
 rm -rf ch15/paired
 px seqkit pair -1 ch15/p_1.fastq -2 ch15/p_2.fastq -O ch15/paired 2>&1
-px seqkit seq -n -i ch15/paired/p_1.fastq; px seqkit seq -n -i ch15/paired/p_2.fastq
-if cmp -s <(px seqkit seq -n -i ch15/paired/p_1.fastq) <(px seqkit seq -n -i ch15/paired/p_2.fastq); then echo "repaired: same IDs"; fi
+px seqkit seq -n -i ch15/paired/p_1.fastq > ch15/paired/p_1.ids &&
+  px seqkit seq -n -i ch15/paired/p_2.fastq > ch15/paired/p_2.ids && echo "both read"
+cat ch15/paired/p_1.ids ch15/paired/p_2.ids
+cmp ch15/paired/p_1.ids ch15/paired/p_2.ids && echo "in step"
 
 # --- Section 9 ---------------------------------------------------------------------
 h "9a. a download cut short"
@@ -232,7 +255,7 @@ for f in empty fasta space dangling caption short; do
   if px seqkit seq -n -i "ch15/$f.fastq.gz" > "$W/ids" 2> "$W/err"; then echo "status 0, $(wc -l < "$W/ids") IDs"; else echo "status $?: $(tail -n 1 "$W/err")"; fi
 done
 px seqkit stats -T ch15/empty.fastq.gz ch15/fasta.fastq.gz ch15/dangling.fastq.gz ch15/space.fastq.gz 2>/dev/null | cut -f1,2,4,6
-for f in space; do px seqkit fx2tab -i "ch15/$f.fastq.gz" | cut -f3 | LC_ALL=C grep -c '[^!-~]'; done
+for f in space; do px seqkit seq -q "ch15/$f.fastq.gz" | LC_ALL=C tr -d '!-~\n' | wc -c; done
 
 h "9. the check script, four-run state"
 status px bash src/07_check_fastq.sh | grep -v '^started\|^finished\|^script\|^seqkit\|^output'

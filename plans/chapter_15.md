@@ -1480,6 +1480,86 @@ exactly as printed. **Changed from the plan, and why:**
   2.74.0, from a scratch folder since deleted): every R output the same
   as on the Mac, the wrapped-FASTQ error included.
 
+## After the Codex review of the draft (2026-12-10)
+
+`reviews/chapter_15_codex_review.md`. Each finding was reproduced
+before changing anything; all seven are taken, one in part.
+
+1. **Quality bytes** (taken). Tab and NUL in a quality line passed:
+   `fx2tab | cut -f 3` hid the bytes after a tab, and `grep` let a NUL
+   through. The script now reads `seqkit seq -q` into a file and counts
+   what `LC_ALL=C tr -d '!-~\n'` leaves; tab, NUL, CR, and space all
+   fail.
+2. **The two TSVs** (taken). A last row without a newline was skipped,
+   and an empty first field was merged away by `read`'s tab `IFS`. One
+   `awk` pass now checks the header, four filled fields, and repeated
+   runs, and writes the clean rows both loops read. Count rows are
+   counted by path: 0 `pending`, 2+ `duplicate rows for <file>`, a blank
+   or non-number `not a count for <file>`, else `mismatch for <file>`.
+3. **Publishing the report** (taken). A folder named `fastq_checks.tsv`
+   swallowed the report and the script still passed. Now: refused up
+   front; the rows go to a `mktemp -d` folder in the output folder (two
+   checks never share it, and the file keeps umask permissions, which a
+   `mktemp` file would not); `md5sum` runs in an assignment, so `set -e`
+   sees it fail. The chapter says which outcomes publish a table,
+   shows the run as `… && cat`, and gives each array task its own
+   output folder.
+4. **Partial install** (taken). The manual block skipped when
+   `genome.fa` existed, even with no index. It now counts as installed
+   only if `checksums.md5` lists the index and every entry passes;
+   otherwise it copies both files with `cp -f` and rewrites the list
+   without old `genome.fa` lines. Checked fresh, pasted twice, cut short
+   (FASTA only, two-entry list), and stale `.fai`: four `OK` each time.
+   The catch-up script's conflicting-reference and foreign-list cases
+   are now `✗` (exit 1) with a hint, not `!`: the reader's file is still
+   kept, but the script no longer says "Ready for Chapter 16" without a
+   reference. The setgid claim is qualified to what the clusters showed.
+5. **Identity vs compatibility** (taken). Confirmed that `seqkit sum`
+   ignores names (swapped sequences, same digest; `-i` adds IDs). §4
+   now separates "which reference was meant" (accession) from "the
+   bases are that reference's" (a per-name digest, `seqkit fx2tab -n -i
+   -s -I`, as in `@SQ M5`, uppercase), and says neither dates an
+   unprovenanced annotation. Table, misconception, self-check, summary,
+   command table, and `misconceptions.yml` follow. Ensembl assembly
+   record linked.
+6. **Mates** (taken). A recompressed copy of R1 passed as R2. The
+   same-data check now compares decompressed MD5s. The ID check is
+   scoped to one unique ID per pair; the `/1` `/2` and `seqkit pair`
+   examples save ID lists only after both parser runs succeed and stop
+   on a bad suffix count; interleaved and single-end are described.
+7. **Encodings and calculator** (taken in part). Codex's 59–104 and
+   64–104 are not the format ranges: Cock et al.'s Table 1 gives
+   33–126, 59–126, and 64–126 for all three (Q−5 to 62 for Solexa), and
+   says only that raw Illumina scores were expected in 0–40. The
+   encoding table now shows the full ranges, with that note. The
+   script's comment is corrected (Solexa+64, not Phred+64, fits from
+   59). The calculator's axis now grows to the highest score (Q93 gives
+   ten decades; checked in the browser with `~`).
+
+Teaching points, all taken: the post-link block loads Biostrings
+first and reinstalls only if that fails, without hiding errors (output
+captured), and says shell-only readers need it too; Phred wording is
+"cuts the estimated error probability tenfold"; `N` and `#` are
+matched position by position (the capture checks); the averages
+paragraph explains the nonlinearity; "five columns, a name and four
+numbers"; Check your understanding accepts `pending` and splits `printf`
+from the formula; Exercise 3's `awk` also checks start ≥ 0 and start <
+end; the seqkit observations name version 2.14.0; `samtools faidx` with
+no region is the index-only rebuild; `**Reality.**` leads every
+misconception; the human-genome misconception no longer says "one
+screen". **Illumina's FASTQ page loads again** and confirms the header
+fields; the table's last field is the sample number, not the index,
+and the page is linked.
+
+Tests: `tests/catchup/ch16.sh` now feeds the check script tab and NUL
+qualities, a last row without a newline, an empty first field, a
+recompressed copy, a duplicate and a blank count row, and an output
+path that is a folder (each must exit 1 with its message and never
+print `all passed`); `states.sh` expects exit 1 and the `✗` line for a
+conflicting `genome.fa`. `scripts/ch15_values.sh` captures every
+changed output (install repairs, per-name digests, swapped names, the
+new examples) and now runs `pixi run --frozen`.
+
 ## Austin's notes
 
 -

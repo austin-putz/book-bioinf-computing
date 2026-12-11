@@ -630,18 +630,22 @@ relock
 # --- The indexed reference (Chapter 15) -----------------------------------------
 # genome.fa, genome.fa.fai, and checksums.md5 in the shared folder are one
 # unit: whatever is missing is built and checked in a folder beside it, and
-# moved in only when both checksums match. A file of yours is never replaced.
+# moved in only when both checksums match. A file of yours is never replaced;
+# if one stands in the way, Chapter 16 has no usable reference, so the script
+# reports it as blocking (✗) and says how to clear it.
 if [ "$STATE" -ge 16 ] && [ "$n_bad" -eq 0 ]; then
   fa="$SHARED/genome.fa"; fai="$SHARED/genome.fa.fai"; sums="$SHARED/checksums.md5"
   ref_ok=1
   if [ -f "$fa" ] && [ "$(md5of "$fa")" != "$FA_MD5" ]; then
-    kept "$(shown @shared/genome.fa) differs from the book's (MD5 $FA_MD5); kept yours, not indexed"
+    bad "$(shown @shared/genome.fa) differs from the book's (MD5 $FA_MD5); kept yours, not indexed"
+    hint "Chapter 16 needs the book's genome.fa there. Move yours elsewhere (chmod u+w the folder first), then run this script again."
     ref_ok=0
   fi
   get_setup_file snapshots/ch03/_shared/checksums.md5 "$WORK/sums2" || ref_ok=0
   { cat "$WORK/sums2"; printf '%s  genome.fa\n%s  genome.fa.fai\n' "$FA_MD5" "$FAI_MD5"; } > "$WORK/sums4"
   if [ "$ref_ok" = 1 ] && [ -f "$sums" ] && ! cmp -s "$sums" "$WORK/sums2" && ! cmp -s "$sums" "$WORK/sums4"; then
-    kept "$(shown @shared/checksums.md5) has other entries than the book's; kept yours, not indexed"
+    bad "$(shown @shared/checksums.md5) has other entries than the book's; kept yours, not indexed"
+    hint "Chapter 16 needs genome.fa and genome.fa.fai there, listed in checksums.md5: add them as Chapter 15 (\"Index the shared reference, once\") does, then run this script again."
     ref_ok=0
   fi
   if [ "$ref_ok" = 1 ] && [ -f "$fa" ] && [ -f "$fai" ] && [ "$(md5of "$fai")" = "$FAI_MD5" ] && cmp -s "$sums" "$WORK/sums4"; then

@@ -112,7 +112,8 @@ run 16; expect_status 0; expect_line "genome.fa.fai  built, checked, installed (
 if [ "$(md5sum < "$S/genome.fa.fai" | cut -c1-32)" = 2cd76d936cbfa386b14154506c2041b2 ] && (cd "$S" && md5sum -c --quiet checksums.md5); then
   ok "stale .fai replaced, md5sum -c passes"; else fail "stale .fai not replaced"; fi
 chmod u+w "$S" "$S"/*; printf '>I\nACGT\n' > "$S/genome.fa"; rm -f "$S/genome.fa.fai"; chmod a-w "$S" "$S"/*
-run 16; expect_line "genome.fa differs from the book's (MD5 e050100d0a9a7d06a8accf8424ad0d98); kept yours, not indexed"
+run 16; expect_status 1; expect_line "✗ ~/bioinf-computing-shared/references/yeast_R64-1-1_test/genome.fa differs from the book's (MD5 e050100d0a9a7d06a8accf8424ad0d98); kept yours, not indexed"
+expect_line "Blocked: fix the ✗ lines above"
 if [ "$(cat "$S/genome.fa")" = "$(printf '>I\nACGT')" ] && [ ! -e "$S/genome.fa.fai" ]; then ok "the reader's genome.fa kept, nothing indexed"; else fail "the reader's genome.fa changed"; fi
 
 new_home post-link-repair   # installed before the setting: GenomeInfoDbData missing

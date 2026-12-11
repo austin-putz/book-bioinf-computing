@@ -6,7 +6,9 @@
 # Per run: both files complete (gzip -t) and readable as FASTQ (seqkit), with
 # reads and no empty read, every quality byte in ASCII 33-126; mates in the
 # same order (read IDs); read counts against results/read_counts.tsv.
-# Exit status 1 if a check fails; counts that are only pending give 0.
+# A problem with the table stops the script before any FASTQ is read and
+# leaves fastq_checks.tsv as it was. Otherwise the table is replaced, with a
+# row per run; exit status 1 if a check failed (counts only pending give 0).
 # Not checked: a "+" line that repeats a different header; the quality
 # encoding (Phred+33 is declared, not guessed); IDs that end in /1 and /2.
 set -euo pipefail
@@ -15,31 +17,37 @@ set -euo pipefail
 table=${1:-data/meta/reads.tsv}
 outdir=${2:-results}
 counts=results/read_counts.tsv
+report=$outdir/fastq_checks.tsv
 mkdir -p "$outdir" logs
 log="$(mktemp "logs/07_check_fastq_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+part="$(mktemp -d "$outdir/.fastq_checks.XXXXXX")"
+trap 'rm -rf "$tmp" "$part"' EXIT
 
 {
   echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
   echo "script:   $(md5sum src/07_check_fastq.sh)"
   echo "seqkit:   $(seqkit version)"
   echo "table:    $table"
-  # 1. The table: header, at least one run, no run twice, two distinct files.
+  # 1. The table: exact header, four filled fields per row, no run twice.
   [[ -f $table ]] || { echo "$table: not found" >&2; exit 1; }
-  [[ $(head -n 1 "$table") == $'sample\trun\tfastq_1\tfastq_2' ]] ||
-    { echo "$table: header must be: sample run fastq_1 fastq_2 (tabs)" >&2; exit 1; }
-  [[ $(tail -n +2 "$table" | wc -l) -gt 0 ]] || { echo "$table: no runs" >&2; exit 1; }
-  dup=$(tail -n +2 "$table" | cut -f 2 | sort | uniq -d)
-  [[ -z $dup ]] || { echo "$table: run repeated: $dup" >&2; exit 1; }
+  [[ ! -d $report ]] || { echo "$report: is a folder; move it out of the way" >&2; exit 1; }
+  awk -F'\t' -v t="$table" -v out="$tmp/runs.tsv" '
+    NR == 1 { if ($0 == "sample\trun\tfastq_1\tfastq_2") next
+              print t ": header must be: sample run fastq_1 fastq_2 (tabs)" > "/dev/stderr"; exit 1 }
+    NF != 4 || $1 == "" || $2 == "" || $3 == "" || $4 == "" {
+              print t ": line " NR ": needs four fields, none empty (tabs)" > "/dev/stderr"; exit 1 }
+    seen[$2]++ { print t ": line " NR ": run repeated: " $2 > "/dev/stderr"; exit 1 }
+    { print > out }' "$table"
+  [[ -s $tmp/runs.tsv ]] || { echo "$table: no runs" >&2; exit 1; }
   while IFS=$'\t' read -r _ run fq1 fq2; do
     [[ -f $fq1 && -f $fq2 ]] || { echo "$run: file not found: '$fq1' or '$fq2'" >&2; exit 1; }
-    [[ $(md5sum < "$fq1") != $(md5sum < "$fq2") ]] ||
-      { echo "$run: fastq_1 and fastq_2 are the same file" >&2; exit 1; }
-  done < <(tail -n +2 "$table")
+    [[ $(gzip -dc "$fq1" 2> /dev/null | md5sum) != $(gzip -dc "$fq2" 2> /dev/null | md5sum) ]] ||
+      { echo "$run: fastq_1 and fastq_2 hold the same data once decompressed" >&2; exit 1; }
+  done < "$tmp/runs.tsv"
 
   printf 'run\tstructure\tmates\treads_1\treads_2\tencoding\tqual_min\tqual_max\tcounts\n' \
-    > "$outdir/fastq_checks.tsv.tmp"
+    > "$part/fastq_checks.tsv"
   runs=0 failed=() pending=()
   while IFS=$'\t' read -r _ run fq1 fq2; do
     runs=$((runs + 1))
@@ -55,10 +63,13 @@ trap 'rm -rf "$tmp"' EXIT
       if [[ $stats != FASTQ:* ]]; then structure="not FASTQ: $fq"; break; fi
       if [[ $stats == FASTQ:0:* ]]; then structure="no reads: $fq"; break; fi
       if [[ $stats == *:0 ]]; then structure="a read with no bases: $fq"; break; fi
-      seqkit fx2tab -i "$fq" | cut -f 3 | LC_ALL=C fold -w 1 | LC_ALL=C sort -u > "$tmp/$i.qual"
-      if LC_ALL=C grep -q '[^!-~]' "$tmp/$i.qual"; then
+      if ! seqkit seq -q "$fq" > "$tmp/$i.q" 2> /dev/null; then
+        structure="not readable as FASTQ: $fq"; break
+      fi
+      if [[ $(LC_ALL=C tr -d '!-~\n' < "$tmp/$i.q" | wc -c) -gt 0 ]]; then
         structure="quality byte outside ASCII 33-126: $fq"; break
       fi
+      LC_ALL=C tr -d '\n' < "$tmp/$i.q" | LC_ALL=C fold -w 1 | LC_ALL=C sort -u > "$tmp/$i.qual"
     done
     mates=- n1=- n2=- encoding=- qmin=- qmax=- counted=-
     if [[ $structure == ok ]]; then
@@ -74,31 +85,38 @@ trap 'rm -rf "$tmp"' EXIT
       LC_ALL=C sort -u "$tmp/1.qual" "$tmp/2.qual" > "$tmp/both.qual"
       qmin=$(head -n 1 "$tmp/both.qual") qmax=$(tail -n 1 "$tmp/both.qual")
       encoding="phred+33 (declared)"
-      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||   # nothing below ";": Phred+64 would fit too
+      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||   # nothing below ";" (59): Solexa+64 fits too
         encoding="phred+33 (declared; alphabet alone would be ambiguous)"
-      # 5. Counts: each file's row in results/read_counts.tsv, if there is one.
+      # 5. Counts: each file's rows in results/read_counts.tsv, by exact path.
       counted=match
       for i in 1 2; do
         if [[ $i == 1 ]]; then fq=$fq1 n=$n1; else fq=$fq2 n=$n2; fi
-        rows=""
-        [[ ! -f $counts ]] || rows=$(awk -F'\t' -v f="$fq" '$1 == f { print $4 }' "$counts")
-        if [[ -z $rows ]]; then [[ $counted != match ]] || counted=pending
-        elif [[ $rows == *$'\n'* ]]; then counted="duplicate rows"
-        elif [[ $rows != "$n" ]]; then counted=mismatch
+        found="0 -"
+        [[ ! -f $counts ]] || found=$(awk -F'\t' -v f="$fq" '$1 == f { k++; if (k == 1) v = $4 }
+          END { print k + 0, (v == "" ? "(blank)" : v) }' "$counts")
+        read -r k value <<< "$found"
+        if [[ $k -eq 0 ]]; then r=pending
+        elif [[ $k -gt 1 ]]; then r="duplicate rows for $fq"
+        elif [[ ! $value =~ ^[0-9]+$ ]]; then r="not a count for $fq: $value"
+        elif [[ $value != "$n" ]]; then r="mismatch for $fq"
+        else r=match
         fi
+        # Keep the worse of the two files' results: match, then pending, then a failure.
+        [[ $counted != match && ($counted != pending || $r == match) ]] || counted=$r
       done
     fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$run" "$structure" "$mates" \
-      "$n1" "$n2" "$encoding" "$qmin" "$qmax" "$counted" >> "$outdir/fastq_checks.tsv.tmp"
+      "$n1" "$n2" "$encoding" "$qmin" "$qmax" "$counted" >> "$part/fastq_checks.tsv"
     echo "$run: structure $structure; mates $mates; counts $counted"
-    if [[ $structure != ok || $mates != ok || $counted == mismatch || $counted == duplicate* ]]; then
+    if [[ $structure != ok || $mates != ok || ($counted != match && $counted != pending) ]]; then
       failed+=("$run")
     elif [[ $counted == pending ]]; then
       pending+=("$run")
     fi
-  done < <(tail -n +2 "$table")
-  mv "$outdir/fastq_checks.tsv.tmp" "$outdir/fastq_checks.tsv"
-  echo "output:   $(md5sum "$outdir/fastq_checks.tsv")"
+  done < "$tmp/runs.tsv"
+  mv -f "$part/fastq_checks.tsv" "$report"
+  sum=$(md5sum "$report")
+  echo "output:   $sum"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
 
   s=s; [[ $runs -ne 1 ]] || s=""

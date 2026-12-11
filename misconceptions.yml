@@ -1145,20 +1145,23 @@
   reality: >
     Two builds can share names and differ in sequence and coordinates.
     Names and lengths can rule a match out (a feature past the end of
-    a sequence); only a recorded accession and release, or a sequence
-    digest, confirm one.
+    a sequence). A recorded accession and release say which reference
+    was meant, and a digest of each named sequence checks the bases; an
+    annotation without a recorded source stays a guess.
   probe: >
     A GTF and a genome both use `1`, `2`, …; how do you check they belong
     together? (Correct: every feature within the `.fai` lengths rules out
-    some mismatches; the recorded assembly accession and release confirm
-    it; for exact identity, a digest.)
+    some mismatches; the recorded assembly accession and release say
+    which build each was made for; a digest of each named sequence
+    checks the genome's bases.)
   chapters: [15-fasta-fastq, 16-sam-bam-cram]
 
 - id: phred-is-percent
   claim: "Phred 30 means a 30% chance that the base is wrong."
   reality: >
-    Q = −10 log₁₀ p, so Q30 is a 1 in 1,000 (0.1%) chance of error, Q20
-    1 in 100, Q40 1 in 10,000. Every 10 points is ten times fewer errors.
+    Q = −10 log₁₀ p, so Q30 is a 1 in 1,000 (0.1%) estimated chance of
+    error, Q20 1 in 100, Q40 1 in 10,000. Every 10 points cuts the
+    probability tenfold.
   probe: >
     What error rate does the quality character `?` stand for? (Correct:
     `?` is code 63, Q30, 0.1%.)
@@ -1185,7 +1188,7 @@
   probe: >
     R1 and R2 both have 50,000 reads. Are they paired correctly?
     (Correct: not proven; compare the IDs in order and check that the two
-    files differ.)
+    files do not hold the same reads, compared decompressed.)
   chapters: [01-orientation, 06-text-tools, 15-fasta-fastq]
 
 # Chapter 16 ----------------------------------------------------------------

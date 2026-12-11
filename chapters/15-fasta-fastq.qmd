@@ -208,9 +208,10 @@ a choice for each analysis; @sec-reference-data downloads them.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "To see what is in a file, open it"
-Revisited from @sec-shell-basics. A genome does not belong in a text
-editor: a human genome is 3 GB on one screen of letters, and an editor
-may change line endings when you save. `head`, `seqkit stats`, and the
+**Reality.** (Revisited from @sec-shell-basics.) A genome does not
+belong in a text editor: an uncompressed human genome is about 3 GB of
+letters, more than an editor handles comfortably, and an editor may
+change line endings when you save. `head`, `seqkit stats`, and the
 index of §3 show what you need without loading the file.
 :::
 
@@ -232,20 +233,31 @@ install in @sec-book-setup:
 	- bin/.bioconductor-genomeinfodbdata-post-link.sh
 ```
 
-Allow them for this project, then install the package again, from the
-project folder:
+Allow them for this project. Then try to load Biostrings, and install
+the data package again only if that fails. From the project folder:
 
 ```{.bash filename="Terminal (laptop)"}
 pixi config set --local run-post-link-scripts insecure
-pixi reinstall bioconductor-genomeinfodbdata
-pixi run Rscript -e 'library(Biostrings)' > /dev/null 2>&1 && echo "Biostrings loads"
+pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))' ||
+  pixi reinstall bioconductor-genomeinfodbdata
+pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings)); cat("Biostrings loads\n")'
 ```
 
 ```{.console}
 ✅ Updated config at /home/you/bioinf-computing/.pixi/config.toml
+Error: package or namespace load failed for ‘GenomeInfoDb’ in loadNamespace(i, c(lib.loc, .libPaths()), versionCheck = vI[[i]]):
+ there is no package called ‘GenomeInfoDbData’
+Error: package ‘GenomeInfoDb’ could not be loaded
+Execution halted
 ✔ The default environment has been re-installed.
 Biostrings loads
 ```
+
+The two `Error` lines are the problem the setting fixes, shown so you
+can recognize it; the reinstall after `||` runs only because the first
+load failed. If your environment already works, the first load prints
+nothing and nothing is reinstalled. `suppressPackageStartupMessages()`
+hides Biostrings's page of start-up notes, not errors.
 
 The setting is written to `.pixi/config.toml` in this project only
 (`--local`). It lets **any** package in this environment run its
@@ -255,8 +267,9 @@ package has such a script. `pixi install` alone does not repair an
 environment installed before the setting; reinstalling the one package
 does. The script downloads 13 MB from Bioconductor into
 `~/.conda/pkgs/bioc_data_cache` in your home folder. Python readers
-make the setting too: it keeps every reader's environment the same,
-and @sec-sam-bam-cram's R tools need the same package. The catch-up
+and readers who follow only the shell commands make the setting too:
+it keeps every reader's environment the same, @sec-sam-bam-cram's R
+tools need the same package, and the catch-up script checks for it. The catch-up
 script makes the setting for you.
 :::
 
@@ -360,7 +373,7 @@ I	230218	3	60	61
 
 seqkit wrote a small file beside the FASTA, `genome.fa.fai`, with one
 line per sequence. (Its `[INFO]` lines go to the screen, not to the
-output; they are left out from here on.) Work out what the five numbers mean before you read
+output; they are left out from here on.) Work out what the five columns mean, a name and four numbers, before you read
 @tbl-fai-columns. Hints: the file starts `>I` and a newline; every
 full sequence line is 60 bases.
 
@@ -483,8 +496,10 @@ changed. `-U` rebuilds the index and gives the right answer, `TTTT`.
 
 ::: {.callout-warning}
 ## Pitfall: an index belongs to one exact file
-Rebuild the index whenever the FASTA changes (`seqkit faidx -U`; with
-samtools, run `samtools faidx` again). Keep it beside the file, with
+Rebuild the index whenever the FASTA changes: `seqkit faidx -U
+genome.fa`, or `samtools faidx genome.fa` with no region, which only
+writes the index. A query alone (`samtools faidx genome.fa I:1-10`)
+uses whatever index is there. Keep it beside the file, with
 the same name plus `.fai`. A `.fai` that exists proves less than a
 region query that returns the bases you expect from a checked file.
 :::
@@ -525,22 +540,32 @@ Compare the two checksums with the ones printed here. If they match,
 install the two files and their checksums into the shared folder:
 
 ```{.bash filename="Terminal (laptop, writes the shared reference)"}
-if [[ -e "$SHARED/genome.fa" ]]; then          # <1>
-  echo "already installed: nothing to do"
+if (cd "$SHARED" && grep -q '  genome\.fa\.fai$' checksums.md5 &&
+    md5sum -c --quiet checksums.md5 > /dev/null 2>&1); then          # <1>
+  echo "already installed and checked: nothing to do"
 else
-  chmod u+w "$SHARED" "$SHARED/checksums.md5"   # <2>
-  cp ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/
-  cat ch15/stage/new.md5 >> "$SHARED/checksums.md5"
-  chmod a-w "$SHARED" "$SHARED"/*               # <3>
+  chmod u+w "$SHARED" "$SHARED/checksums.md5"                       # <2>
+  cp -f ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/     # <3>
+  grep -v -E '  genome\.fa(\.fai)?$' "$SHARED/checksums.md5" > ch15/stage/old.md5
+  cat ch15/stage/old.md5 ch15/stage/new.md5 > "$SHARED/checksums.md5"  # <4>
+  chmod a-w "$SHARED" "$SHARED"/*                                    # <5>
 fi
-(cd "$SHARED" && md5sum -c checksums.md5)       # <4>
+(cd "$SHARED" && md5sum -c checksums.md5)                            # <6>
 ```
 
-1. Pasting the block a second time does nothing.
+1. Installed means all of it: `checksums.md5` lists the index, and
+   every file it lists passes. Then pasting the block again does
+   nothing. A `genome.fa` alone, from an install cut short, or a stale
+   `.fai`, does not count, and the rest of the block runs.
 2. Writable for a moment: the folder, so files can be added, and
-   `checksums.md5`, so two lines can be added to it.
-3. Read-only again, folder and files.
-4. Every file in the folder against its checksum.
+   `checksums.md5`, so it can be rewritten.
+3. Both checked files, replacing any copy already there (`-f`: a
+   read-only file in a writable folder is removed and copied again).
+4. The old list without any `genome.fa` or `genome.fa.fai` line, then
+   the two new lines: the list never holds an entry twice.
+5. Read-only again, folder and files. Pasted at the prompt, this line
+   runs even if a line above failed.
+6. Every file in the folder against its checksum.
 
 ```{.console}
 genome.fa.gz: OK
@@ -554,10 +579,14 @@ finds the environment. Why `checksums.md5` needs its own `chmod u+w`:
 @sec-organizing-projects made it read-only, and appending to it fails
 with `Permission denied`, while `md5sum -c` afterwards still passes,
 on the two old entries only. A check that passes can be a check of the
-wrong list; count the `OK` lines. The new files show through the link,
+wrong list; count the `OK` lines. That is also why the block's first
+line looks for the index in the list, not just for `genome.fa` in the
+folder. The new files show through the link,
 `ls data/ref/`. On a cluster, the shared folder sits in group project
-storage, and the same blocks work unchanged: new files take the
-project's group, and `chmod` keeps the folder's group setting. A lab's
+storage, and the same blocks work unchanged. Where the folder is
+setgid (an `s` in the group part of `ls -ld`, as on the two clusters
+the book was checked on), new files take the project's group, and
+`chmod` with letters (`u+w`, `a-w`) leaves that bit alone. A lab's
 real references usually come indexed already; look for the `.fai`, and
 test one region, before you build one.
 
@@ -668,7 +697,7 @@ names in different sources (@tbl-chrom-names, @fig-same-chromosome-names).
 
 : Chromosome I of the yeast reference in four sources, from UCSC's
 [`sacCer3.chromAlias.txt`](https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chromAlias.txt)
-and Ensembl's assembly record. All four describe 230,218 bases (UCSC's
+and [Ensembl's assembly record](https://www.ensembl.org/Saccharomyces_cerevisiae/Info/Annotation). All four describe 230,218 bases (UCSC's
 [`sacCer3.chrom.sizes`](https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chrom.sizes)).
 For human, the same split gives `1` (Ensembl, `GRCh38`) and `chr1`
 (UCSC, `hg38`). {#tbl-chrom-names}
@@ -697,16 +726,20 @@ lists what each check can tell you.
 | every name exists in the `.fai` (`comm`, anti-join) | aliases (`chrI` vs `I`), missing sequences | a different build that uses the same names |
 | every feature lies within its sequence's length (GTF, BED) | many build mismatches (a feature past the end) | builds with equal lengths |
 | declared lengths match (a BAM header's `@SQ` lines, an assembly report; @sec-sam-bam-cram) | most build mismatches | changes that keep the length |
-| accession and version, source and release recorded | which sequence was meant | nothing about content: it is provenance |
-| a digest of each sequence (MD5 of the bases, as in `@SQ M5`) | any change to the bases | — |
+| accession and version, source and release recorded | which reference was meant | nothing about content: it is provenance |
+| a digest of each named sequence (MD5 of its bases, as in `@SQ M5`), against a trusted one | any change to that sequence's bases | which reference a BED or GTF without provenance was made for |
 
 : What each reference check can and cannot establish. {#tbl-reference-checks}
 
 GTF and BED files name a sequence and give coordinates; they do not
 declare its total length. So for them the check is names, plus
 intervals within bounds. Names and lengths can **rule out** a match.
-Only a digest or a recorded accession **confirms** one. Make two
-sequences with the same name and length, one base apart:
+A recorded accession says **which reference was meant**; a digest of
+each named sequence, compared with a trusted one, shows that **the
+bases are that reference's**. Neither says what an annotation file
+without a recorded source was made for: for that, only its own
+provenance helps. Make two sequences with the same name and length,
+one base apart:
 
 ```{.bash filename="Terminal (laptop)"}
 printf '>I\nACGTACGTAC\n' > ch15/same_length_a.fa
@@ -723,8 +756,26 @@ seqkit.v0.1_DLS_k0_039756d0ed5bb11ecb8f6020a89ff48d	ch15/same_length_b.fa
 ```
 
 Same name, same length; only the digest differs. `seqkit sum` computes
-it from the sequences, not the file's bytes, so a different line width
-or header description would not change it.
+one digest per file from the sequences, not the file's bytes, so a
+different line width or header description would not change it. It
+also leaves out the names, and the order: swap the sequences between
+two names and the digest stays the same (`-i` puts the IDs in). To
+compare sequence by sequence, take one digest per name:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run seqkit fx2tab -n -i -s -I ch15/same_length_a.fa ch15/same_length_b.fa
+```
+
+```{.console}
+I	45aff2fecf7615d56bc0567dffab9fa8
+I	8aef9a59acb6a60ea3d5e3734f6ded69
+```
+
+`-s` adds the MD5 of each sequence and `-I` keeps its case. That is
+the digest a BAM header records for each reference sequence (`@SQ M5`,
+@sec-sam-bam-cram), which uses the bases in uppercase: for a
+soft-masked genome, run `seqkit seq -u` first. Renaming a sequence
+through an alias table changes its name, never this digest.
 
 Two ways this goes wrong in practice:
 
@@ -742,7 +793,7 @@ a release are in @sec-reference-data.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "`chr1` and `1` are the same chromosome, so tools will match them"
-Tools compare sequence names as exact text. A mismatch gives an error
+**Reality.** Tools compare sequence names as exact text. A mismatch gives an error
 at best and, at worst, zero reads or features with exit status 0.
 Rename only through an alias table for the same assembly, then check
 that every name exists in the reference's `.fai`.
@@ -750,10 +801,11 @@ that every name exists in the reference's `.fai`.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "If the chromosome names match, the files belong together"
-Two builds can share names and differ in sequence and coordinates.
-Names and lengths can rule a match out (a feature past the end of a
-sequence); only a recorded accession and release, or a sequence
-digest, confirm one.
+**Reality.** Two builds can share names and differ in sequence and
+coordinates. Names and lengths can rule a match out (a feature past the
+end of a sequence). A recorded accession and release say which
+reference was meant, and a digest of each named sequence checks the
+bases; an annotation without a recorded source stays a guess.
 :::
 
 ::: {.check}
@@ -775,8 +827,10 @@ Is the sequence the same?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-Not proven. Compare a digest of each sequence (`seqkit sum`) or the
-recorded accession and version.
+Not proven. Compare a digest of each named sequence (`seqkit fx2tab
+-n -i -s -I`, or `@SQ M5`) with a trusted one. `seqkit sum` compares
+the whole file's sequences, without their names. The recorded
+accession and version say which reference each file was meant to be.
 :::
 :::
 
@@ -830,11 +884,12 @@ Headers differ by where the file came from (@tbl-fastq-headers).
 |:-------------|:--------|:-------|:------------------|
 | SRA download | `@SRR6357070.1 1/1` | run and spot; sometimes the original name or the length | files from SRA or ENA (@sec-reference-data) |
 | This book's file | `@SRR6357070.25017281 25017281/1 kraken:taxid\|4932` | SRA's fields plus a tag | nf-core's test data |
-| Illumina, current | `@<instrument>:<run>:<flowcell>:<lane>:<tile>:<x>:<y> <read>:<filtered>:<control>:<index>` | where the cluster was on the flow cell; read 1 or 2; filtered flag; index | straight from the sequencer |
+| Illumina, current | `@<instrument>:<run>:<flowcell>:<lane>:<tile>:<x>:<y> <read>:<filtered>:<control>:<sample>` | where the cluster was on the flow cell; read 1 or 2; `Y` if the read failed the filter; sample number (the index sequence, in undetermined reads) | straight from the sequencer |
 | Older | `@read7/1` | a name with `/1` or `/2` on the ID | old Illumina software, many tools' output |
 
-: FASTQ header styles. Illumina documents its fields on its support
-site. {#tbl-fastq-headers}
+: FASTQ header styles. Illumina documents its fields on its
+[FASTQ files page](https://help.basespace.illumina.com/files-used-by-basespace/fastq-files),
+with the example `@SIM:1:FCX:1:15:6329:1045 1:N:0:2`. {#tbl-fastq-headers}
 
 The lesson: the ID before the first space is what tools compare. Do not
 parse the rest unless you know who wrote it.
@@ -937,7 +992,7 @@ Python code reads records with a parser, never by line position.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "Counting `@` lines (or lines ÷ 4) counts reads"
-Revisited from @sec-text-tools. `@` is a quality character, so a
+**Reality.** Revisited from @sec-text-tools. `@` is a quality character, so a
 quality line can start with it, and a record may span more than four
 lines. Count reads with a tool that reads the format (`seqkit stats`).
 The same goes for reading records yourself in R or Python: use a
@@ -1021,7 +1076,8 @@ line, `sort | uniq -c`; `scripts/ch15_values.sh`. {#tbl-quality-alphabet}
 Now name it. The **Phred score** of a base is Q = −10 log₁₀ p, where p
 is the estimated probability that the base call is wrong
 [@ewing1998basecalling]. Turned around, p = 10^(−Q/10). Every 10 points
-is ten times fewer errors (@tbl-phred-scale, @fig-phred-scale).
+cuts the estimated error probability tenfold (@tbl-phred-scale,
+@fig-phred-scale).
 
 | Phred Q | Error probability | One error in | Character (Q + 33) |
 |--------:|------------------:|-------------:|:------------------:|
@@ -1040,7 +1096,7 @@ first printable character, so Q0 is `!`.
 {{< svg ../figures/phred-scale.svg >}}
 
 Phred+33: each character is a score (code − 33), and every 10 points
-means ten times fewer errors. The six characters in this book's FASTQ
+cuts the estimated error probability tenfold. The six characters in this book's FASTQ
 files are marked; `#` (Q2) is the quality of every `N`.
 :::
 
@@ -1052,21 +1108,30 @@ Illumina HiSeq 2500, ENA says). The file alone cannot tell you whether
 the instrument or later processing did the binning. Second, **every
 `N` has quality `#`**, Q2: the 280 `#` in R1 are the 280 `N` bases
 seqkit counted in @sec-getting-help, and the same holds for R2's
-18,842. No `N` lacks a `#`, and no `#` lacks an `N`.
+18,842. Equal totals alone would not prove that; comparing the two
+strings position by position does (`scripts/ch15_values.sh`, section
+6): every `N` sits at a `#`, and every `#` at an `N`.
 
 **Which encoding?** Phred+33 is today's standard, but older Illumina
 files added 64 instead of 33 (**Phred+64**), and the oldest used a
 different scale altogether (**Solexa+64**). A file does not say which
 it uses. The characters can only rule encodings out
-(@tbl-encoding-ranges, ranges from @cock2010sanger):
+(@tbl-encoding-ranges):
 
-| Characters seen (ASCII) | Phred+33 | Phred+64 | Solexa+64 |
-|:------------------------|:--------:|:--------:|:---------:|
-| any of 33–58 (`!` … `:`) | possible | ruled out | ruled out |
-| lowest is 59–63 (`;` … `?`) | possible | ruled out | possible |
-| all 64 or above (`@` …) | possible | possible | possible |
+| Encoding | Characters (ASCII) | Scores | Lowest character |
+|:---------|:-------------------|:-------|:-----------------|
+| Phred+33 (Sanger) | 33–126 (`!` … `~`) | 0 to 93 | `!` |
+| Solexa+64 | 59–126 (`;` … `~`) | −5 to 62 | `;` |
+| Phred+64 (Illumina 1.3+) | 64–126 (`@` … `~`) | 0 to 62 | `@` |
 
-: What a file's quality characters can rule out. {#tbl-encoding-ranges}
+: The three FASTQ quality encodings, as @cock2010sanger defines them.
+All three may use characters up to `~`; raw Illumina scores were then
+expected only up to Q40 (`I` in Phred+33, `h` in Phred+64). {#tbl-encoding-ranges}
+
+So a character below 59 rules out both +64 encodings, one from 59 to
+63 rules out Phred+64, and a file whose characters are all 64 or above
+fits all three. A high upper end (above `h`) points to Phred+33 without
+proving it.
 
 This file has `#`, `/`, and `7` (codes 35–55), so only Phred+33 fits,
 which is also what its source says: modern Illumina reads from SRA. A
@@ -1090,8 +1155,9 @@ meet one, and seqkit can convert one if you do (`seqkit convert`).
 
 ::: {.callout-caution .misconception}
 ## Misconception: "Phred 30 means a 30% chance that the base is wrong"
-Q = −10 log₁₀ p, so Q30 is a 1 in 1,000 (0.1%) chance of error, Q20 1
-in 100, Q40 1 in 10,000. Every 10 points is ten times fewer errors.
+**Reality.** Q = −10 log₁₀ p, so Q30 is a 1 in 1,000 (0.1%) estimated
+chance of error, Q20 1 in 100, Q40 1 in 10,000. Every 10 points cuts
+the probability tenfold.
 :::
 
 ::: {.check}
@@ -1138,10 +1204,11 @@ file	Q20(%)	Q30(%)	AvgQual
 ch15/toyq.fastq	80	60	8.94
 ```
 
-seqkit gives the second answer, 8.94. The difference is in the
-weighting. The mean of the scores weights every base equally on the
-log scale. The mean of the probabilities lets one bad base dominate:
-0.63 is more than three thousand times 0.0002 (@fig-quality-averages).
+seqkit gives the second answer, 8.94. Both averages weight every base
+equally, each in its own units: scores, or probabilities. The
+conversion between them is not linear, so one bad base moves the mean
+of the scores a little and the mean of the probabilities a lot: 0.63 is
+more than three thousand times 0.0002 (@fig-quality-averages).
 
 ::: {#fig-quality-averages}
 {{< svg ../figures/quality-averages.svg >}}
@@ -1184,12 +1251,14 @@ viewof qualString = Inputs.text({label: "Quality string (Phred+33)", value: "FF7
   const seen = new Map();
   chars.forEach((c) => seen.set(c, (seen.get(c) || 0) + 1));
   const rows = [...seen.entries()].sort((a, b) => a[0].charCodeAt(0) - b[0].charCodeAt(0));
-  // one bar per base, height on a log axis of the error probability (1 down to 0.00001)
+  // one bar per base, height on a log axis of the error probability: from 1 down to
+  // 1e-5 (Q50), or further when a score is higher (Q93 is the most Phred+33 allows)
   const W = 720, H = 180, left = 70, right = 20, top = 16;
   const n = q.length, bw = Math.min(36, (W - left - right) / n);
-  const yOf = (pp) => top + (-Math.log10(pp) / 5) * H;   // p = 1 at the top, 1e-5 at the bottom
+  const decades = Math.max(5, Math.ceil(Math.max(...q) / 10));
+  const yOf = (pp) => top + (-Math.log10(pp) / decades) * H;   // p = 1 at the top
   const base = top + H;
-  const ticks = [1, 0.1, 0.01, 0.001, 0.0001];
+  const ticks = Array.from({length: decades}, (_, d) => Math.pow(10, -d));
   const fig = htl.svg`<svg class="diagram" viewBox="0 0 ${W} ${base + 70}" role="img"
       aria-label="${`${n} bases; mean of scores ${meanQ.toFixed(2)}; score of the mean error probability ${qOfMeanP.toFixed(2)}`}">
     ${ticks.map((t) => htl.svg`<g>
@@ -1308,7 +1377,7 @@ mean error probability. Say which one you report.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "A file has one average quality; tools that disagree are wrong"
-The mean of the Phred scores and the score of the mean error
+**Reality.** The mean of the Phred scores and the score of the mean error
 probability are different statistics. A few very bad bases pull the
 second down hard. Both are correct; a report must say which it gives.
 :::
@@ -1343,7 +1412,9 @@ pixi run seqkit seq -n -i data/raw/SRR6357070_2.fastq.gz | md5sum
 `seq -n -i` prints each record's ID, one per line; `md5sum` reduces the
 50,000 lines to one checksum. Identical checksums: the same IDs, in the
 same order (the first two are `SRR6357070.25017281` and
-`SRR6357070.6710070` in both). It is the answer of @sec-text-tools's
+`SRR6357070.6710070` in both). That proves the pairs line up because
+each pair's two mates share one ID and no two pairs share it, as in the
+book's files; with repeated IDs, records could match by chance. It is the answer of @sec-text-tools's
 exercise 3, which used `awk` and `cmp`, now from a parser that would
 also read wrapped records and `@` qualities correctly. On the four-run
 project, all four pairs match.
@@ -1353,9 +1424,11 @@ fragment is read from both ends. Read 1 of every pair goes to one file
 (`_1`, `_R1`, or `_R1_001` in the name), read 2 to the other, **in the
 same order**. Aligners and quantifiers pair the two files by position:
 the tenth record of one with the tenth of the other. An **interleaved**
-file holds both mates in one file, alternating; a **single-end** run
-has one file. The book's test data use three runs as single-end,
-though ENA lists all seven as paired: the rows of the upstream sample
+file holds both mates in one file, alternating: read 1, read 2, read 1,
+… A **single-end** run read each fragment from one end only, so it has
+one file. A pipeline can also use one mate of paired data as if it were
+single-end: the book's test data do that for three runs, though ENA
+lists all seven as paired. They are the rows of the upstream sample
 sheet with an empty `fastq_2`.
 
 ```{.bash filename="Terminal (laptop)"}
@@ -1389,22 +1462,29 @@ ID in `/2`:
 ```{.bash filename="Terminal (laptop)"}
 printf '@read7/1\nACGT\n+\nIIII\n@read8/1\nACGT\n+\nIIII\n' > ch15/slash_1.fastq
 printf '@read7/2\nTTTT\n+\nIIII\n@read8/2\nTTTT\n+\nIIII\n' > ch15/slash_2.fastq
-pixi run seqkit seq -n -i ch15/slash_1.fastq | grep -cv '/1$'
-pixi run seqkit seq -n -i ch15/slash_2.fastq | grep -cv '/2$'
-cmp <(pixi run seqkit seq -n -i ch15/slash_1.fastq | sed 's#/1$##') \
-    <(pixi run seqkit seq -n -i ch15/slash_2.fastq | sed 's#/2$##') && echo "same IDs"
+pixi run seqkit seq -n -i ch15/slash_1.fastq > ch15/slash_1.ids &&
+  pixi run seqkit seq -n -i ch15/slash_2.fastq > ch15/slash_2.ids && echo "both read"
+grep -cv '/1$' ch15/slash_1.ids
+grep -cv '/2$' ch15/slash_2.ids
+cmp <(sed 's#/1$##' ch15/slash_1.ids) <(sed 's#/2$##' ch15/slash_2.ids) && echo "same IDs"
 ```
 
 ```{.console}
+both read
 0
 0
 same IDs
 ```
 
-No ID lacks its suffix, and the rest of the IDs match. **Equal IDs can
-also mean the same file twice:** a sample sheet that names R1 in both
-columns passes an ID check. §9's script compares the two files'
-checksums first.
+Three steps, in order. The ID lists are saved, and used only if both
+parser runs succeeded (`both read`): a parser that fails can still
+write part of a list, as §9 shows. Then the suffixes: no R1 ID lacks
+`/1` and no R2 ID lacks `/2`; if either count is above 0, stop there.
+Only then are the IDs compared without them. **Equal IDs can also mean
+the same reads twice:** a sample sheet that names R1 in both columns
+passes an ID check. §9's script compares the two files' contents first,
+decompressed, since two compressions of the same reads can differ in
+their bytes.
 
 **Broken pairs (optional).** Two toy files with their mates in a
 different order:
@@ -1413,12 +1493,14 @@ different order:
 printf '@r1\nAAAA\n+\nIIII\n@r2\nCCCC\n+\nIIII\n' > ch15/p_1.fastq
 printf '@r2\nGGGG\n+\nIIII\n@r1\nTTTT\n+\nIIII\n' > ch15/p_2.fastq
 pixi run seqkit pair -1 ch15/p_1.fastq -2 ch15/p_2.fastq -O ch15/paired
-cmp <(pixi run seqkit seq -n -i ch15/paired/p_1.fastq) \
-    <(pixi run seqkit seq -n -i ch15/paired/p_2.fastq) && echo "in step"
+pixi run seqkit seq -n -i ch15/paired/p_1.fastq > ch15/paired/p_1.ids &&
+  pixi run seqkit seq -n -i ch15/paired/p_2.fastq > ch15/paired/p_2.ids && echo "both read"
+cmp ch15/paired/p_1.ids ch15/paired/p_2.ids && echo "in step"
 ```
 
 ```{.console}
 [INFO] 2 paired-end reads saved to ch15/paired/p_1.fastq and ch15/paired/p_2.fastq
+both read
 in step
 ```
 
@@ -1436,7 +1518,7 @@ trimmers, take both files at once (the Genomics book).
 
 ::: {.callout-caution .misconception}
 ## Misconception: "Both mate files have the same number of reads, so they are paired correctly"
-Equal counts are necessary, not sufficient. Mates must be in the same
+**Reality.** Equal counts are necessary, not sufficient. Mates must be in the same
 order, which only a comparison of the read IDs shows; the same file
 given twice also has equal counts.
 :::
@@ -1447,8 +1529,8 @@ correctly?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-Not proven. Compare the IDs in order, and check that the two files are
-not the same file.
+Not proven. Compare the IDs in order, and check that the two files do
+not hold the same reads (compare them decompressed).
 :::
 :::
 
@@ -1479,7 +1561,9 @@ status 255
 ```
 
 Each command sits inside `if … then … else`, so you see its exit status
-even under strict mode. Three results:
+even under strict mode. Three results, from seqkit 2.14.0 (the book's
+version; another version may behave differently, which is one more
+reason to check):
 
 - **`seqkit stats` prints an error, writes a table with only its
   header, and exits with status 0.** A script with `set -e` would carry
@@ -1524,9 +1608,8 @@ most of the rest. `seqkit stats` reports a `format` column (`FASTA` for
 the gzipped FASTA, empty for the empty file), `num_seqs` (0 for the
 empty file), and `min_len` (0 for the dangling header, read as a record
 with no bases). A quality byte outside the printable range, like the
-space, shows up when you look at the quality strings: `seqkit fx2tab
--i` column 3, searched with `LC_ALL=C grep '[^!-~]'` (anything that is
-not between `!` and `~`). The `+` line that names `r9` while the header
+space, shows up when you look at the quality lines themselves (`seqkit
+seq -q`) byte by byte, as the script does. The `+` line that names `r9` while the header
 says `r1` passes everything seqkit offers. Biopython's parser rejects
 that one, but it accepts an empty file and a quality string with a
 space. No single tool checks everything; know what your check promises
@@ -1534,13 +1617,13 @@ space. No single tool checks everything; know what your check promises
 
 | Check | Catches | Misses |
 |:------|:--------|:-------|
-| exit status of `seqkit stats` | — (it exits 0 even on a truncated file) | everything |
+| exit status of `seqkit stats` (2.14.0) | nothing shown here (it exits 0 even on a truncated file) | every problem above |
 | `gzip -t` | a truncated or damaged gzip | anything inside a complete gzip |
 | `seqkit seq -n -i`, exit status | a truncated file, a quality line of the wrong length | an empty file, FASTA, odd bytes, a dangling header, a `+` caption |
 | `seqkit stats` columns `format`, `num_seqs`, `min_len` | FASTA, an empty file, a record with no bases | odd bytes, a `+` caption |
-| quality bytes in ASCII 33–126 | spaces and control characters | wrong encodings within that range |
-| read IDs of the two files compared in order | mates out of step, missing mates | the same file twice (equal IDs) |
-| checksums of the two files compared | the same file given twice | — |
+| quality bytes in ASCII 33–126, read as bytes | spaces, tabs, carriage returns, NUL and other control bytes | wrong encodings within that range |
+| read IDs of the two files compared in order | mates out of step, missing mates (when each pair has its own ID) | the same reads twice (equal IDs) |
+| checksums of the two files' decompressed data | the same reads given twice, even compressed differently | — |
 | Biopython's FASTQ parser (for comparison) | a `+` caption, FASTA, a short quality line, a dangling header | an empty file, odd bytes |
 
 : What each check promises. {#tbl-check-promises}
@@ -1560,9 +1643,14 @@ the same as a correct result.
 The supplied script combines the checks of @tbl-check-promises. It
 works from the project's table of runs, `data/meta/reads.tsv` (columns
 `sample`, `run`, `fastq_1`, `fastq_2`), so it checks the runs the
-project says it has, not whatever files happen to be in a folder. Save
-it as `src/07_check_fastq.sh` and read it top to bottom before you run
-it, as in @sec-shell-scripts-read:
+project says it has, not whatever files happen to be in a folder. Two
+kinds of result: a problem with the table itself (a wrong header, an
+empty field, a run twice, a missing file) stops the script before it
+reads any FASTQ and leaves the last `fastq_checks.tsv` as it was;
+anything else writes a new `fastq_checks.tsv`, with a row for every
+run, failures included, and exits with status 1 if any run failed.
+Save it as `src/07_check_fastq.sh` and read it top to bottom before
+you run it, as in @sec-shell-scripts-read:
 
 ```{.bash filename="src/07_check_fastq.sh"}
 #!/usr/bin/env bash
@@ -1573,7 +1661,9 @@ it, as in @sec-shell-scripts-read:
 # Per run: both files complete (gzip -t) and readable as FASTQ (seqkit), with
 # reads and no empty read, every quality byte in ASCII 33-126; mates in the
 # same order (read IDs); read counts against results/read_counts.tsv.
-# Exit status 1 if a check fails; counts that are only pending give 0.
+# A problem with the table stops the script before any FASTQ is read and
+# leaves fastq_checks.tsv as it was. Otherwise the table is replaced, with a
+# row per run; exit status 1 if a check failed (counts only pending give 0).
 # Not checked: a "+" line that repeats a different header; the quality
 # encoding (Phred+33 is declared, not guessed); IDs that end in /1 and /2.
 set -euo pipefail
@@ -1582,31 +1672,37 @@ set -euo pipefail
 table=${1:-data/meta/reads.tsv}  # <1>
 outdir=${2:-results}
 counts=results/read_counts.tsv
+report=$outdir/fastq_checks.tsv
 mkdir -p "$outdir" logs
 log="$(mktemp "logs/07_check_fastq_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+part="$(mktemp -d "$outdir/.fastq_checks.XXXXXX")"
+trap 'rm -rf "$tmp" "$part"' EXIT
 
 {
   echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
   echo "script:   $(md5sum src/07_check_fastq.sh)"
   echo "seqkit:   $(seqkit version)"
   echo "table:    $table"
-  # 1. The table: header, at least one run, no run twice, two distinct files.
+  # 1. The table: exact header, four filled fields per row, no run twice.
   [[ -f $table ]] || { echo "$table: not found" >&2; exit 1; }
-  [[ $(head -n 1 "$table") == $'sample\trun\tfastq_1\tfastq_2' ]] ||  # <2>
-    { echo "$table: header must be: sample run fastq_1 fastq_2 (tabs)" >&2; exit 1; }
-  [[ $(tail -n +2 "$table" | wc -l) -gt 0 ]] || { echo "$table: no runs" >&2; exit 1; }
-  dup=$(tail -n +2 "$table" | cut -f 2 | sort | uniq -d)
-  [[ -z $dup ]] || { echo "$table: run repeated: $dup" >&2; exit 1; }
+  [[ ! -d $report ]] || { echo "$report: is a folder; move it out of the way" >&2; exit 1; }
+  awk -F'\t' -v t="$table" -v out="$tmp/runs.tsv" '  # <2>
+    NR == 1 { if ($0 == "sample\trun\tfastq_1\tfastq_2") next
+              print t ": header must be: sample run fastq_1 fastq_2 (tabs)" > "/dev/stderr"; exit 1 }
+    NF != 4 || $1 == "" || $2 == "" || $3 == "" || $4 == "" {
+              print t ": line " NR ": needs four fields, none empty (tabs)" > "/dev/stderr"; exit 1 }
+    seen[$2]++ { print t ": line " NR ": run repeated: " $2 > "/dev/stderr"; exit 1 }
+    { print > out }' "$table"
+  [[ -s $tmp/runs.tsv ]] || { echo "$table: no runs" >&2; exit 1; }
   while IFS=$'\t' read -r _ run fq1 fq2; do
     [[ -f $fq1 && -f $fq2 ]] || { echo "$run: file not found: '$fq1' or '$fq2'" >&2; exit 1; }
-    [[ $(md5sum < "$fq1") != $(md5sum < "$fq2") ]] ||  # <3>
-      { echo "$run: fastq_1 and fastq_2 are the same file" >&2; exit 1; }
-  done < <(tail -n +2 "$table")
+    [[ $(gzip -dc "$fq1" 2> /dev/null | md5sum) != $(gzip -dc "$fq2" 2> /dev/null | md5sum) ]] ||  # <3>
+      { echo "$run: fastq_1 and fastq_2 hold the same data once decompressed" >&2; exit 1; }
+  done < "$tmp/runs.tsv"
 
   printf 'run\tstructure\tmates\treads_1\treads_2\tencoding\tqual_min\tqual_max\tcounts\n' \
-    > "$outdir/fastq_checks.tsv.tmp"
+    > "$part/fastq_checks.tsv"
   runs=0 failed=() pending=()
   while IFS=$'\t' read -r _ run fq1 fq2; do
     runs=$((runs + 1))
@@ -1622,17 +1718,20 @@ trap 'rm -rf "$tmp"' EXIT
       if [[ $stats != FASTQ:* ]]; then structure="not FASTQ: $fq"; break; fi
       if [[ $stats == FASTQ:0:* ]]; then structure="no reads: $fq"; break; fi
       if [[ $stats == *:0 ]]; then structure="a read with no bases: $fq"; break; fi
-      seqkit fx2tab -i "$fq" | cut -f 3 | LC_ALL=C fold -w 1 | LC_ALL=C sort -u > "$tmp/$i.qual"  # <7>
-      if LC_ALL=C grep -q '[^!-~]' "$tmp/$i.qual"; then
+      if ! seqkit seq -q "$fq" > "$tmp/$i.q" 2> /dev/null; then  # <7>
+        structure="not readable as FASTQ: $fq"; break
+      fi
+      if [[ $(LC_ALL=C tr -d '!-~\n' < "$tmp/$i.q" | wc -c) -gt 0 ]]; then  # <8>
         structure="quality byte outside ASCII 33-126: $fq"; break
       fi
+      LC_ALL=C tr -d '\n' < "$tmp/$i.q" | LC_ALL=C fold -w 1 | LC_ALL=C sort -u > "$tmp/$i.qual"
     done
     mates=- n1=- n2=- encoding=- qmin=- qmax=- counted=-
     if [[ $structure == ok ]]; then
       # 3. Mates: the same read IDs, in the same order.
       n1=$(wc -l < "$tmp/1.ids") n2=$(wc -l < "$tmp/2.ids")
       if [[ $n1 != "$n2" ]]; then mates="read counts differ"
-      elif cmp -s "$tmp/1.ids" "$tmp/2.ids"; then mates=ok  # <8>
+      elif cmp -s "$tmp/1.ids" "$tmp/2.ids"; then mates=ok  # <9>
       else
         first=$(cmp "$tmp/1.ids" "$tmp/2.ids" || true)   # "... differ: char 20, line 3"
         mates="IDs out of step from read ${first##* }"
@@ -1640,32 +1739,39 @@ trap 'rm -rf "$tmp"' EXIT
       # 4. Encoding: declared, with the lowest and highest quality character.
       LC_ALL=C sort -u "$tmp/1.qual" "$tmp/2.qual" > "$tmp/both.qual"
       qmin=$(head -n 1 "$tmp/both.qual") qmax=$(tail -n 1 "$tmp/both.qual")
-      encoding="phred+33 (declared)"  # <9>
-      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||   # nothing below ";": Phred+64 would fit too
+      encoding="phred+33 (declared)"  # <10>
+      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||   # nothing below ";" (59): Solexa+64 fits too
         encoding="phred+33 (declared; alphabet alone would be ambiguous)"
-      # 5. Counts: each file's row in results/read_counts.tsv, if there is one.
+      # 5. Counts: each file's rows in results/read_counts.tsv, by exact path.
       counted=match
       for i in 1 2; do
         if [[ $i == 1 ]]; then fq=$fq1 n=$n1; else fq=$fq2 n=$n2; fi
-        rows=""
-        [[ ! -f $counts ]] || rows=$(awk -F'\t' -v f="$fq" '$1 == f { print $4 }' "$counts")  # <10>
-        if [[ -z $rows ]]; then [[ $counted != match ]] || counted=pending
-        elif [[ $rows == *$'\n'* ]]; then counted="duplicate rows"
-        elif [[ $rows != "$n" ]]; then counted=mismatch
+        found="0 -"
+        [[ ! -f $counts ]] || found=$(awk -F'\t' -v f="$fq" '$1 == f { k++; if (k == 1) v = $4 }  # <11>
+          END { print k + 0, (v == "" ? "(blank)" : v) }' "$counts")
+        read -r k value <<< "$found"
+        if [[ $k -eq 0 ]]; then r=pending
+        elif [[ $k -gt 1 ]]; then r="duplicate rows for $fq"
+        elif [[ ! $value =~ ^[0-9]+$ ]]; then r="not a count for $fq: $value"
+        elif [[ $value != "$n" ]]; then r="mismatch for $fq"
+        else r=match
         fi
+        # Keep the worse of the two files' results: match, then pending, then a failure.
+        [[ $counted != match && ($counted != pending || $r == match) ]] || counted=$r
       done
     fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$run" "$structure" "$mates" \
-      "$n1" "$n2" "$encoding" "$qmin" "$qmax" "$counted" >> "$outdir/fastq_checks.tsv.tmp"
+      "$n1" "$n2" "$encoding" "$qmin" "$qmax" "$counted" >> "$part/fastq_checks.tsv"
     echo "$run: structure $structure; mates $mates; counts $counted"
-    if [[ $structure != ok || $mates != ok || $counted == mismatch || $counted == duplicate* ]]; then
+    if [[ $structure != ok || $mates != ok || ($counted != match && $counted != pending) ]]; then
       failed+=("$run")
     elif [[ $counted == pending ]]; then
       pending+=("$run")
     fi
-  done < <(tail -n +2 "$table")
-  mv "$outdir/fastq_checks.tsv.tmp" "$outdir/fastq_checks.tsv"  # <11>
-  echo "output:   $(md5sum "$outdir/fastq_checks.tsv")"
+  done < "$tmp/runs.tsv"
+  mv -f "$part/fastq_checks.tsv" "$report"  # <12>
+  sum=$(md5sum "$report")
+  echo "output:   $sum"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
 
   s=s; [[ $runs -ne 1 ]] || s=""
@@ -1687,42 +1793,57 @@ trap 'rm -rf "$tmp"' EXIT
 
 1. Two optional arguments: another table of runs, and another output
    folder (§9's breakages use both, so they never touch `results/`).
-2. The table is checked before any FASTQ file is read: the exact
-   header, at least one run, no run twice, both files exist.
-3. The same file given twice would pass the ID check, so the two files'
-   checksums must differ.
+2. The table is checked before any FASTQ file is read, in one `awk`
+   pass: the exact header, four fields on every row with none empty, no
+   run twice. `awk` also reads a last row that has no newline, which a
+   `while read` loop skips, and it keeps empty fields, which `read`
+   with a tab `IFS` would quietly merge. The rows it passes go to a
+   clean copy that both loops read.
+3. The same reads given twice would pass the ID check, so the two
+   files' contents must differ. The checksum is of the decompressed
+   data: two compressions of the same reads can differ in their bytes.
 4. A complete gzip file.
 5. `seqkit seq` must succeed; its exit status is checked on its own,
    not through a pipe. It also saves the IDs for the mate check.
 6. `seqkit stats` exits 0 even on broken files, so the script reads its
    columns instead: format `FASTQ`, more than 0 reads, no read with 0
    bases.
-7. The distinct quality characters of the file, one per line, sorted;
-   any byte outside `!` … `~` fails the check.
-8. The two ID lists, compared exactly: same IDs, same order. (The
+7. The quality lines alone (`seq -q`), saved to a file only if
+   `seqkit` succeeded. Not `fx2tab` and `cut -f 3`: a tab inside a
+   quality line would end the column there and hide the bytes after it.
+8. `tr -d` deletes every byte from `!` to `~`, and the newlines;
+   anything left, a space, a tab, a carriage return, a NUL byte, fails
+   the check. `LC_ALL=C` makes `tr` work on bytes. The next line keeps
+   the distinct characters for step 4.
+9. The two ID lists, compared exactly: same IDs, same order. (The
    book's files keep the mate number out of the ID, so no `/1` or `/2`
    is removed.)
-9. The encoding is declared, not guessed (§6). If the lowest quality
-   character is `;` or higher, the column says the characters alone
-   would be ambiguous: a note, not a failure.
-10. Each file's row in `results/read_counts.tsv`, by exact path:
-    `match`, `mismatch` (a failure), `duplicate rows` (a failure), or
-    `pending` (no row yet).
-11. The table is written to a `.tmp` name and renamed only after every
-    run was checked (@sec-shell-scripts-strict).
+10. The encoding is declared, not guessed (§6). If the lowest quality
+    character is `;` or higher, the column says the characters alone
+    would be ambiguous: a note, not a failure.
+11. Each file's rows in `results/read_counts.tsv`, by exact path,
+    counted whatever their count column holds: no row is `pending`,
+    two rows are `duplicate rows`, a blank or non-number count is
+    `not a count`, and a different number is `mismatch`, each naming
+    the file. All but `pending` are failures.
+12. The table is written in a folder of its own inside the output
+    folder (`mktemp -d`, so two checks at once never share it) and
+    moved to `fastq_checks.tsv` only after every run was checked
+    (@sec-shell-scripts-strict). If the move fails, `set -e` stops the
+    script before the summary line.
 
 The script writes one row per run to `results/fastq_checks.tsv`, logs
 to `logs/` as @sec-shell-scripts's scripts do, and prints a summary
-line. Run it:
+line. Run it, and show the table only if the check succeeded (`&&`),
+so an older table is never mistaken for this run's:
 
 ```{.bash filename="Terminal (laptop)"}
-pixi run bash src/07_check_fastq.sh
-cat results/fastq_checks.tsv
+pixi run bash src/07_check_fastq.sh && cat results/fastq_checks.tsv
 ```
 
 ```{.console}
-started:  2026-12-10 15:40:46 -0600
-script:   4282fa8c5fb5ae55ce5eef1f6216178a  src/07_check_fastq.sh
+started:  2026-12-10 16:59:36 -0600
+script:   4db4636a960e3248a70df8a3463313a8  src/07_check_fastq.sh
 seqkit:   seqkit v2.14.0
 table:    data/meta/reads.tsv
 SRR6357070: structure ok; mates ok; counts match
@@ -1730,7 +1851,7 @@ SRR6357071: structure ok; mates ok; counts match
 SRR6357072: structure ok; mates ok; counts match
 SRR6357076: structure ok; mates ok; counts match
 output:   7988d9fba65f0ec84fc7320aaecb1a96  results/fastq_checks.tsv
-finished: 2026-12-10 15:40:54 -0600
+finished: 2026-12-10 16:59:47 -0600
 fastq checks: 4 runs (8 files): all passed
 run	structure	mates	reads_1	reads_2	encoding	qual_min	qual_max	counts
 SRR6357070	ok	ok	50000	50000	phred+33 (declared)	#	F	match
@@ -1805,7 +1926,7 @@ status 1
 SRR6357070: structure ok; mates IDs out of step from read 1; counts pending
 fastq checks: 1 run (2 files): FAILED for SRR6357070 (see above)
 status 1
-SRR6357070: fastq_1 and fastq_2 are the same file
+SRR6357070: fastq_1 and fastq_2 hold the same data once decompressed
 status 1
 ```
 
@@ -1814,7 +1935,10 @@ with status 1. A structure failure skips the later checks (`-`). The
 same file twice stops at the table, before any FASTQ is read. The
 shuffled mate's counts are `pending` because `ch15/shuffled_2.fastq.gz`
 has no row in `results/read_counts.tsv`, which is right.
-`results/fastq_checks.tsv` is untouched. The script misses one problem
+The three run failures wrote a new `ch15/checks/fastq_checks.tsv`, the
+failure in its row; the table error (`twice`) left that file as the
+previous run wrote it. `results/fastq_checks.tsv` is untouched
+throughout. The script misses one problem
 on purpose: a `+` line that names a different read (`caption.fastq.gz`
 paired with a good mate passes), as its header comment says.
 
@@ -1827,7 +1951,8 @@ git commit -m "Check the FASTQ pairs before using them"
 
 `results/` is not tracked; the script remakes the table. On real data,
 tens of gigabytes per file, the check belongs in a job, one run per
-array task (@sec-hpc-slurm-arrays).
+array task (@sec-hpc-slurm-arrays), each task with its own one-run
+table and its own output folder.
 
 ::: {#fig-check-script-flow}
 {{< svg ../figures/check-script-flow.svg >}}
@@ -1873,7 +1998,8 @@ the format, that there are reads, and the quality bytes.
 - **Which reference** is a question of assembly, accession, and
   release. Names differ between sources (`I`, `chrI`, `NC_001133.9`);
   tools match them as exact text. Names and lengths can rule a match
-  out; only a recorded accession or a sequence digest confirms one.
+  out; a recorded accession says which reference was meant, and a
+  digest of each named sequence checks its bases.
 - **FASTQ** is four parts, not always four lines: `@` and `+` can start
   a quality line, and records may wrap. Count and read records with a
   parser.
@@ -1883,8 +2009,8 @@ the format, that there are reads, and the quality bytes.
 - **Average quality** has two right answers: the mean of the scores and
   the score of the mean error probability. Say which one you report.
 - **Paired files** must hold the same reads in the same order. Equal
-  counts prove nothing; compare the IDs, and check that the two files
-  are not the same file.
+  counts prove nothing; compare the IDs in order (each pair sharing
+  one ID), and check that the two files do not hold the same reads.
 - **Check before you trust.** Exit status 0 is not a check: know what
   each check promises, and combine them. `src/07_check_fastq.sh` does,
   for every run in `data/meta/reads.tsv`, and says what it does not
@@ -1899,7 +2025,7 @@ the format, that there are reads, and the quality bytes.
 | read FASTA records | `seqkit fx2tab -n -l`, `seqkit seq -i` | — | `readDNAStringSet()`, `names()`, `width()` | `SeqIO.parse(f, "fasta")` | @sec-python-essentials |
 | index, take a region | `seqkit faidx f I:121-130`; `-U` to rebuild | `samtools faidx` | `subseq(x, 121, 130)` | `record.seq[120:130]` | @sec-sam-bam-cram |
 | names missing from a reference | — | `comm -13` on sorted names | `anti_join()` | `merge(how="outer", indicator=True)` | @sec-reference-data |
-| digest of each sequence | `seqkit sum` | `@SQ M5` in a BAM header | — | — | @sec-sam-bam-cram |
+| digest of each named sequence | `seqkit fx2tab -n -i -s -I` (`seqkit sum`: one per file, names left out) | `@SQ M5` in a BAM header | — | — | @sec-sam-bam-cram |
 | read FASTQ records | `seqkit fx2tab -i` | — | `readQualityScaledDNAStringSet()` | `SeqIO.parse(f, "fastq")` | @sec-python-essentials |
 | decode a quality character | — | `printf '%d\n' "'B"` | `utf8ToInt("B") - 33` | `ord("B") - 33` | @sec-numbers-encodings |
 | both average qualities | `seqkit stats -a` (`AvgQual`), `fx2tab -q` | — | `as(quality(x), "IntegerList")` | `letter_annotations["phred_quality"]` | Genomics book |
@@ -1913,27 +2039,33 @@ The chapter's outcome, by hand and with the script:
 
 1. From the project folder, run `pixi run bash src/07_check_fastq.sh`
    and read `results/fastq_checks.tsv`. Do the reads in `reads_1` and
-   `reads_2` match `results/read_counts.tsv`?
-2. Decode the first five quality characters of the first read
-   (`BBBBB`) and a `#`, and give the error probability of `F` (Phred
-   37) as "1 in …", with nothing more than `printf`.
+   `reads_2` match `results/read_counts.tsv`? If the summary says
+   `counts pending`, what do you do?
+2. Find the codes of `B`, `#`, and `F` with `printf`, then use the
+   Phred formula to give each score's error probability; give `F`'s
+   (Phred 37) as "1 in …".
 3. A tool reports zero overlaps between your BED file and the genome,
    with no error. Name two causes this chapter showed.
-4. Why does the script check the two files' checksums before their
-   read IDs?
+4. Why does the script compare the two files' decompressed data
+   before their read IDs?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 1. The summary says `all passed` (four runs, or one); the `counts`
-   column says `match` for every run.
-2. `B` is 66 − 33 = Q33; `#` is 35 − 33 = Q2, an error probability of
-   0.63. `F` is Q37: 10^(−3.7) ≈ 0.0002, about 1 in 5,000.
+   column says `match` for every run. `counts pending` means the files
+   passed but `results/read_counts.tsv` has no row for some of them:
+   run Chapter 10's `src/01_count_reads.sh`, as the message says, and
+   check again.
+2. `printf '%d\n' "'B"` gives 66, so Q33: p = 10^(−3.3) ≈ 0.0005. `#`
+   is 35, Q2: p ≈ 0.63. `F` is 70, Q37: 10^(−3.7) ≈ 0.0002, about 1 in
+   5,000.
 3. Names that differ (`chrI` vs `I`), or a BED file for another build
    whose names happen to match while its coordinates do not (or a
    feature past a sequence's end). Check names against the `.fai`, then
    intervals against the lengths.
-4. The same file given twice has identical IDs in the same order, so
-   it would pass the ID check.
+4. The same reads given twice have identical IDs in the same order,
+   so they would pass the ID check. Decompressed, because the same
+   reads compressed twice can differ in their gzip bytes.
 :::
 
 ## Exercises {#sec-fasta-fastq-exercises}
@@ -1981,9 +2113,10 @@ printf 'chrI\t100\t200\tfeature1\nchrI\t230000\t230218\tfeature2\n' > ch15/toy_c
 ```
 
 Find the names missing from `genome.fa.fai` with `comm`, rename them
-with @sec-text-tools's `sed`, then confirm that every name now exists
-and that every end coordinate (column 3) is within the chromosome's
-length (`.fai` column 2), with `awk`.
+with @sec-text-tools's `sed`, then confirm with `awk` that every name
+now exists and that every interval is valid: a start (column 2) of 0
+or more, below its end (column 3), and an end within the chromosome's
+length (`.fai` column 2).
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
@@ -1991,7 +2124,8 @@ length (`.fai` column 2), with `awk`.
 cut -f1 ch15/toy_chr.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt
 sed 's/^chrI\t/I\t/' ch15/toy_chr.bed > ch15/toy.bed
 cut -f1 ch15/toy.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt | wc -l
-awk -F'\t' 'NR == FNR { len[$1] = $2; next } !($1 in len) || $3 > len[$1] { bad++ }
+awk -F'\t' 'NR == FNR { len[$1] = $2; next }
+  !($1 in len) || $2 < 0 || $2 >= $3 || $3 > len[$1] { bad++ }
   END { print bad + 0, "intervals out of bounds" }' data/ref/genome.fa.fai ch15/toy.bed
 ```
 
@@ -2002,7 +2136,8 @@ chrI
 ```
 
 Before renaming, `chrI` is missing; after, no name is, and both
-intervals end within 230,218. That rules out an alias problem and
+intervals start at 0 or more, before their ends, and end within
+230,218. That rules out an alias problem and
 features past the end; it does not prove the BED was made for R64.
 :::
 :::
@@ -2024,10 +2159,12 @@ All four pass. `SRR6357072`: 564 + 20,221 = 20,785. (`SRR6357070` has
 ::: {.check}
 **Exercise 5: what catches what.** Point a one-run table in
 `ch15/breaks/` at each of three broken files from §9 (`space`,
-`empty`, `dangling`), with any good file as the other mate, and run the
+`empty`, `dangling`), with `ch15/caption_2.fastq.gz` (or any good file)
+as the other mate, and run the
 script with `ch15/checks` as the output folder. In `NOTEBOOK.md`,
-record which check caught each and its message. Then name one problem
-the script would miss.
+record which check caught each and its message. The mates are never
+compared here: a structure failure skips that check. Then name one
+problem the script would miss.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer

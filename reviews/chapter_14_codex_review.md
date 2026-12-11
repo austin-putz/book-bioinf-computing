@@ -1,0 +1,80 @@
+# Chapter 14 — Codex review
+
+Reviewed [Chapter 14, Tabular data](../chapters/14-tabular-data.qmd) on 2026-12-10.
+
+Revision `88b8d17`. Chapter SHA-256
+`9db83d01ddcfa6fd988bd576638f54ca49640b35f24557713fd5ea9dc82f42ad`
+
+The chapter’s main progression works. Readers see a parser change a value, check keys, watch a join lose and multiply rows, and use those checks to build a run table. The toy join where two errors cancel is the strongest example. Keep the two-language paths and the scratch failure exercise. Before publishing, make successful publication of the output part of the R script’s check, align how the scripts handle malformed TSVs, and revise the join and integer guidance to match the installed libraries. [Earlier plan review](../plans/chapter_14_codex_review.md)
+
+## Findings
+
+### 1. R reports success when the output rename fails
+
+**High priority.** Chapter lines 2296–2308, 2518–2531, and 2769–2774.
+
+The R script discards the Boolean result of `file.rename()`. With otherwise valid inputs and a directory at `results/run_table.tsv`, R warned that the rename failed, printed the normal summary and `wrote results/run_table.tsv`, left the temporary file in place, and exited 0. Python exited 1 before either success line. This contradicts the chapter’s instruction to trust the summary or exit status. The outcome-check blocks also run `cat` and `md5sum` after a failed script in a normal interactive shell, so they can display an earlier result.
+
+**Suggested correction.** Check the rename result and call `fail()` if publication fails. Use a temporary filename unique to the process in the output directory in both versions. A shared `.tmp` filename lets overlapping R and Python runs write to the same intermediate file. Clean up that run’s temporary file after a failure. Chain the outcome-check inspection to successful script execution. Add a publication-failure case alongside the existing input-failure cases. [R file operations](https://stat.ethz.ch/R-manual/R-devel/library/base/html/files.html) · [Outcome check](../chapters/14-tabular-data.qmd#sec-tabular-data-script) · [Catch-up test](../tests/catchup/ch15.sh)
+
+### 2. The scripts can disagree on malformed or ambiguous TSVs
+
+**Medium priority.** Chapter lines 2195–2197, 2228–2242, and 2377–2392.
+
+The R path checks `problems()` after reading. Python checks selected values after pandas has parsed and repaired the table. In scratch runs, R rejected a read-count row missing its last, unused field. Python accepted the row and published the table. With two `replicate` headers holding `1` and `2`, R stopped because readr renamed both and the required name was absent. pandas kept the first header, renamed the second, and published `1`. A too-wide first data row can also yield an inferred pandas index. A check of the resulting values cannot recover the original field boundaries. Header-only inputs in both paths reached a later error about missing pivot columns.
+
+**Suggested correction.** Define the input contract at the file boundary. Require unique headers and a matching field count on every row, and diagnose an empty input before pivoting. If the input format is the chapter’s simple, unquoted TSV, a small header and field-count check before tabular parsing is sufficient. Decide explicitly whether enclosing quotes are accepted in inputs. Both parsers remove ordinary enclosing quotes before the scripts inspect values. Keep the existing checks for required values, and add a duplicate-header and a ragged-row fixture to the cross-language test. [readr input](https://readr.tidyverse.org/reference/read_delim.html) · [pandas input](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html) · [TSV contract](../chapters/14-tabular-data.qmd#sec-tabular-data-read-write)
+
+### 3. Validating digit strings does not guarantee exact integer conversion
+
+**Medium priority.** Chapter lines 2250–2264, 2296–2300, 2401–2412, and 2460–2465.
+
+Both scripts accept a string of digits, then convert it using different numeric types. With `replicate = 2147483648`, R warned, wrote `NA`, and reported success. Python wrote `2147483648`. In a stress test with mate counts of `9007199254740992` and `9007199254740993`, R rounded the second count to the first before checking equality and announced a match. Python caught the difference. The fixtures are within both languages’ ranges. This affects the contract as soon as readers adapt the settings to other inputs.
+
+**Suggested correction.** State a shared supported range and reject out-of-range fields before conversion, or keep validated decimal strings exact through comparison and output. In either case, give the file, column, and invalid value in the diagnostic. In the earlier `<5` lesson, label the new-missing mask a way to find unparseable values. It is only one part of validating counts. R’s `as.integer("2.7")` returns `2`, and `pd.to_numeric()` accepts a fractional value as numeric. Follow the diagnostic with a check for nonnegative whole numbers if that is the required schema. [R integer conversion](https://stat.ethz.ch/R-manual/R-devel/library/base/html/integer.html) · [pandas numeric conversion](https://pandas.pydata.org/docs/reference/api/pandas.to_numeric.html)
+
+### 4. Put the join checks in the worked code and distinguish what each checks
+
+**Medium priority.** Chapter lines 1348–1355, 1383–1405, 1593–1597, 1663–1710, and 1720–1820.
+
+The distinction between coverage and multiplication is correct and worth keeping. The API summary needs three updates. pandas 3 added `how="left_anti"` and `how="right_anti"`. The outer merge with `indicator=True` remains a useful two-sided diagnostic. pandas `validate="one_to_one"` checks uniqueness of keys in both inputs, including unmatched keys. dplyr `relationship = "one-to-one"` checks matches. I joined left keys `a, z, z` to right key `a` in dplyr and the relationship check passed. Also, the version sentence reverses the two APIs. `unmatched` arrived in 1.1.0 and `relationship` in 1.1.1. [pandas merge reference](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html) · [dplyr mutating joins](https://dplyr.tidyverse.org/reference/mutate-joins.html) · [dplyr changelog](https://dplyr.tidyverse.org/news/index.html)
+
+The final metadata join validates `(run, sample)`. That pair can be unique even when a run occurs under two sample labels. The Python demo prints the counts for manual inspection. The alignment demo also prints set and duplicate checks, then reorders regardless of the results. It never explicitly checks for missing or blank labels. These are teachable places to show the same discipline as the capstone.
+
+**Suggested correction.** Make the final join the small version of the capstone. Check `run` itself for completeness and uniqueness in both inputs, check coverage, join by `run`, then compare the two sample columns. For alignment, check for blank or missing labels before comparing the sets, and stop on failure before calling `match()` or `.loc`. State that DESeq2 expects its inputs already in the same order. This gives one reproducible recipe readers can reuse. [Chapter 12 count checks](../chapters/12-r-essentials.qmd#sec-r-essentials-select) · [DESeq2 vignette](https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html)
+
+### 5. Show the delimiter that makes the shell examples work
+
+**Medium priority.** Chapter lines 215–217, 361–369, 2033–2037, 2079–2106, and 2136–2180.
+
+The chapter promises a TSV the shell reads the same way as R and Python. The missing-value answer needs an explicit tab separator. For `x<TAB><TAB>7`, default `awk` sees two fields and `$2` is `7`. With `awk -F '\t'` it sees three fields and the second is empty. Bash `IFS=$'\t' read -r` also collapses the adjacent tabs in this example. The reserved `NA` token helps prevent this ambiguity in the project outputs. Separately, the first header in the original CSV carries the BOM, while the `cut -f3` output does not. The two displayed CR characters remain on the selected last fields, which is what the output can demonstrate.
+
+**Suggested correction.** Show `cut -f` or `awk -F '\t'` for physical TSV fields and state when an empty field survives. Use the gzip example to model the project’s contract by making the missing tokens explicit in both readers and the marker explicit in both writers. The current Python path writes the default empty marker but reads with only `"NA"` as a missing token. Its round trip succeeds because the fixture has complete fields. Keep the BOM, CRLF, and quote discussion tied to the observed commands and parsers. [Delimited input example](../chapters/14-tabular-data.qmd#sec-tabular-data-csv-tsv) · [readr output](https://readr.tidyverse.org/reference/write_delim.html) · [pandas input](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)
+
+### 6. Make the alternate reader paths and practice reruns copyable
+
+**Medium priority.** Chapter lines 37–91, 1884–1904, 2578–2583, 2626–2641, and 2760–2767.
+
+The prerequisites refer to Chapter 13’s state and both sets of language packages, while the introduction promises that either preceding language chapter is enough. The only Git block stages the R file. A Python-only reader has to edit the command inside the shared block, and a fresh catch-up reader may need the Git identity setup before committing. The scratch setup also behaves differently the second time. I ran the printed block twice. `cp -r good "$set"` created an extra `good/` inside each existing set, while the duplicate case grew from two data rows to three. The cleanup leaves those sets for the next run. The one-run route gives the expected capstone checksum, but has no unmatched rows in the worked missing-count example.
+
+**Suggested correction.** State the common files and the packages needed for the selected language. Give the Git commands in the language tabs, with the existing identity link if needed. Copy the individual baseline files into each fixture directory so rerunning the block resets all three cases. Say which listings readers with one run can compare against the four-run transcript. A small fixed toy left join can give those readers a missing-count case to run themselves. [Before you start and first commands](../chapters/14-tabular-data.qmd#sec-tabular-data-intro) · [Git workflow](../chapters/08-shell-scripts.qmd#sec-shell-scripts-git)
+
+## Teaching and presentation improvements
+
+- **Keep the claim about a missing join result within the example.** At lines 1889–1895, 2044–2048, and 2059–2065, the missing cells establish the absence of a matching record in the input used for that join. The chapter constructed `one_count` by filtering away known counts. The explanation and the self-check can say that the counts were absent from the right-hand table and have readers find out why. For the gene-count example, say zero reads or read pairs were assigned under the counting rules. The five columns include both counting units. [Missing versus zero](../chapters/14-tabular-data.qmd#sec-tabular-data-missing) · [Count-table provenance](../data/README.md)
+- **Name the observation for both metadata tables.** At lines 1093–1157, give `SRR6357074,SRR6357075` as the pair for `RAP1_UNINDUCED_REP2`. Explain that the examples map count-table column labels back to the runs represented by the fixture. That makes it harder to read a reused label as evidence of a single biological sample sequenced in multiple runs. Ask for the paired result on one example row before showing the whole table. [Count metadata snapshot](../setup/snapshots/ch12/data/meta/count_samples.tsv)
+- **Make the quick-reference tables as precise as the demonstrations.** At lines 625–636, label the defaults table as observations on these particular fields and readers. Numeric inference depends on the rest of the column. At lines 874–885, have the whitespace check ignore missing IDs explicitly, as the worked example does. In the join table, include the join key in the example calls so readers do not accidentally join on every shared name. The summary table at lines 2818–2834 has 12 rows and repeats several preceding reference tables. Keep the end-of-chapter recap centered on the operations required for the capstone. [Theme style guide](../../book-bioinf-theme/STYLE-GUIDE.md)
+- **Resolve small mismatches between questions, answers, and captures.** At line 2652, the baseline has two FASTQ paths across the three practice sets. At lines 2845–2858, use two observable causes for `float64`, for example a fractional value and a missing integer, then ask how to distinguish them. At lines 2922–2940, give an expected list or naming rule before calling `s3` a problem, and tell the R reader to disable trimming so the intended space survives. Distinguish a row with a repeated key from a confirmed duplicate record. In the spreadsheet and editor prose, match the captured patch versions, Excel 16.114.1 and VS Code 1.143.1. [Author’s captures](../plans/chapter_14.md#drafting-2026-12-10)
+- **Keep the chapter’s visual and practice rhythm.** The four diagrams each earn their space. The staged join shows the row that disappears and the one that doubles, while the alignment figure connects a label lookup to a specific reordering. Put the exact first-sitting stopping point beside the early reading plan. The spreadsheet history and default-option reference tables can be skimmed during a first pass. Bring the introduction’s all-code-is-tabbed wording into line with the shared Bash fixture blocks, and add the theme’s `**Reality.**` lead-in to the misconception callouts. [Chapter introduction](../chapters/14-tabular-data.qmd#sec-tabular-data-intro) · [Theme style guide](../../book-bioinf-theme/STYLE-GUIDE.md)
+
+## Verification performed
+
+- Ran `make check` on a clean export of `88b8d17`. It passed all 13 download and 37 snapshot checks, and the 48-tool registry and 13 generated tables. The working-tree check encountered separate Chapter 15 changes to the environment and snapshot index during the review. The chapter source and both supplied scripts matched the export.
+- Replayed the R and Python capture scripts with the locked Intel macOS environment and local copies of the pinned inputs. Checked the eight FASTQ hashes, replayed the quoted CSV, both import schemas, the exercises’ seven run–GEO matches and 124 × 12 DE join, and the gzip round trips. The 124 × 6 count table recovered its original values after reshaping through 620 long rows. Both languages counted 18 missing adjusted p-values, 17 on all-zero rows.
+- Ran both supplied scripts with one-run and four-run metadata. Both wrote MD5 `e7aa4f27d5e38c0b3b17a4e503699340` for one run and `b42d6732b17f54090837cd77f8fb65cb` for four runs. The mixed state named the same three missing runs in both scripts. The Chapter 8 count script failed and left two data rows. The Chapter 10 script restored all eight. All six input-failure cases in each language reported the expected failure and preserved the prior checksum. The publication, parser, and numeric cases above were separate scratch checks.
+- Ran the Chapter 15 catch-up test in a fresh temporary home using the reviewed export. It installed the locked environment, built the four-run project, verified both Chapter 14 scripts and all six test failures per language, ran the Chapter 15 entry command, and passed the second setup run’s file-integrity check.
+- Checked that the chapter listings match the supplied snapshots after removing code annotations. All 20 Bash fences parsed, the Python listings parsed, all four SVGs parsed and had accessible titles, and all 47 distinct cross-references and five citation keys had source targets. A full Quarto build completed on the clean export. The Chapter 14 HTML contains the synchronized language tabs, collapsed answers, and stepped join figure, and its cross-reference destinations resolve.
+
+## Verification limits
+
+The spreadsheet and VS Code results come from the author’s versioned captures. I did not repeat those GUI experiments or run the optional cluster route.

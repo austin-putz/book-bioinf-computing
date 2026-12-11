@@ -8,6 +8,7 @@ Output: results/run_table.tsv (run, sample, geo_sample, condition,
 Every check stops with a message and exit status 1, and leaves the
 previous output as it was. src/06_run_table.R does the same in R.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -30,6 +31,21 @@ def listed(values):
 
 
 def read_text(path, needed):
+    lines = Path(path).read_text(encoding="utf-8").split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    if len(lines) < 2:
+        fail(path, ": no data rows")
+    if any('"' in line for line in lines):
+        fail(path, ": quote character in the file")
+    header = lines[0].split("\t")
+    repeated = [c for c in header if header.count(c) > 1]
+    if repeated:
+        fail(path, ": column name repeated: ", listed(repeated))
+    n_fields = [line.count("\t") + 1 for line in lines]
+    ragged = [str(i) for i, n in enumerate(n_fields, start=1) if n != n_fields[0]]
+    if ragged:
+        fail(path, ": line(s) ", listed(ragged), " do not have ", n_fields[0], " fields")
     df = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, na_values=[])
     missing = [c for c in needed if c not in df.columns]
     if missing:
@@ -42,8 +58,6 @@ def read_text(path, needed):
         if len(spaced) > 0:
             fail(path, ": spaces around a value in column ", col, ": ",
                  ", ".join(f'"{v}"' for v in dict.fromkeys(spaced)))
-        if x.str.contains('[\t\r\n"]').any():
-            fail(path, ": tab, line break, or quote inside a value in column ", col)
     return df[needed]
 
 
@@ -53,17 +67,18 @@ counts = read_text(COUNTS_FILE, ["file", "num_seqs"])
 for path, df in [(READS_FILE, reads), (SAMPLES_FILE, samples)]:
     if not df["run"].is_unique:
         fail(path, ": run repeated: ", listed(df.loc[df["run"].duplicated(), "run"]))
-if not samples["replicate"].str.fullmatch(r"[0-9]+").all():
-    fail(SAMPLES_FILE, ": replicate is not a whole number")
+bad = samples.loc[~samples["replicate"].str.fullmatch(r"[0-9]{1,9}"), "replicate"]
+if len(bad) > 0:
+    fail(SAMPLES_FILE, ": replicate is not a whole number of up to 9 digits: ", listed(bad))
 
 # Read counts: one row per (run, mate), both mates for every run.
 parts = counts["file"].str.extract(r"(?:^|/)(SRR[0-9]+)_([12])\.fastq\.gz$")
 if parts.isna().any(axis=None):
     fail(COUNTS_FILE, ": file not named like SRR..._1.fastq.gz: ",
          listed(counts.loc[parts[0].isna(), "file"]))
-whole = counts["num_seqs"].str.fullmatch(r"[0-9]+")
-if not whole.all():
-    fail(COUNTS_FILE, ": num_seqs is not a whole number >= 0: ", listed(counts.loc[~whole, "num_seqs"]))
+bad = counts.loc[~counts["num_seqs"].str.fullmatch(r"[0-9]{1,15}"), "num_seqs"]
+if len(bad) > 0:
+    fail(COUNTS_FILE, ": num_seqs is not a whole number of up to 15 digits: ", listed(bad))
 counts = counts.assign(run=parts[0], mate=parts[1], num_seqs=counts["num_seqs"].astype("int64"))
 twice = counts.loc[counts.duplicated(["run", "mate"])]
 if len(twice) > 0:
@@ -119,8 +134,13 @@ out = pd.DataFrame({"run": table["run"], "sample": table["sample_samples"],
                     "reads_1": table["num_seqs_1"].astype("int64"),
                     "reads_2": table["num_seqs_2"].astype("int64")}).sort_values("run")
 Path(OUT_FILE).parent.mkdir(parents=True, exist_ok=True)
-out.to_csv(f"{OUT_FILE}.tmp", sep="\t", index=False, na_rep="NA", lineterminator="\n")
-Path(f"{OUT_FILE}.tmp").replace(OUT_FILE)
+tmp = Path(f"{OUT_FILE}.{os.getpid()}.tmp")
+out.to_csv(tmp, sep="\t", index=False, na_rep="NA", lineterminator="\n")
+try:
+    tmp.replace(OUT_FILE)
+except OSError:
+    tmp.unlink()
+    fail("could not replace ", OUT_FILE)
 n, k = len(out), out["sample"].nunique()
 print(f"run table: {n} run{'' if n == 1 else 's'}, {k} sample label{'' if k == 1 else 's'}; "
       "every run has metadata and read counts; read 1 = read 2 for every run")

@@ -103,6 +103,11 @@ def shell_blocks(proj):
     sh(r"""printf '\xef\xbb\xbfsample,description,reads\r\nWT_REP1,"wild type, rep 1",12\r\nWT_REP2 ,wild type rep 2,9\r\n' > ch14/quoted.csv
 cat -A ch14/quoted.csv
 cut -d, -f3 ch14/quoted.csv | cat -A
+cut -d, -f1 ch14/quoted.csv | head -n 1 | cat -A
+printf 'x\t\t7\n' | awk -F '\t' '{print NF, "[" $2 "]"}'
+printf 'x\t\t7\n' | awk '{print NF, "[" $2 "]"}'
+printf 'x\t\t7\n' | (IFS=$'\t' read -r a b c; echo "[$a][$b][$c]")
+printf 'x\t\t7\n' | cut -f2 | cat -A
 od -c ch14/quoted.csv | head -3""", proj)
     heading("section 4: ids.csv, counts_lt5.csv, the conflicting copy")
     sh(r"""printf '%s\n' 'id,WT-REP1' '00123,10' '00456,' '00789,30' '00456 ,n/a' 'NA,12' ',7' > ch14/ids.csv
@@ -215,6 +220,12 @@ def py_values(proj):
     check = runs.merge(conditions, on="sample", how="outer", indicator=True)
     print(check["_merge"].value_counts())
     print(check.loc[check["_merge"] != "both"])
+    print(runs.merge(conditions, on="sample", how="left_anti"))
+    print(conditions.merge(runs, on="sample", how="left_anti"))
+    err(lambda: pd.DataFrame({"k": ["a", "z", "z"]}).merge(pd.DataFrame({"k": ["a"]}), on="k", validate="one_to_one"))
+    print(pd.to_numeric(pd.Series(["2.7"])).tolist())
+    s_f = pd.Series([10, None, 12.5])
+    print(s_f.isna().sum(), (s_f.dropna() % 1 != 0).sum())
     runs_space = pd.read_csv("ch14/runs_space.tsv", sep="\t")
     check = runs_space.merge(conditions, on="sample", how="outer", indicator=True)
     print(check.loc[check["_merge"] == "left_only"])
@@ -265,7 +276,7 @@ def py_values(proj):
     types = {"sample": "str", "run": "str", "geo_sample": "str", "condition": "str", "replicate": "int64"}
     samples = pd.read_csv("data/meta/samples.tsv", sep="\t", dtype=types,
                           keep_default_na=False, na_values=["NA"])
-    samples.to_csv("ch14/samples.tsv.gz", sep="\t", index=False)
+    samples.to_csv("ch14/samples.tsv.gz", sep="\t", index=False, na_rep="NA")
     print(sh("zcat < ch14/samples.tsv.gz | head -3; file ch14/samples.tsv.gz", proj, show=False).stdout, end="")
     back = pd.read_csv("ch14/samples.tsv.gz", sep="\t", dtype=types,
                        keep_default_na=False, na_values=["NA"])
@@ -335,20 +346,36 @@ printf '%s\t%s\t%s\t%s\t%s\n' sample run geo_sample condition replicate \
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' file format type num_seqs sum_len min_len avg_len max_len \
   data/raw/SRR6357070_1.fastq.gz FASTQ DNA 50000 5050000 101 101.0 101 \
   data/raw/SRR6357070_2.fastq.gz FASTQ DNA 50000 5050000 101 101.0 101 > good/read_counts.tsv
-for set in a_typo b_space c_dup; do cp -r good "$set"; done
+for set in a_typo b_space c_dup; do mkdir -p "$set" && cp good/*.tsv "$set"/; done
 sed -i 's/SRR6357070/SRR6357007/' a_typo/samples.tsv
 sed -i 's/^WT_REP1\tSRR6357070\t/WT_REP1\tSRR6357070 \t/' b_space/reads.tsv
 tail -n 1 c_dup/samples.tsv >> c_dup/samples.tsv
 cd ../..
-ls ch14/breaks""", proj)
+ls ch14/breaks
+wc -l ch14/breaks/c_dup/samples.tsv""", proj)
+    heading("breakages: the chapter block run a second time resets the sets")
+    sh(r"""cd ch14/breaks
+for set in a_typo b_space c_dup; do mkdir -p "$set" && cp good/*.tsv "$set"/; done
+sed -i 's/SRR6357070/SRR6357007/' a_typo/samples.tsv
+sed -i 's/^WT_REP1\tSRR6357070\t/WT_REP1\tSRR6357070 \t/' b_space/reads.tsv
+tail -n 1 c_dup/samples.tsv >> c_dup/samples.tsv
+cd ../..
+ls ch14/breaks ch14/breaks/a_typo
+wc -l ch14/breaks/c_dup/samples.tsv""", proj)
     heading("breakages: the catch-up test's extra sets")
     sh(r"""cd ch14/breaks
-for set in d_mate e_count f_path; do cp -r good "$set"; done
+for set in d_mate e_count f_path g_ragged h_header i_empty j_quote k_big; do mkdir -p "$set" && cp good/*.tsv "$set"/; done
 sed -i '/_2\.fastq\.gz/d' d_mate/read_counts.tsv
 sed -i 's/\t50000\t5050000\t/\t-1\t5050000\t/' e_count/read_counts.tsv
-sed -i 's#\tdata/raw/SRR6357070_2\.fastq\.gz$#\tdata/raw/SRR6357071_2.fastq.gz#' f_path/reads.tsv""", proj)
+sed -i 's#\tdata/raw/SRR6357070_2\.fastq\.gz$#\tdata/raw/SRR6357071_2.fastq.gz#' f_path/reads.tsv
+sed -i '2s/\t101$//' g_ragged/read_counts.tsv
+sed -i '1s/$/\treplicate/; 2s/$/\t2/' h_header/samples.tsv
+sed -i '2,$d' i_empty/samples.tsv
+sed -i '2s/^WT_REP1/"WT_REP1"/' j_quote/reads.tsv
+sed -i '2s/\t1$/\t2147483648/' k_big/samples.tsv""", proj)
     for ext, cmd in (("R", "Rscript --vanilla"), ("py", "python")):
-        for s in ("good", "a_typo", "b_space", "c_dup", "d_mate", "e_count", "f_path"):
+        for s in ("good", "a_typo", "b_space", "c_dup", "d_mate", "e_count", "f_path",
+                  "g_ragged", "h_header", "i_empty", "j_quote", "k_big"):
             heading(f"break {s} ({ext})")
             sh(f"sed -e 's#\"data/meta/#\"ch14/breaks/{s}/#' "
                f"-e 's#\"results/read_counts.tsv\"#\"ch14/breaks/{s}/read_counts.tsv\"#' "
@@ -357,6 +384,14 @@ sed -i 's#\tdata/raw/SRR6357070_2\.fastq\.gz$#\tdata/raw/SRR6357071_2.fastq.gz#'
             before = md5("ch14/run_table_test.tsv") if Path("ch14/run_table_test.tsv").exists() else "none"
             sh(f"{cmd} ch14/run_table_break.{ext}", proj)
             print("output unchanged:", before == md5("ch14/run_table_test.tsv"), md5("ch14/run_table_test.tsv"))
+        heading(f"break: output cannot be replaced ({ext})")
+        os.makedirs("ch14/out_dir", exist_ok=True)
+        sh(f"sed -e 's#\"data/meta/#\"ch14/breaks/good/#' "
+           f"-e 's#\"results/read_counts.tsv\"#\"ch14/breaks/good/read_counts.tsv\"#' "
+           f"-e 's#\"results/run_table.tsv\"#\"ch14/out_dir\"#' "
+           f"src/06_run_table.{ext} > ch14/run_table_break.{ext}; "
+           f"{cmd} ch14/run_table_break.{ext}; ls ch14 | grep -c '[.]tmp$'", proj)
+        os.rmdir("ch14/out_dir")
     os.chdir(BOOK)
 
 

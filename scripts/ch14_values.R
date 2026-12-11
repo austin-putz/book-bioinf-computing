@@ -173,12 +173,15 @@ write.table(select(joined, run, reads_1), stdout(), sep = "\t")
 
 heading("section 8")
 schema <- cols(.default = col_character(), replicate = col_integer())
-samples <- read_tsv("data/meta/samples.tsv", col_types = schema)
-write_tsv(samples, "ch14/samples.tsv.gz")
-back <- read_tsv("ch14/samples.tsv.gz", col_types = schema)
+samples <- read_tsv("data/meta/samples.tsv", col_types = schema, na = "NA")
+write_tsv(samples, "ch14/samples.tsv.gz", na = "NA")
+back <- read_tsv("ch14/samples.tsv.gz", col_types = schema, na = "NA")
 all.equal(back, samples)
 identical(back, samples)
 
 heading("exercise 3")
+# review checks: as.integer() truncates; relationship passes an unmatched repeated key
+print(as.integer("2.7"))
+print(inner_join(tibble(k = c("a", "z", "z")), tibble(k = "a", v = 1), by = "k", relationship = "one-to-one"))
 both <- inner_join(res, counts, by = "gene_id", relationship = "one-to-one")
 dim(both)

@@ -1231,3 +1231,51 @@ format"), so it is now linked. **Nothing left open.**
   upstream sheet's data lines are long URLs.
 - Figures: the theme has no accent class for SVGs, so key columns are
   outlined and bold, with a legend.
+
+## After the Codex review of the draft (2026-12-10)
+
+Review: `reviews/chapter_14_codex_review.md` (revision `88b8d17`).
+Its claims were tested before changing anything (book environment:
+`as.integer("2.7")` is 2; dplyr's one-to-one check passes left keys
+`a, z, z` against `a`; dplyr's NEWS puts `relationship` in 1.1.1;
+pandas 3.1 has `how="left_anti"`; plain `awk` and `IFS=$'\t' read`
+drop the empty field of `x<TAB><TAB>7`). All six findings held.
+
+- **Scripts (findings 1–3):** both now check the file before parsing
+  (at least one data row, no quote character, no repeated column name,
+  every line with the header's field count); `replicate` up to 9
+  digits and `num_seqs` up to 15 (exact in R), with the bad value in
+  the message; a temporary file named with the process number, and a
+  failed rename deletes it and stops (`could not replace …`). The
+  per-value tab/line-break/quote check went: a quote ban plus the field
+  count cover it. Outcome-check commands chained with `&&`. Snapshots
+  regenerated; output MD5s unchanged.
+- **Tests:** `tests/catchup/ch15.sh` and `scripts/ch14_values.py` add
+  `g_ragged`, `h_header`, `i_empty`, `j_quote`, `k_big`, and an
+  output that is a directory (no `.tmp` left); same messages in R and
+  Python. Fixtures copy files into each set, so rerunning the block
+  resets them (checked).
+- **Prose (findings 4–6 and the teaching list):** dplyr vs pandas
+  one-to-one checks told apart; `left_anti` in the join table, keys
+  named in its calls; version sentence fixed; the BOM is not in
+  `cut -f3`'s output; empty fields with `awk -F '\t'`, plain `awk`,
+  `read`, and `cut -f2`; the gzip round trip states the `NA` marker
+  in both writers and readers; coercion finds unparseable values only
+  (`"2.7"`); missing counts are "absent from the right-hand table",
+  not "never counted" (also in `misconceptions.yml`); both
+  `count_samples.tsv` pairs named, with a prediction first; defaults
+  table captioned as observations; NA-safe whitespace check; git
+  commands in language tabs; `float64` question, exercise 4 (naming
+  rule, `trim_ws = FALSE`), "Both FASTQ paths", patch versions
+  16.114.1 and 1.143.1; `**Reality.**` lead-ins; "Every R or Python
+  step" in the introduction.
+- **Not taken:** the end-of-chapter code table stays (a one-page recap
+  is the book's pattern); the final `(run, sample)` join stays as the
+  one-call dplyr recipe (an inner join with `unmatched = "error"` does
+  catch a run under two labels; the chapter already teaches the
+  join-by-`run`-then-compare route, and the capstone uses it); the
+  alignment demo keeps printing its checks rather than stopping (it is
+  interactive exploration; the text says the checks come first); no
+  extra toy left join for one-run readers (the text already tells them
+  to read the four-run output); the Before-you-start packages line
+  stays (one book environment holds both languages).

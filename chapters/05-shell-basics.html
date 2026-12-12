@@ -107,6 +107,7 @@ div.csl-indent {
 <link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-5e7d05a19abcb9169dcbfcac4a6cc76a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
@@ -939,16 +940,16 @@ Table&nbsp;5.2: What each chapter of Part II adds.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lss</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> cd</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> mkdir</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">bioinf-computing</span>  bioinf-computing-shared</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> lss</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">bash:</span> lss: command not found</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> type cd</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> is a shell builtin</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> type mkdir</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> is /usr/bin/mkdir</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>bioinf-computing  bioinf-computing-shared
-bash: lss: command not found
-cd is a shell builtin
-mkdir is /usr/bin/mkdir</code></pre>
 <p>Your home folder will hold other things too. <code>lss</code> gives the message from <a href="04-getting-help.html#tbl-common-errors" class="quarto-xref">Table&nbsp;<span>4.2</span></a>: no program has that name. (Ubuntu may add a suggestion: <code>Command 'lss' not found, did you mean …</code>.) <code>type</code> asks bash what a name is: <code>cd</code> is part of bash itself, while <code>mkdir</code> is a program stored in a file. On a Mac after <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s setup, <code>type mkdir</code> shows the GNU copy, <code>/usr/local/opt/coreutils/libexec/gnubin/mkdir</code> or a path under <code>/opt/homebrew</code>. (Try <code>type ls</code> too: on many systems it says <code>ls is aliased to …</code>. Aliases are <a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>.)</p>
 <p><strong>Now name the parts.</strong> The <strong>terminal</strong> is the window. The <strong>shell</strong> is the program inside it that reads what you type and starts other programs; this book’s shell is <strong>bash</strong>. A <strong>command</strong> is either a program (<code>ls</code>, <code>mkdir</code>, <code>seqkit</code>) or a <strong>builtin</strong>, part of bash itself (<code>cd</code>, <code>pwd</code>, <code>echo</code>, <code>type</code>, <code>history</code>). <code>cd</code> has to be a builtin: a separate program runs as its own process, and changing <em>its</em> folder would leave your shell where it was.</p>
 <p>Every line follows the shape you met in <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>’s usage lines: the command first, then its <strong>options</strong> (<code>-l</code>, <code>--help</code>), then its <strong>arguments</strong>, usually names of files or folders. Whatever the command, bash first does the same work on the line (<a href="#fig-shell-steps" class="quarto-xref">Figure&nbsp;<span>5.1</span></a>):</p>
@@ -1094,7 +1095,7 @@ Figure&nbsp;5.1: What bash does with a line before <code>ls</code> starts. The q
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$BASH_VERSION</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$BASH_VERSION</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>5.3.15(1)-release</code></pre>
 <p>Any version from 4 up is fine; Ubuntu 24.04 has 5.2 and 26.04 has 5.3 (what WSL installed in November 2026), and a cluster may have an older one (Nova had 5.1 in November 2026). If nothing prints, you are not in bash: go back to <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>.</p>
@@ -1126,19 +1127,19 @@ Figure&nbsp;5.1: What bash does with a line before <code>ls</code> starts. The q
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> data/raw</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../..</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="at">-</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> data/raw</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../..</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> <span class="at">-</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
@@ -1152,15 +1153,33 @@ Figure&nbsp;5.1: What bash does with a line before <code>ls</code> starts. The q
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<pre class="console"><code>/home/you
-/home/you/bioinf-computing
-ch01  ch04  logs         notes.txt  pixi.toml  README.md  src
-ch03  data  NOTEBOOK.md  pixi.lock  practice   results
-/home/you/bioinf-computing/data/raw
-/home/you/bioinf-computing/data
-/home/you
-/home/you/bioinf-computing/data
-/home/you</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ch01</span>  ch04  logs         notes.txt  pixi.toml  README.md  src</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ch03</span>  data  NOTEBOOK.md  pixi.lock  practice   results</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd data/raw</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing/data/raw</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ..</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing/data</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ../..</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd <span class="at">-</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing/data</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p><code>/home/you</code> is your own home folder: <code>/Users/you</code> on a Mac. <code>cd -</code> printed a folder because it goes back to the previous one and says where that is. <code>cd</code> alone went home.</p>
 </div>
 </div>
@@ -1505,18 +1524,18 @@ Table&nbsp;5.4: Home folders and other places you will work.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/bioinf-computing/practice/where.sh</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/bioinf-computing/practice/where.sh</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ~/bioinf-computing/practice/where.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat ~/bioinf-computing/practice/where.sh</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/raw</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> bash ~/bioinf-computing/practice/where.sh</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">checksums.md5</span>  SRR6357070_1.fastq.gz  SRR6357070_2.fastq.gz</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> bash ~/bioinf-computing/practice/where.sh</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> cannot access <span class="st">'data/raw'</span>: No such file or directory</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>pwd
-ls data/raw
-/home/you/bioinf-computing
-checksums.md5  SRR6357070_1.fastq.gz  SRR6357070_2.fastq.gz
-/home/you
-ls: cannot access 'data/raw': No such file or directory</code></pre>
 <p>The same script, run by the same absolute path, gives two results, because <code>data/raw</code> is looked up from the folder you ran it in. From <code>~</code> it looked for <code>~/data/raw</code>, which does not exist. <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>’s wrong-folder case was related but failed earlier: <code>pixi run</code> itself looks for <code>pixi.toml</code> in the current folder and the folders above it, and found none.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1536,11 +1555,11 @@ ls: cannot access 'data/raw': No such file or directory</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> nowhere</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/README.md</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd nowhere</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">bash:</span> cd: nowhere: No such file or directory</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/README.md</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">bash:</span> cd: /home/you/bioinf-computing/README.md: Not a directory</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>bash: cd: nowhere: No such file or directory
-bash: cd: /home/you/bioinf-computing/README.md: Not a directory</code></pre>
 <p>Note that the second message shows <code>~</code> already expanded: <code>cd</code> never saw the <code>~</code>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1555,19 +1574,18 @@ bash: cd: /home/you/bioinf-computing/README.md: Not a directory</code></pre>
 <p>Type <code>cd ~/bioi</code> and press <kbd title="Tab" aria-hidden="true">Tab</kbd><span class="visually-hidden">Tab</span>. Bash completes as far as the name is certain, here <code>~/bioinf-computing</code>, because two folders start that way (<code>bioinf-computing</code> and <code>bioinf-computing-shared</code>). Press <kbd title="Tab" aria-hidden="true">Tab</kbd><span class="visually-hidden">Tab</span> twice to list the choices, type a few more letters, and press it again. Tab saves typing and catches typos: more in <a href="#sec-shell-basics-wildcards" class="quarto-xref"><span>Section 5.8</span></a>.</p>
 </div>
 </div>
-<p><strong>On a cluster.</strong> The same commands work on a login node. Log in as in <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> and run:</p>
+<p><strong>On a cluster.</strong> The same commands work on a login node. Log in as in <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> and run them. The output here is from Nova and SCINet’s Ceres (both captured November 2026; <code>&lt;user&gt;</code> is your user name):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> ls</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (login node)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pwd</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/</span><span class="op">&lt;</span>user<span class="op">&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"</span><span class="va">$HOME</span><span class="st">"</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/</span><span class="op">&lt;</span>user<span class="op">&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> type ls</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> is aliased to <span class="kw">`</span><span class="fu">ls</span> <span class="at">--color</span><span class="op">=</span>auto<span class="st">'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>On Nova and on SCINet’s Ceres (both captured November 2026; <code>&lt;user&gt;</code> is your user name):</p>
-<pre class="console"><code>/home/&lt;user&gt;
-/home/&lt;user&gt;
-ls is aliased to `ls --color=auto'</code></pre>
 <p><code>pwd</code> prints your <strong>cluster</strong> home: a different machine with a different home folder, which holds none of your laptop’s files (<code>ls</code> there shows only what you have put on the cluster). <code>type ls</code> shows the alias from <a href="#sec-shell-basics-shell" class="quarto-xref"><span>Section 5.3</span></a>, which makes <code>ls</code> color its output. <code>~</code> always means the home of the machine you are on. Project and scratch areas are <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> and <a href="../appendices/a-cluster-sites.html" class="quarto-xref"><span>Appendix A</span></a>; moving files between machines is <a href="09-working-remotely.html" class="quarto-xref"><span>Chapter 9</span></a>.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> You are in <code>~/bioinf-computing/data/raw</code>. Give a relative and an absolute path to <code>samples.tsv</code> in <code>data/meta</code>.</p>
@@ -1596,25 +1614,26 @@ ls is aliased to `ls --color=auto'</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-a</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-F</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> data/raw</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-ld</span> data/raw</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lt</span> logs</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-a</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span>      ch01  data         notes.txt  practice   src</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ex">..</span>     ch03  logs         pixi.lock  README.md</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="ex">.pixi</span>  ch04  NOTEBOOK.md  pixi.toml  results</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-F</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ch01/</span>  data/        notes.txt  practice/  src/</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ch03/</span>  logs/        pixi.lock  README.md</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="ex">ch04/</span>  NOTEBOOK.md  pixi.toml  results/</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-lh</span> data/raw</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> 4.3M</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="ex">-r--r--r--</span> 1 you you  112 Nov 17 11:22 checksums.md5</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="ex">-r--r--r--</span> 1 you you 2.2M Nov 17 11:22 SRR6357070_1.fastq.gz</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="ex">-r--r--r--</span> 1 you you 2.2M Nov 17 11:22 SRR6357070_2.fastq.gz</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-ld</span> data/raw</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="ex">dr-xr-xr-x</span> 2 you you 4096 Nov 17 11:22 data/raw</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-lt</span> logs</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> 4</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="ex">-rw-r--r--</span> 1 you you 399 Nov 17 12:24 01_count_reads_2026-11-17T122453_7WFs.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>.      ch01  data         notes.txt  practice   src
-..     ch03  logs         pixi.lock  README.md
-.pixi  ch04  NOTEBOOK.md  pixi.toml  results
-ch01/  data/        notes.txt  practice/  src/
-ch03/  logs/        pixi.lock  README.md
-ch04/  NOTEBOOK.md  pixi.toml  results/
-total 4.3M
--r--r--r-- 1 you you  112 Nov 17 11:22 checksums.md5
--r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_1.fastq.gz
--r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_2.fastq.gz
-dr-xr-xr-x 2 you you 4096 Nov 17 11:22 data/raw
--rw-r--r-- 1 you you 399 Nov 17 12:24 01_count_reads_2026-11-17T122453_7WFs.log</code></pre>
 <p>Your dates, sizes of logs, and log names will differ, and you may have more logs (Exercise 4 of <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> made a second one). What each option did:</p>
 <ul>
 <li><strong><code>-a</code></strong> (all) shows names starting with a dot. <code>.pixi</code> is the hidden folder where <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>’s environment lives: do not edit it by hand; <code>pixi install</code> rebuilds it. <code>.</code> and <code>..</code> are the current and the parent folder. A leading dot <strong>hides</strong> a name by convention; it does not protect it. (<code>-A</code> shows hidden names without <code>.</code> and <code>..</code>.)</li>
@@ -1749,60 +1768,42 @@ Figure&nbsp;5.4: Two <code>ls -l</code> lines, field by field: a read-only FASTQ
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-16-1"><a href="#annotated-cell-16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05</span>
-<span id="annotated-cell-16-2"><a href="#annotated-cell-16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05</span>
-<span id="annotated-cell-16-3"><a href="#annotated-cell-16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> notes</span>
-<span id="annotated-cell-16-4"><a href="#annotated-cell-16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> p/q</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-16-5" class="code-annotation-target"><a href="#annotated-cell-16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> p/q</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-16-6" class="code-annotation-target"><a href="#annotated-cell-16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> notes/todo.txt</span>
-<span id="annotated-cell-16-7"><a href="#annotated-cell-16-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> notes/todo.txt notes/todo_copy.txt</span>
-<span id="annotated-cell-16-8"><a href="#annotated-cell-16-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> notes backup</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-16-9" class="code-annotation-target"><a href="#annotated-cell-16-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> notes backup</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-16-10" class="code-annotation-target"><a href="#annotated-cell-16-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> backup/todo_copy.txt backup/done.txt</span>
-<span id="annotated-cell-16-11"><a href="#annotated-cell-16-11" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> backup old_notes</span>
-<span id="annotated-cell-16-12"><a href="#annotated-cell-16-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir <span class="at">-p</span> ~/bioinf-computing/ch05</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/ch05</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir notes</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir p/q</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="ex">mkdir:</span> cannot create directory ‘p/q’: No such file or directory</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -p: make every missing folder on the way (quiet if it exists)</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir <span class="at">-p</span> p/q</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># touch: make an empty file (or update the time of an existing one)</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> touch notes/todo.txt</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp notes/todo.txt notes/todo_copy.txt</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp notes backup</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="ex">cp:</span> <span class="at">-r</span> not specified<span class="kw">;</span> <span class="ex">omitting</span> directory <span class="st">'notes'</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -r (recursive): copy a folder and everything inside it</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp <span class="at">-r</span> notes backup</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># mv renames a file here, and a folder on the next line:</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># one command, two jobs, moving and renaming</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mv backup/todo_copy.txt backup/done.txt</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mv backup old_notes</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="ex">notes</span>  old_notes  p</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-16" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="5" data-code-annotation="1"><code>-p</code> makes every missing folder on the way, and is quiet if the folder exists.</span>
-</dd>
-<dt data-target-cell="annotated-cell-16" data-target-annotation="2">2</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="6" data-code-annotation="2"><code>touch</code> makes an empty file (or updates the time of an existing one).</span>
-</dd>
-<dt data-target-cell="annotated-cell-16" data-target-annotation="3">3</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="9" data-code-annotation="3"><code>-r</code> (recursive) copies a folder and everything inside it.</span>
-</dd>
-<dt data-target-cell="annotated-cell-16" data-target-annotation="4">4</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="10" data-code-annotation="4"><code>mv</code> renames a file here, and renames a folder on the next line: one command, two jobs, moving and renaming.</span>
-</dd>
-</dl>
-<pre class="console"><code>mkdir: cannot create directory ‘p/q’: No such file or directory
-cp: -r not specified; omitting directory 'notes'
-notes  old_notes  p</code></pre>
 <p><code>mkdir p/q</code> failed because <code>p</code> did not exist; <code>-p</code> makes both. <code>cp</code> without <code>-r</code> refuses a folder. <code>mv old new</code> moves a file or folder to a new name, or into a folder if <code>new</code> is an existing folder: <code>mv backup/done.txt notes/</code> would move the file into <code>notes</code>.</p>
 <p>Now the ways to delete:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-18" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-18-1"><a href="#annotated-cell-18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> p</span>
-<span id="annotated-cell-18-2"><a href="#annotated-cell-18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> p</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-18" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-18-3" class="code-annotation-target"><a href="#annotated-cell-18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> p</span>
-<span id="annotated-cell-18-4"><a href="#annotated-cell-18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rmdir p</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">rmdir:</span> failed to remove <span class="st">'p'</span>: Directory not empty</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rm p</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">rm:</span> cannot remove <span class="st">'p'</span>: Is a directory</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -r: remove a folder and everything in it</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rm <span class="at">-r</span> p</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="ex">notes</span>  old_notes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-18" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-18" data-code-lines="3" data-code-annotation="1"><code>rm -r</code> removes a folder and everything in it.</span>
-</dd>
-</dl>
-<pre class="console"><code>rmdir: failed to remove 'p': Directory not empty
-rm: cannot remove 'p': Is a directory
-notes  old_notes</code></pre>
 <p><code>rmdir</code> removes only empty folders, which makes it the safe choice when you think a folder is empty. <code>rm</code> removes files, and with <code>-r</code>, folders and everything in them.</p>
 <section id="three-surprises" class="level3" data-number="5.6.1">
 <h3 data-number="5.6.1" class="anchored" data-anchor-id="three-surprises"><span class="header-section-number">5.6.1</span> Three surprises</h3>
@@ -1811,30 +1812,30 @@ notes  old_notes</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"version 1"</span> <span class="op">&gt;</span> old.txt</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"version 2"</span> <span class="op">&gt;</span> new.txt</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> new.txt old.txt</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> old.txt</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"version 3"</span> <span class="op">&gt;</span> newer.txt</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> newer.txt old.txt</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> old.txt</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"version 1"</span> <span class="op">&gt;</span> old.txt</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"version 2"</span> <span class="op">&gt;</span> new.txt</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp new.txt old.txt</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat old.txt</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">version</span> 2</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"version 3"</span> <span class="op">&gt;</span> newer.txt</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mv newer.txt old.txt</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat old.txt</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">version</span> 3</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="ex">new.txt</span>  notes  old_notes  old.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>version 2
-version 3
-new.txt  notes  old_notes  old.txt</code></pre>
 <p>No question, no warning: <code>version 1</code> is gone, then <code>version 2</code>. <code>-i</code> (interactive) asks first, and <code>-n</code> (no-clobber) never overwrites:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"version 4"</span> <span class="op">&gt;</span> new.txt</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-n</span> new.txt old.txt</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> old.txt</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-i</span> new.txt old.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"version 4"</span> <span class="op">&gt;</span> new.txt</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp <span class="at">-n</span> new.txt old.txt</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat old.txt</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">version</span> 3</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cp <span class="at">-i</span> new.txt old.txt</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="ex">cp:</span> overwrite <span class="st">'old.txt'</span><span class="pp">?</span> n</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>version 3
-cp: overwrite 'old.txt'? n</code></pre>
 <p><code>cp -n</code> skipped the copy without a message; <code>cp -i</code> asked, and <code>n</code> kept the old file. (On Ubuntu 24.04 and later, <code>cp -n</code> also prints <code>cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead</code>. The copy is still skipped, so ignore it: <code>--update=none</code> does not exist on older systems such as many clusters.)</p>
 <p><strong><code>rm</code> has no trash folder and no undo.</strong> A file removed with <code>rm</code> is gone at once; nothing on the command line puts it back. <code>rm -i</code> asks before each file. <code>rm -r</code> on the wrong folder is the classic disaster.</p>
 <p><strong>A trailing slash matters for links.</strong> <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a> showed that <code>rm -r data/ref/</code> follows the link and deletes the shared files. Remove a link with <code>unlink name</code> or <code>rm name</code>: no slash, no <code>-r</code>.</p>
@@ -1859,16 +1860,16 @@ cp: overwrite 'old.txt'? n</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> run<span class="pp">*</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-d</span> <span class="at">--</span> run<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/practice/share</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls run<span class="pp">*</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">run1:</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_A_R1.fastq.gz</span>  sample_A_R2.fastq.gz</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">run2:</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_B_R1.fastq.gz</span>  sample_B_R1.fastq.gz.tmp  sample_B_R2.fastq.gz</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-d</span> <span class="at">--</span> run<span class="pp">*</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="ex">run1</span>  run2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>run1:
-sample_A_R1.fastq.gz  sample_A_R2.fastq.gz
-
-run2:
-sample_B_R1.fastq.gz  sample_B_R1.fastq.gz.tmp  sample_B_R2.fastq.gz
-run1  run2</code></pre>
 <p>Plain <code>ls run*</code> showed what is <strong>inside</strong> the two folders. But <code>rm -r run*</code> would get the folders themselves, <code>run1</code> and <code>run2</code>, and <code>ls -d -- run*</code> lists exactly those. So the habit is:</p>
 <ol type="1">
 <li>Run <code>ls -d --</code> with the names or pattern you mean to delete.</li>
@@ -1879,15 +1880,15 @@ run1  run2</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> <span class="at">--</span> <span class="at">-n</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-n</span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-i</span> <span class="at">--</span> <span class="at">-n</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/ch05</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> touch <span class="at">--</span> <span class="at">-n</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rm <span class="at">-n</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">rm:</span> invalid option <span class="at">--</span> <span class="st">'n'</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Try</span> <span class="st">'rm ./-n'</span> to remove the file <span class="st">'-n'</span>.</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">Try</span> <span class="st">'rm --help'</span> for more information.</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rm <span class="at">-i</span> <span class="at">--</span> <span class="at">-n</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="ex">rm:</span> remove regular empty file <span class="st">'-n'</span><span class="pp">?</span> y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>rm: invalid option -- 'n'
-Try 'rm ./-n' to remove the file '-n'.
-Try 'rm --help' for more information.
-rm: remove regular empty file '-n'? y</code></pre>
 <p><code>rm</code> itself suggests the other way out: <code>./-n</code> starts with <code>.</code>, so it cannot be an option. That was your first real deletion, of a file you made a minute ago, with <code>-i</code> asking first.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2038,41 +2039,43 @@ Table&nbsp;5.5: Commands that create, copy, move, link, and delete, and what the
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="fu">readlink</span> data/ref</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">readlink</span> <span class="at">-f</span> data/ref</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">realpath</span> data/raw/../ref</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-l</span> data/ref</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lrwxrwxrwx</span> 1 you you 63 Nov 17 11:22 data/ref <span class="at">-</span><span class="op">&gt;</span> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> readlink data/ref</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> readlink <span class="at">-f</span> data/ref</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> realpath data/raw/../ref</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>lrwxrwxrwx 1 you you 63 Nov 17 11:22 data/ref -&gt; /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
-/home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</code></pre>
 <p><code>readlink</code> prints the path the link <strong>stores</strong>; <code>readlink -f</code> and <code>realpath</code> print where it finally <strong>leads</strong>, after following every link and every <code>..</code>. Here they agree because the link stores an absolute path. (For reference: you will rarely need <code>readlink -f</code> and <code>realpath</code>, but they are the tools for “where does this really go?”)</p>
 <p><strong>A broken link.</strong> The practice folder’s <code>ref</code> points to a path that does not exist:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> ref</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ref</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> . <span class="at">-xtype</span> l</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/practice/share</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-l</span> ref</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lrwxrwxrwx</span> 1 you you 15 Nov 17 11:40 ref <span class="at">-</span><span class="op">&gt;</span> /no/such/genome</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat ref</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="ex">cat:</span> ref: No such file or directory</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find . <span class="at">-xtype</span> l</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./ref</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>lrwxrwxrwx 1 you you 15 Nov 17 11:40 ref -&gt; /no/such/genome
-cat: ref: No such file or directory
-./ref</code></pre>
 <p><code>ls -l</code> still shows the link and its arrow (often in red), but anything that opens it fails with <code>No such file or directory</code>, although <code>ref</code> is right there in the listing. <code>find . -xtype l</code> lists broken links; it comes back in <a href="#sec-shell-basics-find" class="quarto-xref"><span>Section 5.9</span></a>.</p>
 <p><strong>Relative targets.</strong> A link can store an absolute path or a relative one, and a relative one is read from <strong>the link’s own folder</strong>, not from the folder where you ran <code>ln -s</code>. This is the most common way to make a broken link (<a href="#fig-link-targets" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>). Try it from <code>share</code>, making links in a new folder <code>tidy</code> next to it, in <code>practice/</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ../tidy</span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> run1/sample_A_R1.fastq.gz ../tidy/wrong.fastq.gz</span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ../share/run1/sample_A_R1.fastq.gz ../tidy/right.fastq.gz</span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> <span class="at">-h</span> ../tidy/wrong.fastq.gz ../tidy/right.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ..: the folder above, so ../tidy sits next to share</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ../tidy</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co"># ln -s target name: a link called name, pointing to target</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> run1/sample_A_R1.fastq.gz ../tidy/wrong.fastq.gz</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ../share/run1/sample_A_R1.fastq.gz ../tidy/right.fastq.gz</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> <span class="at">-h</span> ../tidy/wrong.fastq.gz ../tidy/right.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>../tidy/wrong.fastq.gz: broken symbolic link to run1/sample_A_R1.fastq.gz
 ../tidy/right.fastq.gz: symbolic link to ../share/run1/sample_A_R1.fastq.gz</code></pre>
@@ -2081,8 +2084,8 @@ cat: ref: No such file or directory
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ../tidy/wrong.fastq.gz</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ../tidy/right.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ../tidy/wrong.fastq.gz</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ../tidy/right.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="fig-link-targets" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2283,21 +2286,21 @@ Table&nbsp;5.6: Absolute and relative link targets.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share/run1</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.fastq.gz</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>_R1<span class="pp">*</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> sample_<span class="pp">?</span>_R1.fastq.gz</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share/run1</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.fastq.gz</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>_R1<span class="pp">*</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> sample_<span class="pp">?</span>_R1.fastq.gz</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Then one level up, in <code>share</code>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> .<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> .<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
@@ -2311,13 +2314,27 @@ Table&nbsp;5.6: Absolute and relative link targets.
 </div>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<pre class="console"><code>sample_A_R1.fastq.gz sample_A_R2.fastq.gz
-sample_A_R1.fastq.gz sample_A_R2.fastq.gz
-sample_A_R1.fastq.gz
-sample_A_R1.fastq.gz
-*.fq.gz
-analysis meta notes.txt ref Run 3 final run1 run2
-.old_settings</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/practice/share/run1</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_A_R1.fastq.gz</span> sample_A_R2.fastq.gz</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>.fastq.gz</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_A_R1.fastq.gz</span> sample_A_R2.fastq.gz</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>_R1<span class="pp">*</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_A_R1.fastq.gz</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo sample_<span class="pp">?</span>_R1.fastq.gz</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_A_R1.fastq.gz</span></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>.fq.gz</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="ex">*.fq.gz</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ..</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a><span class="ex">analysis</span> meta notes.txt ref Run 3 final run1 run2</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo .<span class="pp">*</span></span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a><span class="ex">.old_settings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p><code>*</code> matches any characters, including none; <code>?</code> matches exactly one. <code>*.fq.gz</code> matched nothing, so it came out unchanged. <code>*</code> skipped <code>.old_settings</code>, and <code>.*</code> found only it. (Bash before 5.2, such as Nova’s 5.1, also lists <code>.</code> and <code>..</code> for <code>.*</code>.)</p>
 </div>
 </div>
@@ -2327,7 +2344,7 @@ analysis meta notes.txt ref Run 3 final run1 run2
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>ls: cannot access '*.fq.gz': No such file or directory</code></pre>
 <p><a href="#fig-glob-expansion" class="quarto-xref">Figure&nbsp;<span>5.6</span></a> shows all three cases.</p>
@@ -2507,14 +2524,14 @@ Figure&nbsp;5.6: Who matches a pattern. Unquoted, bash matches it against the fi
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> analysis/<span class="pp">*</span></span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'&lt;%s&gt;\n'</span> analysis/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/practice/share</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo analysis/<span class="pp">*</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="ex">analysis/counts</span> FINAL.txt analysis/plot 1.png analysis/plot 2.png</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> printf <span class="st">'&lt;%s&gt;\n'</span> analysis/<span class="pp">*</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>analysis/counts <span class="ex">FINAL.txt</span><span class="op">&gt;</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>analysis/plot <span class="ex">1.png</span><span class="op">&gt;</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;</span>analysis/plot <span class="ex">2.png</span><span class="op">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>analysis/counts FINAL.txt analysis/plot 1.png analysis/plot 2.png
-&lt;analysis/counts FINAL.txt&gt;
-&lt;analysis/plot 1.png&gt;
-&lt;analysis/plot 2.png&gt;</code></pre>
 <p>Three arguments, spaces kept: a name that comes from a wildcard is not split again. That is why <code>ls analysis/*</code> handles these names fine, and why <code>echo</code> is only a quick preview for simple names like the ones in <code>run1</code>. To see the exact list a command would get, use <code>ls -d --</code> or <code>printf '&lt;%s&gt;\n'</code>.</p>
 <p><strong>Patterns.</strong> <a href="#tbl-glob-patterns" class="quarto-xref">Table&nbsp;<span>5.7</span></a> lists the ones you need. Brace expansion looks similar but is different: it <strong>makes</strong> words, whether or not files exist.</p>
 <div class="wide-table">
@@ -2588,14 +2605,14 @@ Table&nbsp;5.7: Wildcard patterns, tried in <code>~/bioinf-computing/practice/sh
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="pp">*</span>.fastq.gz</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> . <span class="at">-name</span> <span class="st">'*.fastq.gz'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="pp">*</span>.fastq.gz</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> cannot access <span class="st">'*.fastq.gz'</span>: No such file or directory</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find . <span class="at">-name</span> <span class="st">'*.fastq.gz'</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./run2/sample_B_R1.fastq.gz</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./run2/sample_B_R2.fastq.gz</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./run1/sample_A_R1.fastq.gz</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./run1/sample_A_R2.fastq.gz</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>ls: cannot access '*.fastq.gz': No such file or directory
-./run2/sample_B_R1.fastq.gz
-./run2/sample_B_R2.fastq.gz
-./run1/sample_A_R1.fastq.gz
-./run1/sample_A_R2.fastq.gz</code></pre>
 <p><code>share</code> itself holds no <code>.fastq.gz</code> file, so bash passed <code>*.fastq.gz</code> to <code>ls</code> unchanged. In the <code>find</code> line the quotes stop bash, so <code>find</code> receives the <code>*</code> <strong>on purpose</strong> and matches it against every name in every folder below. Your order may differ from this one.</p>
 <section id="quoting" class="level3" data-number="5.8.1">
 <h3 data-number="5.8.1" class="anchored" data-anchor-id="quoting"><span class="header-section-number">5.8.1</span> Quoting</h3>
@@ -2604,7 +2621,7 @@ Table&nbsp;5.7: Wildcard patterns, tried in <code>~/bioinf-computing/practice/sh
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> analysis/plot 1.png</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> analysis/plot 1.png</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>ls: cannot access 'analysis/plot': No such file or directory
 ls: cannot access '1.png': No such file or directory</code></pre>
@@ -2613,30 +2630,30 @@ ls: cannot access '1.png': No such file or directory</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"analysis/plot 1.png"</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">'analysis/plot 1.png'</span></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> analysis/plot\ 1.png</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"analysis/plot 1.png"</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">'analysis/plot 1.png'</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> analysis/plot\ 1.png</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The backslash form is what <kbd title="Tab" aria-hidden="true">Tab</kbd><span class="visually-hidden">Tab</span> inserts for you. Double and single quotes differ in one way that matters later: inside double quotes bash still expands <code>$…</code> (variables, <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>), and inside single quotes it expands nothing. Quoting also turns off wildcards and <code>~</code> (<a href="#tbl-quoting" class="quarto-xref">Table&nbsp;<span>5.8</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"run1/*.fastq.gz"</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"~/bioinf-computing"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="st">"run1/*.fastq.gz"</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> cannot access <span class="st">'run1/*.fastq.gz'</span>: No such file or directory</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="st">"~/bioinf-computing"</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> cannot access <span class="st">'~/bioinf-computing'</span>: No such file or directory</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>ls: cannot access 'run1/*.fastq.gz': No such file or directory
-ls: cannot access '~/bioinf-computing': No such file or directory</code></pre>
 <p>The first looked for a file literally named <code>*.fastq.gz</code>. In the second, <code>~</code> was not expanded, so the path is <strong>relative</strong>: a folder literally named <code>~</code> inside the current folder, then <code>bioinf-computing</code> inside that (the <code>/</code> still separates folders). Leave <code>~</code> outside the quotes, or use <code>$HOME</code>, which double quotes do expand:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ~/<span class="st">"bioinf-computing/practice/share/Run 3 final"</span></span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">"</span><span class="va">$HOME</span><span class="st">/bioinf-computing/practice/share/Run 3 final"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls ~/<span class="st">"bioinf-computing/practice/share/Run 3 final"</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_C_R1.fq.gz</span>  sample_C_R2.fq.gz</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="st">"</span><span class="va">$HOME</span><span class="st">/bioinf-computing/practice/share/Run 3 final"</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sample_C_R1.fq.gz</span>  sample_C_R2.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>sample_C_R1.fq.gz  sample_C_R2.fq.gz
-sample_C_R1.fq.gz  sample_C_R2.fq.gz</code></pre>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2808,8 +2825,8 @@ Table&nbsp;5.9: What each naming rule from <a href="03-organizing-projects.html"
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>share
 share/ref
@@ -2837,26 +2854,26 @@ share/Run 3 final/sample_C_R2.fq.gz</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-name</span> <span class="st">"*.fastq.gz"</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> l</span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-iname</span> <span class="st">"*final*"</span></span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-maxdepth</span> 1 <span class="at">-type</span> f</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-name</span> <span class="st">"*.fastq.gz"</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="ex">share/run2/sample_B_R1.fastq.gz</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="ex">share/run2/sample_B_R2.fastq.gz</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="ex">share/run1/sample_A_R1.fastq.gz</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="ex">share/run1/sample_A_R2.fastq.gz</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-type</span> l</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="ex">share/ref</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-iname</span> <span class="st">"*final*"</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="ex">share/analysis/counts</span> FINAL.txt</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a><span class="ex">share/Run</span> 3 final</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-maxdepth</span> 1 <span class="at">-type</span> f</span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="ex">share/notes.txt</span></span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a><span class="ex">share/.old_settings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>share/run2/sample_B_R1.fastq.gz
-share/run2/sample_B_R2.fastq.gz
-share/run1/sample_A_R1.fastq.gz
-share/run1/sample_A_R2.fastq.gz
-share/ref
-share/analysis/counts FINAL.txt
-share/Run 3 final
-share/notes.txt
-share/.old_settings</code></pre>
 <p><code>-name</code> matched the pattern against each name (not the folders above it), and missed the <code>.fq.gz</code> files in <code>Run 3 final</code>. <code>-type l</code> found the link; <code>-type f</code> means ordinary files and <code>-type d</code> folders. <code>-iname</code> ignores upper and lower case, so <code>*final*</code> matched <code>FINAL</code> and <code>final</code>. <code>-maxdepth 1</code> stopped <code>find</code> from going into subfolders. To find all six read files, accept either ending:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> f <span class="dt">\(</span> <span class="at">-name</span> <span class="st">"*.fastq.gz"</span> <span class="at">-o</span> <span class="at">-name</span> <span class="st">"*.fq.gz"</span> <span class="dt">\)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> f <span class="dt">\(</span> <span class="at">-name</span> <span class="st">"*.fastq.gz"</span> <span class="at">-o</span> <span class="at">-name</span> <span class="st">"*.fq.gz"</span> <span class="dt">\)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>share/run2/sample_B_R1.fastq.gz
 share/run2/sample_B_R2.fastq.gz
@@ -2875,12 +2892,12 @@ share/Run 3 final/sample_C_R2.fq.gz</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> f <span class="at">-size</span> +1k</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-mtime</span> +30</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-type</span> f <span class="at">-size</span> +1k</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="ex">share/analysis/counts</span> FINAL.txt</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find share <span class="at">-mtime</span> +30</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="ex">share/notes.txt</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="ex">share/.old_settings</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>share/analysis/counts FINAL.txt
-share/notes.txt
-share/.old_settings</code></pre>
 <p><code>-size +1k</code> means larger than 1 kilobyte: only the counts file, since the toy FASTQ files are under 50 bytes each. <code>-type f</code> keeps it to files: on Linux every folder takes 4 KB, so without it <code>share</code> and its folders would be listed too (a Mac’s folders are smaller). On a <code>.gz</code> file, <code>-size</code> measures the compressed file. <code>-mtime +30</code> means last changed more than 30 days ago: the two files the setup block back-dated to 2025-03-01. <code>-mtime -1</code> would find files changed in the last day.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2900,20 +2917,20 @@ share/.old_settings</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05/findtest/deep</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/findtest</span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> a_1.fastq.gz a_2.fastq.gz deep/b_1.fastq.gz</span>
-<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> . <span class="at">-name</span> <span class="pp">*</span>.fastq.gz</span>
-<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-i</span> <span class="at">--</span> a_2.fastq.gz</span>
-<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> . <span class="at">-name</span> <span class="pp">*</span>.fastq.gz</span>
-<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> . <span class="at">-name</span> <span class="st">"*.fastq.gz"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir <span class="at">-p</span> ~/bioinf-computing/ch05/findtest/deep</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/ch05/findtest</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> touch a_1.fastq.gz a_2.fastq.gz deep/b_1.fastq.gz</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find . <span class="at">-name</span> <span class="pp">*</span>.fastq.gz</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="ex">find:</span> paths must precede expression: <span class="kw">`</span><span class="ex">a_2.fastq.gz</span><span class="st">'</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="st">find: possible unquoted pattern after predicate `-name'</span><span class="ex">?</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rm <span class="at">-i</span> <span class="at">--</span> a_2.fastq.gz</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="ex">rm:</span> remove regular empty file <span class="st">'a_2.fastq.gz'</span><span class="pp">?</span> y</span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find . <span class="at">-name</span> <span class="pp">*</span>.fastq.gz</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./a_1.fastq.gz</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> find . <span class="at">-name</span> <span class="st">"*.fastq.gz"</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="ex">./deep/b_1.fastq.gz</span></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a><span class="ex">./a_1.fastq.gz</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>find: paths must precede expression: `a_2.fastq.gz'
-find: possible unquoted pattern after predicate `-name'?
-rm: remove regular empty file 'a_2.fastq.gz'? y
-./a_1.fastq.gz
-./deep/b_1.fastq.gz
-./a_1.fastq.gz</code></pre>
 <p>With two matches in the current folder, bash turned the command into <code>find . -name a_1.fastq.gz a_2.fastq.gz</code>, and <code>find</code> objected (helpfully guessing why). With one match, it became <code>find . -name a_1.fastq.gz</code>: no error, and <code>deep/b_1.fastq.gz</code> silently missed. That is the worse case, <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>’s lesson that no error does not mean a correct result. Quoted, the last line found both.</p>
 <p><a href="#tbl-find-tests" class="quarto-xref">Table&nbsp;<span>5.10</span></a> sums up the parts.</p>
 <div class="wide-table">
@@ -3028,33 +3045,32 @@ Table&nbsp;5.10: The parts of a <code>find</code> command used in this book.
 </section>
 <section id="sec-shell-basics-viewing" class="level2" data-number="5.10">
 <h2 data-number="5.10" class="anchored" data-anchor-id="sec-shell-basics-viewing"><span class="header-section-number">5.10</span> Looking inside files</h2>
-<p>In the project, start with a short file, then the start and end of longer ones:</p>
+<p>In the project, start with a short file, then the start and end of longer ones. Use your own log’s name: <code>ls -t logs</code> lists them newest first, and <kbd title="Tab" aria-hidden="true">Tab</kbd><span class="visually-hidden">Tab</span> completes the name.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> data/meta/samples.tsv</span>
-<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 3 logs/01_count_reads_2026-11-17T122453_7WFs.log</span>
-<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span> <span class="at">-n</span> 3 logs/01_count_reads_2026-11-17T122453_7WFs.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat data/meta/samples.tsv</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sample</span>  run geo_sample  condition   replicate</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="ex">WT_REP1</span> SRR6357070  GSM2879618  wild_type   1</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> head <span class="at">-n</span> 3 logs/01_count_reads_2026-11-17T122453_7WFs.log</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="ex">started:</span>  2026-11-17 12:24:53 <span class="at">-0600</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="ex">host:</span>     your-laptop</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a><span class="ex">script:</span>   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> tail <span class="at">-n</span> 3 logs/01_count_reads_2026-11-17T122453_7WFs.log</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="ex">command:</span>  seqkit stats <span class="at">-T</span> data/raw/<span class="pp">*</span>.fastq.gz</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="ex">output:</span>   e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a><span class="ex">finished:</span> 2026-11-17 12:24:53 <span class="at">-0600</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Use your own log’s name: <code>ls -t logs</code> lists them newest first, and <kbd title="Tab" aria-hidden="true">Tab</kbd><span class="visually-hidden">Tab</span> completes the name.</p>
-<pre class="console"><code>sample  run geo_sample  condition   replicate
-WT_REP1 SRR6357070  GSM2879618  wild_type   1
-started:  2026-11-17 12:24:53 -0600
-host:     your-laptop
-script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh
-command:  seqkit stats -T data/raw/*.fastq.gz
-output:   e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv
-finished: 2026-11-17 12:24:53 -0600</code></pre>
 <p><code>cat</code> prints the whole file: fine for two lines. <code>head -n 3</code> prints the first 3 lines and <code>tail -n 3</code> the last 3 (10 if you leave out <code>-n</code>). <code>head</code> reads only the start of a file, so it is instant even on 100 GB.</p>
 <p><strong><code>less</code></strong> lets you move around a file of any length:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">less</span> logs/01_count_reads_2026-11-17T122453_7WFs.log</span>
-<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">less</span> data/ref/README.md</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">less</span> logs/01_count_reads_2026-11-17T122453_7WFs.log</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">less</span> data/ref/README.md</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Move with <kbd title="Space" aria-hidden="true">Space</kbd><span class="visually-hidden">Space</span> and <code>b</code>, search with <code>/finished</code> and <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span>, and quit with <code>q</code> (<a href="#tbl-less-keys" class="quarto-xref">Table&nbsp;<span>5.11</span></a>). These are the keys you used in <code>man</code> in <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>, because <code>man</code> shows its pages with <code>less</code>.</p>
 <div id="tbl-less-keys" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -3118,7 +3134,7 @@ Table&nbsp;5.11: Keys in <code>less</code> (and in <code>man</code>).
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> data/raw/SRR6357070_1.fastq.gz data/meta/samples.tsv data/raw data/ref</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> data/raw/SRR6357070_1.fastq.gz data/meta/samples.tsv data/raw data/ref</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>data/raw/SRR6357070_1.fastq.gz: gzip compressed data, last modified: Mon Apr 12 16:55:05 2021, from Unix, original size modulo 2^32 12776642
 data/meta/samples.tsv:          ASCII text
@@ -3129,13 +3145,14 @@ data/ref:                       symbolic link to /home/you/bioinf-computing-shar
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gunzip</span> <span class="at">-c</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 4</span>
-<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="fu">zless</span> data/raw/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -c: write to the screen, keep the file; | head -n 4: first 4 lines</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> gunzip <span class="at">-c</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 4</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="ex">@SRR6357070.25017281</span> 25017281/1 kraken:taxid<span class="kw">|</span><span class="ex">4932</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="ex">CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="ex">+</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="ex">BBBBBFFFFFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFBFFFFFFF</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> zless data/raw/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>@SRR6357070.25017281 25017281/1 kraken:taxid|4932
-CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT
-+
-BBBBBFFFFFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFBFFFFFFF</code></pre>
 <p>One read, four lines (<a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a> explains them). <code>zless</code> opens the same file in <code>less</code>; quit with <code>q</code>. On some Linux systems plain <code>less</code> also opens <code>.gz</code> files, because of a helper set up for it (Ubuntu, WSL, Nova, and Ceres have one); on others, including a Mac, it shows noise. Do not rely on it.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -3267,7 +3284,7 @@ Table&nbsp;5.12: Ways to look inside a file.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="bu">history</span> <span class="kw">|</span> <span class="fu">tail</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="bu">history</span> <span class="kw">|</span> <span class="fu">tail</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(The <code>|</code> passes the list to <code>tail</code>, which keeps the last 10; <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a> explains it.) Faster for an old command is <strong>reverse search</strong>: press <kbd title="Ctrl-R" aria-hidden="true">Ctrl-R</kbd><span class="visually-hidden">Ctrl-R</span> and type <code>seqkit</code>. The prompt changes to <code>(reverse-i-search)</code> and shows the newest command containing <code>seqkit</code>. Press <kbd title="Ctrl-R" aria-hidden="true">Ctrl-R</kbd><span class="visually-hidden">Ctrl-R</span> again for older matches, <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span> to run the one shown, or <kbd title="Right" aria-hidden="true">Right</kbd><span class="visually-hidden">Right</span> (or <kbd title="Esc" aria-hidden="true">Esc</kbd><span class="visually-hidden">Esc</span>) to put it on the line to edit first.</p>
 <p><strong>Editing a recalled line</strong> without the arrow keys (<a href="#tbl-shortcuts" class="quarto-xref">Table&nbsp;<span>5.13</span></a>): jump to the start or end, move a word at a time, delete a word. The most useful one for this chapter’s habit is <kbd title="Alt-." aria-hidden="true">Alt-.</kbd><span class="visually-hidden">Alt-.</span>, which inserts the last argument of the previous command. Preview with <code>ls -d -- run2/*.tmp</code>, then type <code>rm -i --</code> and press <kbd title="Alt-." aria-hidden="true">Alt-.</kbd><span class="visually-hidden">Alt-.</span>: the same pattern appears, without retyping it.</p>
@@ -3488,13 +3505,13 @@ Table&nbsp;5.14: The chapter’s commands on one page.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span></span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> run<span class="pp">?</span>/<span class="pp">*</span></span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>/<span class="pp">*</span>.f<span class="pp">*</span>q.gz</span>
-<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.bam</span>
-<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> .<span class="pp">*</span></span>
-<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> run<span class="pp">[</span><span class="ss">!1</span><span class="pp">]</span>/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/practice/share</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> run<span class="pp">?</span>/<span class="pp">*</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>/<span class="pp">*</span>.f<span class="pp">*</span>q.gz</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="pp">*</span>.bam</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> .<span class="pp">*</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> run<span class="pp">[</span><span class="ss">!1</span><span class="pp">]</span>/<span class="pp">*</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
@@ -3508,12 +3525,24 @@ Table&nbsp;5.14: The chapter’s commands on one page.
 </div>
 <div id="callout-28" class="callout-28-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<pre class="console"><code>Run 3 final/sample_C_R1.fq.gz run1/sample_A_R1.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp
-run1/sample_A_R1.fastq.gz run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz
-Run 3 final/sample_C_R1.fq.gz Run 3 final/sample_C_R2.fq.gz run1/sample_A_R1.fastq.gz run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R2.fastq.gz
-*.bam
-.old_settings
-run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/practice/share</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>/<span class="pp">*</span>_R1<span class="pp">*</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Run</span> 3 final/sample_C_R1.fq.gz run1/sample_A_R1.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo run<span class="pp">?</span>/<span class="pp">*</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="ex">run1/sample_A_R1.fastq.gz</span> run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>/<span class="pp">*</span>.f<span class="pp">*</span>q.gz</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a><span class="ex">Run</span> 3 final/sample_C_R1.fq.gz Run 3 final/sample_C_R2.fq.gz run1/sample_A_R1.fastq.gz run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R2.fastq.gz</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="pp">*</span>.bam</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a><span class="ex">*.bam</span></span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo .<span class="pp">*</span></span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a><span class="ex">.old_settings</span></span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo run<span class="pp">[</span><span class="ss">!1</span><span class="pp">]</span>/<span class="pp">*</span></span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a><span class="ex">run2/sample_B_R1.fastq.gz</span> run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p>Points to check: <code>*_R1*</code> also catches the <code>.tmp</code> copy; <code>*.f*q.gz</code> matches both <code>.fastq.gz</code> and <code>.fq.gz</code> but not <code>.tmp</code>, because the name must <strong>end</strong> in <code>q.gz</code>; <code>*/</code> searches one level of subfolders, including the one with spaces; <code>*.bam</code> matched nothing and came out unchanged; <code>run?</code> does not match <code>Run 3 final</code>, because case matters and <code>?</code> is one character. The order follows your system’s sorting rules and may differ slightly.</p>
 </div>
 </div>
@@ -3525,7 +3554,7 @@ run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.g
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> ~/bioinf-computing/practice/share ~/bioinf-computing/ch05/share</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> ~/bioinf-computing/practice/share ~/bioinf-computing/ch05/share</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(<code>-a</code> copies the folder and everything in it, and copies links as links.)</p>
 <ol type="1">
@@ -3535,10 +3564,10 @@ run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.g
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05/tidy/fastq</span>
-<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/tidy/fastq</span>
-<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .</span>
-<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R1.fq.gz sample_C_R1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05/tidy/fastq</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/tidy/fastq</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R1.fq.gz sample_C_R1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(With <code>.</code> as the name, the link takes the target’s own name.)</p></li>
 <li><p>In <code>ch05/share</code>, remove the broken link <code>ref</code> with <code>unlink</code> (no slash), and delete the leftover <code>.tmp</code> file: preview with <code>ls -d -- run2/*.tmp</code>, then <code>rm -i -- run2/*.tmp</code>.</p></li>
@@ -3547,10 +3576,10 @@ run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.g
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-type</span> l <span class="at">-printf</span> <span class="st">'%f -&gt; %l\n'</span> <span class="kw">|</span> <span class="fu">sort</span></span>
-<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-xtype</span> l</span>
-<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-type</span> f</span>
-<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/share <span class="dt">\(</span> <span class="at">-xtype</span> l <span class="at">-o</span> <span class="at">-name</span> <span class="st">'*.tmp'</span> <span class="dt">\)</span> <span class="at">-print</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-type</span> l <span class="at">-printf</span> <span class="st">'%f -&gt; %l\n'</span> <span class="kw">|</span> <span class="fu">sort</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-xtype</span> l</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/tidy <span class="at">-type</span> f</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> ~/bioinf-computing/ch05/share <span class="dt">\(</span> <span class="at">-xtype</span> l <span class="at">-o</span> <span class="at">-name</span> <span class="st">'*.tmp'</span> <span class="dt">\)</span> <span class="at">-print</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The first lists each link and its target (<code>%f</code> the link’s name, <code>%l</code> the stored target); the second lists broken links; the third, ordinary files that should not be in <code>tidy</code>; the fourth, a broken link or <code>.tmp</code> file left in <code>ch05/share</code>. Only the first should print anything.</p></li>
 </ol>
@@ -3570,20 +3599,23 @@ run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.g
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb73" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05</span>
-<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> f <span class="dt">\(</span> <span class="at">-name</span> <span class="st">"*.fastq.gz"</span> <span class="at">-o</span> <span class="at">-name</span> <span class="st">"*.fq.gz"</span> <span class="dt">\)</span></span>
-<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05/tidy/fastq</span>
-<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/tidy/fastq</span>
-<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .</span>
-<span id="cb73-6"><a href="#cb73-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R2.fastq.gz .</span>
-<span id="cb73-7"><a href="#cb73-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run2/sample_B_R1.fastq.gz .</span>
-<span id="cb73-8"><a href="#cb73-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run2/sample_B_R2.fastq.gz .</span>
-<span id="cb73-9"><a href="#cb73-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R1.fq.gz sample_C_R1.fastq.gz</span>
-<span id="cb73-10"><a href="#cb73-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R2.fq.gz sample_C_R2.fastq.gz</span>
-<span id="cb73-11"><a href="#cb73-11" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/share</span>
-<span id="cb73-12"><a href="#cb73-12" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ref</span>
-<span id="cb73-13"><a href="#cb73-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-d</span> <span class="at">--</span> run2/<span class="pp">*</span>.tmp</span>
-<span id="cb73-14"><a href="#cb73-14" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-i</span> <span class="at">--</span> run2/<span class="pp">*</span>.tmp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 1: list every read file</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> share <span class="at">-type</span> f <span class="dt">\(</span> <span class="at">-name</span> <span class="st">"*.fastq.gz"</span> <span class="at">-o</span> <span class="at">-name</span> <span class="st">"*.fq.gz"</span> <span class="dt">\)</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 2: link each one, with an absolute target</span></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch05/tidy/fastq</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/tidy/fastq</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .</span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run1/sample_A_R2.fastq.gz .</span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run2/sample_B_R1.fastq.gz .</span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/run2/sample_B_R2.fastq.gz .</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R1.fq.gz sample_C_R1.fastq.gz</span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> ~/bioinf-computing/ch05/share/<span class="st">"Run 3 final"</span>/sample_C_R2.fq.gz sample_C_R2.fastq.gz</span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Step 3: remove the broken link, preview, then delete the .tmp file</span></span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch05/share</span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> ref</span>
+<span id="cb53-16"><a href="#cb53-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-d</span> <span class="at">--</span> run2/<span class="pp">*</span>.tmp</span>
+<span id="cb53-17"><a href="#cb53-17" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-i</span> <span class="at">--</span> run2/<span class="pp">*</span>.tmp</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The first check prints these six lines, with your own home folder in place of <code>/home/you</code> (compare everything after it):</p>
 <pre class="console"><code>sample_A_R1.fastq.gz -&gt; /home/you/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz

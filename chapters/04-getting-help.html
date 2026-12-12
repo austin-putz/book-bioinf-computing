@@ -107,6 +107,7 @@ div.csl-indent {
 <link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-5e7d05a19abcb9169dcbfcac4a6cc76a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
@@ -811,7 +812,8 @@ div.csl-indent {
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ch04</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -p: no error if ch04 is there already</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ch04</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Cluster readers can run the same commands on a login node: they are small and quick.</p>
 </section>
@@ -1265,7 +1267,9 @@ Figure&nbsp;4.2: A reading strategy for error messages: find <strong>who</strong
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'as.integer(c("12","7","n/a"))'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rscript -e runs the R code in the quotes;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="co"># as.integer() turns text into whole numbers</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'as.integer(c("12","7","n/a"))'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>[1] 12  7 NA
 Warning message:
@@ -1279,23 +1283,24 @@ NAs introduced by coercion</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">seqkit</span> version</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># No pixi run in front, as in round 1</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> seqkit version</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="ex">bash:</span> seqkit: command not found</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="va">$?</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="ex">127</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>bash: seqkit: command not found
-127</code></pre>
 <p><code>127</code> is the shell’s code for “command not found”. Now the truncated file from round 5:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> ~/bioinf-computing/ch04/broken.fastq.gz</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run seqkit stats <span class="at">-T</span> ~/bioinf-computing/ch04/broken.fastq.gz</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">[ERRO]</span> /home/you/bioinf-computing/ch04/broken.fastq.gz: unexpected EOF</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="ex">[ERRO]</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span>    format  type    num_seqs    sum_len min_len avg_len max_len</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="va">$?</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="ex">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>[ERRO] /home/you/bioinf-computing/ch04/broken.fastq.gz: unexpected EOF
-[ERRO]
-file    format  type    num_seqs    sum_len min_len avg_len max_len
-0</code></pre>
 <p>seqkit 2.14.0 printed an error <strong>and</strong> reported success. (SeqKit’s current <a href="https://bioinf.shenwei.me/seqkit/">documentation</a> says read errors give a nonzero status, so a later version may behave differently.) That is the lesson, whatever the version: the exit status says what the program <em>reported</em>. It does not prove the output answers your question. Read the messages, and check the result against something you know: here, a table with no rows instead of 50,000 reads. Given an intact file and this broken one in the same command, seqkit 2.14.0 printed only the header line: the intact file’s row was lost too, and the status was still <code>0</code>. How scripts and pipelines use exit status is <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -1418,8 +1423,8 @@ Table&nbsp;4.2: Common messages in Part I, and what to check first.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash src/01_count_reads.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash src/01_count_reads.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Error:   × could not find pixi.toml or pyproject.toml with tool.pixi at directory /home/you</code></pre>
 <p>pixi looks for <code>pixi.toml</code> in the folder you are in (and the folders above it) and finds none. (If some folder above yours held a <code>pixi.toml</code>, the message would differ: pixi would use that one, and the error would come later.) The fix is the folder, not the command:</p>
@@ -1427,15 +1432,16 @@ Table&nbsp;4.2: Common messages in Part I, and what to check first.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pwd: print the folder you are in (here, your home folder)</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Case 2: a pattern that matches nothing.</strong></p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> data/raw/<span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> data/raw/<span class="pp">*</span>.fq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>[ERRO] stat data/raw/*.fq.gz: no such file or directory</code></pre>
 <p>The clue is the <code>*</code> inside the message. bash replaces a pattern such as <code>*.fq.gz</code> with the matching file names, but when nothing matches it passes the pattern on unchanged, and seqkit looks for a file literally called <code>*.fq.gz</code>. <code>ls data/raw/</code> shows the files end in <code>.fastq.gz</code>, not <code>.fq.gz</code>. Why bash does this is <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
@@ -1589,15 +1595,15 @@ Figure&nbsp;4.3: A troubleshooting checklist. Each step has an exit: stop as soo
 <div class="code-with-filename-file">
 <pre><strong>logs/01_count_reads_2026-11-17T122821_jlSC.log</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="logs/01_count_reads_2026-11-17T122821_jlSC.log"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>started:  2026-11-17 12:28:21 -0600</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>host:     &lt;laptop&gt;</span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>seqkit:   seqkit v2.14.0</span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>checking inputs against data/raw/checksums.md5:</span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>SRR6357070_1.fastq.gz: OK</span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>md5sum: SRR6357070_2.fastq.gz: No such file or directory</span>
-<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>SRR6357070_2.fastq.gz: FAILED open or read</span>
-<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>md5sum: WARNING: 1 listed file could not be read</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="logs/01_count_reads_2026-11-17T122821_jlSC.log"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>started:  2026-11-17 12:28:21 -0600</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>host:     &lt;laptop&gt;</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>seqkit:   seqkit v2.14.0</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>checking inputs against data/raw/checksums.md5:</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>SRR6357070_1.fastq.gz: OK</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>md5sum: SRR6357070_2.fastq.gz: No such file or directory</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>SRR6357070_2.fastq.gz: FAILED open or read</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>md5sum: WARNING: 1 listed file could not be read</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>No <code>finished:</code> line, so the run stopped early. The earliest relevant failure is the line naming <code>SRR6357070_2.fastq.gz</code>: who (<code>md5sum</code>), what (could not open it), on what (the R2 file). The run never reached <code>seqkit stats</code>, so <code>results/</code> still holds the <em>previous</em> run’s counts: another reason to check the log, not only whether a results file exists. The log keeps all this after the terminal is closed, with the date, the machine, and the versions.</p>
 <p>Not every program writes a log, and a log does not always name the cause. Later chapters add more places to look: a cluster job’s output file, <code>slurm-&lt;jobid&gt;.out</code> (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>), and a pipeline’s <code>.nextflow.log</code> and each task’s <code>.command.err</code> (<a href="26-nf-core.html" class="quarto-xref"><span>Chapter 26</span></a>). On a cluster, steps 3 and 5 matter more: which node you are on, which modules are loaded, and which quota is full.</p>
@@ -1875,7 +1881,7 @@ Table&nbsp;4.4: What the methods of <span class="citation" data-cites="wu2018rep
 <p>Most errors have been seen before. Searching well means turning <em>your</em> message into one that matches other people’s. Take this one, from a truncated file on a cluster:</p>
 <pre class="console"><code>[ERRO] /home/&lt;user&gt;/proj/sample_17_R1.fq.gz: unexpected EOF</code></pre>
 <p>Remove what is yours (the path, the sample name), keep the distinctive part in quotes, and add the tool’s name:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>seqkit "unexpected EOF"</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>seqkit "unexpected EOF"</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Search the tool’s own GitHub issues too, for example <a href="https://github.com/shenwei356/seqkit/issues">seqkit’s</a>, <strong>including closed ones</strong>: a closed issue often holds the answer. Reading issues is all you need here; filing one is 1.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -2067,17 +2073,19 @@ Figure&nbsp;4.4: A help request someone can answer. It starts from the book’s 
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit head <span class="at">-n</span> 100 data/raw/SRR6357070_1.fastq.gz <span class="dt">\</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ~/bioinf-computing/ch04/small_R1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -n 100: the first 100 reads; -o: write them to this file;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="co"># \ at the end of a line: the command goes on in the next line</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit head <span class="at">-n</span> 100 data/raw/SRR6357070_1.fastq.gz <span class="dt">\</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ~/bioinf-computing/ch04/small_R1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>That writes the first 100 reads (10,100 bases) to the practice folder, never to <code>data/raw/</code>. Now the catch. Do the same with the truncated file, and check the small copy:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit head <span class="at">-n</span> 100 ~/bioinf-computing/ch04/broken.fastq.gz <span class="dt">\</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ~/bioinf-computing/ch04/small_broken.fastq.gz</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> ~/bioinf-computing/ch04/small_broken.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit head <span class="at">-n</span> 100 ~/bioinf-computing/ch04/broken.fastq.gz <span class="dt">\</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ~/bioinf-computing/ch04/small_broken.fastq.gz</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> ~/bioinf-computing/ch04/small_broken.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>file    format  type    num_seqs    sum_len min_len avg_len max_len
 /home/you/bioinf-computing/ch04/small_broken.fastq.gz   FASTQ   DNA 100 10100   101 101.0   101</code></pre>
@@ -2086,9 +2094,9 @@ Figure&nbsp;4.4: A help request someone can answer. It starts from the book’s 
 <section id="text-not-screenshots" class="level3" data-number="4.7.2">
 <h3 data-number="4.7.2" class="anchored" data-anchor-id="text-not-screenshots"><span class="header-section-number">4.7.2</span> Text, not screenshots</h3>
 <p>Paste commands and messages as <strong>text</strong>. Text can be searched, copied, quoted, and read by screen readers; a screenshot can do none of these, and it usually cuts off the first error. Put it in a Markdown code block, between lines of three backticks (Markdown, <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>```</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>Error: unknown flag: --paired</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>Error: unknown flag: --paired</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>```</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A screenshot can <strong>add</strong> to the text when the problem is something on screen, such as a VS Code panel or a dialog. For a long log, post the relevant part with a few lines around it, and keep the full log to share if the venue asks for it.</p>
 </section>
 <section id="privacy-and-etiquette" class="level3" data-number="4.7.3">
@@ -2217,7 +2225,7 @@ Table&nbsp;4.6: What a help request includes, and what it never includes.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats data/raw/SRR6357070_1.fastq.gz data/raw/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats data/raw/SRR6357070_1.fastq.gz data/raw/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>It prints one row per file, each with 50,000 reads. The two files are the two mates of the same fragments (<a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>), so the run has <strong>50,000 read pairs</strong>, not 100,000. A command that runs is not yet an answer to the question.</p></li>
 </ol>
@@ -2351,9 +2359,9 @@ Table&nbsp;4.7: Checks for an AI-suggested command.
 <div class="code-with-filename-file">
 <pre><strong>~/bioinf-computing/ch04/count.sh</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="~/bioinf-computing/ch04/count.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># count.sh: count reads in both raw files (has three faults)</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Run from ~/bioinf-computing:  pixi run bash ~/bioinf-computing/ch04/count.sh</span></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="ex">seqkit</span> stats –T <span class="at">--paired</span> data/raw/SRR6357070_l.fastq.gz data/raw/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="~/bioinf-computing/ch04/count.sh"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># count.sh: count reads in both raw files (has three faults)</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Run from ~/bioinf-computing:  pixi run bash ~/bioinf-computing/ch04/count.sh</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="ex">seqkit</span> stats –T <span class="at">--paired</span> data/raw/SRR6357070_l.fastq.gz data/raw/SRR6357070_2.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>From <code>~/bioinf-computing</code>, run it with <code>pixi run bash ~/bioinf-computing/ch04/count.sh</code>. It fails three times. Fix one fault at a time, using only the message and <code>--help</code>, and rerun after each fix. Note in <code>NOTEBOOK.md</code> (<a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>) what each message said and what you changed.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -2421,44 +2429,44 @@ data/raw/SRR6357070_2.fastq.gz  FASTQ   DNA 50000   5050000 101 101.0   101</cod
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">--paired</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run seqkit stats <span class="at">--paired</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Error:</span> unknown flag: <span class="at">--paired</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Usage:</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="ex">seqkit</span> stats <span class="pp">[</span><span class="ss">flags</span><span class="pp">]</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="ex">...</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="ex">unknown</span> flag: <span class="at">--paired</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="va">$?</span></span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a><span class="ex">255</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>Error: unknown flag: --paired
-Usage:
-  seqkit stats [flags]
-...
-unknown flag: --paired
-255</code></pre>
 <p>So the smallest example is the command alone. A model request:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>**seqkit stats: `unknown flag: --paired` when counting read pairs**</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>Where it ran: laptop, macOS 15 (Intel); no cluster.</span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>Trying to: count read pairs in two mate files; expected one number.</span>
-<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>Command (copied, run from the book's project folder):</span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>```</span>
-<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>pixi run seqkit stats --paired</span>
-<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>```</span>
-<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>No input file is needed: the same error appears with or without one.</span>
-<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>Message (abbreviated here; the full output, with the usage and</span>
-<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>flag list, is attached as error.txt):</span>
-<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>```</span>
-<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a>Error: unknown flag: --paired</span>
-<span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>Usage:</span>
-<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>  seqkit stats [flags]</span>
-<span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a>...</span>
-<span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a>unknown flag: --paired</span>
-<span id="cb48-21"><a href="#cb48-21" aria-hidden="true" tabindex="-1"></a>```</span>
-<span id="cb48-22"><a href="#cb48-22" aria-hidden="true" tabindex="-1"></a>Exit status: 255.</span>
-<span id="cb48-23"><a href="#cb48-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-24"><a href="#cb48-24" aria-hidden="true" tabindex="-1"></a>Tried: `pixi run seqkit stats --help` lists no `--paired`.</span>
-<span id="cb48-25"><a href="#cb48-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb48-26"><a href="#cb48-26" aria-hidden="true" tabindex="-1"></a>Versions: seqkit v2.14.0 (`pixi run seqkit version`), installed from</span>
-<span id="cb48-27"><a href="#cb48-27" aria-hidden="true" tabindex="-1"></a>the book environment (pixi.toml and pixi.lock from Chapter 2 of</span>
-<span id="cb48-28"><a href="#cb48-28" aria-hidden="true" tabindex="-1"></a>Computing for Bioinformatics). `pixi info`: Platform osx-64.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>**seqkit stats: `unknown flag: --paired` when counting read pairs**</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>Where it ran: laptop, macOS 15 (Intel); no cluster.</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>Trying to: count read pairs in two mate files; expected one number.</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>Command (copied, run from the book's project folder):</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>pixi run seqkit stats --paired</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>No input file is needed: the same error appears with or without one.</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>Message (abbreviated here; the full output, with the usage and</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>flag list, is attached as error.txt):</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>Error: unknown flag: --paired</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>Usage:</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>  seqkit stats [flags]</span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>unknown flag: --paired</span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a>```</span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>Exit status: 255.</span>
+<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a>Tried: `pixi run seqkit stats --help` lists no `--paired`.</span>
+<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a>Versions: seqkit v2.14.0 (`pixi run seqkit version`), installed from</span>
+<span id="cb45-27"><a href="#cb45-27" aria-hidden="true" tabindex="-1"></a>the book environment (pixi.toml and pixi.lock from Chapter 2 of</span>
+<span id="cb45-28"><a href="#cb45-28" aria-hidden="true" tabindex="-1"></a>Computing for Bioinformatics). `pixi info`: Platform osx-64.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The test: yes, someone could reproduce it, because it needs only seqkit 2.14.0 and one command, with no data, and the request says where the environment comes from. Two things made the first draft fail the test: a message cut with <code>...</code> but called complete, and a file name (<code>small_R1.fastq.gz</code>) that a helper does not have. The fact most often left out is the <strong>tool’s version</strong> (<code>pixi info</code> does not show it); a helper’s first reply would be to ask for it.</p>
 </div>
 </div>

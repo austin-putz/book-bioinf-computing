@@ -69,6 +69,7 @@ to install a current bash and the GNU tools, and make bash your shell. Allow
    [brew.sh](https://brew.sh):
 
    ```{.bash filename="Terminal (laptop)"}
+   # Download Homebrew's installer (curl) and run it with bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
 
@@ -81,6 +82,7 @@ to install a current bash and the GNU tools, and make bash your shell. Allow
 2. **Install bash and the GNU tools.**
 
    ```{.bash filename="Terminal (laptop)"}
+   # brew install: download and install these programs
    brew install bash coreutils findutils gnu-sed gnu-tar grep gawk gzip
    ```
 
@@ -93,7 +95,10 @@ to install a current bash and the GNU tools, and make bash your shell. Allow
    password.
 
    ```{.bash filename="Terminal (laptop)"}
+   # $(brew --prefix): where Homebrew lives; sudo: as admin;
+   # tee -a: add the line to the end of /etc/shells
    echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
+   # chsh -s: change your login shell
    chsh -s "$(brew --prefix)/bin/bash"
    ```
 
@@ -107,6 +112,8 @@ to install a current bash and the GNU tools, and make bash your shell. Allow
    `cat` to the final `EOF`:
 
    ```{.bash filename="Terminal (laptop)"}
+   # cat >> adds text to the end of ~/.bash_profile;
+   # <<'EOF' makes that text every line from here to EOF
    cat >> ~/.bash_profile <<'EOF'
    # Homebrew, then GNU tools ahead of the macOS versions (Chapter 1)
    if [ -x /opt/homebrew/bin/brew ]; then
@@ -126,13 +133,12 @@ to install a current bash and the GNU tools, and make bash your shell. Allow
 
 5. **Quit Terminal** ({{< kbd Cmd-Q >}}), open it again, and check:
 
-   ```{.bash filename="Terminal (laptop)"}
-   echo "$BASH_VERSION"
-   sed --version | head -n 1
-   ```
-
-   ```{.console}
+   ```{.bash .transcript filename="Terminal (laptop)"}
+   $ # The version of the bash running now
+   $ echo "$BASH_VERSION"
    5.3.15(1)-release
+   $ # The first line of sed's version (| passes it on to head)
+   $ sed --version | head -n 1
    sed (GNU sed) 4.10
    ```
 
@@ -248,6 +254,7 @@ the machine you land on when you log in. Ask the scheduler for a
 **compute node** first, and run everything there, downloads included:
 
 ```{.bash filename="Terminal (login node)"}
+# --pty bash -l: a shell you can type in, on the compute node
 srun --cpus-per-task=1 --mem=4G --time=01:00:00 --pty bash -l
 ```
 
@@ -275,7 +282,9 @@ second disk, make it there and link `~/bioinf-computing` to it first,
 while `~/bioinf-computing` does not exist yet:
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make any missing parent folders too
 mkdir -p <folder>/bioinf-computing
+# ln -s: make ~/bioinf-computing a link to that folder
 ln -s <folder>/bioinf-computing ~/bioinf-computing
 ```
 
@@ -290,6 +299,7 @@ storage.
 into it.**
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make parent folders too; && runs cd only if mkdir worked
 mkdir -p ~/bioinf-computing/ch01 && cd ~/bioinf-computing/ch01
 ```
 
@@ -302,6 +312,8 @@ reading this book goes in it, with one practice folder per chapter
 **Step 2. Download one FASTQ file.**
 
 ```{.bash filename="Terminal (laptop)"}
+# -f: stop on a server error; -L: follow the address if it moved;
+# -O: save the file under its own name, in this folder
 curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_1.fastq.gz
 ```
 
@@ -323,6 +335,7 @@ page]({{< var testdata-page >}}/testdata/GSE110004/SRR6357070_1.fastq.gz)
 ::: {.panel-tabset group="os"}
 ## macOS
 ```{.bash filename="Terminal (laptop)"}
+# mv: move the file from Downloads into the ch01 folder
 mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/
 ```
 ## Windows (WSL2)
@@ -332,10 +345,12 @@ in with). Keep the quotes: they keep a folder name with a space, such as
 `First Last`, in one piece.
 
 ```{.bash filename="Terminal (laptop)"}
+# cp: copy the file from Windows's Downloads into ch01
 cp "/mnt/c/Users/<your-windows-name>/Downloads/SRR6357070_1.fastq.gz" ~/bioinf-computing/ch01/
 ```
 ## Linux
 ```{.bash filename="Terminal (laptop)"}
+# mv: move the file from Downloads into the ch01 folder
 mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/
 ```
 :::
@@ -343,6 +358,7 @@ mv ~/Downloads/SRR6357070_1.fastq.gz ~/bioinf-computing/ch01/
 **Step 3. Check that the file arrived intact.** First its size:
 
 ```{.bash filename="Terminal (laptop)"}
+# -l: long listing (size, owner, date); -h: sizes as K, M, G
 ls -lh SRR6357070_1.fastq.gz
 ```
 
@@ -354,6 +370,7 @@ Your name, group, and date will differ. `2.2M` means about 2.2 megabytes;
 the next section says exactly what `M` counts. Then test the compression:
 
 ```{.bash filename="Terminal (laptop)"}
+# -t: test the compressed file, without unpacking it
 gzip -t SRR6357070_1.fastq.gz
 ```
 
@@ -364,6 +381,7 @@ download prints an error instead.
 (`.gz`), so we decompress it on the fly and show only its first 8 lines:
 
 ```{.bash filename="Terminal (laptop)"}
+# -c: decompress to the screen; | passes that text on to head
 gunzip -c SRR6357070_1.fastq.gz | head -n 8
 ```
 
@@ -384,6 +402,7 @@ We use `gunzip -c` because it works the same on every system. (You may see
 **Step 5. Count the lines.**
 
 ```{.bash filename="Terminal (laptop)"}
+# | sends the decompressed text to wc; -l: count lines
 gunzip -c SRR6357070_1.fastq.gz | wc -l
 ```
 
@@ -397,14 +416,12 @@ takes four lines, as you saw in step 4, so 200,000 lines are
 4, and writes one line to a file:
 
 ```{.bash filename="Terminal (laptop)"}
-echo "SRR6357070_1 reads: $(( $(gunzip -c SRR6357070_1.fastq.gz | wc -l) / 4 ))" > fastq_summary.txt # <1>
-cat fastq_summary.txt                                                                                # <2>
+# $( ): the line count from step 5; $(( ... / 4 )): divided by 4;
+# echo prints the sentence, and > puts it in the file, not on screen
+echo "SRR6357070_1 reads: $(( $(gunzip -c SRR6357070_1.fastq.gz | wc -l) / 4 ))" > fastq_summary.txt
+# cat: print the file, to check what was saved
+cat fastq_summary.txt
 ```
-1. `$( ... )` runs the line count from step 5 and puts its result here;
-   `$(( ... / 4 ))` divides it by 4; `echo` prints the sentence; and `>`
-   sends that sentence into the file `fastq_summary.txt` instead of the
-   screen.
-2. `cat` prints the file, so you can check what was saved.
 
 ```{.console}
 SRR6357070_1 reads: 50000
@@ -464,15 +481,15 @@ values are from one laptop (a Mac); yours will differ. {#tbl-my-computer}
 
 ::: {.panel-tabset group="os"}
 ## macOS
-```{.bash filename="Terminal (laptop)"}
-nproc
-echo "$(( $(sysctl -n hw.memsize) / 1073741824 )) GiB"
-df -h ~
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # nproc: the number of logical CPUs
+$ nproc
 16
+$ # Memory in bytes (sysctl), divided by 2^30 to give GiB
+$ echo "$(( $(sysctl -n hw.memsize) / 1073741824 )) GiB"
 64 GiB
+$ # df: disk space; -h: sizes as K, M, G; ~: your home's disk
+$ df -h ~
 Filesystem      Size  Used Avail Use% Mounted on
 /dev/disk1s4s1  1.9T  1.1T  744G  61% /
 ```
@@ -485,8 +502,11 @@ one disk.
 
 ## Windows (WSL2)
 ```{.bash filename="Terminal (laptop)"}
+# nproc: the number of logical CPUs
 nproc
+# free: memory (RAM); -h: sizes as K, M, G
 free -h
+# df: disk space; -h: sizes as K, M, G; ~: your home's disk
 df -h ~
 ```
 
@@ -502,8 +522,11 @@ the smaller of the two is what you really have.
 
 ## Linux
 ```{.bash filename="Terminal (laptop)"}
+# nproc: the number of logical CPUs
 nproc
+# free: memory (RAM); -h: sizes as K, M, G
 free -h
+# df: disk space; -h: sizes as K, M, G; ~: your home's disk
 df -h ~
 ```
 
@@ -860,7 +883,9 @@ cd ~/bioinf-computing/ch01
 as a second line of `fastq_summary.txt`:
 
 ```{.bash filename="Terminal (laptop)"}
+# Download read 2, with the same flags as in step 2
 curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
+# Count its reads as in step 6, and add the line to the summary
 echo "SRR6357070_2 reads: $(( $(gunzip -c SRR6357070_2.fastq.gz | wc -l) / 4 ))" >> fastq_summary.txt
 cat fastq_summary.txt
 ```
@@ -903,6 +928,7 @@ reason to use a cluster.
 **Exercise 3. How long would it take?** Time the line count:
 
 ```{.bash filename="Terminal (laptop)"}
+# time: run the command, then report how long it took
 time gunzip -c SRR6357070_1.fastq.gz | wc -l
 ```
 

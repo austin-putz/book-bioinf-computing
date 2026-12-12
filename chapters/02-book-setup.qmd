@@ -67,6 +67,8 @@ Windows, "laptop" means your Ubuntu (WSL2) terminal.
 ## macOS
 
 ```{.bash filename="Terminal (laptop)"}
+# -f: stop on a server error; -sS: no progress, but errors;
+# -L: follow moves; | sh runs the downloaded installer
 curl -fsSL https://pixi.sh/install.sh | sh
 ```
 
@@ -82,6 +84,8 @@ installer again.
 In the **Ubuntu** terminal, not PowerShell:
 
 ```{.bash filename="Terminal (laptop)"}
+# -f: stop on a server error; -sS: no progress, but errors;
+# -L: follow moves; | sh runs the downloaded installer
 curl -fsSL https://pixi.sh/install.sh | sh
 ```
 
@@ -91,6 +95,8 @@ shell searches for commands) in `~/.bashrc`.
 ## Linux
 
 ```{.bash filename="Terminal (laptop)"}
+# -f: stop on a server error; -sS: no progress, but errors;
+# -L: follow moves; | sh runs the downloaded installer
 curl -fsSL https://pixi.sh/install.sh | sh
 ```
 
@@ -120,7 +126,9 @@ pixi sends nothing when you use it.
 **Step 2. Download the book's two setup files into the book folder.**
 
 ```{.bash filename="Terminal (laptop)"}
+# && runs cd only if mkdir worked
 mkdir -p ~/bioinf-computing && cd ~/bioinf-computing
+# -f: stop on a server error; -L: follow moves; -O: keep the name
 curl -fLO {{< var setup-url >}}/pixi.toml
 curl -fLO {{< var setup-url >}}/pixi.lock
 ```
@@ -142,6 +150,7 @@ the R packages @sec-r-essentials uses and the Python packages
 :::
 
 ```{.bash filename="Terminal (laptop)"}
+# --locked: install exactly what pixi.lock lists
 pixi install --locked
 ```
 
@@ -188,6 +197,7 @@ Chapter 1 said you could, download the file again first:
 @sec-orientation-first-session, step 2, run inside that folder.)
 
 ```{.bash filename="Terminal (laptop)"}
+# pixi run: run seqkit from the book environment; stats: a summary
 pixi run seqkit stats ~/bioinf-computing/ch01/SRR6357070_1.fastq.gz
 ```
 
@@ -249,6 +259,7 @@ versions this book was tested with.
 Now try the tool on its own, in the same terminal and folder:
 
 ```{.bash filename="Terminal (laptop)"}
+# The same tool, without pixi run
 seqkit version
 ```
 
@@ -449,9 +460,13 @@ on Ceres and Atlas, `/work/<your-group>/<netid>` on Nova
 (@sec-cluster-sites-storage).
 
 ```{.bash filename="Terminal (compute node)"}
+# -p: make any missing parent folders too
 mkdir -p <storage>/bioinf-computing
+# ln -s: make ~/bioinf-computing a link to that folder
 ln -s <storage>/bioinf-computing ~/bioinf-computing
+# >> adds the line to the end of ~/.bashrc, for every new terminal
 echo 'export PIXI_CACHE_DIR=<storage>/pixi-cache' >> ~/.bashrc
+# export: set it in this terminal too
 export PIXI_CACHE_DIR=<storage>/pixi-cache
 ```
 
@@ -514,6 +529,7 @@ opens VS Code from a terminal.
 ## macOS
 
 ```{.bash filename="Terminal (laptop)"}
+# --cask: a desktop app, not a command-line tool
 brew install --cask visual-studio-code
 ```
 
@@ -524,6 +540,7 @@ PATH** (newer releases call it *Install 'code' and optionally 'copilot'
 commands in PATH*). Close and reopen the terminal, then check:
 
 ```{.bash filename="Terminal (laptop)"}
+# which: where the shell finds the code command
 which code
 ```
 
@@ -543,6 +560,7 @@ WSL extension ([VS Code and WSL](https://code.visualstudio.com/docs/remote/wsl))
 Close every Ubuntu window, open a new one, and check:
 
 ```{.bash filename="Terminal (laptop)"}
+# which: where the shell finds the code command
 which code
 ```
 
@@ -566,6 +584,7 @@ two kinds of package are explained in @sec-linux-system-distros. The
 `code` command works as soon as it is installed:
 
 ```{.bash filename="Terminal (laptop)"}
+# which: where the shell finds the code command
 which code
 ```
 
@@ -597,13 +616,12 @@ terminal; on a Mac, after the one-time *Install 'code' command* step.
 *Terminal → New Terminal*. It should run the same
 bash as your system's terminal:
 
-```{.bash filename="Terminal (laptop)"}
-echo "$BASH_VERSION"
-sed --version | head -n 1
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # The version of the bash running now
+$ echo "$BASH_VERSION"
 5.3.15(1)-release
+$ # The first line of sed's version (| passes it on to head)
+$ sed --version | head -n 1
 sed (GNU sed) 4.10
 ```
 
@@ -766,15 +784,15 @@ What happened, line by line:
 
 Now you are on the cluster's login node. Look around, then leave:
 
-```{.bash filename="Terminal (login node)"}
-hostname
-echo "$SHELL"
-exit
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # hostname: the name of the machine you are on
+$ hostname
 nova-login-2
+$ # $SHELL: your login shell
+$ echo "$SHELL"
 /bin/bash
+$ # exit: close the connection
+$ exit
 logout
 Connection to nova.its.iastate.edu closed.
 ```
@@ -832,7 +850,10 @@ connection creates it, so make it if needed, then open the file in VS
 Code:
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: no error if ~/.ssh exists; && runs chmod only if it worked;
+# chmod 700: only you may read, write, or enter the folder
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
+# code: open the file in VS Code (it is made when you save)
 code ~/.ssh/config
 ```
 
@@ -922,13 +943,12 @@ both sites in this book.
 5. Open a terminal (*☰ menu → Terminal → New Terminal*) and check where
    you are:
 
-   ```{.bash filename="Terminal (compute node)"}
-   hostname
-   pwd
-   ```
-
-   ```{.console}
+   ```{.bash .transcript filename="Terminal (compute node)"}
+   $ # hostname: the name of the machine you are on
+   $ hostname
    nova18-69
+   $ # pwd: print the folder you are in
+   $ pwd
    /work/<your-group>/<netid>
    ```
 
@@ -1090,6 +1110,7 @@ you quit, the tool reads whatever the file holds and usually carries on
 `:q!`). To make the tool stop, quit with `:cq` ("quit with an error"). To get nano in those places, set
 
 ```{.bash filename="Terminal (laptop)"}
+# EDITOR: the editor programs open for you; export passes it on
 export EDITOR=nano
 ```
 
@@ -1268,8 +1289,11 @@ Download it, read it, then run it with the number of the chapter you
 are about to start:
 
 ```{.bash filename="Terminal (laptop)"}
+# -o: save as this file; -f: stop on server errors; -L: follow moves
 curl -fL -o ~/bioinf-computing-setup.sh {{< var setup-url >}}/bioinf-computing-setup.sh
+# Read it before running it (q quits)
 less ~/bioinf-computing-setup.sh
+# Run it with the chapter you are about to start (here 4)
 bash ~/bioinf-computing-setup.sh 4
 ```
 
@@ -1452,6 +1476,7 @@ exercise, or deleted `~/bioinf-computing/ch01`, download the file first:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing/ch01
+# -o: save as this file; -f: stop on server errors; -L: follow moves
 curl -fL -o ~/bioinf-computing/ch01/SRR6357070_2.fastq.gz {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
 ```
 

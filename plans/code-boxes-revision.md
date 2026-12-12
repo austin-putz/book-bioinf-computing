@@ -414,8 +414,8 @@ The script also got comments for syntax a reader may have forgotten:
 
 | Chapter | Annotations | Notes | Status |
 |---|---|---|---|
-| 1 Orientation | 2 | | not started |
-| 2 Book setup | 0 | | not started |
+| 1 Orientation | 2 | | **committed** |
+| 2 Book setup | 0 | | **committed** |
 | 3 Organizing projects | 12 | snapshots | not started |
 | 4 Getting help | 0 | | not started |
 | 5 Shell basics | 5 | snapshots | not started |

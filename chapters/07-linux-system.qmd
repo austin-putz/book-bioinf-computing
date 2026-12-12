@@ -89,18 +89,16 @@ Every file and folder belongs to one **user** (its owner) and one
 are, then look at the raw reads you protected in
 @sec-organizing-projects:
 
-```{.bash filename="Terminal (laptop)"}
-whoami
-id
-cd ~/bioinf-computing
-ls -ld data/raw
-ls -l data/raw
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ whoami
 you
+$ id
 uid=1000(you) gid=1000(you) groups=1000(you)
+$ cd ~/bioinf-computing
+$ # -d: the folder itself, not what is inside it
+$ ls -ld data/raw
 dr-xr-xr-x 2 you you 4096 Nov 17 11:22 data/raw
+$ ls -l data/raw
 total 4372
 -r--r--r-- 1 you you     112 Nov 17 11:22 checksums.md5
 -r--r--r-- 1 you you 2239317 Nov 17 11:22 SRR6357070_1.fastq.gz
@@ -134,32 +132,26 @@ something else, and that is where most surprises come from. Try it in
 the practice folder, on a folder `d` holding one readable file, with the owner's
 `x` removed:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch07/perm && cd ~/bioinf-computing/ch07/perm
-mkdir d && echo hello > d/f
-chmod u-x d # <1>
-ls -ld d
-\ls d # <2>
-\ls -l d
-cat d/f
-cd d
-chmod u+x d # <3>
-```
-1. `chmod` changes permissions: `u-x` removes (`-`) execute (`x`) for
-   the user (`u`). The full syntax follows below.
-2. The backslash runs `ls` without any alias your system defines
-   (@sec-linux-system-path); a coloring alias can change what `ls`
-   tries to read.
-3. Put `x` back, so the folder works again.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ~/bioinf-computing/ch07/perm && cd ~/bioinf-computing/ch07/perm
+$ mkdir d && echo hello > d/f
+$ # chmod changes permissions: u-x takes execute (x) from user (u)
+$ chmod u-x d
+$ ls -ld d
 drw-r-xr-x 2 you you 4096 Nov 17 14:02 d
+$ # \ls: no alias; a coloring alias can change what ls reads
+$ \ls d
 f
+$ \ls -l d
 ls: cannot access 'd/f': Permission denied
 total 0
 -????????? ? ? ? ?            ? f
+$ cat d/f
 cat: d/f: Permission denied
+$ cd d
 bash: cd: d: Permission denied
+$ # Put x back, so the folder works again
+$ chmod u+x d
 ```
 
 (Ubuntu 26.04's `ls` shows the `?` line without the `cannot access`
@@ -197,19 +189,18 @@ folder's list, so `rm` needs `w` and `x` on the **folder**; the file's
 own permissions do not matter. Creating a new file is also a change to
 the folder. Changing an existing file is not:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir locked && echo old > locked/data.txt
-chmod a-w locked
-echo new > locked/data.txt; cat locked/data.txt
-echo x > locked/new.txt
-rm locked/data.txt
-chmod u+w locked
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir locked && echo old > locked/data.txt
+$ # a-w: remove write (w) for all (a): user, group, and other
+$ chmod a-w locked
+$ # Overwrite the existing file (> replaces it); then (;) show it
+$ echo new > locked/data.txt; cat locked/data.txt
 new
+$ echo x > locked/new.txt
 bash: locked/new.txt: Permission denied
+$ rm locked/data.txt
 rm: cannot remove 'locked/data.txt': Permission denied
+$ chmod u+w locked
 ```
 
 The folder is read-only, yet `data.txt` was overwritten, because the
@@ -251,26 +242,23 @@ second is the **octal** form: one digit per class, each the sum of
 `r` = 4, `w` = 2, `x` = 1 (@fig-permission-string). So `7` = `rwx`,
 `6` = `rw-`, `5` = `r-x`, `4` = `r--`, `0` = `---`, and `700` means the
 owner may do everything and nobody else anything. GNU `stat` prints
-both forms:
+both forms (macOS's own `stat` has different options:
+@sec-linux-system-gnu-bsd):
 
-```{.bash filename="Terminal (laptop)"}
-touch notes.txt && mkdir private
-stat -c '%A %a %n' notes.txt private # <1>
-chmod u+x notes.txt && ls -l notes.txt
-chmod 644 notes.txt && ls -l notes.txt
-chmod go-rx private && stat -c '%A %a %n' private
-umask
-```
-1. `-c` gives a format: `%A` the string, `%a` the octal number, `%n`
-   the name. (macOS's own `stat` has different options:
-   @sec-linux-system-gnu-bsd.)
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ touch notes.txt && mkdir private
+$ # -c: a format; %A the string, %a the octal number, %n the name
+$ stat -c '%A %a %n' notes.txt private
 -rw-r--r-- 644 notes.txt
 drwxr-xr-x 755 private
+$ chmod u+x notes.txt && ls -l notes.txt
 -rwxr--r-- 1 you you 0 Nov 17 14:04 notes.txt
+$ chmod 644 notes.txt && ls -l notes.txt
 -rw-r--r-- 1 you you 0 Nov 17 14:04 notes.txt
+$ # go-rx: remove read and execute for group and other
+$ chmod go-rx private && stat -c '%A %a %n' private
 drwx------ 700 private
+$ umask
 0022
 ```
 
@@ -446,17 +434,14 @@ and ask the help desk what the site expects.
 Here is what this looks like on Nova, in a group folder and a lab folder
 inside it (names replaced by `<group>`, `<lab>`, and `you`):
 
-```bash
-ls -ld /work/<group> /work/<group>/<lab>
-cd /work/<group>/<lab>
-touch group_test && ls -l group_test
-umask
-```
-
-```
+```{.bash .transcript filename="Terminal (login node)"}
+$ ls -ld /work/<group> /work/<group>/<lab>
 drwxrws--T. 43 root its-hpc-nova-<group> 44 Nov 18 12:11 /work/<group>
 drwxrwsr-x. 16 you  its-hpc-nova-<group> 16 Nov 16 18:24 /work/<group>/<lab>
+$ cd /work/<group>/<lab>
+$ touch group_test && ls -l group_test
 -rw-rw-r--. 1 you its-hpc-nova-<group> 0 Nov 20 12:34 group_test
+$ umask
 0002
 ```
 
@@ -514,21 +499,18 @@ src/01_count_reads.sh`: `bash` read the file. Scripts can also run as
 commands of their own. Make a one-line script in the practice folder (with nano or
 VS Code, or paste this) and try four ways to run it:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/ch07
-printf 'echo "hello from $0"\n' > hello.sh # <1>
-bash hello.sh
-./hello.sh
-chmod u+x hello.sh
-./hello.sh
-hello.sh
-```
-1. `$0` is the name the script was started as (@sec-shell-scripts).
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/ch07
+$ # $0: the name the script was started as; \n: end the line
+$ printf 'echo "hello from $0"\n' > hello.sh
+$ bash hello.sh
 hello from hello.sh
+$ ./hello.sh
 bash: ./hello.sh: Permission denied
+$ chmod u+x hello.sh
+$ ./hello.sh
 hello from ./hello.sh
+$ hello.sh
 bash: hello.sh: command not found
 ```
 
@@ -613,10 +595,9 @@ for a program file with that name in a list of folders. The list is the
 variable `PATH`:
 
 ```{.bash filename="Terminal (laptop)"}
-echo "$PATH" | tr ':' '\n' # <1>
+# PATH is one line, folders separated by :; tr turns each : into \n
+echo "$PATH" | tr ':' '\n'
 ```
-1. `PATH` is one line with folders separated by `:`; `tr` turns each
-   `:` into a newline (@sec-text-tools).
 
 ```{.console}
 /home/you/.pixi/bin
@@ -639,13 +620,19 @@ bash would use them:
 
 ```{.bash filename="Terminal (laptop)"}
 type -a ls
-type cd
 ```
 
 ```{.console}
 ls is aliased to `ls --color=auto'
 ls is /usr/bin/ls
 ls is /bin/ls
+```
+
+```{.bash filename="Terminal (laptop)"}
+type cd
+```
+
+```{.console}
 cd is a shell builtin
 ```
 
@@ -658,7 +645,8 @@ And `cd` is a **builtin**, part of bash, with no file at all
 (@sec-shell-basics). On a Mac after @sec-orientation the answer
 differs:
 
-```{.console}
+```{.bash .transcript filename="Terminal (Mac)"}
+$ type -a ls
 ls is /usr/local/opt/coreutils/libexec/gnubin/ls
 ls is /bin/ls
 ```
@@ -677,14 +665,12 @@ runs the program without the alias, as you did in
 **The book's environment.** Now the explanation @sec-book-setup
 promised. From the project folder:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-type -a seqkit
-pixi run bash -c 'type -a seqkit; echo "$PATH" | tr ":" "\n" | head -n 3'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ type -a seqkit
 bash: type: seqkit: not found
+$ # Under pixi run: where seqkit is, and the first 3 PATH folders
+$ pixi run bash -c 'type -a seqkit; echo "$PATH" | tr ":" "\n" | head -n 3'
 seqkit is /home/you/bioinf-computing/.pixi/envs/default/bin/seqkit
 /home/you/bioinf-computing/.pixi/envs/default/bin
 /home/you/.pixi/bin
@@ -793,15 +779,12 @@ Run the other by its path, `/usr/bin/samtools`.
 
 `PATH` is one of many **variables** the shell keeps. Look at a few:
 
-```{.bash filename="Terminal (laptop)"}
-echo "$HOME"
-echo "$USER"
-echo "$SHELL"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ echo "$HOME"
 /home/you
+$ echo "$USER"
 you
+$ echo "$SHELL"
 /bin/bash
 ```
 
@@ -811,15 +794,12 @@ quits). Now see the difference between a variable that stays in the
 shell and one that is passed on. `bash -c '…'` starts a second bash, a
 **child** of this one, that runs one line and exits:
 
-```{.bash filename="Terminal (laptop)"}
-x=1
-bash -c 'echo "child sees x=[$x]"'
-export x
-bash -c 'echo "child sees x=[$x]"'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ x=1
+$ bash -c 'echo "child sees x=[$x]"'
 child sees x=[]
+$ export x
+$ bash -c 'echo "child sees x=[$x]"'
 child sees x=[1]
 ```
 
@@ -924,17 +904,17 @@ commands from your home folder. That is how the pixi installer's
 two questions about how bash was started. Ask them in the terminal you
 have open, and in a second bash started inside it:
 
-```{.bash filename="Terminal (laptop)"}
-shopt -q login_shell && echo login || echo "not login"
-[[ $- == *i* ]] && echo interactive || echo "not interactive"
-bash -l -c 'shopt -q login_shell && echo login || echo "not login"'
-bash -c '[[ $- == *i* ]] && echo interactive || echo "not interactive"'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # A login shell? && runs the next part on yes, || on no
+$ shopt -q login_shell && echo login || echo "not login"
 not login
+$ # $- holds the shell's settings; an i in it means interactive
+$ [[ $- == *i* ]] && echo interactive || echo "not interactive"
 interactive
+$ # The same questions in a second bash: -l a login shell, -c one line
+$ bash -l -c 'shopt -q login_shell && echo login || echo "not login"'
 login
+$ bash -c '[[ $- == *i* ]] && echo interactive || echo "not interactive"'
 not interactive
 ```
 
@@ -1002,13 +982,12 @@ bash stops reading `~/.profile`, and with it the line that reads
 `~/.bashrc`. Check which files you have:
 
 ```{.bash filename="Terminal (laptop)"}
-ls -a ~ | grep -E '^\.(bash|profile)' # <1>
-grep -n bashrc ~/.bash_profile ~/.bash_login ~/.profile 2>/dev/null # <2>
+# -a: hidden names too; grep -E: names starting .bash or .profile
+ls -a ~ | grep -E '^\.(bash|profile)'
+# Which login file reads ~/.bashrc, on which line (-n);
+# 2>/dev/null hides the messages for files you do not have
+grep -n bashrc ~/.bash_profile ~/.bash_login ~/.profile 2>/dev/null
 ```
-1. `grep -E` with a regular expression (@sec-text-tools): names
-   starting with `.bash` or `.profile`.
-2. Which login file reads `~/.bashrc`, and on which line;
-   `2>/dev/null` hides the messages for files you do not have.
 
 A script that sees one of your variables usually **inherited** it from
 the shell that started it (it was exported there); that does not mean
@@ -1023,11 +1002,10 @@ prints):
 
 ```{.bash filename="Terminal (laptop)"}
 cp -n ~/.bashrc ~/.bashrc.bak-ch07
-echo 'export EDITOR=nano' >> ~/.bashrc # <1>
+# >> appends; a single > would replace your whole ~/.bashrc
+echo 'export EDITOR=nano' >> ~/.bashrc
 tail -n 2 ~/.bashrc
 ```
-1. `>>` **appends**. A single `>` would replace your whole `~/.bashrc`
-   with this one line (@sec-text-tools).
 
 Then open a **new** terminal and check with `echo "$EDITOR"`. (To apply
 the file to the terminal you are in, `source ~/.bashrc` reads it again;
@@ -1057,11 +1035,16 @@ editing, keep a working terminal open, and test in a new one.
 pointed here:
 
 ```{.bash filename="~/.bashrc (additions)"}
-export EDITOR=nano                 # @sec-book-setup
-HISTSIZE=10000                     # remember more history (@sec-shell-basics)
-HISTCONTROL=ignoreboth             # skip duplicates and lines starting with a space
-alias ll='ls -l'                   # a shortcut of your own
-PS1='\u@\h:\w\$ '                  # the prompt: user@host:folder$
+# The editor git and other tools open for you
+export EDITOR=nano
+# Remember more history
+HISTSIZE=10000
+# Skip duplicates and lines starting with a space
+HISTCONTROL=ignoreboth
+# A shortcut of your own
+alias ll='ls -l'
+# The prompt: user@host:folder$
+PS1='\u@\h:\w\$ '
 ```
 
 - **History:** `HISTSIZE` is how many commands a shell remembers (Ubuntu
@@ -1096,14 +1079,13 @@ whether it reads `~/.bashrc` (`grep -n bashrc` on it). If not, add
 
 ## Processes {#sec-linux-system-processes}
 
-Start a command that takes a while, and stop it:
+Start a command that takes a while, and stop it: press
+{{< kbd Ctrl-C >}} while it waits.
 
 ```{.bash filename="Terminal (laptop)"}
-sleep 300 # <1>
+# Wait 300 seconds, doing nothing: a stand-in for a long analysis
+sleep 300
 ```
-1. `sleep` waits for the given number of seconds and does nothing
-   else: a safe stand-in for a long analysis. Press {{< kbd Ctrl-C >}}
-   while it waits.
 
 ```{.console}
 ^C
@@ -1114,21 +1096,18 @@ command gets when {{< kbd Ctrl-C >}} stops it. Now run it in the
 **background** by ending the line with `&`, so the prompt comes back at
 once, and look at what is running:
 
-```{.bash filename="Terminal (laptop)"}
-sleep 300 &
-jobs
-ps
-kill %1
-jobs
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ sleep 300 &
 [1] 3219
+$ jobs
 [1]+  Running                 sleep 300 &
+$ ps
     PID TTY          TIME CMD
    3217 pts/0    00:00:00 bash
    3219 pts/0    00:00:00 sleep
    3220 pts/0    00:00:00 ps
+$ kill %1
+$ jobs
 [1]+  Terminated              sleep 300
 ```
 
@@ -1183,31 +1162,34 @@ program is still there:
 sleep 600
 ```
 
-Press {{< kbd Ctrl-Z >}}, then:
-
-```{.bash filename="Terminal (laptop)"}
-jobs
-ps -o pid,stat,rss,command # <1>
-exit
-```
-1. `-o` chooses columns: `stat` the state (`T` stopped, `S` sleeping,
-   `R` running), `rss` the memory it holds, in kB, `command` the
-   command line. Linux also accepts `cmd`, but the Mac's `ps` does not.
+Press {{< kbd Ctrl-Z >}}. Bash says the job is stopped:
 
 ```{.console}
 ^Z
 [1]+  Stopped                 sleep 600
+```
+
+Then:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ jobs
 [1]+  Stopped                 sleep 600
+$ # -o: columns. stat: state (T stopped, S sleeping, R running);
+$ # rss: the memory it holds, in kB; command: the command line
+$ ps -o pid,stat,rss,command
     PID STAT   RSS COMMAND
    3217 S     4776 bash
    3221 T     1952 sleep 600
    3222 R+    4152 ps -o pid,stat,rss,command
+$ exit
 exit
 There are stopped jobs.
 ```
 
-Bash refuses the first `exit` to warn you. (In a login shell, such as
-a WSL window or a Mac Terminal, `exit` prints `logout` first.) Resume the job with `fg`
+(Linux's `ps` also accepts `cmd` for `command`, but the Mac's does
+not.) Bash refuses the first `exit` to warn you. (In a login shell,
+such as a WSL window or a Mac Terminal, `exit` prints `logout` first.)
+Resume the job with `fg`
 (foreground) or `bg` (background), or end it with `kill %1`. A large
 analysis stopped with {{< kbd Ctrl-Z >}} keeps all its memory until
 then.
@@ -1317,12 +1299,10 @@ inside folders. Ask it about the project, including the hidden `.pixi`
 folder and leaving out the practice folders:
 
 ```{.bash filename="Terminal (laptop)"}
-du -sh --exclude='ch[0-9][0-9]' --exclude=practice ~/bioinf-computing/* ~/bioinf-computing/.pixi | sort -h # <1>
+# -s: one total per name; -h: human units; --exclude: skip names that
+# match a pattern. sort -h: like sort -n, but reads sizes like 1.2G
+du -sh --exclude='ch[0-9][0-9]' --exclude=practice ~/bioinf-computing/* ~/bioinf-computing/.pixi | sort -h
 ```
-1. `-s` one total per name, `-h` human units, `--exclude` skips names
-   that match a pattern. `sort -h` is like @sec-text-tools's `sort -n`,
-   but understands sizes such as `512K` and `1.2G` (with `-n`, `1.2G`
-   would sort before `512K`).
 
 ```{.console}
 4.0K	/home/you/bioinf-computing/NOTEBOOK.md
@@ -1337,7 +1317,9 @@ du -sh --exclude='ch[0-9][0-9]' --exclude=practice ~/bioinf-computing/* ~/bioinf
 1.3G	/home/you/bioinf-computing/.pixi
 ```
 
-The book's software is three hundred times bigger than its data. Real
+(With @sec-text-tools's `sort -n`, `1.2G` would sort before `512K`;
+`sort -h` reads the units.) The book's software is three hundred times
+bigger than its data. Real
 projects reverse that, but environments are never small, which is why
 they belong on storage with room for them (@sec-book-setup).
 
@@ -1733,28 +1715,19 @@ The practice folder from @sec-shell-basics has the same table twice:
 (comma-separated, as if saved from Excel). Ask both the same question:
 how many rows have 30 reads?
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-grep -c $'\t30$' meta/samples.tsv # <1>
-grep -c ',30$' meta/samples_from_excel.csv
-```
-1. `$'\t'` is bash's way to write a tab; `$` in the pattern is the end
-   of the line (@sec-text-tools).
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ # -c: count matching lines; $'\t': a tab; a final $: the line end
+$ grep -c $'\t30$' meta/samples.tsv
 2
+$ grep -c ',30$' meta/samples_from_excel.csv
 0
 ```
 
 No error, and the CSV gives the wrong answer. `cat` shows nothing odd:
 
-```{.bash filename="Terminal (laptop)"}
-cat meta/samples_from_excel.csv
-cat -A meta/samples_from_excel.csv | head -n 3
-cat -A meta/samples.tsv | head -n 3
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cat meta/samples_from_excel.csv
 sample,run_folder,condition,reads
 sample_C,Run 3 final,treated,12
 sample_A,run1,control,9
@@ -1762,9 +1735,12 @@ sample_B,run2,control,30
 sample_E,run5,treated,105
 sample_B,run2,control,30
 sample_D,run4,control,8
+$ # -A: show invisible characters; head -n 3: the first 3 lines
+$ cat -A meta/samples_from_excel.csv | head -n 3
 sample,run_folder,condition,reads^M$
 sample_C,Run 3 final,treated,12^M$
 sample_A,run1,control,9^M$
+$ cat -A meta/samples.tsv | head -n 3
 sample^Irun_folder^Icondition^Ireads$
 sample_C^IRun 3 final^Itreated^I12$
 sample_A^Irun1^Icontrol^I9$
@@ -1786,21 +1762,19 @@ so a pattern anchored at the line end finds nothing.
 **The damage sticks to the last field.** Fields in the middle are clean;
 the last one carries the `\r`:
 
-```{.bash filename="Terminal (laptop)"}
-cut -d, -f2 meta/samples_from_excel.csv | head -n 3 | cat -A
-f=$(sed -n 3p meta/samples_from_excel.csv | cut -d, -f4) # <1>
-printf '%q\n' "$f" # <2>
-[ "$f" = 9 ] && echo same || echo different
-```
-1. Store the `reads` field of line 3 in `f`. `$( )` and variables are
-   @sec-shell-scripts; copy this as it is.
-2. `%q` prints a value with invisible characters spelled out.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -d,: fields are split at commas; -f2: the second field
+$ cut -d, -f2 meta/samples_from_excel.csv | head -n 3 | cat -A
 run_folder$
 Run 3 final$
 run1$
+$ # Store field 4 (reads) of line 3 in f; copy this as it is
+$ f=$(sed -n 3p meta/samples_from_excel.csv | cut -d, -f4)
+$ # %q: print the value with invisible characters spelled out
+$ printf '%q\n' "$f"
 $'9\r'
+$ # Is f the same as 9? (&& runs on yes, || on no)
+$ [ "$f" = 9 ] && echo same || echo different
 different
 ```
 
@@ -1810,7 +1784,9 @@ is plainly there. A two-line sheet in the practice folder shows it:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch07
+# A two-line sheet; \r\n: Windows line endings
 printf 'sample,fastq_1\r\nWT_REP1,SRR6357070_1.fastq.gz\r\n' > sheet.csv
+# $( ): the file named in the last line's second field
 ls ~/bioinf-computing/data/raw/$(tail -n 1 sheet.csv | cut -d, -f2)
 ```
 
@@ -1823,6 +1799,7 @@ exactly right. And a **script** saved with CRLF fails on its first
 line, because the shebang now names a program called `bash\r`:
 
 ```{.bash filename="Terminal (laptop)"}
+# A two-line script; %s\r\n: each line ends Windows-style
 printf '%s\r\n' '#!/usr/bin/env bash' 'echo "hello"' > crlf.sh
 chmod u+x crlf.sh
 ./crlf.sh
@@ -1869,16 +1846,15 @@ removes it; R's and Python's CSV readers handle it.
 **Fix it** by deleting the `\r` at each line end. Write a fixed copy
 first and check it:
 
-```{.bash filename="Terminal (laptop)"}
-sed 's/\r$//' ~/bioinf-computing/practice/share/meta/samples_from_excel.csv > samples_lf.csv
-grep -c $'\r' samples_lf.csv
-echo $?
-grep -c ',30$' samples_lf.csv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # s/\r$//: replace a \r at the end of each line with nothing
+$ sed 's/\r$//' ~/bioinf-computing/practice/share/meta/samples_from_excel.csv > samples_lf.csv
+$ grep -c $'\r' samples_lf.csv
 0
+$ # $?: the last command's exit status
+$ echo $?
 1
+$ grep -c ',30$' samples_lf.csv
 2
 ```
 
@@ -2002,6 +1978,7 @@ makes sure it starts out not executable):
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing/ch07/bin && cd ~/bioinf-computing/ch07
+# \ at a line end: the command goes on on the next line
 printf '%s\r\n' '#!/usr/bin/env bash' \
   '# count_lines.sh: print a file name and its number of lines' \
   'printf "%s: %s lines\n" "$(basename "$1")" "$(wc -l < "$1")"' \
@@ -2031,7 +2008,7 @@ only need to make it run.)
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ ./bin/count_lines.sh samples.csv
 bash: ./bin/count_lines.sh: Permission denied
 $ chmod u+x bin/count_lines.sh
@@ -2055,7 +2032,7 @@ folder is not on `PATH` (127): add it, for this terminal only.
 
 The sheet:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ grep -c ',30$' ~/bioinf-computing/ch07/samples.csv
 0
 $ grep -c $'\r' ~/bioinf-computing/ch07/samples.csv
@@ -2089,8 +2066,10 @@ fails.
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing/ch07/perm2 && cd ~/bioinf-computing/ch07/perm2
 touch notes.txt run.sh && mkdir private
-chmod u+x,go+rx run.sh              # from -rw-r--r--: add x for all, r for group and other
-chmod go-rx private                 # from drwxr-xr-x
+# From -rw-r--r--: add x for all, r for group and other
+chmod u+x,go+rx run.sh
+# From drwxr-xr-x
+chmod go-rx private
 stat -c '%A %a %n' notes.txt run.sh private
 chmod 644 notes.txt && chmod 755 run.sh && chmod 700 private
 ```
@@ -2114,6 +2093,7 @@ which copy each command finds:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ~/bioinf-computing/ch07/fakebin
+# A fake seqkit: a two-line script that only prints a version
 printf '%s\n' '#!/usr/bin/env bash' 'echo "seqkit v0.0.1 (fake)"' > ~/bioinf-computing/ch07/fakebin/seqkit
 chmod u+x ~/bioinf-computing/ch07/fakebin/seqkit
 export PATH="$HOME/bioinf-computing/ch07/fakebin:$PATH"
@@ -2129,9 +2109,13 @@ undo the `PATH` change. (Do not put this in `~/.bashrc`.)
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ type -a seqkit
 seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
+$ seqkit version
 seqkit v0.0.1 (fake)
+$ cd ~/bioinf-computing
+$ pixi run bash -c 'type -a seqkit; seqkit version'
 seqkit is /home/you/bioinf-computing/.pixi/envs/default/bin/seqkit
 seqkit is /home/you/bioinf-computing/ch07/fakebin/seqkit
 seqkit v2.14.0
@@ -2160,19 +2144,20 @@ on each machine, and which one reads `~/.bashrc`.
 
 ```{.bash filename="Terminal (laptop)"}
 cp -n ~/.bashrc ~/.bashrc.bak-ch07
-grep -n 'EDITOR=' ~/.bashrc # <1>
+# Look first: is EDITOR set already?
+grep -n 'EDITOR=' ~/.bashrc
+# -x: whole lines only; -F: plain text, not a pattern; -q: print
+# nothing. || adds the line only if that exact line is missing
 grep -qxF 'export EDITOR=nano' ~/.bashrc ||
-  echo 'export EDITOR=nano' >> ~/.bashrc # <2>
+  echo 'export EDITOR=nano' >> ~/.bashrc
 ls -a ~ | grep -E '^\.(bash|profile)'
 grep -n bashrc ~/.bash_profile ~/.bash_login ~/.profile 2>/dev/null
 ```
-1. Look first. If an active line (not starting with `#`) already sets
-   `EDITOR` to something else, change that line in `nano` rather than
-   adding a second one.
-2. `-x` matches whole lines only, `-F` treats the text as plain text,
-   not a pattern, and `-q` prints nothing. The `||` adds the line only
-   if that exact line is missing, so running it twice does not add it
-   twice. A commented-out `# export EDITOR=vim` does not count.
+
+If an active line (not starting with `#`) already sets `EDITOR` to
+something else, change that line in `nano` rather than adding a second
+one. Running the `||` line twice does not add the line twice; a
+commented-out `# export EDITOR=vim` does not count.
 
 A later line wins over an earlier one, so the real check is a new
 terminal, where `echo "$EDITOR"` prints `nano`. On Ubuntu and WSL you will usually find
@@ -2196,9 +2181,11 @@ and why is it so large compared with the data?
 ```{.bash filename="Terminal (laptop)"}
 sleep 600 &
 ps
-kill %1          # or: kill <the PID from ps>
+# Or: kill <the PID from ps>
+kill %1
 jobs
 cd ~/bioinf-computing
+# .[!.]*: the hidden names too; tail -n 5: the last 5 lines
 du -sh * .[!.]* | sort -h | tail -n 5
 ```
 

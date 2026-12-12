@@ -65,6 +65,7 @@ this chapter's practice folder, `~/bioinf-computing/ch04`, like Chapter
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# -p: no error if ch04 is there already
 mkdir -p ch04
 ```
 
@@ -415,6 +416,8 @@ script then stops depends on the program and the script
 result is still what you wanted, sometimes not. In R:
 
 ```{.bash filename="Terminal (laptop)"}
+# Rscript -e runs the R code in the quotes;
+# as.integer() turns text into whole numbers
 pixi run Rscript -e 'as.integer(c("12","7","n/a"))'
 ```
 
@@ -436,28 +439,23 @@ means it reports a failure. `echo $?` prints the status of the command
 just before it, so run it **immediately** after: any other command in
 between replaces the number.
 
-```{.bash filename="Terminal (laptop)"}
-seqkit version
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # No pixi run in front, as in round 1
+$ seqkit version
 bash: seqkit: command not found
+$ echo $?
 127
 ```
 
 `127` is the shell's code for "command not found". Now the truncated
 file from round 5:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit stats -T ~/bioinf-computing/ch04/broken.fastq.gz
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run seqkit stats -T ~/bioinf-computing/ch04/broken.fastq.gz
 [ERRO] /home/you/bioinf-computing/ch04/broken.fastq.gz: unexpected EOF
 [ERRO]
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+$ echo $?
 0
 ```
 
@@ -536,6 +534,7 @@ above it) and finds none. (If some folder above yours held a
 error would come later.) The fix is the folder, not the command:
 
 ```{.bash filename="Terminal (laptop)"}
+# pwd: print the folder you are in (here, your home folder)
 pwd
 cd ~/bioinf-computing
 ```
@@ -882,6 +881,8 @@ fails, and **rerun after every cut, to check that it still fails the
 same way**. Fewer files, one sample, the first 100 reads:
 
 ```{.bash filename="Terminal (laptop)"}
+# -n 100: the first 100 reads; -o: write them to this file;
+# \ at the end of a line: the command goes on in the next line
 pixi run seqkit head -n 100 data/raw/SRR6357070_1.fastq.gz \
   -o ~/bioinf-computing/ch04/small_R1.fastq.gz
 ```
@@ -1170,17 +1171,14 @@ works. But one more cut shows it is not needed: the error appears with
 no input file at all, because seqkit rejects the flag before it looks
 for files:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit stats --paired
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run seqkit stats --paired
 Error: unknown flag: --paired
 Usage:
   seqkit stats [flags]
 ...
 unknown flag: --paired
+$ echo $?
 255
 ```
 

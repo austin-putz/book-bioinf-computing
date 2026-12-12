@@ -425,7 +425,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 2 Book setup | 0 | | **committed** |
 | 3 Organizing projects | 12 | snapshots | **committed** |
 | 4 Getting help | 0 | | **committed** |
-| 5 Shell basics | 5 | snapshots | not started |
+| 5 Shell basics | 5 | snapshots | **committed** |
 | 6 Text tools | 0 | 68 boxes | not started |
 | 7 Linux system | 17 | | not started |
 | 8 Shell scripts | 31 | 88 boxes; scripts with snapshots | not started |

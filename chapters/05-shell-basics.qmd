@@ -171,18 +171,15 @@ The book never deletes a practice folder for you.
 
 Type these, one at a time:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~
-ls
-lss
-type cd
-type mkdir
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~
+$ ls
 bioinf-computing  bioinf-computing-shared
+$ lss
 bash: lss: command not found
+$ type cd
 cd is a shell builtin
+$ type mkdir
 mkdir is /usr/bin/mkdir
 ```
 
@@ -300,15 +297,28 @@ pwd
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Output
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pwd
 /home/you
+$ cd ~/bioinf-computing
+$ pwd
 /home/you/bioinf-computing
+$ ls
 ch01  ch04  logs         notes.txt  pixi.toml  README.md  src
 ch03  data  NOTEBOOK.md  pixi.lock  practice   results
+$ cd data/raw
+$ pwd
 /home/you/bioinf-computing/data/raw
+$ cd ..
+$ pwd
 /home/you/bioinf-computing/data
+$ cd ../..
+$ pwd
 /home/you
+$ cd -
 /home/you/bioinf-computing/data
+$ cd
+$ pwd
 /home/you
 ```
 
@@ -382,19 +392,16 @@ now", even inside a script. The setup block made a two-line script,
 `~/bioinf-computing/practice/where.sh`, that prints the current folder and
 lists `data/raw`:
 
-```{.bash filename="Terminal (laptop)"}
-cat ~/bioinf-computing/practice/where.sh
-cd ~/bioinf-computing
-bash ~/bioinf-computing/practice/where.sh
-cd ~
-bash ~/bioinf-computing/practice/where.sh
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cat ~/bioinf-computing/practice/where.sh
 pwd
 ls data/raw
+$ cd ~/bioinf-computing
+$ bash ~/bioinf-computing/practice/where.sh
 /home/you/bioinf-computing
 checksums.md5  SRR6357070_1.fastq.gz  SRR6357070_2.fastq.gz
+$ cd ~
+$ bash ~/bioinf-computing/practice/where.sh
 /home/you
 ls: cannot access 'data/raw': No such file or directory
 ```
@@ -415,13 +422,10 @@ scripts from the project folder, as the book does, or `cd` there first.
 
 **Errors you will meet:**
 
-```{.bash filename="Terminal (laptop)"}
-cd nowhere
-cd ~/bioinf-computing/README.md
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd nowhere
 bash: cd: nowhere: No such file or directory
+$ cd ~/bioinf-computing/README.md
 bash: cd: /home/you/bioinf-computing/README.md: Not a directory
 ```
 
@@ -438,20 +442,15 @@ Tab saves typing and catches typos: more in @sec-shell-basics-wildcards.
 :::
 
 **On a cluster.** The same commands work on a login node. Log in as in
-@sec-orientation and run:
+@sec-orientation and run them. The output here is from Nova and SCINet's
+Ceres (both captured November 2026; `<user>` is your user name):
 
-```{.bash filename="Terminal (login node)"}
-pwd
-echo "$HOME"
-type ls
-```
-
-On Nova and on SCINet's Ceres (both captured November 2026; `<user>` is
-your user name):
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ pwd
 /home/<user>
+$ echo "$HOME"
 /home/<user>
+$ type ls
 ls is aliased to `ls --color=auto'
 ```
 
@@ -478,27 +477,25 @@ Relative: `../meta/samples.tsv`. Absolute:
 
 In the project folder, try each option:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-ls -a
-ls -F
-ls -lh data/raw
-ls -ld data/raw
-ls -lt logs
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ ls -a
 .      ch01  data         notes.txt  practice   src
 ..     ch03  logs         pixi.lock  README.md
 .pixi  ch04  NOTEBOOK.md  pixi.toml  results
+$ ls -F
 ch01/  data/        notes.txt  practice/  src/
 ch03/  logs/        pixi.lock  README.md
 ch04/  NOTEBOOK.md  pixi.toml  results/
+$ ls -lh data/raw
 total 4.3M
 -r--r--r-- 1 you you  112 Nov 17 11:22 checksums.md5
 -r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_1.fastq.gz
 -r--r--r-- 1 you you 2.2M Nov 17 11:22 SRR6357070_2.fastq.gz
+$ ls -ld data/raw
 dr-xr-xr-x 2 you you 4096 Nov 17 11:22 data/raw
+$ ls -lt logs
+total 4
 -rw-r--r-- 1 you you 399 Nov 17 12:24 01_count_reads_2026-11-17T122453_7WFs.log
 ```
 
@@ -554,30 +551,26 @@ start with a dot, such as `.pixi`.
 
 Work in this chapter's practice folder:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch05
-cd ~/bioinf-computing/ch05
-mkdir notes
-mkdir p/q
-mkdir -p p/q # <1>
-touch notes/todo.txt # <2>
-cp notes/todo.txt notes/todo_copy.txt
-cp notes backup
-cp -r notes backup # <3>
-mv backup/todo_copy.txt backup/done.txt # <4>
-mv backup old_notes
-ls
-```
-1. `-p` makes every missing folder on the way, and is quiet if the
-   folder exists.
-2. `touch` makes an empty file (or updates the time of an existing one).
-3. `-r` (recursive) copies a folder and everything inside it.
-4. `mv` renames a file here, and renames a folder on the next line: one
-   command, two jobs, moving and renaming.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ~/bioinf-computing/ch05
+$ cd ~/bioinf-computing/ch05
+$ mkdir notes
+$ mkdir p/q
 mkdir: cannot create directory ‘p/q’: No such file or directory
+$ # -p: make every missing folder on the way (quiet if it exists)
+$ mkdir -p p/q
+$ # touch: make an empty file (or update the time of an existing one)
+$ touch notes/todo.txt
+$ cp notes/todo.txt notes/todo_copy.txt
+$ cp notes backup
 cp: -r not specified; omitting directory 'notes'
+$ # -r (recursive): copy a folder and everything inside it
+$ cp -r notes backup
+$ # mv renames a file here, and a folder on the next line:
+$ # one command, two jobs, moving and renaming
+$ mv backup/todo_copy.txt backup/done.txt
+$ mv backup old_notes
+$ ls
 notes  old_notes  p
 ```
 
@@ -588,17 +581,14 @@ new name, or into a folder if `new` is an existing folder:
 
 Now the ways to delete:
 
-```{.bash filename="Terminal (laptop)"}
-rmdir p
-rm p
-rm -r p # <1>
-ls
-```
-1. `rm -r` removes a folder and everything in it.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ rmdir p
 rmdir: failed to remove 'p': Directory not empty
+$ rm p
 rm: cannot remove 'p': Is a directory
+$ # -r: remove a folder and everything in it
+$ rm -r p
+$ ls
 notes  old_notes
 ```
 
@@ -612,35 +602,29 @@ and everything in them.
 copy one over the other (`>` writes a command's output into a file, as
 in @sec-orientation; @sec-text-tools explains it):
 
-```{.bash filename="Terminal (laptop)"}
-echo "version 1" > old.txt
-echo "version 2" > new.txt
-cp new.txt old.txt
-cat old.txt
-echo "version 3" > newer.txt
-mv newer.txt old.txt
-cat old.txt
-ls
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ echo "version 1" > old.txt
+$ echo "version 2" > new.txt
+$ cp new.txt old.txt
+$ cat old.txt
 version 2
+$ echo "version 3" > newer.txt
+$ mv newer.txt old.txt
+$ cat old.txt
 version 3
+$ ls
 new.txt  notes  old_notes  old.txt
 ```
 
 No question, no warning: `version 1` is gone, then `version 2`. `-i`
 (interactive) asks first, and `-n` (no-clobber) never overwrites:
 
-```{.bash filename="Terminal (laptop)"}
-echo "version 4" > new.txt
-cp -n new.txt old.txt
-cat old.txt
-cp -i new.txt old.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ echo "version 4" > new.txt
+$ cp -n new.txt old.txt
+$ cat old.txt
 version 3
+$ cp -i new.txt old.txt
 cp: overwrite 'old.txt'? n
 ```
 
@@ -673,18 +657,15 @@ Go to the practice tree and list what a wildcard would hand to `rm`
 (wildcards are explained in @sec-shell-basics-wildcards; `run*` means
 "names starting with `run`"):
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-ls run*
-ls -d -- run*
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ ls run*
 run1:
 sample_A_R1.fastq.gz  sample_A_R2.fastq.gz
 
 run2:
 sample_B_R1.fastq.gz  sample_B_R1.fastq.gz.tmp  sample_B_R2.fastq.gz
+$ ls -d -- run*
 run1  run2
 ```
 
@@ -701,17 +682,14 @@ Plain `ls run*` showed what is **inside** the two folders. But
 as one argument, but they do not stop a name that starts with `-` from
 being read as an option. Try it on a throw-away file named `-n`:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/ch05
-touch -- -n
-rm -n
-rm -i -- -n
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/ch05
+$ touch -- -n
+$ rm -n
 rm: invalid option -- 'n'
 Try 'rm ./-n' to remove the file '-n'.
 Try 'rm --help' for more information.
+$ rm -i -- -n
 rm: remove regular empty file '-n'? y
 ```
 
@@ -773,18 +751,15 @@ It is gone: replaced without a question. `mv -i` would have asked and
 @sec-organizing-projects made `data/ref`, a link to the shared reference
 folder. Here are four ways to ask where a link points:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-ls -l data/ref
-readlink data/ref
-readlink -f data/ref
-realpath data/raw/../ref
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ ls -l data/ref
 lrwxrwxrwx 1 you you 63 Nov 17 11:22 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+$ readlink data/ref
 /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+$ readlink -f data/ref
 /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+$ realpath data/raw/../ref
 /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
 ```
 
@@ -797,16 +772,13 @@ path. (For reference: you will rarely need `readlink -f` and
 **A broken link.** The practice folder's `ref` points to a path that
 does not exist:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-ls -l ref
-cat ref
-find . -xtype l
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ ls -l ref
 lrwxrwxrwx 1 you you 15 Nov 17 11:40 ref -> /no/such/genome
+$ cat ref
 cat: ref: No such file or directory
+$ find . -xtype l
 ./ref
 ```
 
@@ -823,7 +795,9 @@ new folder `tidy` next to it, in `practice/`:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/practice/share
+# ..: the folder above, so ../tidy sits next to share
 mkdir -p ../tidy
+# ln -s target name: a link called name, pointing to target
 ln -s run1/sample_A_R1.fastq.gz ../tidy/wrong.fastq.gz
 ln -s ../share/run1/sample_A_R1.fastq.gz ../tidy/right.fastq.gz
 file -h ../tidy/wrong.fastq.gz ../tidy/right.fastq.gz
@@ -916,13 +890,22 @@ echo .*
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Output
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share/run1
+$ echo *
 sample_A_R1.fastq.gz sample_A_R2.fastq.gz
+$ echo *.fastq.gz
 sample_A_R1.fastq.gz sample_A_R2.fastq.gz
+$ echo *_R1*
 sample_A_R1.fastq.gz
+$ echo sample_?_R1.fastq.gz
 sample_A_R1.fastq.gz
+$ echo *.fq.gz
 *.fq.gz
+$ cd ..
+$ echo *
 analysis meta notes.txt ref Run 3 final run1 run2
+$ echo .*
 .old_settings
 ```
 
@@ -975,14 +958,11 @@ with spaces, so it cannot show where one ends and the next begins. In
 two. `printf '<%s>\n'` prints each argument on its own line, between
 `<` and `>`:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-echo analysis/*
-printf '<%s>\n' analysis/*
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ echo analysis/*
 analysis/counts FINAL.txt analysis/plot 1.png analysis/plot 2.png
+$ printf '<%s>\n' analysis/*
 <analysis/counts FINAL.txt>
 <analysis/plot 1.png>
 <analysis/plot 2.png>
@@ -1022,13 +1002,10 @@ ranges are for reference; you will meet them again in loops
 **Programs that match patterns themselves.** Compare these two in
 `share`:
 
-```{.bash filename="Terminal (laptop)"}
-ls *.fastq.gz
-find . -name '*.fastq.gz'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ls *.fastq.gz
 ls: cannot access '*.fastq.gz': No such file or directory
+$ find . -name '*.fastq.gz'
 ./run2/sample_B_R1.fastq.gz
 ./run2/sample_B_R2.fastq.gz
 ./run1/sample_A_R1.fastq.gz
@@ -1068,13 +1045,10 @@ quotes bash still expands `$…` (variables, @sec-shell-scripts), and
 inside single quotes it expands nothing. Quoting also turns off
 wildcards and `~` (@tbl-quoting):
 
-```{.bash filename="Terminal (laptop)"}
-ls "run1/*.fastq.gz"
-ls "~/bioinf-computing"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ls "run1/*.fastq.gz"
 ls: cannot access 'run1/*.fastq.gz': No such file or directory
+$ ls "~/bioinf-computing"
 ls: cannot access '~/bioinf-computing': No such file or directory
 ```
 
@@ -1084,13 +1058,10 @@ named `~` inside the current folder, then `bioinf-computing` inside
 that (the `/` still separates folders). Leave `~` outside the quotes,
 or use `$HOME`, which double quotes do expand:
 
-```{.bash filename="Terminal (laptop)"}
-ls ~/"bioinf-computing/practice/share/Run 3 final"
-ls "$HOME/bioinf-computing/practice/share/Run 3 final"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ls ~/"bioinf-computing/practice/share/Run 3 final"
 sample_C_R1.fq.gz  sample_C_R2.fq.gz
+$ ls "$HOME/bioinf-computing/practice/share/Run 3 final"
 sample_C_R1.fq.gz  sample_C_R2.fq.gz
 ```
 
@@ -1220,21 +1191,18 @@ share/Run 3 final/sample_C_R2.fq.gz
 Everything, hidden files included, in the order `find` meets it (yours
 may differ). Now add tests:
 
-```{.bash filename="Terminal (laptop)"}
-find share -name "*.fastq.gz"
-find share -type l
-find share -iname "*final*"
-find share -maxdepth 1 -type f
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ find share -name "*.fastq.gz"
 share/run2/sample_B_R1.fastq.gz
 share/run2/sample_B_R2.fastq.gz
 share/run1/sample_A_R1.fastq.gz
 share/run1/sample_A_R2.fastq.gz
+$ find share -type l
 share/ref
+$ find share -iname "*final*"
 share/analysis/counts FINAL.txt
 share/Run 3 final
+$ find share -maxdepth 1 -type f
 share/notes.txt
 share/.old_settings
 ```
@@ -1272,13 +1240,10 @@ share/Run 3 final/sample_C_R2.fq.gz
 
 Two tests for reference, useful on real data:
 
-```{.bash filename="Terminal (laptop)"}
-find share -type f -size +1k
-find share -mtime +30
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ find share -type f -size +1k
 share/analysis/counts FINAL.txt
+$ find share -mtime +30
 share/notes.txt
 share/.old_settings
 ```
@@ -1300,21 +1265,18 @@ run and miss files.
 
 Both cases, on throw-away files:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch05/findtest/deep
-cd ~/bioinf-computing/ch05/findtest
-touch a_1.fastq.gz a_2.fastq.gz deep/b_1.fastq.gz
-find . -name *.fastq.gz
-rm -i -- a_2.fastq.gz
-find . -name *.fastq.gz
-find . -name "*.fastq.gz"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ~/bioinf-computing/ch05/findtest/deep
+$ cd ~/bioinf-computing/ch05/findtest
+$ touch a_1.fastq.gz a_2.fastq.gz deep/b_1.fastq.gz
+$ find . -name *.fastq.gz
 find: paths must precede expression: `a_2.fastq.gz'
 find: possible unquoted pattern after predicate `-name'?
+$ rm -i -- a_2.fastq.gz
 rm: remove regular empty file 'a_2.fastq.gz'? y
+$ find . -name *.fastq.gz
 ./a_1.fastq.gz
+$ find . -name "*.fastq.gz"
 ./deep/b_1.fastq.gz
 ./a_1.fastq.gz
 ```
@@ -1381,24 +1343,19 @@ error.
 ## Looking inside files {#sec-shell-basics-viewing}
 
 In the project, start with a short file, then the start and end of
-longer ones:
+longer ones. Use your own log's name: `ls -t logs` lists them newest
+first, and {{< kbd Tab >}} completes the name.
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-cat data/meta/samples.tsv
-head -n 3 logs/01_count_reads_2026-11-17T122453_7WFs.log
-tail -n 3 logs/01_count_reads_2026-11-17T122453_7WFs.log
-```
-
-Use your own log's name: `ls -t logs` lists them newest first, and
-{{< kbd Tab >}} completes the name.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ cat data/meta/samples.tsv
 sample	run	geo_sample	condition	replicate
 WT_REP1	SRR6357070	GSM2879618	wild_type	1
+$ head -n 3 logs/01_count_reads_2026-11-17T122453_7WFs.log
 started:  2026-11-17 12:24:53 -0600
 host:     your-laptop
 script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh
+$ tail -n 3 logs/01_count_reads_2026-11-17T122453_7WFs.log
 command:  seqkit stats -T data/raw/*.fastq.gz
 output:   e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv
 finished: 2026-11-17 12:24:53 -0600
@@ -1459,16 +1416,14 @@ garble the terminal (type `reset` and press {{< kbd Enter >}}, or close
 the tab). Read compressed text with `zless`, which comes with gzip, or
 with `gunzip -c … | head`, as in @sec-orientation:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 4
-zless data/raw/SRR6357070_1.fastq.gz
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -c: write to the screen, keep the file; | head -n 4: first 4 lines
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 4
 @SRR6357070.25017281 25017281/1 kraken:taxid|4932
 CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT
 +
 BBBBBFFFFFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFBFFFFFFF
+$ zless data/raw/SRR6357070_1.fastq.gz
 ```
 
 One read, four lines (@sec-fasta-fastq explains them). `zless` opens
@@ -1684,12 +1639,19 @@ echo run[!1]/*
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ echo */*_R1*
 Run 3 final/sample_C_R1.fq.gz run1/sample_A_R1.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp
+$ echo run?/*
 run1/sample_A_R1.fastq.gz run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz
+$ echo */*.f*q.gz
 Run 3 final/sample_C_R1.fq.gz Run 3 final/sample_C_R2.fq.gz run1/sample_A_R1.fastq.gz run1/sample_A_R2.fastq.gz run2/sample_B_R1.fastq.gz run2/sample_B_R2.fastq.gz
+$ echo *.bam
 *.bam
+$ echo .*
 .old_settings
+$ echo run[!1]/*
 run2/sample_B_R1.fastq.gz run2/sample_B_R1.fastq.gz.tmp run2/sample_B_R2.fastq.gz
 ```
 
@@ -1756,8 +1718,10 @@ links.)
 ## Answer
 
 ```{.bash filename="Terminal (laptop)"}
+# Step 1: list every read file
 cd ~/bioinf-computing/ch05
 find share -type f \( -name "*.fastq.gz" -o -name "*.fq.gz" \)
+# Step 2: link each one, with an absolute target
 mkdir -p ~/bioinf-computing/ch05/tidy/fastq
 cd ~/bioinf-computing/ch05/tidy/fastq
 ln -s ~/bioinf-computing/ch05/share/run1/sample_A_R1.fastq.gz .
@@ -1766,6 +1730,7 @@ ln -s ~/bioinf-computing/ch05/share/run2/sample_B_R1.fastq.gz .
 ln -s ~/bioinf-computing/ch05/share/run2/sample_B_R2.fastq.gz .
 ln -s ~/bioinf-computing/ch05/share/"Run 3 final"/sample_C_R1.fq.gz sample_C_R1.fastq.gz
 ln -s ~/bioinf-computing/ch05/share/"Run 3 final"/sample_C_R2.fq.gz sample_C_R2.fastq.gz
+# Step 3: remove the broken link, preview, then delete the .tmp file
 cd ~/bioinf-computing/ch05/share
 unlink ref
 ls -d -- run2/*.tmp

@@ -61,6 +61,13 @@ committed.
    the same comments. If the script has a catch-up snapshot
    (`setup/snapshots/index.tsv`, type `block`), copy the chapter's
    block into the snapshot.
+   **Exception: a script whose MD5 is printed or checked elsewhere**
+   (an `md5` row in `index.tsv`, a checksum in shown output or in
+   `tests/catchup/`) stays exactly as it is, comments included:
+   adding a line changes its checksum in every chapter that shows it.
+   Example: `src/01_count_reads.sh` in Chapter 3 (MD5 `76fa8eb6…`,
+   shown in Chapters 3, 4, 5 and 8). Its line-by-line explanation
+   lives in the chapter that teaches it (Chapter 8).
 7. **Check:**
    - `quarto render chapters/NN-slug.qmd`;
    - in the browser: every transcript has the right number of commands
@@ -416,7 +423,7 @@ The script also got comments for syntax a reader may have forgotten:
 |---|---|---|---|
 | 1 Orientation | 2 | | **committed** |
 | 2 Book setup | 0 | | **committed** |
-| 3 Organizing projects | 12 | snapshots | not started |
+| 3 Organizing projects | 12 | snapshots | **committed** |
 | 4 Getting help | 0 | | not started |
 | 5 Shell basics | 5 | snapshots | not started |
 | 6 Text tools | 0 | 68 boxes | not started |

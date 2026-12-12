@@ -68,11 +68,10 @@ book folder and make the empty folders of the layout:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-mkdir -p data/raw data/meta src results logs # <1>
+# -p: make data/ on the way to data/raw; no error if one exists
+mkdir -p data/raw data/meta src results logs
 ls
 ```
-1. `mkdir` makes folders; `-p` makes `data/` on the way to `data/raw`,
-   and says nothing if a folder already exists.
 
 ```{.console}
 ch01  data  logs  notes.txt  pixi.lock  pixi.toml  README.md  results  src
@@ -110,6 +109,7 @@ practice folders. Indentation shows what is inside what, `->` marks a
 link and where it points, and the last line counts what it found.
 
 ```{.bash filename="Terminal (laptop)"}
+# -I: leave out names that match; | in the pattern means "or"
 pixi run tree -I 'ch[0-9][0-9]|practice'
 ```
 
@@ -223,13 +223,13 @@ Start with a puzzle. In the practice folder, make seven empty files with
 names like the ones on many lab drives, then list them:
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make parent folders too; && runs cd only if mkdir worked
 mkdir -p ~/bioinf-computing/ch03/names && cd ~/bioinf-computing/ch03/names
-touch run1.sh run2.sh run10.sh final.txt "Final FINAL (2).txt" "9-15-25 counts.csv" "10-2-26 counts.csv" # <1>
-ls -1 # <2>
+# touch: make empty files; quotes keep a name with spaces in one piece
+touch run1.sh run2.sh run10.sh final.txt "Final FINAL (2).txt" "9-15-25 counts.csv" "10-2-26 counts.csv"
+# -1 (the digit one): one name per line
+ls -1
 ```
-1. `touch` makes empty files. The quotes keep each name with spaces in
-   one piece.
-2. `-1` (the digit one) lists one name per line.
 
 ```{.console}
 '10-2-26 counts.csv'
@@ -250,6 +250,7 @@ names with spaces to warn you, and spaces break commands that are not
 quoted:
 
 ```{.bash filename="Terminal (laptop)"}
+# -l: count lines (the name is left unquoted, on purpose)
 wc -l 10-2-26 counts.csv
 ```
 
@@ -305,11 +306,12 @@ the practice folder `ch01`. Move them into the project:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-mv ch01/SRR6357070_1.fastq.gz ch01/SRR6357070_2.fastq.gz data/raw/ # <1>
+# mv: move files; the last name is where they go (on one disk,
+# a move only changes where a file is listed, so it is instant)
+mv ch01/SRR6357070_1.fastq.gz ch01/SRR6357070_2.fastq.gz data/raw/
+# -l: long listing, with sizes in bytes
 ls -l data/raw
 ```
-1. `mv` moves files; the last name is where they go. Moving within one
-   disk only changes where the file is listed, so it is instant.
 
 ```{.console}
 total 4368
@@ -329,6 +331,7 @@ still moved. Download each missing one straight into `data/raw/`:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# -o: save as this file; -f: stop on server errors; -L: follow moves
 curl -fL -o data/raw/SRR6357070_1.fastq.gz {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_1.fastq.gz
 curl -fL -o data/raw/SRR6357070_2.fastq.gz {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
 ```
@@ -355,11 +358,11 @@ files against it:
 
 ```{.bash filename="Terminal (laptop)"}
 cd data/raw
-md5sum -c checksums.md5 # <1>
+# md5sum -c (check): read the list, recompute each file's checksum,
+# and compare the two
+md5sum -c checksums.md5
 cd ~/bioinf-computing
 ```
-1. `md5sum` computes MD5 checksums; `-c` (check) reads a list of them,
-   recomputes each file's, and compares.
 
 ```{.console}
 SRR6357070_1.fastq.gz: OK
@@ -419,27 +422,23 @@ computing its checksum, `md5sum -c` happily prints `OK`.
 **Protect it, first on a toy.** Raw data is never edited, so make it
 read-only. Try it first on a practice folder with one small file:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch03/locked && cd ~/bioinf-computing/ch03
-echo "first line" > locked/notes.txt
-chmod a-w locked/notes.txt locked # <1>
-echo "second line" >> locked/notes.txt # <2>
-rm -f locked/notes.txt # <3>
-mv locked/notes.txt notes_moved.txt
-touch locked/new.txt
-```
-1. `chmod` changes a file's permissions; `a-w` removes (`-`) write
-   permission (`w`) for all users (`a`). Here it locks both the file and
-   the folder that holds it.
-2. Try to add a line, then (next lines) to delete the file, move it out,
-   and add a new file.
-3. `-f` deletes without asking. Without it, `rm` may stop to ask about
-   a read-only file; a job running unattended cannot answer.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -p: make parent folders too; && runs cd only if mkdir worked
+$ mkdir -p ~/bioinf-computing/ch03/locked && cd ~/bioinf-computing/ch03
+$ # > writes the line into a new file
+$ echo "first line" > locked/notes.txt
+$ # chmod changes permissions. a-w: remove (-) write permission
+$ # (w) for all users (a), from the file and from its folder
+$ chmod a-w locked/notes.txt locked
+$ # Now try to add a line (>>), delete, move out, and add a file
+$ echo "second line" >> locked/notes.txt
 bash: locked/notes.txt: Permission denied
+$ # -f: delete without asking (an unattended job cannot answer)
+$ rm -f locked/notes.txt
 rm: cannot remove 'locked/notes.txt': Permission denied
+$ mv locked/notes.txt notes_moved.txt
 mv: cannot move 'locked/notes.txt' to 'notes_moved.txt': Permission denied
+$ touch locked/new.txt
 touch: cannot touch 'locked/new.txt': Permission denied
 ```
 
@@ -449,6 +448,7 @@ permission controls them, not the file's. A read-only file in a
 writable folder can still be deleted:
 
 ```{.bash filename="Terminal (laptop)"}
+# The same, but only the file is read-only, not its folder
 mkdir -p open && echo "first line" > open/notes.txt
 chmod a-w open/notes.txt
 rm -f open/notes.txt
@@ -462,16 +462,14 @@ when its input is a terminal, even from a script you started there. With
 
 **Now protect the real raw data**, files and folder:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-chmod a-w data/raw/* data/raw
-ls -ld data/raw # <1>
-ls -l data/raw
-```
-1. `-d` lists the folder itself instead of its contents.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ # a-w: no one may write; data/raw/* is every file in data/raw
+$ chmod a-w data/raw/* data/raw
+$ # -d: list the folder itself, not what is in it
+$ ls -ld data/raw
 dr-xr-xr-x 2 you you 4096 Nov 17 11:22 data/raw
+$ ls -l data/raw
 total 4372
 -r--r--r-- 1 you you     112 Nov 17 11:22 checksums.md5
 -r--r--r-- 1 you you 2239317 Nov 17 11:22 SRR6357070_1.fastq.gz
@@ -486,9 +484,12 @@ locked), add the file and its line from the source's checksum list,
 check, and lock everything again:
 
 ```{.bash filename="Terminal (laptop)"}
+# u+w: give write permission back, to you (u) only
 chmod u+w data/raw data/raw/checksums.md5
 # add the new file and its line in checksums.md5, then:
+# check inside data/raw; each && runs only if the last step worked
 cd data/raw && md5sum -c checksums.md5 && cd ~/bioinf-computing
+# Read-only again, files and folder
 chmod a-w data/raw/* data/raw
 ```
 
@@ -530,8 +531,10 @@ link it into the project.
 only, 71 kB) and its annotation into it:
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make every missing folder on the way
 mkdir -p ~/bioinf-computing-shared/references/yeast_R64-1-1_test
 cd ~/bioinf-computing-shared/references/yeast_R64-1-1_test
+# -f: stop on server errors; -L: follow moves; -O: keep the name
 curl -fLO {{< var testdata-url >}}/reference/genome.fa.gz
 curl -fLO {{< var testdata-url >}}/reference/genes.gtf.gz
 ```
@@ -544,6 +547,7 @@ Give it a checksum list, as the person who set up the folder would:
 ```
 
 ```{.bash filename="Terminal (laptop)"}
+# -c: check each file the list names
 md5sum -c checksums.md5
 ```
 
@@ -569,22 +573,19 @@ And a README, so anyone who finds the folder knows what it is:
 Then protect the folder, as a lab would protect its shared references:
 
 ```{.bash filename="Terminal (laptop)"}
+# a-w: no one may write, to the files (/*) and the folder itself
 chmod a-w ~/bioinf-computing-shared/references/yeast_R64-1-1_test/* ~/bioinf-computing-shared/references/yeast_R64-1-1_test
 ```
 
 **Link it into the project:**
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-ln -s ~/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref # <1>
-ls -l data/ref
-ls data/ref/
-```
-1. `ln -s target name` makes a symbolic link called `name` that points
-   to `target`.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ # ln -s target name: a link called name, pointing to target
+$ ln -s ~/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref
+$ ls -l data/ref
 lrwxrwxrwx 1 you you 63 Nov 17 11:22 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+$ ls data/ref/
 checksums.md5  genes.gtf.gz  genome.fa.gz  README.md
 ```
 
@@ -609,22 +610,22 @@ See both halves of that on a toy link in the practice folder (never on
 the real reference). Writing through a link writes to the original, and
 removing the link leaves the original alone:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/ch03
-mkdir -p target && echo "original line" > target/note.txt
-ln -s target toylink
-echo "added through the link" >> toylink/note.txt
-cat target/note.txt
-unlink toylink # <1>
-ls
-cat target/note.txt
-```
-1. `unlink` removes one link (or file) and nothing else.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/ch03
+$ # A folder, target, with one file holding one line
+$ mkdir -p target && echo "original line" > target/note.txt
+$ # toylink: a link that points to the folder target
+$ ln -s target toylink
+$ # Add a line through the link (>> adds to the end)
+$ echo "added through the link" >> toylink/note.txt
+$ cat target/note.txt
 original line
 added through the link
+$ # unlink: remove one link (or file), and nothing else
+$ unlink toylink
+$ ls
 locked  names  open  target
+$ cat target/note.txt
 original line
 added through the link
 ```
@@ -796,8 +797,11 @@ it came, under a name that says so:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# -o: save as this file; -f: stop on server errors; -L: follow moves
 curl -fL -o data/meta/samplesheet_upstream.csv {{< var testdata-url >}}/samplesheet/v3.10/samplesheet_test.csv
+# md5sum: print the file's MD5 checksum, to compare with the book's
 md5sum data/meta/samplesheet_upstream.csv
+# code: open it in VS Code
 code data/meta/samplesheet_upstream.csv
 ```
 
@@ -861,10 +865,13 @@ at a time (`printf` prints its text, `\t` is a tab, `\n` ends the line;
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# reads.tsv: a header line (> starts the file), then one row (>>)
 printf 'sample\trun\tfastq_1\tfastq_2\n' > data/meta/reads.tsv
 printf 'WT_REP1\tSRR6357070\tdata/raw/SRR6357070_1.fastq.gz\tdata/raw/SRR6357070_2.fastq.gz\n' >> data/meta/reads.tsv
+# samples.tsv: the same, a header line and one row
 printf 'sample\trun\tgeo_sample\tcondition\treplicate\n' > data/meta/samples.tsv
 printf 'WT_REP1\tSRR6357070\tGSM2879618\twild_type\t1\n' >> data/meta/samples.tsv
+# cat with two files prints one, then the other
 cat data/meta/reads.tsv data/meta/samples.tsv
 ```
 
@@ -1267,7 +1274,9 @@ own folders.
 files:
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make parent folders too; && runs cd only if mkdir worked
 mkdir -p ~/bioinf-computing/ch03/messy && cd ~/bioinf-computing/ch03/messy
+# Eight empty files (touch); quotes keep each name in one piece
 touch "SRR6357070 R1.fastq.gz" "Analysis.R" "plot 1.png" "plot 2.png" "plot 10.png" "counts final.txt" "counts final_v2.txt" "11-3-25 notes.txt"
 ```
 
@@ -1276,6 +1285,7 @@ tables, and `_v2` added one sample. Write down a new name for each file,
 then rename them with `mv`, quoting the old names, for example:
 
 ```{.bash filename="Terminal (laptop)"}
+# mv old new: rename; the old name has a space, so it is quoted
 mv "plot 1.png" plot_01.png
 ```
 
@@ -1307,8 +1317,11 @@ checksum list beside it, and check:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch03
+# A cut-off copy of read 1, saved here under the same name
 head -c 1000000 ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz > SRR6357070_1.fastq.gz
+# Copy the checksum list here (. is this folder)
 cp ~/bioinf-computing/data/raw/checksums.md5 .
+# Check against the list (-c), then test the gzip file (-t)
 md5sum -c checksums.md5
 gzip -t SRR6357070_1.fastq.gz
 ```
@@ -1321,12 +1334,14 @@ sample?
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ md5sum -c checksums.md5
 SRR6357070_1.fastq.gz: FAILED
 md5sum: SRR6357070_2.fastq.gz: No such file or directory
 SRR6357070_2.fastq.gz: FAILED open or read
 md5sum: WARNING: 1 listed file could not be read
 md5sum: WARNING: 1 computed checksum did NOT match
+$ gzip -t SRR6357070_1.fastq.gz
 gzip: SRR6357070_1.fastq.gz: unexpected end of file
 gzip: SRR6357070_1.fastq.gz: uncompress failed
 ```
@@ -1377,14 +1392,15 @@ match when joined; @sec-tabular-data shows how to detect it.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# Keep a copy of the result outside results/
 cp results/read_counts.tsv ch03/read_counts_before.tsv
+# -r: delete the folder and everything in it
 rm -r results
 pixi run bash src/01_count_reads.sh
-cmp ch03/read_counts_before.tsv results/read_counts.tsv # <1>
+# cmp: compare byte by byte; prints nothing if they are identical
+cmp ch03/read_counts_before.tsv results/read_counts.tsv
 ls logs
 ```
-1. `cmp` compares two files byte by byte and prints nothing if they are
-   identical.
 
 Then add a `NOTEBOOK.md` entry for today.
 

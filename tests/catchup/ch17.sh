@@ -29,6 +29,7 @@ grep -q 'Uniquely mapped reads % |	81.79%' results/align/SRR6357070_Log.final.ou
 [[ -z $(find results/align -name '.tmp.*') ]]
 
 step "Section 10: the same counts in R and in Python"
+# shellcheck disable=SC2016  # $records is R code, in single quotes on purpose
 r=$(pixi run Rscript --vanilla -e 'suppressPackageStartupMessages(library(Rsamtools))
   bf <- BamFile("results/align/SRR6357070.sorted.bam")
   region <- GenomicRanges::GRanges("I", IRanges::IRanges(164000, 165000))

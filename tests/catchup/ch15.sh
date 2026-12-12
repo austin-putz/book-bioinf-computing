@@ -40,7 +40,7 @@ trap 'rm -rf "$scratch"' EXIT
   done
   sed -i 's/SRR6357070/SRR6357007/' a_typo/samples.tsv
   sed -i 's/^WT_REP1\tSRR6357070\t/WT_REP1\tSRR6357070 \t/' b_space/reads.tsv
-  tail -n 1 c_dup/samples.tsv >> c_dup/samples.tsv
+  last=$(tail -n 1 c_dup/samples.tsv) && printf '%s\n' "$last" >> c_dup/samples.tsv
   sed -i '/_2\.fastq\.gz/d' d_mate/read_counts.tsv
   sed -i 's/\t50000\t5050000\t/\t-1\t5050000\t/' e_count/read_counts.tsv
   sed -i 's#\tdata/raw/SRR6357070_2\.fastq\.gz$#\tdata/raw/SRR6357071_2.fastq.gz#' f_path/reads.tsv

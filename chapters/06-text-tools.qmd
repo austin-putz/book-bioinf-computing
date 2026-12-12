@@ -77,12 +77,9 @@ a block says otherwise.
 Rerun two commands from @sec-orientation, this time on the project's
 copy of the file:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 8
-gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -c: decompress to the screen, keeping the .gz file
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 8
 @SRR6357070.25017281 25017281/1 kraken:taxid|4932
 CCTGAATCGAGAAGGAGGTGTCCAGGGAGTTCATCATCAGAATGATTAGTATGATTTACTGTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT
 +
@@ -91,6 +88,7 @@ BBBBBFFFFFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
 GTCAGATTGGAAGTCATGGTCAGATTCTATGTTAAGATCATCGGATTGTTGGATCTCATTTGACGCAATGAACGATTGATATGAAGCAGTTAAACGGTTTA
 +
 BBBBBFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFB
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l
 200000
 ```
 
@@ -217,6 +215,7 @@ count with `>>`. Do the same into the practice folder, running the `>`
 line **twice**:
 
 ```{.bash filename="Terminal (laptop)"}
+# $( ): the output of the command inside; $(( … / 4 )): divide by 4
 echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing/ch06/fastq_summary.txt
 echo "SRR6357070_1 reads: $(( $(gunzip -c data/raw/SRR6357070_1.fastq.gz | wc -l) / 4 ))" > ~/bioinf-computing/ch06/fastq_summary.txt
 cat ~/bioinf-computing/ch06/fastq_summary.txt
@@ -248,13 +247,10 @@ it does not exist.
 
 `<` goes the other way: it connects a file to a program's stdin.
 
-```{.bash filename="Terminal (laptop)"}
-wc -l ~/bioinf-computing/ch06/fastq_summary.txt
-wc -l < ~/bioinf-computing/ch06/fastq_summary.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ wc -l ~/bioinf-computing/ch06/fastq_summary.txt
 3 /home/you/bioinf-computing/ch06/fastq_summary.txt
+$ wc -l < ~/bioinf-computing/ch06/fastq_summary.txt
 3
 ```
 
@@ -265,17 +261,16 @@ name to print. That makes `<` handy when you want only the number.
 
 Make a three-line toy file and try to sort it "in place":
 
-```{.bash filename="Terminal (laptop)"}
-printf 'b\na\nc\n' > ~/bioinf-computing/ch06/toy.txt
-cat ~/bioinf-computing/ch06/toy.txt
-sort ~/bioinf-computing/ch06/toy.txt > ~/bioinf-computing/ch06/toy.txt
-wc -c ~/bioinf-computing/ch06/toy.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # printf writes the text; each \n starts a new line
+$ printf 'b\na\nc\n' > ~/bioinf-computing/ch06/toy.txt
+$ cat ~/bioinf-computing/ch06/toy.txt
 b
 a
 c
+$ sort ~/bioinf-computing/ch06/toy.txt > ~/bioinf-computing/ch06/toy.txt
+$ # -c: count bytes
+$ wc -c ~/bioinf-computing/ch06/toy.txt
 0 /home/you/bioinf-computing/ch06/toy.txt
 ```
 
@@ -332,13 +327,11 @@ refuses to overwrite. Bash has the same idea for `>`. Try it inside
 `( … )`, which runs the commands in a separate copy of the shell, so the
 setting goes away afterwards:
 
-```{.bash filename="Terminal (laptop)"}
-( set -o noclobber; echo x > ~/bioinf-computing/ch06/toy.txt )
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ( set -o noclobber; echo x > ~/bioinf-computing/ch06/toy.txt )
 bash: /home/you/bioinf-computing/ch06/toy.txt: cannot overwrite existing file
+$ # $?: the last command's exit status (0 means success)
+$ echo $?
 1
 ```
 
@@ -459,17 +452,15 @@ stream 0, stdout 1, and stderr 2, so `2>` redirects stderr. Go back to
 @sec-getting-help's truncated file. Make a copy in the practice folder
 and run seqkit on it, with each stream to its own file:
 
-```{.bash filename="Terminal (laptop)"}
-head -c 1000000 data/raw/SRR6357070_1.fastq.gz > ~/bioinf-computing/ch06/broken.fastq.gz
-pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz \
-  > ~/bioinf-computing/ch06/out.tsv \
-  2> ~/bioinf-computing/ch06/err.txt
-cat ~/bioinf-computing/ch06/out.tsv
-cat ~/bioinf-computing/ch06/err.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -c 1000000: the first million bytes only, a file cut short
+$ head -c 1000000 data/raw/SRR6357070_1.fastq.gz > ~/bioinf-computing/ch06/broken.fastq.gz
+$ pixi run seqkit stats -T ~/bioinf-computing/ch06/broken.fastq.gz \
+>   > ~/bioinf-computing/ch06/out.tsv \
+>   2> ~/bioinf-computing/ch06/err.txt
+$ cat ~/bioinf-computing/ch06/out.tsv
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
+$ cat ~/bioinf-computing/ch06/err.txt
 [ERRO] /home/you/bioinf-computing/ch06/broken.fastq.gz: unexpected EOF
 [ERRO]
 ```
@@ -517,15 +508,12 @@ a screen of errors look clean.
 
 **The pipe carries stdout only.** Count the lines of the broken file:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c ~/bioinf-computing/ch06/broken.fastq.gz | wc -l
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c ~/bioinf-computing/ch06/broken.fastq.gz | wc -l
 
 gzip: /home/you/bioinf-computing/ch06/broken.fastq.gz: unexpected end of file
 89515
+$ echo $?
 0
 ```
 
@@ -598,13 +586,8 @@ From here on the chapter uses the copy in `~/bioinf-computing/ch06`. (It
 is not the project's `data/meta/samples.tsv`, which has different
 columns.) Look at it:
 
-```{.bash filename="Terminal (laptop)"}
-cat ~/bioinf-computing/ch06/samples.tsv
-wc -l ~/bioinf-computing/ch06/samples.tsv
-cat -A ~/bioinf-computing/ch06/samples.tsv | head -n 3
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cat ~/bioinf-computing/ch06/samples.tsv
 sample	run_folder	condition	reads
 sample_C	Run 3 final	treated	12
 sample_A	run1	control	9
@@ -612,7 +595,9 @@ sample_B	run2	control	30
 sample_E	run5	treated	105
 sample_B	run2	control	30
 sample_D	run4	control	8
+$ wc -l ~/bioinf-computing/ch06/samples.tsv
 7 /home/you/bioinf-computing/ch06/samples.tsv
+$ cat -A ~/bioinf-computing/ch06/samples.tsv | head -n 3
 sample^Irun_folder^Icondition^Ireads$
 sample_C^IRun 3 final^Itreated^I12$
 sample_A^Irun1^Icontrol^I9$
@@ -643,18 +628,15 @@ cut -f1 ~/bioinf-computing/ch06/samples.tsv | uniq -c
 only with the line before it, and the two `sample_B` lines are not next
 to each other. Sort first, so equal values become neighbors:
 
-```{.bash filename="Terminal (laptop)"}
-cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
-cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -d
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
       1 sample
       1 sample_A
       2 sample_B
       1 sample_C
       1 sample_D
       1 sample_E
+$ cut -f1 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -d
 sample_B
 ```
 
@@ -670,15 +652,12 @@ other. Sort first: `sort | uniq -c`.
 
 **Skip the header.** Count the conditions:
 
-```{.bash filename="Terminal (laptop)"}
-cut -f3 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
-tail -n +2 ~/bioinf-computing/ch06/samples.tsv | cut -f3 | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cut -f3 ~/bioinf-computing/ch06/samples.tsv | sort | uniq -c
       1 condition
       4 control
       2 treated
+$ tail -n +2 ~/bioinf-computing/ch06/samples.tsv | cut -f3 | sort | uniq -c
       4 control
       2 treated
 ```
@@ -690,18 +669,15 @@ print the last two lines.)
 **Numbers sort as text.** Sort the rows by the `reads` column, as text
 and then as numbers:
 
-```{.bash filename="Terminal (laptop)"}
-tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4
-tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4n
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4
 sample_E	run5	treated	105
 sample_C	Run 3 final	treated	12
 sample_B	run2	control	30
 sample_B	run2	control	30
 sample_D	run4	control	8
 sample_A	run1	control	9
+$ tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -t$'\t' -k4,4n
 sample_D	run4	control	8
 sample_A	run1	control	9
 sample_C	Run 3 final	treated	12
@@ -843,17 +819,11 @@ all. A tool that expects `gene` lines would find none here.
 
 Now column 1, the sequence (chromosome) names:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/ref/genes.gtf.gz | cut -f1 | sort | uniq -c
-gunzip -c data/ref/genome.fa.gz | grep '^>'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/ref/genes.gtf.gz | cut -f1 | sort | uniq -c
     599 I
       1 not_in_genome
-```
-
-```{.console}
+$ gunzip -c data/ref/genome.fa.gz | grep '^>'
 >I
 ```
 
@@ -872,15 +842,12 @@ counting found something you would otherwise meet as a pipeline error.
 **Text sort vs numeric sort, on real coordinates.** Column 4 holds start
 positions. Take the first 12 transcript starts and sort them both ways:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/ref/genes.gtf.gz | grep -w transcript | cut -f4 | head -n 12 \
-  > ~/bioinf-computing/ch06/starts.txt
-sort ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
-sort -n ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/ref/genes.gtf.gz | grep -w transcript | cut -f4 | head -n 12 \
+>   > ~/bioinf-computing/ch06/starts.txt
+$ sort ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
 10091 11565 12046 13363 1807 21566 22395 24000 2480 335 538 7235
+$ sort -n ~/bioinf-computing/ch06/starts.txt | tr '\n' ' '; echo
 335 538 1807 2480 7235 10091 11565 12046 13363 21566 22395 24000
 ```
 
@@ -899,14 +866,11 @@ column.
 **One more count, on the reads.** How many distinct sequences are there
 among R1's 50,000 reads, and which is most common?
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | sort -u | wc -l
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' \
-  | sort | uniq -c | sort -k1,1nr | head -n 3 | cut -c1-40
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | sort -u | wc -l
 21662
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' \
+>   | sort | uniq -c | sort -k1,1nr | head -n 3 | cut -c1-40
     208 GTTAGGAGTGTGCAATACCTTTATTGATGTTT
     186 CTTTGACCCAGGTAGGTAGGAATTGAGAGGGA
     123 CTTTAAATGGGTCAGGGAATTCGGTAGGAGAT
@@ -954,13 +918,10 @@ neighbors. Sort first.
 `grep` prints the lines that match a pattern. With `-c` it counts them.
 Count the read headers in both mate files:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c '^@SRR'
-gunzip -c data/raw/SRR6357070_2.fastq.gz | grep -c '^@SRR'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c '^@SRR'
 50000
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | grep -c '^@SRR'
 50000
 ```
 
@@ -969,13 +930,10 @@ question from @sec-getting-help: the paper's methods trimmed the adapter
 `AGATCGGAAGAGC` with cutadapt. How many reads contain that exact
 sequence? Search the sequence lines only:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | grep -c AGATCGGAAGAGC
-gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2' | grep -c AGATCGGAAGAGC
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2' | grep -c AGATCGGAAGAGC
 1916
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2' | grep -c AGATCGGAAGAGC
 1910
 ```
 
@@ -1010,13 +968,10 @@ spaces and double quotes (@sec-shell-basics).
 
 Would `grep -c '^@'` also count the reads? On this file, yes:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c '^@'
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 0' | grep -o . | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c '^@'
 50000
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 0' | grep -o . | sort | uniq -c
  216720 /
     280 #
  191521 <
@@ -1032,16 +987,13 @@ But `@` **is** a valid quality character (a base quality of 31,
 @sec-fasta-fastq), so in other files a quality line can start with `@`.
 Here is a two-read toy file where one does:
 
-```{.bash filename="Terminal (laptop)"}
-printf '@r1\nACGT\n+\n@III\n@r2\nTTGA\n+\nIIII\n' > ~/bioinf-computing/ch06/at_quality.fastq
-grep -c '^@' ~/bioinf-computing/ch06/at_quality.fastq
-awk 'NR % 4 == 1' ~/bioinf-computing/ch06/at_quality.fastq | wc -l
-pixi run seqkit stats -T ~/bioinf-computing/ch06/at_quality.fastq
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ printf '@r1\nACGT\n+\n@III\n@r2\nTTGA\n+\nIIII\n' > ~/bioinf-computing/ch06/at_quality.fastq
+$ grep -c '^@' ~/bioinf-computing/ch06/at_quality.fastq
 3
+$ awk 'NR % 4 == 1' ~/bioinf-computing/ch06/at_quality.fastq | wc -l
 2
+$ pixi run seqkit stats -T ~/bioinf-computing/ch06/at_quality.fastq
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
 /home/you/bioinf-computing/ch06/at_quality.fastq	FASTQ	DNA	2	8	4	4.0	4
 ```
@@ -1079,13 +1031,10 @@ The backslash before the dot and the space at the end make the pattern
 exact; the next section explains both. When nothing matches, `grep`
 prints nothing (or `0` with `-c`) and returns exit status `1`:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c ZZZZ
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c ZZZZ
 0
+$ echo $?
 1
 ```
 
@@ -1128,15 +1077,12 @@ letters `C`, `T`, `G`. In general, search the sequence lines only:
 Count an EcoRI restriction site, `GAATTC`, in R1, then the same pattern
 with one letter replaced by a dot:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c GAATTC
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c 'GA.TTC'
-gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -o 'GA.TTC' | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c GAATTC
 2818
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -c 'GA.TTC'
 11404
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | grep -o 'GA.TTC' | sort | uniq -c
    2901 GAATTC
    2917 GACTTC
    2483 GAGTTC
@@ -1153,12 +1099,8 @@ a small language for describing text.
 Two more on the sample sheet. List the run IDs, then count the FASTQ
 file names:
 
-```{.bash filename="Terminal (laptop)"}
-grep -o 'SRR[0-9]*_1' data/meta/samplesheet_upstream.csv | sed 's/_1$//'
-grep -Eo 'SRR[0-9]+_[12]\.fastq\.gz' data/meta/samplesheet_upstream.csv | wc -l
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep -o 'SRR[0-9]*_1' data/meta/samplesheet_upstream.csv | sed 's/_1$//'
 SRR6357070
 SRR6357071
 SRR6357072
@@ -1166,6 +1108,7 @@ SRR6357073
 SRR6357074
 SRR6357075
 SRR6357076
+$ grep -Eo 'SRR[0-9]+_[12]\.fastq\.gz' data/meta/samplesheet_upstream.csv | wc -l
 11
 ```
 
@@ -1202,13 +1145,10 @@ ordinary characters unless you put a backslash before them. `grep -E`,
 `sed -E`, and `awk` use **extended** syntax, where they are special
 without one. So the same pattern behaves differently:
 
-```{.bash filename="Terminal (laptop)"}
-grep -c 'SRR[0-9]+_' data/meta/samplesheet_upstream.csv
-grep -Ec 'SRR[0-9]+_' data/meta/samplesheet_upstream.csv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep -c 'SRR[0-9]+_' data/meta/samplesheet_upstream.csv
 0
+$ grep -Ec 'SRR[0-9]+_' data/meta/samplesheet_upstream.csv
 7
 ```
 
@@ -1344,15 +1284,12 @@ first alternative that fits). The tester's examples avoid such cases.
 @sec-shell-basics promised this. A wildcard (glob) and a regex can look
 alike and mean different things:
 
-```{.bash filename="Terminal (laptop)"}
-grep -c '*.fastq.gz' data/meta/samplesheet_upstream.csv
-grep -c '.*\.fastq\.gz' data/meta/samplesheet_upstream.csv
-grep -o '[^/]*\.fastq\.gz' data/meta/samplesheet_upstream.csv | head -n 3
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep -c '*.fastq.gz' data/meta/samplesheet_upstream.csv
 0
+$ grep -c '.*\.fastq\.gz' data/meta/samplesheet_upstream.csv
 7
+$ grep -o '[^/]*\.fastq\.gz' data/meta/samplesheet_upstream.csv | head -n 3
 SRR6357070_1.fastq.gz
 SRR6357070_2.fastq.gz
 SRR6357071_1.fastq.gz
@@ -1417,15 +1354,12 @@ Chromosome names differ between sources: `chr1` in one, `1` in another
 (@sec-fasta-fastq). Make a two-line toy file in the BED format and strip
 the `chr`:
 
-```{.bash filename="Terminal (laptop)"}
-printf 'chr1\t100\t200\nchr2\t300\t400\n' > ~/bioinf-computing/ch06/toy.bed
-sed 's/^chr//' ~/bioinf-computing/ch06/toy.bed
-cat ~/bioinf-computing/ch06/toy.bed
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ printf 'chr1\t100\t200\nchr2\t300\t400\n' > ~/bioinf-computing/ch06/toy.bed
+$ sed 's/^chr//' ~/bioinf-computing/ch06/toy.bed
 1	100	200
 2	300	400
+$ cat ~/bioinf-computing/ch06/toy.bed
 chr1	100	200
 chr2	300	400
 ```
@@ -1437,13 +1371,10 @@ unchanged, as `cat` shows: `sed` wrote the result to stdout, so save it
 with `>` to a **new** file. Each `s` changes the first match on a line;
 add `g` to change all of them:
 
-```{.bash filename="Terminal (laptop)"}
-echo 'a-b-c' | sed 's/-/_/'
-echo 'a-b-c' | sed 's/-/_/g'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ echo 'a-b-c' | sed 's/-/_/'
 a_b-c
+$ echo 'a-b-c' | sed 's/-/_/g'
 a_b_c
 ```
 
@@ -1509,12 +1440,8 @@ Use `seqkit fq2fa` on real files.
 
 Start with a mistake. Print column 3 of the practice table:
 
-```{.bash filename="Terminal (laptop)"}
-awk '{print $3}' ~/bioinf-computing/ch06/samples.tsv
-awk -F'\t' '{print $3}' ~/bioinf-computing/ch06/samples.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ awk '{print $3}' ~/bioinf-computing/ch06/samples.tsv
 condition
 3
 control
@@ -1522,6 +1449,7 @@ control
 treated
 control
 control
+$ awk -F'\t' '{print $3}' ~/bioinf-computing/ch06/samples.tsv
 condition
 treated
 control
@@ -1544,13 +1472,10 @@ true, run the action. Either part may be missing: `awk 'NR % 4 == 2'`
 from @sec-text-tools-pipes has a pattern and no action, which means
 "print the line". Add up the `reads` column:
 
-```{.bash filename="Terminal (laptop)"}
-awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing/ch06/samples.tsv
-tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -u | awk -F'\t' '{s += $4} END {print s}'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing/ch06/samples.tsv
 194
+$ tail -n +2 ~/bioinf-computing/ch06/samples.tsv | sort -u | awk -F'\t' '{s += $4} END {print s}'
 164
 ```
 
@@ -1561,15 +1486,12 @@ it, as promised in @sec-text-tools-counting.
 
 A filter with a condition, and output with tabs:
 
-```{.bash filename="Terminal (laptop)"}
-awk -F'\t' 'NR > 1 && $4 > 20' ~/bioinf-computing/ch06/samples.tsv
-awk -F'\t' -v OFS='\t' 'NR > 1 {print $1, $4}' ~/bioinf-computing/ch06/samples.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ awk -F'\t' 'NR > 1 && $4 > 20' ~/bioinf-computing/ch06/samples.tsv
 sample_B	run2	control	30
 sample_E	run5	treated	105
 sample_B	run2	control	30
+$ awk -F'\t' -v OFS='\t' 'NR > 1 {print $1, $4}' ~/bioinf-computing/ch06/samples.tsv
 sample_C	12
 sample_A	9
 sample_B	30
@@ -1650,13 +1572,10 @@ awk -F'\t' 'NR > 1 {s += $4} END {print s}' ~/bioinf-computing/ch06/counts.tsv
 check: two mate files, so **50,000 read pairs**. Now count the `N`
 bases (unknown bases) in each file with `awk`:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2 {n += gsub(/N/, "")} END {print n}'
-gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2 {n += gsub(/N/, "")} END {print n}'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | awk 'NR % 4 == 2 {n += gsub(/N/, "")} END {print n}'
 280
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2 {n += gsub(/N/, "")} END {print n}'
 18842
 ```
 
@@ -1710,14 +1629,11 @@ You have read `.gz` files through `gunzip -c` all chapter. `gzip` writes
 them too, and as a filter it compresses whatever arrives on stdin. Save
 the first 100 reads of R1 as a small compressed file, then check it:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 400 | gzip > ~/bioinf-computing/ch06/small_R1.fastq.gz
-gunzip -c ~/bioinf-computing/ch06/small_R1.fastq.gz | wc -l
-gzip -t ~/bioinf-computing/ch06/small_R1.fastq.gz
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz | head -n 400 | gzip > ~/bioinf-computing/ch06/small_R1.fastq.gz
+$ gunzip -c ~/bioinf-computing/ch06/small_R1.fastq.gz | wc -l
 400
+$ gzip -t ~/bioinf-computing/ch06/small_R1.fastq.gz
 ```
 
 400 lines, and `gzip -t` is silent: intact. 400 lines are 100 reads
@@ -1878,13 +1794,14 @@ final command and its result in `NOTEBOOK.md`.
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c data/raw/SRR6357070_2.fastq.gz | head -n 8 | awk 'NR % 4 == 2'
-gunzip -c data/raw/SRR6357070_2.fastq.gz | head -n 8 | awk 'NR % 4 == 2 {print length($0)}'
-gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2 {print length($0)}' | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | head -n 8 | awk 'NR % 4 == 2'
+CACAATGTATCCACATCTAATAACTCTCCCAGCACGGACAACGATTCCATCAGTAAATCAACTACTGAACCGATTCAATTGAACAATAAGCACGACCTTCA
+AAGGAATCCAGATTAGATCAATTCAATTACGACGCACTCACTTTCGATGAAGACTTAAACCGTTTAACTGCTTCATATCAATCGTTCATTGCGTCAAATGA
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | head -n 8 | awk 'NR % 4 == 2 {print length($0)}'
+101
+101
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz | awk 'NR % 4 == 2 {print length($0)}' | sort | uniq -c
   50000 101
 ```
 
@@ -1986,18 +1903,29 @@ Why are both the line count and `cmp` needed?
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/raw/SRR6357070_1.fastq.gz \
+>   | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing/ch06/ids_R1.txt
+$ gunzip -c data/raw/SRR6357070_2.fastq.gz \
+>   | awk 'NR % 4 == 1 {print $1}' > ~/bioinf-computing/ch06/ids_R2.txt
+$ wc -l ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2.txt
   50000 /home/you/bioinf-computing/ch06/ids_R1.txt
   50000 /home/you/bioinf-computing/ch06/ids_R2.txt
  100000 total
+$ head -n 3 ~/bioinf-computing/ch06/ids_R1.txt
 @SRR6357070.25017281
 @SRR6357070.6710070
 @SRR6357070.5843839
+$ cmp ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2.txt
+$ echo $?
 0
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ sed '3s/$/x/' ~/bioinf-computing/ch06/ids_R2.txt > ~/bioinf-computing/ch06/ids_R2_bad.txt
+$ cmp ~/bioinf-computing/ch06/ids_R1.txt ~/bioinf-computing/ch06/ids_R2_bad.txt
 /home/you/bioinf-computing/ch06/ids_R1.txt /home/you/bioinf-computing/ch06/ids_R2_bad.txt differ: char 61, line 3
+$ echo $?
 1
 ```
 
@@ -2038,8 +1966,11 @@ not_in_genome` prints `1:`), a CDS on `not_in_genome`.
 
 Extension: 124 distinct gene IDs; and the gene types of the transcripts:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gunzip -c data/ref/genes.gtf.gz | grep -o 'gene_id "[^"]*"' | sort -u | wc -l
 124
+$ gunzip -c data/ref/genes.gtf.gz | awk -F'\t' '$3 == "transcript"' \
+>   | grep -o 'gene_biotype "[^"]*"' | sort | uniq -c | sort -k1,1nr
     116 gene_biotype "protein_coding"
       4 gene_biotype "tRNA"
       2 gene_biotype "pseudogene"
@@ -2059,13 +1990,10 @@ single-end, those with an empty `fastq_2` (column 3).
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 
-```{.bash filename="Terminal (laptop)"}
-grep -Eo 'SRR[0-9]+_2\.fastq\.gz' data/meta/samplesheet_upstream.csv | wc -l
-awk -F, '$3 == "" {print $1}' data/meta/samplesheet_upstream.csv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep -Eo 'SRR[0-9]+_2\.fastq\.gz' data/meta/samplesheet_upstream.csv | wc -l
 4
+$ awk -F, '$3 == "" {print $1}' data/meta/samplesheet_upstream.csv
 RAP1_UNINDUCED_REP1
 RAP1_UNINDUCED_REP2
 RAP1_UNINDUCED_REP2

@@ -168,6 +168,101 @@ pre.console {
   padding: 0.5rem 0.75rem;
 }
 
+// --- Transcript boxes (chosen 2026-12-11) ----------------------------------
+// ```{.bash .transcript} : several commands, each followed by its own
+// output (STYLE-GUIDE §6). transcript.js wraps each command in .bioinf-cmd
+// and each run of output in .bioinf-out, which looks like a .console box.
+// Copy buttons copy commands only; prompts cannot be selected.
+
+pre.bioinf-transcript {
+  position: relative;
+  padding-right: 2.25rem;
+
+  > code > .bioinf-cmd {
+    display: block;
+    position: relative;
+    margin-top: 0.55rem;
+    &:first-child { margin-top: 0; }
+  }
+
+  .bioinf-prompt {
+    opacity: 0.5;
+    user-select: none;
+  }
+
+  .bioinf-line { display: block; }
+
+  // A comment-only line ("$ # ..."): explains the command right below it.
+  // No prompt (its space is kept, so it lines up with the command), no
+  // copy button, and no gap between it and its command.
+  > code > .bioinf-comment {
+    font-style: italic;
+    .bioinf-prompt { visibility: hidden; }
+  }
+  > code > .bioinf-comment + .bioinf-cmd { margin-top: 0; }
+
+  > code > .bioinf-out {
+    display: block;
+    margin: 0.3rem 0 0.2rem;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.8rem;
+    background: $bioinf-console-bg;
+    border-left: 3px solid $bioinf-muted;
+    border-radius: 0 3px 3px 0;
+  }
+
+  button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  // One command's own button: shows on hover, always on touch screens.
+  .bioinf-copy-line {
+    position: absolute;
+    right: -2rem;
+    top: 0;
+    opacity: 0;
+    user-select: none;
+  }
+  .bioinf-cmd:hover .bioinf-copy-line { opacity: 0.6; }
+  .bioinf-copy-line:hover,
+  .bioinf-copy-line:focus-visible { opacity: 1; }
+
+  // No title bar: copy-all sits top right, above the first command.
+  &.bioinf-transcript-untitled { padding-top: 1.9rem; }
+  &.bioinf-transcript-untitled .bioinf-copy-all {
+    position: absolute;
+    right: 0.4rem;
+    top: 0.3rem;
+  }
+}
+
+@media (hover: none) {
+  pre.bioinf-transcript .bioinf-copy-line { opacity: 0.6; }
+}
+
+.bioinf-transcript-bar {
+  display: flex;
+  align-items: center;
+}
+
+.bioinf-copy-all {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.8rem;
+  opacity: 0.7;
+  &:hover, &:focus-visible { opacity: 1; }
+}
+
+.bioinf-copied { color: $success !important; opacity: 1 !important; }
+
 // --- Tool cards (Computing book Appendix B; chosen 2026-12-06) ----------
 // A card is a definition list inside ::: {.tool-card}: one field name (dt)
 // and its content (dd) per row, a thin rule between rows. Same order of

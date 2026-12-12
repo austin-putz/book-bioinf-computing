@@ -102,6 +102,11 @@ missing (another clone), carry on without it.
   - `book_folder_setup.md`: book-wide plan for the one book folder,
     the catch-up script, and Before-you-start callouts
     (`book_folder_setup_checks.md`: its hands-on checks).
+  - `code-boxes-revision.md` (temporary): how to revise the code
+    boxes of chapters written before 2026-12-12 to STYLE-GUIDE §6
+    (transcripts, comments, packages), with Chapter 15 before/after
+    examples and a status table. Delete it, and this line, when every
+    chapter is done.
 - `_quarto.yml`: the book config, started from the theme's
   `example/_quarto.yml`. Its `chapters:` list mirrors `PLAN_CHAPTERS.md`
   (one `part:` per Part); keep the two in step.

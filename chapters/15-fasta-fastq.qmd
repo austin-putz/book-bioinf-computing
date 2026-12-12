@@ -69,6 +69,8 @@ Start with one command on both kinds of file, from the project folder:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# stats: a summary row per file; -T: as a table, tab-separated
+# (pixi run: use the seqkit of the book environment)
 pixi run seqkit stats -T data/raw/SRR6357070_1.fastq.gz data/ref/genome.fa.gz
 ```
 
@@ -128,6 +130,7 @@ Make a small FASTA file of your own, then ask seqkit what is in it:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ch15
+# printf writes the text, each \n starting a new line; > saves it
 printf '>s1 some description\nACGTNNacgt\nAC\n>s2\nGG\n' > ch15/toy.fa
 cat ch15/toy.fa
 ```
@@ -142,14 +145,13 @@ GG
 
 Before you run the next command: how long is `s1`, 10 or 12?
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit fx2tab -n -l -g ch15/toy.fa
-pixi run seqkit seq -i ch15/toy.fa
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # fx2tab: a row per record; -n: no sequence; -l: length; -g: GC
+$ pixi run seqkit fx2tab -n -l -g ch15/toy.fa
 s1 some description	12	50.00
 s2	2	100.00
+$ # seq -i: the records again, with the ID only (no description)
+$ pixi run seqkit seq -i ch15/toy.fa
 >s1
 ACGTNNacgtAC
 >s2
@@ -190,15 +192,14 @@ include letters for ambiguous bases (`R` for A or G, and so on).
 Now the real genome. It is compressed, so decompress a copy into the
 practice folder:
 
-```{.bash filename="Terminal (laptop)"}
-gzip -dc data/ref/genome.fa.gz > ch15/genome.fa
-head -n 2 ch15/genome.fa
-wc -l < ch15/genome.fa
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -d: decompress; -c: to the screen, which > sends into a file
+$ gzip -dc data/ref/genome.fa.gz > ch15/genome.fa
+$ head -n 2 ch15/genome.fa
 >I
 CCACACCACACCCACACACCCACACACCACACCACACACCACACCACACCCACACACACA
+$ # -l: count lines; < feeds the file in, so no file name is printed
+$ wc -l < ch15/genome.fa
 3838
 ```
 
@@ -242,20 +243,20 @@ install in @sec-book-setup:
 Allow them for this project. Then try to load Biostrings, and install
 the data package again only if that fails. From the project folder:
 
-```{.bash filename="Terminal (laptop)"}
-pixi config set --local run-post-link-scripts insecure
-pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))' ||
-  pixi reinstall bioconductor-genomeinfodbdata
-pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings)); cat("Biostrings loads\n")'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Allow post-link scripts (--local: in this project only)
+$ pixi config set --local run-post-link-scripts insecure
 ✅ Updated config at /home/you/bioinf-computing/.pixi/config.toml
+$ # Rscript -e: run this R code; || runs the reinstall only if it fails
+$ pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings))' ||
+>   pixi reinstall bioconductor-genomeinfodbdata
 Error: package or namespace load failed for ‘GenomeInfoDb’ in loadNamespace(i, c(lib.loc, .libPaths()), versionCheck = vI[[i]]):
  there is no package called ‘GenomeInfoDbData’
 Error: package ‘GenomeInfoDb’ could not be loaded
 Execution halted
 ✔ The default environment has been re-installed.
+$ # Load it again, and print a line if that worked
+$ pixi run Rscript -e 'suppressPackageStartupMessages(library(Biostrings)); cat("Biostrings loads\n")'
 Biostrings loads
 ```
 
@@ -285,20 +286,19 @@ Now read the toy and the genome as records:
 
 ## R
 
-```{.r filename="ch15/explore.R"}
-suppressPackageStartupMessages(library(Biostrings))
-toy <- readDNAStringSet("ch15/toy.fa")
-names(toy)
-width(toy)
-genome <- readDNAStringSet("data/ref/genome.fa.gz")
-names(genome)
-width(genome)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch15/explore.R"}
+> suppressPackageStartupMessages(library(Biostrings))
+> # readDNAStringSet() (Biostrings): read a FASTA file
+> toy <- readDNAStringSet("ch15/toy.fa")
+> names(toy)
 [1] "s1 some description" "s2"
+> # width() (Biostrings): the length of each sequence
+> width(toy)
 [1] 12  2
+> genome <- readDNAStringSet("data/ref/genome.fa.gz")
+> names(genome)
 [1] "I"
+> width(genome)
 [1] 230218
 ```
 
@@ -311,10 +311,13 @@ packages it loads; `suppressPackageStartupMessages()` hides them.
 import gzip
 from Bio import SeqIO
 
+# Each record: id is its name, description its whole header
 for record in SeqIO.parse("ch15/toy.fa", "fasta"):
     print(record.id, "|", record.description, "|", len(record.seq))
+# "rt": read the gzip file as text; list() keeps every record
 with gzip.open("data/ref/genome.fa.gz", "rt") as handle:
     genome = list(SeqIO.parse(handle, "fasta"))
+# Every record's name, then every length
 print([record.id for record in genome], [len(record.seq) for record in genome])
 ```
 
@@ -350,13 +353,12 @@ space before comparing.)
 A genome is long; most work needs one piece of it. Ask seqkit for the
 first 60 bases of chromosome I, straight from the shared file:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit faidx data/ref/genome.fa.gz I:1-60
-file data/ref/genome.fa.gz
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # faidx: print a region, name:start-end (bases 1 to 60 of I)
+$ pixi run seqkit faidx data/ref/genome.fa.gz I:1-60
 [ERRO] gzipped file not supported
+$ # file: what kind of file this really is
+$ file data/ref/genome.fa.gz
 data/ref/genome.fa.gz: gzip compressed data, was "genome.fa", last modified: Tue Oct  1 19:51:21 2019, from Unix, original size modulo 2^32 234058
 ```
 
@@ -364,16 +366,14 @@ data/ref/genome.fa.gz: gzip compressed data, was "genome.fa", last modified: Tue
 the start: there is no way to jump into the middle. Use the
 uncompressed copy you made in §2:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit faidx ch15/genome.fa I:1-60
-cat ch15/genome.fa.fai
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run seqkit faidx ch15/genome.fa I:1-60
 [INFO] create or read FASTA index ...
 [INFO] create FASTA index for ch15/genome.fa
 >I:1-60
 CCACACCACACCCACACACCCACACACCACACCACACACCACACCACACCCACACACACA
+$ # The index faidx built, beside the file
+$ cat ch15/genome.fa.fai
 I	230218	3	60	61
 ```
 
@@ -425,6 +425,8 @@ The same ten bases from the records you read in §2:
 ## R
 
 ```{.r filename="ch15/explore.R"}
+# [["I"]]: the record named I
+# subseq() (Biostrings): its bases 121 to 130
 subseq(genome[["I"]], start = 121, end = 130)
 ```
 
@@ -436,6 +438,8 @@ seq: ACCCTCCATT
 ## Python
 
 ```{.python filename="ch15/explore.py"}
+# genome[0]: the first record; [120:130]: bases 121 to 130,
+# because Python counts from 0 and leaves out the end
 print(genome[0].seq[120:130])
 ```
 
@@ -459,14 +463,13 @@ sequence line has the same width except the last, which may be shorter
 page](https://www.htslib.org/doc/faidx.html)). Break the rule and see
 what happens:
 
-```{.bash filename="Terminal (laptop)"}
-printf '>u\nACGT\nAC\nACGT\n' > ch15/uneven.fa
-pixi run seqkit faidx ch15/uneven.fa
-wc -c < ch15/uneven.fa.fai
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Lines of 4, 2, and 4 bases: the short line is not the last
+$ printf '>u\nACGT\nAC\nACGT\n' > ch15/uneven.fa
+$ pixi run seqkit faidx ch15/uneven.fa
 [ERRO] different line length in sequence: u. Please format the file with 'seqkit seq'
+$ # -c: count the bytes in the index
+$ wc -c < ch15/uneven.fa.fai
 0
 ```
 
@@ -479,18 +482,19 @@ so a line of 4 bases takes 6 bytes, and the index says so.
 **A stale index.** An index describes one exact file. Change the file
 and keep the index, and see what happens:
 
-```{.bash filename="Terminal (laptop)"}
-printf '>a\nAAAA\nTTTT\n' > ch15/stale.fa
-pixi run seqkit faidx ch15/stale.fa
-printf '>a changed header\nAAAA\nTTTT\n' > ch15/stale.fa
-pixi run seqkit faidx ch15/stale.fa a:5-8; echo "status $?"
-pixi run seqkit faidx -U ch15/stale.fa a:5-8
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # One sequence, a, on two lines; then index it
+$ printf '>a\nAAAA\nTTTT\n' > ch15/stale.fa
+$ pixi run seqkit faidx ch15/stale.fa
+$ # Rewrite the file with a longer header; the old index stays
+$ printf '>a changed header\nAAAA\nTTTT\n' > ch15/stale.fa
+$ # Bases 5 to 8 of a; then (;) print faidx's exit status, $?
+$ pixi run seqkit faidx ch15/stale.fa a:5-8; echo "status $?"
 >a:5-8
 ed he
 status 0
+$ # -U: update the index first
+$ pixi run seqkit faidx -U ch15/stale.fa a:5-8
 >a:5-8
 TTTT
 ```
@@ -529,10 +533,13 @@ reference, and every project uses it. Build it in a staging folder,
 check it, and only then install it:
 
 ```{.bash filename="Terminal (laptop)"}
+# The shared reference folder, kept in a variable for both boxes
 SHARED=~/bioinf-computing-shared/references/yeast_R64-1-1_test
 mkdir -p ch15/stage
+# Decompress a copy into the staging folder, and index it
 gzip -dc data/ref/genome.fa.gz > ch15/stage/genome.fa
 pixi run seqkit faidx ch15/stage/genome.fa
+# Checksums of both; ( ) runs the cd apart, so you stay where you are
 (cd ch15/stage && md5sum genome.fa genome.fa.fai) > ch15/stage/new.md5
 cat ch15/stage/new.md5
 ```
@@ -546,32 +553,32 @@ Compare the two checksums with the ones printed here. If they match,
 install the two files and their checksums into the shared folder:
 
 ```{.bash filename="Terminal (laptop, writes the shared reference)"}
+# Installed already? Only if the list names the index and every file
+# it lists passes (--quiet, > /dev/null 2>&1: print nothing)
 if (cd "$SHARED" && grep -q '  genome\.fa\.fai$' checksums.md5 &&
-    md5sum -c --quiet checksums.md5 > /dev/null 2>&1); then          # <1>
+    md5sum -c --quiet checksums.md5 > /dev/null 2>&1); then
   echo "already installed and checked: nothing to do"
 else
-  chmod u+w "$SHARED" "$SHARED/checksums.md5"                       # <2>
-  cp -f ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/     # <3>
+  # Writable for a moment: the folder, and the checksum list
+  chmod u+w "$SHARED" "$SHARED/checksums.md5"
+  # Copy both files in; -f replaces a read-only copy already there
+  cp -f ch15/stage/genome.fa ch15/stage/genome.fa.fai "$SHARED"/
+  # The old list without its genome.fa lines (-v: lines NOT matching),
+  # then the two new lines: no file is ever listed twice
   grep -v -E '  genome\.fa(\.fai)?$' "$SHARED/checksums.md5" > ch15/stage/old.md5
-  cat ch15/stage/old.md5 ch15/stage/new.md5 > "$SHARED/checksums.md5"  # <4>
-  chmod a-w "$SHARED" "$SHARED"/*                                    # <5>
+  cat ch15/stage/old.md5 ch15/stage/new.md5 > "$SHARED/checksums.md5"
+  # Read-only again, folder and files (a-w: no one may write)
+  chmod a-w "$SHARED" "$SHARED"/*
 fi
-(cd "$SHARED" && md5sum -c checksums.md5)                            # <6>
+# Check every file in the folder against its checksum
+(cd "$SHARED" && md5sum -c checksums.md5)
 ```
 
-1. Installed means all of it: `checksums.md5` lists the index, and
-   every file it lists passes. Then pasting the block again does
-   nothing. A `genome.fa` alone, from an install cut short, or a stale
-   `.fai`, does not count, and the rest of the block runs.
-2. Writable for a moment: the folder, so files can be added, and
-   `checksums.md5`, so it can be rewritten.
-3. Both checked files, replacing any copy already there (`-f`: a
-   read-only file in a writable folder is removed and copied again).
-4. The old list without any `genome.fa` or `genome.fa.fai` line, then
-   the two new lines: the list never holds an entry twice.
-5. Read-only again, folder and files. Pasted at the prompt, this line
-   runs even if a line above failed.
-6. Every file in the folder against its checksum.
+Installed means all of it: a `genome.fa` alone, from an install cut
+short, or a stale `.fai`, does not count, and the rest of the block
+runs. If both files are installed and pass, pasting the block again
+does nothing. Pasted at the prompt, the last `chmod` runs even if a
+line above failed.
 
 ```{.console}
 genome.fa.gz: OK
@@ -628,8 +635,12 @@ file uses. The genome's are in its index; the annotation's are the
 first column of the GTF:
 
 ```{.bash filename="Terminal (laptop)"}
+# Genome names: column 1 of the index (cut -f1), each once (sort -u)
+# LC_ALL=C: sort byte by byte, the order comm expects
 cut -f1 data/ref/genome.fa.fai | LC_ALL=C sort -u > ch15/fa_names.txt
+# Annotation names: drop comment lines (grep -v '^#'), then the same
 gzip -dc data/ref/genes.gtf.gz | grep -v '^#' | cut -f1 | LC_ALL=C sort -u > ch15/gtf_names.txt
+# comm -13: hide names only in file 1 and names in both
 LC_ALL=C comm -13 ch15/fa_names.txt ch15/gtf_names.txt
 ```
 
@@ -651,12 +662,17 @@ filtered out first. The same check is an anti-join (@sec-tabular-data-joins):
 ```{.r filename="ch15/explore.R"}
 library(readr)
 library(dplyr)
+# read_tsv() (readr): read the GTF; # lines skipped. No header,
+# so the columns are X1, X2, ...; |> passes the table on
 gtf_names <- read_tsv("data/ref/genes.gtf.gz", comment = "#", col_names = FALSE,
                       show_col_types = FALSE) |>
+  # distinct() (dplyr): each name in X1 once, as column "name"
   distinct(name = X1)
+# The genome's names, from its index
 fai_names <- read_tsv("data/ref/genome.fa.fai", col_names = FALSE,
                       show_col_types = FALSE) |>
   distinct(name = X1)
+# anti_join() (dplyr): GTF names with no match in the genome
 anti_join(gtf_names, fai_names, by = "name")
 ```
 
@@ -672,11 +688,15 @@ anti_join(gtf_names, fai_names, by = "name")
 ```{.python filename="ch15/explore.py"}
 import pandas as pd
 
+# The GTF's names (column 0), each once; # lines skipped
 gtf_names = pd.read_csv("data/ref/genes.gtf.gz", sep="\t", comment="#", header=None,
                         usecols=[0], names=["name"]).drop_duplicates()
+# The genome's names, from its index
 fai_names = pd.read_csv("data/ref/genome.fa.fai", sep="\t", header=None,
                         usecols=[0], names=["name"])
+# Join them; indicator=True adds _merge: where each name was
 check = gtf_names.merge(fai_names, on="name", how="outer", indicator=True)
+# Names found only in the GTF
 print(check.loc[check["_merge"] == "left_only", "name"].tolist())
 ```
 
@@ -747,16 +767,16 @@ without a recorded source was made for: for that, only its own
 provenance helps. Make two sequences with the same name and length,
 one base apart:
 
-```{.bash filename="Terminal (laptop)"}
-printf '>I\nACGTACGTAC\n' > ch15/same_length_a.fa
-printf '>I\nACGTACCTAC\n' > ch15/same_length_b.fa
-pixi run seqkit fx2tab -n -l ch15/same_length_a.fa ch15/same_length_b.fa
-pixi run seqkit sum ch15/same_length_a.fa ch15/same_length_b.fa
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Two files, one sequence each: both named I, 10 bases, one base apart
+$ printf '>I\nACGTACGTAC\n' > ch15/same_length_a.fa
+$ printf '>I\nACGTACCTAC\n' > ch15/same_length_b.fa
+$ # -n: no sequence; -l: length
+$ pixi run seqkit fx2tab -n -l ch15/same_length_a.fa ch15/same_length_b.fa
 I	10
 I	10
+$ # sum: one digest (a fingerprint) of each file's sequences
+$ pixi run seqkit sum ch15/same_length_a.fa ch15/same_length_b.fa
 seqkit.v0.1_DLS_k0_3252dbc55ef061c46ddb37c3e6c60293	ch15/same_length_a.fa
 seqkit.v0.1_DLS_k0_039756d0ed5bb11ecb8f6020a89ff48d	ch15/same_length_b.fa
 ```
@@ -769,6 +789,8 @@ two names and the digest stays the same (`-i` puts the IDs in). To
 compare sequence by sequence, take one digest per name:
 
 ```{.bash filename="Terminal (laptop)"}
+# -n -i: the ID only; -s: an MD5 digest of the sequence;
+# -I: upper and lower case count as different
 pixi run seqkit fx2tab -n -i -s -I ch15/same_length_a.fa ch15/same_length_b.fa
 ```
 
@@ -846,6 +868,7 @@ The second sitting starts with the record you met first, in
 @sec-orientation:
 
 ```{.bash filename="Terminal (laptop)"}
+# Decompress to the screen; | passes it to head: the first 4 lines
 gzip -dc data/raw/SRR6357070_1.fastq.gz | head -n 4
 ```
 
@@ -910,25 +933,27 @@ with its sequence and quality wrapped over two lines, one with a
 quality line that starts with `@`:
 
 ```{.bash filename="Terminal (laptop)"}
+# Read r1's sequence and quality each wrapped over two lines
 printf '@r1\nACGT\nAC\n+\nIIII\nII\n@r2\nTTGA\n+\nIIII\n' > ch15/multi.fastq
+# Read r1's quality line starts with @, like a header
 printf '@r1\nACGT\n+\n@III\n@r2\nTTGA\n+\nIIII\n' > ch15/at_quality.fastq
 ```
 
 Both hold two reads. Predict what line arithmetic and `grep` will say,
 then run:
 
-```{.bash filename="Terminal (laptop)"}
-wc -l ch15/multi.fastq ch15/at_quality.fastq
-grep -c '^@' ch15/multi.fastq ch15/at_quality.fastq
-pixi run seqkit stats -T ch15/multi.fastq ch15/at_quality.fastq
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -l: count lines
+$ wc -l ch15/multi.fastq ch15/at_quality.fastq
 10 ch15/multi.fastq
  8 ch15/at_quality.fastq
 18 total
+$ # -c: count the lines that start with @ (^: start of the line)
+$ grep -c '^@' ch15/multi.fastq ch15/at_quality.fastq
 ch15/multi.fastq:2
 ch15/at_quality.fastq:3
+$ # stats -T: a summary row per file
+$ pixi run seqkit stats -T ch15/multi.fastq ch15/at_quality.fastq
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
 ch15/multi.fastq	FASTQ	DNA	2	10	4	5.0	6
 ch15/at_quality.fastq	FASTQ	DNA	2	8	4	4.0	4
@@ -939,6 +964,7 @@ Lines divided by 4 say 2.5 and 2 reads; counting `@` lines says 2 and
 record, use `fx2tab -i`; its third column is the quality string:
 
 ```{.bash filename="Terminal (laptop)"}
+# A row per read: ID (-i: no description), sequence, quality
 pixi run seqkit fx2tab -i ch15/multi.fastq
 ```
 
@@ -954,16 +980,16 @@ quality string. Now the readers in R and Python:
 
 ## R
 
-```{.r filename="ch15/explore.R"}
-at <- readQualityScaledDNAStringSet("ch15/at_quality.fastq")
-length(at)
-width(at)
-multi <- try(readQualityScaledDNAStringSet("ch15/multi.fastq"))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch15/explore.R"}
+> suppressPackageStartupMessages(library(Biostrings))
+> # readQualityScaledDNAStringSet() (Biostrings): read a FASTQ
+> at <- readQualityScaledDNAStringSet("ch15/at_quality.fastq")
+> length(at)
 [1] 2
+> width(at)
 [1] 4 4
+> # try(): show the error, but go on with the rest of the file
+> multi <- try(readQualityScaledDNAStringSet("ch15/multi.fastq"))
 Error in .Call2("read_fastq_files", filexp_list, nrec, skip, seek.first.rec,  : 
   reading FASTQ file ch15/multi.fastq: "+" expected at beginning of line 3
 ```
@@ -974,6 +1000,7 @@ Error in .Call2("read_fastq_files", filexp_list, nrec, skip, seek.first.rec,  :
 
 ```{.python filename="ch15/explore.py"}
 for path in ["ch15/at_quality.fastq", "ch15/multi.fastq"]:
+    # Every record; print the count and each read's length
     records = list(SeqIO.parse(path, "fastq"))
     print(path, len(records), [len(record.seq) for record in records])
 ```
@@ -1047,6 +1074,7 @@ R and Python:
 ## R
 
 ```{.r filename="ch15/explore.R"}
+# utf8ToInt(): the code of each character
 utf8ToInt("BF") - 33
 ```
 
@@ -1057,6 +1085,7 @@ utf8ToInt("BF") - 33
 ## Python
 
 ```{.python filename="ch15/explore.py"}
+# ord(): a character's code, for each character c of "BF"
 print([ord(c) - 33 for c in "BF"])
 ```
 
@@ -1151,6 +1180,7 @@ characters at all. Tools that guess the encoding can fail on binned
 files; seqkit's guess does, on this one:
 
 ```{.bash filename="Terminal (laptop)"}
+# -d: a dry run; only report the encoding seqkit guesses
 pixi run seqkit convert -d data/raw/SRR6357070_1.fastq.gz
 ```
 
@@ -1203,14 +1233,14 @@ Now average the error probabilities instead: 0.0002, 0.0002, 0.0063,
 0.128. Turn that back into a score: −10 log₁₀ 0.128 ≈ **8.9**. Check with
 seqkit:
 
-```{.bash filename="Terminal (laptop)"}
-printf '@toy\nACGTN\n+\nFF7F#\n' > ch15/toyq.fastq
-pixi run seqkit fx2tab -q -n ch15/toyq.fastq
-pixi run seqkit stats -a -T ch15/toyq.fastq | cut -f 1,15-17
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # One read of 5 bases, quality FF7F#
+$ printf '@toy\nACGTN\n+\nFF7F#\n' > ch15/toyq.fastq
+$ # -q: the read's average quality; -n: no sequence
+$ pixi run seqkit fx2tab -q -n ch15/toyq.fastq
 toy	8.94
+$ # -a: all statistics; cut -f 1,15-17: the file and quality columns
+$ pixi run seqkit stats -a -T ch15/toyq.fastq | cut -f 1,15-17
 file	Q20(%)	Q30(%)	AvgQual
 ch15/toyq.fastq	80	60	8.94
 ```
@@ -1313,17 +1343,19 @@ records read by a parser:
 
 ## R
 
-```{.r filename="ch15/explore.R"}
-reads <- readQualityScaledDNAStringSet("data/raw/SRR6357070_1.fastq.gz")
-scores <- unlist(as(quality(reads), "IntegerList"))
-length(scores)
-mean(scores)
--10 * log10(mean(10^(-scores / 10)))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch15/explore.R"}
+> suppressPackageStartupMessages(library(Biostrings))
+> # Every read of R1, with its quality string
+> reads <- readQualityScaledDNAStringSet("data/raw/SRR6357070_1.fastq.gz")
+> # quality() (Biostrings): quality strings; as(): as scores;
+> # unlist(): all of them in one vector
+> scores <- unlist(as(quality(reads), "IntegerList"))
+> length(scores)
 [1] 5050000
+> mean(scores)
 [1] 35.21214
+> # Scores to error probabilities, their mean, back to a score
+> -10 * log10(mean(10^(-scores / 10)))
 [1] 26.89193
 ```
 
@@ -1339,9 +1371,12 @@ import math
 scores = []
 with gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt") as handle:
     for record in SeqIO.parse(handle, "fastq"):
+        # Add this read's Phred scores to the list
         scores.extend(record.letter_annotations["phred_quality"])
 print(len(scores))
+# The mean of the scores
 print(sum(scores) / len(scores))
+# Scores to error probabilities, their mean, back to a score
 print(-10 * math.log10(sum(10 ** (-q / 10) for q in scores) / len(scores)))
 ```
 
@@ -1410,13 +1445,11 @@ probabilities, as with this book's R1. Check each tool's documentation.
 50,000 reads, and warned that equal counts do not prove the pairs line
 up. Compare the read IDs of the two files, in order, with a parser:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit seq -n -i data/raw/SRR6357070_1.fastq.gz | md5sum
-pixi run seqkit seq -n -i data/raw/SRR6357070_2.fastq.gz | md5sum
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -n -i: the read IDs, in order; md5sum: one checksum of the list
+$ pixi run seqkit seq -n -i data/raw/SRR6357070_1.fastq.gz | md5sum
 57c7e17ed7c4148593c781c37188cf1d  -
+$ pixi run seqkit seq -n -i data/raw/SRR6357070_2.fastq.gz | md5sum
 57c7e17ed7c4148593c781c37188cf1d  -
 ```
 
@@ -1443,6 +1476,8 @@ lists all seven as paired. They are the rows of the upstream sample
 sheet with an empty `fastq_2`.
 
 ```{.bash filename="Terminal (laptop)"}
+# Rows after the header (NR > 1) with no fastq_2 (column 3); then
+# their fastq_1 (cut -f2). -F, and -d,: columns split at commas
 awk -F, 'NR > 1 && $3 == ""' data/meta/samplesheet_upstream.csv | cut -d, -f2
 ```
 
@@ -1470,20 +1505,22 @@ files are equal. Many files put it on the ID itself, `@read7/1` and
 `/2`, and only after checking that every R1 ID ends in `/1` and every R2
 ID in `/2`:
 
-```{.bash filename="Terminal (laptop)"}
-printf '@read7/1\nACGT\n+\nIIII\n@read8/1\nACGT\n+\nIIII\n' > ch15/slash_1.fastq
-printf '@read7/2\nTTTT\n+\nIIII\n@read8/2\nTTTT\n+\nIIII\n' > ch15/slash_2.fastq
-pixi run seqkit seq -n -i ch15/slash_1.fastq > ch15/slash_1.ids &&
-  pixi run seqkit seq -n -i ch15/slash_2.fastq > ch15/slash_2.ids && echo "both read"
-grep -cv '/1$' ch15/slash_1.ids
-grep -cv '/2$' ch15/slash_2.ids
-cmp <(sed 's#/1$##' ch15/slash_1.ids) <(sed 's#/2$##' ch15/slash_2.ids) && echo "same IDs"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Two toy files: reads 7 and 8, IDs ending in /1 and in /2
+$ printf '@read7/1\nACGT\n+\nIIII\n@read8/1\nACGT\n+\nIIII\n' > ch15/slash_1.fastq
+$ printf '@read7/2\nTTTT\n+\nIIII\n@read8/2\nTTTT\n+\nIIII\n' > ch15/slash_2.fastq
+$ # -n -i: IDs only. && runs the next step only if this one worked
+$ pixi run seqkit seq -n -i ch15/slash_1.fastq > ch15/slash_1.ids &&
+>   pixi run seqkit seq -n -i ch15/slash_2.fastq > ch15/slash_2.ids && echo "both read"
 both read
+$ # -c: count lines; -v: that do NOT match; $: the end of the line
+$ grep -cv '/1$' ch15/slash_1.ids
 0
+$ grep -cv '/2$' ch15/slash_2.ids
 0
+$ # Cut off /1 and /2 (sed), then compare the lists (cmp);
+$ # <( ) hands a command's output to cmp as if it were a file
+$ cmp <(sed 's#/1$##' ch15/slash_1.ids) <(sed 's#/2$##' ch15/slash_2.ids) && echo "same IDs"
 same IDs
 ```
 
@@ -1500,18 +1537,19 @@ their bytes.
 **Broken pairs (optional).** Two toy files with their mates in a
 different order:
 
-```{.bash filename="Terminal (laptop)"}
-printf '@r1\nAAAA\n+\nIIII\n@r2\nCCCC\n+\nIIII\n' > ch15/p_1.fastq
-printf '@r2\nGGGG\n+\nIIII\n@r1\nTTTT\n+\nIIII\n' > ch15/p_2.fastq
-pixi run seqkit pair -1 ch15/p_1.fastq -2 ch15/p_2.fastq -O ch15/paired
-pixi run seqkit seq -n -i ch15/paired/p_1.fastq > ch15/paired/p_1.ids &&
-  pixi run seqkit seq -n -i ch15/paired/p_2.fastq > ch15/paired/p_2.ids && echo "both read"
-cmp ch15/paired/p_1.ids ch15/paired/p_2.ids && echo "in step"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Two toy files with their mates in a different order
+$ printf '@r1\nAAAA\n+\nIIII\n@r2\nCCCC\n+\nIIII\n' > ch15/p_1.fastq
+$ printf '@r2\nGGGG\n+\nIIII\n@r1\nTTTT\n+\nIIII\n' > ch15/p_2.fastq
+$ # pair: put the mates in step; -1, -2: the two files; -O: output folder
+$ pixi run seqkit pair -1 ch15/p_1.fastq -2 ch15/p_2.fastq -O ch15/paired
 [INFO] 2 paired-end reads saved to ch15/paired/p_1.fastq and ch15/paired/p_2.fastq
+$ # The IDs of both new files, as above
+$ pixi run seqkit seq -n -i ch15/paired/p_1.fastq > ch15/paired/p_1.ids &&
+>   pixi run seqkit seq -n -i ch15/paired/p_2.fastq > ch15/paired/p_2.ids && echo "both read"
 both read
+$ # cmp: are the two lists the same? echo runs only if they are
+$ cmp ch15/paired/p_1.ids ch15/paired/p_2.ids && echo "in step"
 in step
 ```
 
@@ -1550,24 +1588,25 @@ not hold the same reads (compare them decompressed).
 Before you rely on a set of FASTQ files, check them. First see what can
 go wrong, and what each check notices. Start with a download cut short:
 
-```{.bash filename="Terminal (laptop)"}
-head -c 150000 data/raw/SRR6357070_1.fastq.gz > ch15/cut.fastq.gz
-if pixi run seqkit stats -T ch15/cut.fastq.gz; then echo "status 0"; else echo "status $?"; fi
-if gzip -t ch15/cut.fastq.gz; then echo "status 0"; else echo "status $?"; fi
-if pixi run seqkit seq -n -i ch15/cut.fastq.gz > ch15/cut_ids.txt; then echo "status 0"; else echo "status $?"; fi
-wc -l < ch15/cut_ids.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # head -c: only the first 150,000 bytes, like a download cut short
+$ head -c 150000 data/raw/SRR6357070_1.fastq.gz > ch15/cut.fastq.gz
+$ # if/then/else: print the command's exit status (0 means success)
+$ if pixi run seqkit stats -T ch15/cut.fastq.gz; then echo "status 0"; else echo "status $?"; fi
 [ERRO] ch15/cut.fastq.gz: unexpected EOF
 [ERRO] 
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
 status 0
+$ # gzip -t: test that the gzip file is complete
+$ if gzip -t ch15/cut.fastq.gz; then echo "status 0"; else echo "status $?"; fi
 gzip: ch15/cut.fastq.gz: unexpected end of file
 gzip: ch15/cut.fastq.gz: uncompress failed
 status 1
+$ # The IDs, into a file; and the exit status again
+$ if pixi run seqkit seq -n -i ch15/cut.fastq.gz > ch15/cut_ids.txt; then echo "status 0"; else echo "status $?"; fi
 [ERRO] unexpected EOF
 status 255
+$ wc -l < ch15/cut_ids.txt
 3315
 ```
 
@@ -1592,12 +1631,15 @@ ends with a dangling header, a `+` line that names a different read, and
 a quality line one character short. Make them, then ask `seqkit seq`:
 
 ```{.bash filename="Terminal (laptop)"}
+# Six gzipped files, each broken in one way, in the order above
 printf '' | gzip > ch15/empty.fastq.gz
 printf '>a\nACGT\n' | gzip > ch15/fasta.fastq.gz
 printf '@r1\nACGT\n+\nII I\n' | gzip > ch15/space.fastq.gz
 printf '@r1\nACGT\n+\nIIII\n@r2\n' | gzip > ch15/dangling.fastq.gz
 printf '@r1\nACGT\n+r9\nIIII\n' | gzip > ch15/caption.fastq.gz
 printf '@r1\nACGT\n+\nIII\n' | gzip > ch15/short.fastq.gz
+# For each: read the IDs, throw all output away (> /dev/null 2>&1),
+# and print the exit status
 for f in empty fasta space dangling caption short; do
   if pixi run seqkit seq -n -i ch15/$f.fastq.gz > /dev/null 2>&1; then echo "$f: status 0"
   else echo "$f: status $?"; fi
@@ -1677,10 +1719,13 @@ you run it, as in @sec-shell-scripts-read:
 # row per run; exit status 1 if a check failed (counts only pending give 0).
 # Not checked: a "+" line that repeats a different header; the quality
 # encoding (Phred+33 is declared, not guessed); IDs that end in /1 and /2.
+# Stop at an error, an unset variable, or a failed step of a pipe
 set -euo pipefail
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
 
-table=${1:-data/meta/reads.tsv}  # <1>
+# ${1:-default}: the first argument if given, else the default. §9's
+# breakages give another table and folder, so results/ is left alone
+table=${1:-data/meta/reads.tsv}
 outdir=${2:-results}
 counts=results/read_counts.tsv
 report=$outdir/fastq_checks.tsv
@@ -1688,8 +1733,11 @@ mkdir -p "$outdir" logs
 log="$(mktemp "logs/07_check_fastq_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
 tmp="$(mktemp -d)"
 part="$(mktemp -d "$outdir/.fastq_checks.XXXXXX")"
+# Delete the temporary folders when the script ends, however it ends
 trap 'rm -rf "$tmp" "$part"' EXIT
 
+# Everything in { } goes to the screen and to the log (tee),
+# error messages too (2>&1)
 {
   echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
   echo "script:   $(md5sum src/07_check_fastq.sh)"
@@ -1698,7 +1746,9 @@ trap 'rm -rf "$tmp" "$part"' EXIT
   # 1. The table: exact header, four filled fields per row, no run twice.
   [[ -f $table ]] || { echo "$table: not found" >&2; exit 1; }
   [[ ! -d $report ]] || { echo "$report: is a folder; move it out of the way" >&2; exit 1; }
-  awk -F'\t' -v t="$table" -v out="$tmp/runs.tsv" '  # <2>
+  # One awk pass. Unlike a `while read` loop, awk also reads a last row
+  # with no newline, and keeps empty fields. Good rows go to a copy
+  awk -F'\t' -v t="$table" -v out="$tmp/runs.tsv" '
     NR == 1 { if ($0 == "sample\trun\tfastq_1\tfastq_2") next
               print t ": header must be: sample run fastq_1 fastq_2 (tabs)" > "/dev/stderr"; exit 1 }
     NF != 4 || $1 == "" || $2 == "" || $3 == "" || $4 == "" {
@@ -1706,14 +1756,18 @@ trap 'rm -rf "$tmp" "$part"' EXIT
     seen[$2]++ { print t ": line " NR ": run repeated: " $2 > "/dev/stderr"; exit 1 }
     { print > out }' "$table"
   [[ -s $tmp/runs.tsv ]] || { echo "$table: no runs" >&2; exit 1; }
+  # One row at a time, split at tabs (IFS); _ skips the sample column
   while IFS=$'\t' read -r _ run fq1 fq2; do
     [[ -f $fq1 && -f $fq2 ]] || { echo "$run: file not found: '$fq1' or '$fq2'" >&2; exit 1; }
-    [[ $(gzip -dc "$fq1" 2> /dev/null | md5sum) != $(gzip -dc "$fq2" 2> /dev/null | md5sum) ]] ||  # <3>
+    # The same reads twice would pass the ID check: the contents must
+    # differ, compared decompressed (gzip bytes can differ for one data)
+    [[ $(gzip -dc "$fq1" 2> /dev/null | md5sum) != $(gzip -dc "$fq2" 2> /dev/null | md5sum) ]] ||
       { echo "$run: fastq_1 and fastq_2 hold the same data once decompressed" >&2; exit 1; }
   done < "$tmp/runs.tsv"
 
   printf 'run\tstructure\tmates\treads_1\treads_2\tencoding\tqual_min\tqual_max\tcounts\n' \
     > "$part/fastq_checks.tsv"
+  # A run counter, and lists of the runs that failed or are pending
   runs=0 failed=() pending=()
   while IFS=$'\t' read -r _ run fq1 fq2; do
     runs=$((runs + 1))
@@ -1721,45 +1775,62 @@ trap 'rm -rf "$tmp" "$part"' EXIT
     structure=ok
     for i in 1 2; do
       if [[ $i == 1 ]]; then fq=$fq1; else fq=$fq2; fi
-      if ! gzip -t "$fq" 2> /dev/null; then structure="incomplete gzip: $fq"; break; fi  # <4>
-      if ! seqkit seq -n -i "$fq" > "$tmp/$i.ids" 2> /dev/null; then  # <5>
+      # gzip -t: a complete gzip file? (break: leave the for loop)
+      if ! gzip -t "$fq" 2> /dev/null; then structure="incomplete gzip: $fq"; break; fi
+      # Readable as FASTQ: seqkit's own exit status, not a pipe's.
+      # The IDs are saved for the mate check
+      if ! seqkit seq -n -i "$fq" > "$tmp/$i.ids" 2> /dev/null; then
         structure="not readable as FASTQ: $fq"; break
       fi
-      stats=$(seqkit stats -T "$fq" | awk -F'\t' 'NR == 2 { print $2 ":" $4 ":" $6 }')  # <6>
+      # stats exits 0 even on broken files, so read its columns instead:
+      # format, number of reads, shortest read, as FASTQ:reads:shortest
+      stats=$(seqkit stats -T "$fq" | awk -F'\t' 'NR == 2 { print $2 ":" $4 ":" $6 }')
       if [[ $stats != FASTQ:* ]]; then structure="not FASTQ: $fq"; break; fi
       if [[ $stats == FASTQ:0:* ]]; then structure="no reads: $fq"; break; fi
       if [[ $stats == *:0 ]]; then structure="a read with no bases: $fq"; break; fi
-      if ! seqkit seq -q "$fq" > "$tmp/$i.q" 2> /dev/null; then  # <7>
+      # The quality lines alone (-q). Not fx2tab with cut -f 3: a tab in a
+      # quality line would end the column there and hide the rest
+      if ! seqkit seq -q "$fq" > "$tmp/$i.q" 2> /dev/null; then
         structure="not readable as FASTQ: $fq"; break
       fi
-      if [[ $(LC_ALL=C tr -d '!-~\n' < "$tmp/$i.q" | wc -c) -gt 0 ]]; then  # <8>
+      # tr -d deletes every byte from ! to ~, and newlines; anything left
+      # (a space, a tab, a carriage return) fails. LC_ALL=C: bytes
+      if [[ $(LC_ALL=C tr -d '!-~\n' < "$tmp/$i.q" | wc -c) -gt 0 ]]; then
         structure="quality byte outside ASCII 33-126: $fq"; break
       fi
+      # Each distinct quality character, one per line, for step 4
       LC_ALL=C tr -d '\n' < "$tmp/$i.q" | LC_ALL=C fold -w 1 | LC_ALL=C sort -u > "$tmp/$i.qual"
     done
     mates=- n1=- n2=- encoding=- qmin=- qmax=- counted=-
     if [[ $structure == ok ]]; then
-      # 3. Mates: the same read IDs, in the same order.
+      # 3. Mates: the same read IDs, in the same order (cmp -s: compare,
+      # print nothing). The IDs hold no /1 or /2, so none is removed.
       n1=$(wc -l < "$tmp/1.ids") n2=$(wc -l < "$tmp/2.ids")
       if [[ $n1 != "$n2" ]]; then mates="read counts differ"
-      elif cmp -s "$tmp/1.ids" "$tmp/2.ids"; then mates=ok  # <9>
+      elif cmp -s "$tmp/1.ids" "$tmp/2.ids"; then mates=ok
       else
-        first=$(cmp "$tmp/1.ids" "$tmp/2.ids" || true)   # "... differ: char 20, line 3"
+        # cmp prints "... differ: char 20, line 3"; ##* keeps the last word
+        first=$(cmp "$tmp/1.ids" "$tmp/2.ids" || true)
         mates="IDs out of step from read ${first##* }"
       fi
       # 4. Encoding: declared, with the lowest and highest quality character.
       LC_ALL=C sort -u "$tmp/1.qual" "$tmp/2.qual" > "$tmp/both.qual"
       qmin=$(head -n 1 "$tmp/both.qual") qmax=$(tail -n 1 "$tmp/both.qual")
-      encoding="phred+33 (declared)"  # <10>
-      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||   # nothing below ";" (59): Solexa+64 fits too
+      # Declared, not guessed (§6). Nothing below ";" (code 59): Solexa+64
+      # fits too, so the column adds a note (not a failure)
+      encoding="phred+33 (declared)"
+      [[ $(printf '%d' "'$qmin") -lt 59 ]] ||
         encoding="phred+33 (declared; alphabet alone would be ambiguous)"
       # 5. Counts: each file's rows in results/read_counts.tsv, by exact path.
       counted=match
       for i in 1 2; do
         if [[ $i == 1 ]]; then fq=$fq1 n=$n1; else fq=$fq2 n=$n2; fi
         found="0 -"
-        [[ ! -f $counts ]] || found=$(awk -F'\t' -v f="$fq" '$1 == f { k++; if (k == 1) v = $4 }  # <11>
+        # This file's rows in the counts table, by exact path: how many (k),
+        # and the count column of the first (v)
+        [[ ! -f $counts ]] || found=$(awk -F'\t' -v f="$fq" '$1 == f { k++; if (k == 1) v = $4 }
           END { print k + 0, (v == "" ? "(blank)" : v) }' "$counts")
+        # <<< hands the text to read, which splits it into k and value
         read -r k value <<< "$found"
         if [[ $k -eq 0 ]]; then r=pending
         elif [[ $k -gt 1 ]]; then r="duplicate rows for $fq"
@@ -1780,13 +1851,17 @@ trap 'rm -rf "$tmp" "$part"' EXIT
       pending+=("$run")
     fi
   done < "$tmp/runs.tsv"
-  mv -f "$part/fastq_checks.tsv" "$report"  # <12>
+  # Only now, with every run checked, replace the table. It was written
+  # in a folder of its own (mktemp -d), so two checks never share it
+  mv -f "$part/fastq_checks.tsv" "$report"
   sum=$(md5sum "$report")
   echo "output:   $sum"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
 
+  # s and ps are empty for exactly one run: "1 run", "2 runs"
   s=s; [[ $runs -ne 1 ]] || s=""
   ps=s; [[ ${#pending[@]} -ne 1 ]] || ps=""
+  # ${#failed[@]}: how many runs are in the list
   if [[ ${#failed[@]} -gt 0 ]]; then
     echo "fastq checks: $runs run$s ($((2 * runs)) files): FAILED for ${failed[*]} (see above)"
     exit 1
@@ -1801,47 +1876,6 @@ trap 'rm -rf "$tmp" "$part"' EXIT
   fi
 } 2>&1 | tee "$log"
 ```
-
-1. Two optional arguments: another table of runs, and another output
-   folder (§9's breakages use both, so they never touch `results/`).
-2. The table is checked before any FASTQ file is read, in one `awk`
-   pass: the exact header, four fields on every row with none empty, no
-   run twice. `awk` also reads a last row that has no newline, which a
-   `while read` loop skips, and it keeps empty fields, which `read`
-   with a tab `IFS` would quietly merge. The rows it passes go to a
-   clean copy that both loops read.
-3. The same reads given twice would pass the ID check, so the two
-   files' contents must differ. The checksum is of the decompressed
-   data: two compressions of the same reads can differ in their bytes.
-4. A complete gzip file.
-5. `seqkit seq` must succeed; its exit status is checked on its own,
-   not through a pipe. It also saves the IDs for the mate check.
-6. `seqkit stats` exits 0 even on broken files, so the script reads its
-   columns instead: format `FASTQ`, more than 0 reads, no read with 0
-   bases.
-7. The quality lines alone (`seq -q`), saved to a file only if
-   `seqkit` succeeded. Not `fx2tab` and `cut -f 3`: a tab inside a
-   quality line would end the column there and hide the bytes after it.
-8. `tr -d` deletes every byte from `!` to `~`, and the newlines;
-   anything left, a space, a tab, a carriage return, a NUL byte, fails
-   the check. `LC_ALL=C` makes `tr` work on bytes. The next line keeps
-   the distinct characters for step 4.
-9. The two ID lists, compared exactly: same IDs, same order. (The
-   book's files keep the mate number out of the ID, so no `/1` or `/2`
-   is removed.)
-10. The encoding is declared, not guessed (§6). If the lowest quality
-    character is `;` or higher, the column says the characters alone
-    would be ambiguous: a note, not a failure.
-11. Each file's rows in `results/read_counts.tsv`, by exact path,
-    counted whatever their count column holds: no row is `pending`,
-    two rows are `duplicate rows`, a blank or non-number count is
-    `not a count`, and a different number is `mismatch`, each naming
-    the file. All but `pending` are failures.
-12. The table is written in a folder of its own inside the output
-    folder (`mktemp -d`, so two checks at once never share it) and
-    moved to `fastq_checks.tsv` only after every run was checked
-    (@sec-shell-scripts-strict). If the move fails, `set -e` stops the
-    script before the summary line.
 
 The script writes one row per run to `results/fastq_checks.tsv`, logs
 to `logs/` as @sec-shell-scripts's scripts do, and prints a summary
@@ -1908,15 +1942,20 @@ the same file given twice:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ch15/breaks
+# R1 with the first character cut from read 2's quality (line 8)
 gzip -dc data/raw/SRR6357070_1.fastq.gz | awk 'NR == 8 { $0 = substr($0, 2) } { print }' |
   gzip > ch15/short_1.fastq.gz
+# R2 with its first read (lines 1 to 4) moved after the second
 gzip -dc data/raw/SRR6357070_2.fastq.gz | awk 'NR <= 4 { first = first $0 "\n"; next }
   { print } NR == 8 { printf "%s", first }' | gzip > ch15/shuffled_2.fastq.gz
+# row: a function writing a one-run table: row fastq_1 fastq_2 name
 row() { printf 'sample\trun\tfastq_1\tfastq_2\nWT_REP1\tSRR6357070\t%s\t%s\n' "$1" "$2" > "ch15/breaks/$3.tsv"; }
 row ch15/cut.fastq.gz data/raw/SRR6357070_2.fastq.gz truncated
 row ch15/short_1.fastq.gz data/raw/SRR6357070_2.fastq.gz short
 row data/raw/SRR6357070_1.fastq.gz ch15/shuffled_2.fastq.gz shuffled
 row data/raw/SRR6357070_1.fastq.gz data/raw/SRR6357070_1.fastq.gz twice
+# Check each table; keep the lines that matter (grep -E); then the
+# script's exit status (PIPESTATUS[0]: the first command of the pipe)
 for b in truncated short shuffled twice; do
   pixi run bash src/07_check_fastq.sh ch15/breaks/$b.tsv ch15/checks 2>&1 | grep -E '^(SRR|fastq checks)'
   echo "status ${PIPESTATUS[0]}"
@@ -1956,6 +1995,7 @@ paired with a good mate passes), as its header comment says.
 **Save the script** with @sec-shell-scripts-git's routine:
 
 ```{.bash filename="Terminal (laptop)"}
+# Stage the script, then commit it with a message
 git add src/07_check_fastq.sh
 git commit -m "Check the FASTQ pairs before using them"
 ```
@@ -2005,6 +2045,8 @@ came from one too. Ask the European Nucleotide Archive (ENA) about the
 run named in every file name of the project, `SRR6357070`:
 
 ```{.bash filename="Terminal (laptop)"}
+# Ask ENA about one run; fields=: the columns wanted. curl -f: fail
+# on a server error; -sS: no progress bar, but show errors
 curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR6357070&result=read_run&fields=sample_alias,experiment_accession,library_layout,read_count,fastq_bytes'
 ```
 
@@ -2050,6 +2092,7 @@ saved in a table:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ch15/ena
+# The run's FASTQ addresses (fastq_ftp) and checksums (fastq_md5)
 curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR3198504&result=read_run&fields=fastq_ftp,fastq_md5' > ch15/ena/SRR3198504.tsv
 cat ch15/ena/SRR3198504.tsv
 ```
@@ -2064,26 +2107,27 @@ SRR3198504	ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_1.fastq
 `fastq_md5` gives their MD5s, in the same order. Download each file,
 then check it against ENA's MD5:
 
-```{.bash filename="Terminal (laptop)"}
-cd ch15/ena
-tail -n +2 SRR3198504.tsv | cut -f2 | tr ';' '\n' |
-  while read -r url; do
-    curl -fsSL --retry 3 --retry-connrefused -O "https://$url" && echo "downloaded ${url##*/}"
-  done
-tail -n +2 SRR3198504.tsv |
-  awk -F'\t' '{ n = split($2, f, ";"); split($3, m, ";")
-                for (i = 1; i <= n; i++) { sub(".*/", "", f[i]); print m[i] "  " f[i] } }' > SRR3198504.md5
-md5sum -c SRR3198504.md5
-cd ../..
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ch15/ena
+$ # Header off (tail -n +2), column 2 (cut -f2), one URL per line (tr);
+$ # then download each: -L follows redirects; -O keeps the file name
+$ tail -n +2 SRR3198504.tsv | cut -f2 | tr ';' '\n' |
+>   while read -r url; do
+>     curl -fsSL --retry 3 --retry-connrefused -O "https://$url" && echo "downloaded ${url##*/}"
+>   done
 curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 114 ms: Couldn't connect to server
 downloaded SRR3198504_1.fastq.gz
 curl: (7) Failed to connect to ftp.sra.ebi.ac.uk port 443 after 112 ms: Couldn't connect to server
 downloaded SRR3198504_2.fastq.gz
+$ # A list for md5sum, "checksum  file name", from columns 3 and 2
+$ tail -n +2 SRR3198504.tsv |
+>   awk -F'\t' '{ n = split($2, f, ";"); split($3, m, ";")
+>                 for (i = 1; i <= n; i++) { sub(".*/", "", f[i]); print m[i] "  " f[i] } }' > SRR3198504.md5
+$ # -c: check each file against its checksum
+$ md5sum -c SRR3198504.md5
 SRR3198504_1.fastq.gz: OK
 SRR3198504_2.fastq.gz: OK
+$ cd ../..
 ```
 
 Your first two lines may differ. Here ENA's server refused the first
@@ -2096,20 +2140,19 @@ step turns ENA's two lists into the `md5sum -c` format of
 
 Read what arrived with the tools of this chapter:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run seqkit stats -T ch15/ena/SRR3198504_1.fastq.gz ch15/ena/SRR3198504_2.fastq.gz
-gzip -dc ch15/ena/SRR3198504_1.fastq.gz | head -n 4
-gzip -dc ch15/ena/SRR3198504_2.fastq.gz | head -n 1
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # stats -T: a summary row per file
+$ pixi run seqkit stats -T ch15/ena/SRR3198504_1.fastq.gz ch15/ena/SRR3198504_2.fastq.gz
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
 ch15/ena/SRR3198504_1.fastq.gz	FASTQ	DNA	11664	886464	76	76.0	76
 ch15/ena/SRR3198504_2.fastq.gz	FASTQ	DNA	11664	886464	76	76.0	76
+$ # The first record of R1, then the header of R2's first record
+$ gzip -dc ch15/ena/SRR3198504_1.fastq.gz | head -n 4
 @SRR3198504.1 1/1
 GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
 +
 <AAAAFFFAFFFFFFFFF..F.F<FFFA<.FFFFFFFF.F<FFF.FFFFFAFFF<F7FFFFFFF7FFAFFFFFFFF
+$ gzip -dc ch15/ena/SRR3198504_2.fastq.gz | head -n 1
 @SRR3198504.1 1/2
 ```
 
@@ -2127,6 +2170,7 @@ adds it. For now, read the output below (captured with sra-tools 3.4.1
 on the same run).
 
 ```{.bash filename="Terminal (laptop, after Chapter 20)"}
+# Download the run's .sra file from NCBI; -O: into this folder
 pixi run prefetch -O ch15/sra SRR3198504
 ```
 
@@ -2146,15 +2190,14 @@ pixi run prefetch -O ch15/sra SRR3198504
 `prefetch` makes a folder named after the run (here inside
 `ch15/sra`, from `-O`), with one file in it:
 
-```{.bash filename="Terminal (laptop, after Chapter 20)"}
-wc -c ch15/sra/SRR3198504/SRR3198504.sra
-head -c 8 ch15/sra/SRR3198504/SRR3198504.sra; echo
-gzip -dc ch15/sra/SRR3198504/SRR3198504.sra | head -n 1
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop, after Chapter 20)"}
+$ # -c: the size in bytes
+$ wc -c ch15/sra/SRR3198504/SRR3198504.sra
 995589 ch15/sra/SRR3198504/SRR3198504.sra
+$ # The first 8 bytes; echo adds the missing newline
+$ head -c 8 ch15/sra/SRR3198504/SRR3198504.sra; echo
 NCBI.sra
+$ gzip -dc ch15/sra/SRR3198504/SRR3198504.sra | head -n 1
 gzip: ch15/sra/SRR3198504/SRR3198504.sra: not in gzip format
 ```
 
@@ -2162,19 +2205,17 @@ A `.sra` file is not FASTQ, compressed or not. It is NCBI's own binary
 database format, and its first bytes name it. `gzip`, `head`, and
 seqkit cannot read it; only the toolkit can. Convert it:
 
-```{.bash filename="Terminal (laptop, after Chapter 20)"}
-pixi run fasterq-dump -O ch15/sra ch15/sra/SRR3198504
-wc -c ch15/sra/SRR3198504_1.fastq ch15/sra/SRR3198504_2.fastq
-head -n 4 ch15/sra/SRR3198504_1.fastq
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop, after Chapter 20)"}
+$ # Turn the .sra file into FASTQ files; -O: into ch15/sra
+$ pixi run fasterq-dump -O ch15/sra ch15/sra/SRR3198504
 spots read      : 11,664
 reads read      : 23,328
 reads written   : 23,328
+$ wc -c ch15/sra/SRR3198504_1.fastq ch15/sra/SRR3198504_2.fastq
 2544984 ch15/sra/SRR3198504_1.fastq
 2544984 ch15/sra/SRR3198504_2.fastq
 5089968 total
+$ head -n 4 ch15/sra/SRR3198504_1.fastq
 @SRR3198504.1 1 length=76
 GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
 +SRR3198504.1 1 length=76
@@ -2216,25 +2257,25 @@ explains. The same run, fetched after setting the toolkit to prefer
 the smaller form with `pixi run vdb-config -Q yes` (`prefetch`'s
 output trimmed to the lines that changed):
 
-```{.bash filename="Terminal (laptop, after Chapter 20)"}
-pixi run prefetch -O ch15/lite SRR3198504
-pixi run fasterq-dump -O ch15/lite ch15/lite/SRR3198504
-head -n 4 ch15/lite/SRR3198504_1.fastq
-pixi run seqkit seq -q ch15/lite/SRR3198504_1.fastq | tr -d '\n' | fold -w1 | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop, after Chapter 20)"}
+$ # The same run again, into another folder
+$ pixi run prefetch -O ch15/lite SRR3198504
 2026-12-11T03:43:07 prefetch.3.4.1: Current preference is set to retrieve SRA Lite files with simplified base quality scores
 2026-12-11T03:43:07 prefetch.3.4.1: 1) Downloading 'SRR3198504.sralite'...
 2026-12-11T03:43:07 prefetch.3.4.1:  SRA Lite file is being retrieved
 2026-12-11T03:43:08 prefetch.3.4.1:  'SRR3198504.sralite' is valid: 534571 bytes were streamed from 531853
+$ pixi run fasterq-dump -O ch15/lite ch15/lite/SRR3198504
 spots read      : 11,664
 reads read      : 23,328
 reads written   : 23,328
+$ head -n 4 ch15/lite/SRR3198504_1.fastq
 @SRR3198504.1 1 length=76
 GTATATATATATACAGGCAACACGCAGATATAGGTGCGACGTGAACAGTGAGCTGTATGTGCGCAGCTCGCGTTGC
 +SRR3198504.1 1 length=76
 ????????????????????????????????????????????????????????????????????????????
+$ # Every quality character on its own line (seq -q, tr, fold -w1),
+$ # then count each kind (sort | uniq -c)
+$ pixi run seqkit seq -q ch15/lite/SRR3198504_1.fastq | tr -d '\n' | fold -w1 | sort | uniq -c
  886464 ?
 ```
 
@@ -2432,6 +2473,7 @@ are above it, so none.
 UCSC names:
 
 ```{.bash filename="Terminal (laptop)"}
+# Two intervals: chromosome, start, end, name, split by tabs (\t)
 printf 'chrI\t100\t200\tfeature1\nchrI\t230000\t230218\tfeature2\n' > ch15/toy_chr.bed
 ```
 
@@ -2443,18 +2485,20 @@ length (`.fai` column 2).
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-```{.bash filename="Terminal (laptop)"}
-cut -f1 ch15/toy_chr.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt
-sed 's/^chrI\t/I\t/' ch15/toy_chr.bed > ch15/toy.bed
-cut -f1 ch15/toy.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt | wc -l
-awk -F'\t' 'NR == FNR { len[$1] = $2; next }
-  !($1 in len) || $2 < 0 || $2 >= $3 || $3 > len[$1] { bad++ }
-  END { print bad + 0, "intervals out of bounds" }' data/ref/genome.fa.fai ch15/toy.bed
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Names only in the BED (comm -23); - : comm reads the pipe as file 1
+$ cut -f1 ch15/toy_chr.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt
 chrI
+$ # Rename chrI to I, only at the start of a line (^)
+$ sed 's/^chrI\t/I\t/' ch15/toy_chr.bed > ch15/toy.bed
+$ # The same check, counting the names left
+$ cut -f1 ch15/toy.bed | LC_ALL=C sort -u | LC_ALL=C comm -23 - ch15/fa_names.txt | wc -l
 0
+$ # Lengths from the first file (the index, NR == FNR), then every BED
+$ # line against them: a known name, 0 <= start < end <= length
+$ awk -F'\t' 'NR == FNR { len[$1] = $2; next }
+>   !($1 in len) || $2 < 0 || $2 >= $3 || $3 > len[$1] { bad++ }
+>   END { print bad + 0, "intervals out of bounds" }' data/ref/genome.fa.fai ch15/toy.bed
 0 intervals out of bounds
 ```
 
@@ -2525,14 +2569,14 @@ book's seven? Then try `GSE110004` as the accession, without `-f`.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-```{.bash filename="Terminal (laptop)"}
-curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA421472&result=read_run&fields=sample_alias,library_layout,read_count' > ch15/ena/PRJNA421472.tsv
-tail -n +2 ch15/ena/PRJNA421472.tsv | wc -l
-tail -n +2 ch15/ena/PRJNA421472.tsv | cut -f3 | sort | uniq -c
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Every run of the project, three columns
+$ curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA421472&result=read_run&fields=sample_alias,library_layout,read_count' > ch15/ena/PRJNA421472.tsv
+$ # Runs: the lines after the header
+$ tail -n +2 ch15/ena/PRJNA421472.tsv | wc -l
 18
+$ # How many runs of each library layout (column 3)
+$ tail -n +2 ch15/ena/PRJNA421472.tsv | cut -f3 | sort | uniq -c
      18 PAIRED
 ```
 

@@ -430,7 +430,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 7 Linux system | 17 | | **committed** |
 | 8 Shell scripts | 31 | 88 boxes; scripts with snapshots | **committed** |
 | 9 Working remotely | 0 | 73 boxes; no snapshots | **committed** |
-| 10 HPC and SLURM | 19 | job scripts with snapshots | not started |
+| 10 HPC and SLURM | 19 | job scripts with snapshots | **committed** |
 | 11 Language landscape | 10 | | not started |
 | 12 R essentials | 18 | teaches `::` (keep that lesson; apply the rule elsewhere); snapshots | not started |
 | 13 Python essentials | 10 | snapshots | not started |

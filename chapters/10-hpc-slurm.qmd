@@ -65,38 +65,38 @@ is, then ask the same of a compute node from inside a small interactive
 session. Paste the `srun` line **alone**, and wait for the new prompt
 before typing anything else (@sec-hpc-slurm-interactive explains why).
 SCINet readers add `-A <project>` to `srun`, as in
-@sec-cluster-sites-interactive:
+@sec-cluster-sites-interactive. On Ceres (captured 2026-11-23; the
+site's arrival lines left out):
 
-```{.bash filename="Terminal (login node)"}
-hostname; nproc; free -g | head -n 2
-srun --cpus-per-task=2 --mem=2G --time=00:15:00 --pty bash -l
-```
-
-```{.bash filename="Terminal (compute node)"}
-hostname; nproc; free -g | head -n 2
-echo "cpus=$SLURM_CPUS_PER_TASK mem=$SLURM_MEM_PER_NODE"
-scontrol show job "$SLURM_JOB_ID" | grep -E 'NumCPUs|mem=|QOS='
-exit
-```
-
-On Ceres (captured 2026-11-23; the site's arrival lines left out):
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # The machine's name, its CPUs, and its memory in GB (-g)
+$ hostname; nproc; free -g | head -n 2
 ceres-login-1.ceres.scinet.usda.gov
 32
                total        used        free      shared  buff/cache   available
 Mem:             376          42           5           0         331         334
+$ # A shell on a compute node: 2 CPUs, 2 GB, for 15 minutes
+$ srun --cpus-per-task=2 --mem=2G --time=00:15:00 --pty bash -l
 srun: job 22918832 queued and waiting for resources
 srun: job 22918832 has been allocated resources
+```
+
+```{.bash .transcript filename="Terminal (compute node)"}
+$ hostname; nproc; free -g | head -n 2
 ceres20-compute-6
 2
                total        used        free      shared  buff/cache   available
 Mem:             754          39         135           5         588         714
+$ # What SLURM gave this job: CPUs, and memory in MB
+$ echo "cpus=$SLURM_CPUS_PER_TASK mem=$SLURM_MEM_PER_NODE"
 cpus=2 mem=2048
+$ # The job's record; grep -E keeps lines matching any of the three
+$ scontrol show job "$SLURM_JOB_ID" | grep -E 'NumCPUs|mem=|QOS='
    Priority=11698683 Nice=0 Account=<project> QOS=ceres
    NumNodes=1 NumCPUs=2 NumTasks=1 CPUs/Task=2 ReqB:S:C:T=0:0:*:*
    ReqTRES=cpu=2,mem=2G,node=1,billing=1
    AllocTRES=cpu=2,mem=2G,node=1,billing=1
+$ exit
 ```
 
 The host name changed, so this is a different machine. Its `free`
@@ -168,19 +168,17 @@ are as captured. Your numbers will differ.
 
 ## Look at the cluster: nodes, partitions, accounts, QOS {#sec-hpc-slurm-layout}
 
-**Start hands-on.** On the login node:
+**Start hands-on.** On the login node; the output is from Ceres
+(captured 2026-11-21):
 
-```{.bash filename="Terminal (login node)"}
-sinfo -s
-sacctmgr -n show assoc user=$USER format=account%30
-```
-
-On Ceres (captured 2026-11-21):
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # -s: one summary line per partition
+$ sinfo -s
 PARTITION AVAIL  TIMELIMIT   NODES(A/I/O/T) NODELIST
 ceres*       up 60-00:00:0     110/8/39/157 ceres20-compute-[0-75],ceres20-mem-[0-10],ceres24-compute-[1-20],ceres25-compute-[1-50]
 scavenger    up 21-00:00:0     110/8/39/157 ceres20-compute-[0-75],ceres20-mem-[0-10],ceres24-compute-[1-20],ceres25-compute-[1-50]
+$ # Your accounts; -n: no header; %30: a column 30 characters wide
+$ sacctmgr -n show assoc user=$USER format=account%30
           <project>
           <project-2>
 ```
@@ -217,16 +215,15 @@ looking at every layer. This is not academic. Ceres's `sinfo` says 60 days, yet
 SCINet's guide says jobs on `ceres` run at most three weeks. Both are
 right:
 
-```{.bash filename="Terminal (login node)"}
-scontrol show partition ceres | grep -o -E '(DefaultTime|MaxTime|DefMemPerCPU|QoS)=[^ ]+'
-sacctmgr -n show qos format=Name%25,MaxWall,MaxTRESPU%40 | grep -E ' (ceres|normal) '
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # The partition's settings; -o: print only the part that matches
+$ scontrol show partition ceres | grep -o -E '(DefaultTime|MaxTime|DefMemPerCPU|QoS)=[^ ]+'
 QoS=ceres
 DefaultTime=02:00:00
 MaxTime=60-00:00:00
 DefMemPerCPU=2000
+$ # Each QOS's longest run (MaxWall) and per-user limits, for two
+$ sacctmgr -n show qos format=Name%25,MaxWall,MaxTRESPU%40 | grep -E ' (ceres|normal) '
                    normal 21-00:00:00
                     ceres 21-00:00:00                 cpu=4000,mem=36T,node=32
 ```
@@ -260,6 +257,7 @@ on two of the three, the number in `sinfo` is not your real limit.
 me?". All three worked for an ordinary user on all three sites:
 
 ```{.bash filename="Terminal (login node)"}
+# -n: no header; -P: columns separated by |
 sacctmgr -n -P show assoc user=$USER format=account,partition,qos,defaultqos
 sacctmgr -n show qos format=Name%25,MaxWall,MaxTRESPU%40
 scontrol show partition <name>
@@ -295,6 +293,7 @@ limit is invalid (missing or exceeds some limit)` for 40 days.
 **What one node has**, in CPUs, memory (MB), and GPUs:
 
 ```{.bash filename="Terminal (login node)"}
+# -N: one line per node; -o: the columns (name, CPUs, MB, GPUs)
 sinfo -N -o "%N %c %m %G" | head -n 3
 ```
 
@@ -349,23 +348,28 @@ that names the limit.
 count the files in the book environment, in your cluster project:
 
 ```{.bash filename="Terminal (login node)"}
-my_quotas                                  # SCINet
-cat /work/<group>/group_storage_usage      # Nova: find your own row
-cd ~/bioinf-computing
-find .pixi -type f | wc -l
-du -sh .pixi
+# SCINet: your quotas
+my_quotas
+# Nova: your group's use; find your own row
+cat /work/<group>/group_storage_usage
 ```
 
 On Ceres, `my_quotas` printed one line for your home, one per project,
 and one per project on Juno, the long-term archive, each with usage,
 quota, and status (captured 2026-11-20; @tbl-sites-quotas has every
-site's command). The environment, on Ceres and on Nova (captured
-2026-11-23):
+site's command). Then the environment, on Ceres (captured 2026-11-23):
 
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ cd ~/bioinf-computing
+$ # Count the files: find lists each one, wc -l counts the lines
+$ find .pixi -type f | wc -l
 13001
+$ # Disk space: -s: one total; -h: in K, M, G
+$ du -sh .pixi
 1.3G    .pixi
 ```
+
+On Nova, the same two commands (captured 2026-11-23):
 
 ```{.console}
 13001
@@ -443,6 +447,7 @@ their own files. So scripts say **`$TMPDIR`**, never `/tmp`, and they
 work on all three. To see which kind your site has:
 
 ```{.bash filename="Terminal (login node)"}
+# -i: ignore case; -E: either name (| means or)
 scontrol show config | grep -i -E 'NamespaceType|JobContainer'
 ```
 
@@ -478,6 +483,7 @@ project, by read count:
 
 ```{.bash filename="jobs/ch10_staging.sbatch"}
 #!/usr/bin/env bash
+# The request: sbatch reads these #SBATCH lines; bash skips them
 #SBATCH --job-name=ch10_staging
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
 #SBATCH --nodes=1
@@ -486,54 +492,56 @@ project, by read count:
 #SBATCH --mem=1G
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-project=$PWD                                       # <1>
-out="$project/results/sorted_counts.tsv"           # <2>
-tmp_root=${TMPDIR:?TMPDIR is not set}              # <3>
-work=$(mktemp -d "$tmp_root/ch10_${SLURM_JOB_ID:-local}_XXXX")  # <4>
+# A job starts in the folder you submitted from: the project
+project=$PWD
+# Output paths are absolute, set before anything changes folder
+out="$project/results/sorted_counts.tsv"
+# ${TMPDIR:?message}: TMPDIR's value, or stop with this message
+tmp_root=${TMPDIR:?TMPDIR is not set}
+# This job's own folder, named by job ID ("local" outside a job);
+# mktemp -d fills in XXXX, so two jobs never collide
+work=$(mktemp -d "$tmp_root/ch10_${SLURM_JOB_ID:-local}_XXXX")
 echo "work folder: $work on $(hostname)"
 cp "$project/results/read_counts.tsv" "$work/"
-LC_ALL=C sort -T "$work" -t $'\t' -k4,4n "$work/read_counts.tsv" > "$work/sorted.tsv"  # <5>
-du -sh "$work"                                     # <6>
-cp "$work/sorted.tsv" "$out.tmp" && mv "$out.tmp" "$out"  # <7>
-rm -rf "$work"                                     # <8>
+# LC_ALL=C: byte order; -T: sort's temporary files go in $work;
+# -t $'\t': tabs; -k4,4n: sort on column 4 (num_seqs), as numbers
+LC_ALL=C sort -T "$work" -t $'\t' -k4,4n "$work/read_counts.tsv" > "$work/sorted.tsv"
+# Disk checks stay inside the job's own folder
+du -sh "$work"
+# Back to project storage through a .tmp name, then renamed
+cp "$work/sorted.tsv" "$out.tmp" && mv "$out.tmp" "$out"
+# Remove only the folder this job made, never all of $TMPDIR
+rm -rf "$work"
+# Prove it is gone; || true: ls's error does not stop the job
 ls "$work" || true
 echo "done: $(wc -l < "$out") lines in $out"
 ```
-1. A job starts in the folder you submitted from, so `$PWD` is the
-   project when you submit from there (@sec-hpc-slurm-first-job).
-2. Output paths are absolute and decided **before** anything changes
-   folder.
-3. `${TMPDIR:?message}` gives the value of `TMPDIR`, or, if it is
-   unset or empty, stops the script with that message. Its cousin
-   `${VAR:-default}` gives a default instead of stopping; both appear
-   again below.
-4. The job makes **its own** folder inside temporary space, with the
-   job ID in its name; `mktemp -d` fills in `XXXX` so two jobs never
-   collide.
-5. `sort -T` tells `sort` where to write its own temporary files, the
-   promise from @sec-text-tools: putting the input in a folder does not
-   tell a tool where to keep its temporary files. `-t $'\t' -k4,4n`
-   sorts on the fourth column, `num_seqs`, as numbers; the header stays
-   on top because a word counts as 0 in a numeric sort.
-6. Disk checks stay inside the job's own folder.
-7. The result goes back to project storage through a `.tmp` name, as
-   in @sec-shell-scripts-pipeline.
-8. The job removes only the folder it made; never clean `$TMPDIR` as a
-   whole, which other jobs on the node may share (Atlas).
+
+`${TMPDIR:?…}` has a cousin, `${VAR:-default}`, which gives a default
+instead of stopping; both appear again below. `sort -T` keeps the
+promise from @sec-text-tools: putting the input in a folder does not
+tell a tool where to keep its own temporary files. The header stays on
+top because a word counts as 0 in a numeric sort. The `.tmp` copy-back
+is the pattern from @sec-shell-scripts-pipeline, and the job never
+cleans `$TMPDIR` as a whole, because other jobs on the node may share
+it (Atlas). Why a job starts in the folder you submitted from is in
+@sec-hpc-slurm-first-job.
 
 Try it on the laptop first, from the project folder, then submit it on
 the cluster in the same way as the first job in
 @sec-hpc-slurm-first-job. macOS sets `TMPDIR` for you; on Linux and
 WSL it is often unset, and the `:?` line stops the script with `TMPDIR
 is not set`. Then give it a temporary folder for this one run (the
-second line); the script still makes and removes only its own folder
+last line); the script still makes and removes only its own folder
 inside it:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
 bash jobs/ch10_staging.sbatch
-TMPDIR=/tmp bash jobs/ch10_staging.sbatch     # Linux or WSL, if TMPDIR is not set
+# Linux or WSL, if TMPDIR is not set: TMPDIR=/tmp for this run only
+TMPDIR=/tmp bash jobs/ch10_staging.sbatch
 ```
 
 As a job on Nova (captured 2026-12-07):
@@ -592,16 +600,10 @@ going.
 ## Software: modules and the book environment {#sec-hpc-slurm-modules}
 
 **Start hands-on.** On the login node, look for software the site
-provides:
+provides. On Nova (captured 2026-11-21 and 23; some lines left out):
 
-```{.bash filename="Terminal (login node)"}
-module avail apptainer
-module spider samtools
-```
-
-On Nova (captured 2026-11-21 and 23; some lines left out):
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ module avail apptainer
 ---------------------- /opt/rit/el9/20240815/modules/lmod/linux-rhel9-x86_64/Core -----------------------
    apptainer/1.4.0-py311-cdh2uiv
 
@@ -613,6 +615,8 @@ On Nova (captured 2026-11-21 and 23; some lines left out):
 
 Module defaults are chosen based on Find First Rules due to Name/Version/Version modules found in the modu
 le tree.
+…
+$ module spider samtools
 …
   samtools:
      Versions:
@@ -634,9 +638,12 @@ name from `module spider` rather than typing it.
 Now load one and look at what changed (any version your site lists):
 
 ```{.bash filename="Terminal (login node)"}
-module load samtools/1.23.1-py313-3cgtvqh   # SCINet: samtools/1.17
+# A named version (SCINet: samtools/1.17)
+module load samtools/1.23.1-py313-3cgtvqh
 module list
+# -a: every samtools on PATH, in order
 type -a samtools
+# Unload all modules
 module purge
 type -a samtools
 ```
@@ -711,6 +718,7 @@ which copy each one found.
 **alone** (SCINet: add `-A <project>`):
 
 ```{.bash filename="Terminal (login node)"}
+# A shell on a compute node: 1 CPU, 4 GB, for 30 minutes
 srun --cpus-per-task=1 --mem=4G --time=00:30:00 --pty bash -l
 ```
 
@@ -718,6 +726,7 @@ When the compute node's prompt appears:
 
 ```{.bash filename="Terminal (compute node)"}
 hostname
+# The job ID SLURM gave this session
 echo "$SLURM_JOB_ID"
 ```
 
@@ -725,6 +734,7 @@ From a **second** terminal, logged in to the same cluster, list your
 jobs; then `exit` the session and list them again:
 
 ```{.bash filename="Terminal (login node)"}
+# -u: only your jobs
 squeue -u $USER
 ```
 
@@ -748,17 +758,23 @@ salloc: Nodes nova21-swift-4 are ready for job
 and `hostname` prints `nova21-swift-4`. On **Atlas**, `salloc` holds
 the node but leaves you on the login node:
 
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # -A: account; -c: CPUs per task; -t: time limit
+$ salloc -A <project> -c 1 --mem=1G -t 00:10:00
+…
 salloc: Granted job allocation 21323405
 salloc: Nodes atlas-0006 are ready for job
+$ hostname
 atlas-login-1.hpc.msstate.edu
+$ squeue -u $USER
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
           21323405     atlas interact   <user>  R       0:05      1 atlas-0006
+$ # srun: run this one command on the node you hold
+$ srun hostname
 atlas-0006
 ```
 
-Those three answers came from `hostname`, `squeue -u $USER`, and `srun
-hostname`: only the command started with `srun` ran on `atlas-0006`, as
+Only the command started with `srun` ran on `atlas-0006`, as
 SCINet's [Ceres and Atlas
 differences](https://scinet.usda.gov/guides/resources/CeresAtlasDifferences)
 page says. On every site `exit` released the allocation (`salloc:
@@ -781,6 +797,7 @@ long time (25 to 40 minutes on Nova in November 2026):
 
 ```{.bash filename="Terminal (compute node)"}
 cd ~/bioinf-computing
+# --locked: install exactly what pixi.lock lists
 pixi install --locked
 exit
 ```
@@ -825,6 +842,7 @@ infinity` ("use your standard SLURM arguments"); a small request is
 enough here:
 
 ```{.bash filename="Terminal (login node)"}
+# -N1 -n1: one node, one task; sleep infinity: keep it busy
 salloc -N1 -n1 --time=00:20:00 --mem=2G sleep infinity
 ```
 
@@ -862,18 +880,16 @@ Host nova18-71
 
 The `User` line matters: your `nova` alias sets the user name for the
 login node only, so without it ssh offers your laptop's user name to the
-compute node. Check the entry, then connect:
+compute node. Check the entry, then connect. The first time, ssh asks
+the host-key question (captured from a Mac on ISU's VPN, 2026-11-23;
+`ssh -J nova <netid>@nova18-71 hostname` is the same without the config
+block):
 
-```{.bash filename="Terminal (laptop)"}
-ssh -G nova18-71 | grep -E '^(user|proxyjump) '
-ssh nova18-71 hostname
-```
-
-The first time, ssh asks the host-key question (captured from a Mac on
-ISU's VPN, 2026-11-23; `ssh -J nova <netid>@nova18-71 hostname` is the
-same without the config block):
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -G: the settings ssh would use; keep the user and proxyjump lines
+$ ssh -G nova18-71 | grep -E '^(user|proxyjump) '
+…
+$ ssh nova18-71 hostname
 The authenticity of host 'nova18-71 (<no hostip for proxy command>)' can't be established.
 ED25519 key fingerprint is SHA256:x+Xcboxz9osHZVjq6dQB/6gwFmMwDx62mV/YSGyuJ+M.
 This key is not known by any other names.
@@ -904,6 +920,7 @@ ended.
 counts against your account and keeps others off it:
 
 ```{.bash filename="Terminal (laptop)"}
+# Cancel the job, wait 2 seconds, then list your jobs
 ssh nova 'scancel 17734158; sleep 2; squeue -u $USER'
 ```
 
@@ -997,10 +1014,14 @@ Nova readers delete the `--account` line.
 #SBATCH --mem=2G
 #SBATCH --time=00:10:00
 #SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
-export SEQKIT_THREADS=${SLURM_CPUS_PER_TASK:-1}   # seqkit's threads = the CPUs asked for
+# Set by SLURM in a job; "local" with plain bash (:- gives a default)
+job_id=${SLURM_JOB_ID:-local}
+# seqkit's threads = the CPUs asked for (1 outside a job)
+export SEQKIT_THREADS=${SLURM_CPUS_PER_TASK:-1}
 echo "job $job_id on $(hostname), started $(date)"
+# Chapter 8's script, run in the book environment
 pixi run bash src/01_count_reads.sh
 echo "job $job_id finished $(date)"
 ```
@@ -1014,6 +1035,7 @@ folder (captured 2026-11-23):
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# Run it with plain bash, then print its exit status ($?)
 bash jobs/01_count_reads.sbatch; echo "exit $?"
 ```
 
@@ -1059,15 +1081,12 @@ every job, interactive or batch. `local` appears only outside any job.
 
 **Submit it.** Back on the login node, from the project folder:
 
-```{.bash filename="Terminal (login node)"}
-cd ~/bioinf-computing
-mkdir -p logs
-sbatch jobs/01_count_reads.sbatch
-squeue -u $USER
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ cd ~/bioinf-computing
+$ mkdir -p logs
+$ sbatch jobs/01_count_reads.sbatch
 Submitted batch job 17720240
+$ squeue -u $USER
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
           17720240      nova 01_count  <netid> PD       0:00      1 (None)
 ```
@@ -1094,18 +1113,15 @@ sbatch: error: Unable to open file jobs/01_count_reads.sbatch
 ask the scheduler how it ended, read its log, and look at the result
 itself:
 
-```{.bash filename="Terminal (login node)"}
-sacct -j 17720240 --format=JobID%20,State%15,ExitCode,Elapsed,ReqMem,MaxRSS,AllocCPUS
-cat logs/01_count_reads_17720240.out
-cat results/read_counts.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # How it ended; --format: the columns (%20: 20 characters wide)
+$ sacct -j 17720240 --format=JobID%20,State%15,ExitCode,Elapsed,ReqMem,MaxRSS,AllocCPUS
                JobID           State ExitCode    Elapsed     ReqMem     MaxRSS  AllocCPUS
 -------------------- --------------- -------- ---------- ---------- ---------- ----------
             17720240       COMPLETED      0:0   00:00:02         2G                     2
       17720240.batch       COMPLETED      0:0   00:00:02               116244K          2
      17720240.extern       COMPLETED      0:0   00:00:02                                2
+$ cat logs/01_count_reads_17720240.out
 job 17720240 on nova18-wide-33, started Mon Nov 23 03:12:44 PM CST 2026
 started:  2026-11-23 15:12:44 -0600
 host:     nova18-wide-33
@@ -1118,17 +1134,14 @@ command:  seqkit stats -T data/raw/*.fastq.gz
 output:   e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv
 finished: 2026-11-23 15:12:44 -0600
 job 17720240 finished Mon Nov 23 03:12:44 PM CST 2026
-```
-
-The last command prints the result. Its checksum in the log,
-`e1d81de7…`, is the laptop's, so the file is the same one the laptop
-made:
-
-```{.console}
+$ cat results/read_counts.tsv
 file	format	type	num_seqs	sum_len	min_len	avg_len	max_len
 data/raw/SRR6357070_1.fastq.gz	FASTQ	DNA	50000	5050000	101	101.0	101
 data/raw/SRR6357070_2.fastq.gz	FASTQ	DNA	50000	5050000	101	101.0	101
 ```
+
+The checksum in the log, `e1d81de7…`, is the laptop's, so the result
+file is the same one the laptop made.
 
 `COMPLETED` with exit code `0:0` on the job and its `batch` step; the
 log shows the job's start line, its node, and Chapter 8's messages;
@@ -1301,9 +1314,12 @@ Either way, the request and the tool disagree by accident. Pass the
 request to the tool, with its option or its variable:
 
 ```bash
+# The CPUs asked for, or 1 outside a job
 threads=${SLURM_CPUS_PER_TASK:-1}
-seqkit stats -j "$threads" -T data/raw/*.fastq.gz   # the option
-export SEQKIT_THREADS=$threads                      # or the variable
+# Either the tool's option (-j) ...
+seqkit stats -j "$threads" -T data/raw/*.fastq.gz
+# ... or its variable
+export SEQKIT_THREADS=$threads
 ```
 
 The array script in @sec-hpc-slurm-arrays uses the option; the first
@@ -1546,8 +1562,10 @@ never arrives. They differ only in the lines marked.
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=~/bioinf-computing                       # your project folder
+# Your project folder
+project=~/bioinf-computing
 echo "start $(hostname) $(date)"
+# python -c: run the Python code in quotes
 pixi run --manifest-path "$project/pixi.toml" python -c 'print("ok")'
 echo "end $(date)"
 ```
@@ -1562,9 +1580,11 @@ echo "end $(date)"
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=~/bioinf-computing                       # your project folder
+# Your project folder
+project=~/bioinf-computing
 echo "start $(hostname) $(date)"
-pixi run --manifest-path "$project/pixi.toml" python -c 'x = bytearray(2 * 1024**3); print("allocated")'  # 2 GB
+# Take 2 GB of memory (bytearray), then print "allocated"
+pixi run --manifest-path "$project/pixi.toml" python -c 'x = bytearray(2 * 1024**3); print("allocated")'
 echo "end $(date)"
 ```
 
@@ -1578,9 +1598,11 @@ echo "end $(date)"
 #SBATCH --time=00:01:00           # one minute
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=~/bioinf-computing                       # your project folder
+# Your project folder
+project=~/bioinf-computing
 echo "start $(hostname) $(date)"
-sleep 300                         # five minutes
+# Wait five minutes
+sleep 300
 echo "end $(date)"
 ```
 
@@ -1594,9 +1616,11 @@ echo "end $(date)"
 #SBATCH --time=00:05:00
 #SBATCH --output=logs/%x_%j.out
 set -euo pipefail
-project=~/bioinf-computing                       # your project folder
+# Your project folder
+project=~/bioinf-computing
 echo "start $(hostname) $(date)"
-bash "$project/src/01_count_raeds.sh"            # misspelled on purpose
+# Misspelled on purpose
+bash "$project/src/01_count_raeds.sh"
 echo "end $(date)"
 ```
 
@@ -1606,24 +1630,26 @@ echo "end $(date)"
 2 GB; `timeout` asks for one minute and sleeps for five; `typo` runs a
 script whose name is misspelled. Submit all four from the practice
 folder, wait about three minutes (the timeout job needs its minute plus
-SLURM's grace time), and read the records:
+SLURM's grace time), and read the records. On Nova (captured
+2026-11-23):
 
-```{.bash filename="Terminal (login node)"}
-cd ~/bioinf-computing/ch10
-for name in ok oom timeout typo; do sbatch "$name.sbatch"; done
-squeue -u $USER
-sacct -u $USER -S today --name=ok,oom,timeout,typo --format=JobID%20,JobName,State%15,ExitCode,Elapsed,ReqMem,MaxRSS
-tail -n 3 logs/*.out
-```
-
-On Nova (captured 2026-11-23):
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ cd ~/bioinf-computing/ch10
+$ # Submit the four scripts, one after another
+$ for name in ok oom timeout typo; do sbatch "$name.sbatch"; done
+…
+$ squeue -u $USER
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
           17706659      nova     typo  <netid> PD       0:00      1 (Priority)
           17706658      nova  timeout  <netid> PD       0:00      1 (Priority)
           17706657      nova      oom  <netid> PD       0:00      1 (Priority)
           17706656      nova       ok  <netid> PD       0:00      1 (Priority)
+```
+
+```{.bash filename="Terminal (login node)"}
+# About three minutes later: today's jobs with these names;
+# -S: started since; --format: the columns, widened
+sacct -u $USER -S today --name=ok,oom,timeout,typo --format=JobID%20,JobName,State%15,ExitCode,Elapsed,ReqMem,MaxRSS
 ```
 
 ```{.console}
@@ -1641,6 +1667,11 @@ On Nova (captured 2026-11-23):
             17706659       typo          FAILED    127:0   00:00:00       500M
       17706659.batch      batch          FAILED    127:0   00:00:00                 2680K
      17706659.extern     extern       COMPLETED      0:0   00:00:00
+```
+
+```{.bash filename="Terminal (login node)"}
+# The last 3 lines of every log
+tail -n 3 logs/*.out
 ```
 
 ```{.console}
@@ -1785,17 +1816,16 @@ assumed a different starting folder. The log's last lines name it.
 with its use, for a job that finished. On Ceres, a 2-CPU, 2 GB version
 of the read count (captured 2026-11-23):
 
-```{.bash filename="Terminal (login node)"}
-sacct -j 22918876 --format=JobID%20,State%15,Elapsed,AllocCPUS,TotalCPU,ReqMem,MaxRSS
-seff 22918876
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # Request and use side by side; TotalCPU: CPU time used
+$ sacct -j 22918876 --format=JobID%20,State%15,Elapsed,AllocCPUS,TotalCPU,ReqMem,MaxRSS
                JobID           State    Elapsed  AllocCPUS   TotalCPU     ReqMem     MaxRSS
 -------------------- --------------- ---------- ---------- ---------- ---------- ----------
             22918876       COMPLETED   00:00:02          2  00:00.246         2G
       22918876.batch       COMPLETED   00:00:02          2  00:00.246               106944K
      22918876.extern       COMPLETED   00:00:02          2   00:00:00
+$ # seff: a finished job's CPU and memory efficiency
+$ seff 22918876
 …
 Cores per node: 2
 CPU Utilized: 00:00:00
@@ -1899,7 +1929,10 @@ the sending.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# Writable for now: the folder, and its checksum list
 chmod u+w data/raw data/raw/checksums.md5
+# Both reads of each run; curl -f: fail on an HTTP error;
+# -L: follow redirects; -o: save under this name
 for run in SRR6357071 SRR6357072 SRR6357076; do
   for r in 1 2; do
     curl -fL -o "data/raw/${run}_${r}.fastq.gz" "{{< var testdata-url >}}/testdata/GSE110004/${run}_${r}.fastq.gz"
@@ -1921,7 +1954,9 @@ e026fe5743035e52b7b40606b4c05fba  SRR6357076_1.fastq.gz
 ```
 
 ```{.bash filename="Terminal (laptop)"}
+# -c: check each file against its listed checksum
 cd data/raw && md5sum -c checksums.md5 && cd ~/bioinf-computing
+# Read-only again (a-w: no one may write): files, then the folder
 chmod a-w data/raw/* data/raw
 ```
 
@@ -1940,9 +1975,11 @@ conditions come from the ENA records in @sec-organizing-projects's
 exercise 3:
 
 ```{.bash filename="Terminal (laptop)"}
+# One row per new run: \t is a tab, \n ends the line; >> appends
 printf 'WT_REP1\tSRR6357071\tdata/raw/SRR6357071_1.fastq.gz\tdata/raw/SRR6357071_2.fastq.gz\n' >> data/meta/reads.tsv
 printf 'WT_REP2\tSRR6357072\tdata/raw/SRR6357072_1.fastq.gz\tdata/raw/SRR6357072_2.fastq.gz\n' >> data/meta/reads.tsv
 printf 'RAP1_IAA_30M_REP1\tSRR6357076\tdata/raw/SRR6357076_1.fastq.gz\tdata/raw/SRR6357076_2.fastq.gz\n' >> data/meta/reads.tsv
+# The same runs in samples.tsv, with GEO sample and condition
 printf 'WT_REP1\tSRR6357071\tGSM2879619\twild_type\t2\n' >> data/meta/samples.tsv
 printf 'WT_REP2\tSRR6357072\tGSM2879620\twild_type\t3\n' >> data/meta/samples.tsv
 printf 'RAP1_IAA_30M_REP1\tSRR6357076\tGSM2879624\trap1_degron_induced_30min\t1\n' >> data/meta/samples.tsv
@@ -1978,14 +2015,15 @@ stats` line and the two check lines below it with these four
 (@sec-shell-scripts-variables has the lists):
 
 ```{.bash filename="src/01_count_reads.sh (replaces three lines)"}
-  fastqs=(data/raw/*.fastq.gz)                                  # <1>
+  fastqs=(data/raw/*.fastq.gz)
   seqkit stats --quiet -T "${fastqs[@]}" > results/read_counts.tsv.tmp
-  [[ $(wc -l < results/read_counts.tsv.tmp) -eq $(( ${#fastqs[@]} + 1 )) ]] ||  # <2>
+  [[ $(wc -l < results/read_counts.tsv.tmp) -eq $(( ${#fastqs[@]} + 1 )) ]] ||
     { echo "read_counts: expected a header and ${#fastqs[@]} rows" >&2; exit 1; }
 ```
-1. A list of the FASTQ files, made once and used twice.
-2. `${#fastqs[@]}` is the number of files; a good table has one more
-   line, the header.
+
+`fastqs` is a list of the FASTQ files, made once and used twice.
+`${#fastqs[@]}` is the number of files; a good table has one more
+line, the header.
 
 Run it again from the project folder (`pixi run bash
 src/01_count_reads.sh`): it exits 0, `results/read_counts.tsv` has nine
@@ -2030,50 +2068,55 @@ line; Nova: delete it):
 #SBATCH --time=00:10:00
 #SBATCH --output=logs/%x_%A_%a.out   # %A array job ID, %a task number
 # One task per run in data/meta/reads.tsv (line 1 is the header).
-# Test without SLURM:  SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_array.sbatch --dry-run
+# Test without SLURM:
+#   SLURM_ARRAY_TASK_ID=1 bash jobs/02_stats_array.sbatch --dry-run
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-task=${SLURM_ARRAY_TASK_ID:?run with sbatch --array, or set it to test}  # <1>
-threads=${SLURM_CPUS_PER_TASK:-1}                                         # <2>
-row=$(awk -F '\t' -v n="$task" 'NR == n + 1' data/meta/reads.tsv)         # <3>
-[ -n "$row" ] || { echo "no row $task in data/meta/reads.tsv" >&2; exit 1; }  # <4>
-run=$(cut -f 2 <<< "$row")                                                # <5>
+# SLURM sets the task number in each task; without it, :? stops
+# the script with a message that says how to test
+task=${SLURM_ARRAY_TASK_ID:?run with sbatch --array, or set it to test}
+# The CPU request, passed to seqkit below; 1 when testing
+threads=${SLURM_CPUS_PER_TASK:-1}
+# Task n takes line n + 1, as line 1 is the header; -F '\t': fields
+# split on tabs; -v n=: the task number; NR: the line number
+row=$(awk -F '\t' -v n="$task" 'NR == n + 1' data/meta/reads.tsv)
+# Past the last row awk prints nothing and exits 0; -n: not empty,
+# else (||) print to standard error (>&2) and stop
+[ -n "$row" ] || { echo "no row $task in data/meta/reads.tsv" >&2; exit 1; }
+# <<< hands the row to cut; -f 2: the second tab-separated field
+run=$(cut -f 2 <<< "$row")
 fq=$(cut -f 3 <<< "$row")
-[ -r "$fq" ] || { echo "cannot read $fq" >&2; exit 1; }                   # <6>
+# -r: the file in the table can be read; if not, stop early
+[ -r "$fq" ] || { echo "cannot read $fq" >&2; exit 1; }
 echo "task $task: run $run, file $fq, $threads threads, on $(hostname)"
-if [ "${1:-}" = "--dry-run" ]; then exit 0; fi                            # <7>
+# With --dry-run as the first argument ($1), stop after the checks
+if [ "${1:-}" = "--dry-run" ]; then exit 0; fi
 mkdir -p results
-pixi run seqkit stats -j "$threads" -T "$fq" > "results/stats_${run}.tsv.tmp"  # <8>
-[[ $(wc -l < "results/stats_${run}.tsv.tmp") -eq 2 ]] || { echo "expected one stats row for $run" >&2; exit 1; }  # <9>
+# Each task writes its own output, named by run, through a .tmp name;
+# read 1 only, to keep the example small
+pixi run seqkit stats -j "$threads" -T "$fq" > "results/stats_${run}.tsv.tmp"
+# The result check: a header and one row, or stop
+[[ $(wc -l < "results/stats_${run}.tsv.tmp") -eq 2 ]] || { echo "expected one stats row for $run" >&2; exit 1; }
 mv "results/stats_${run}.tsv.tmp" "results/stats_${run}.tsv"
 echo "task $task finished $(date)"
 ```
-1. SLURM sets `SLURM_ARRAY_TASK_ID` in each task. Without it, `:?`
-   stops the script with a message that says how to test.
-2. The CPU request, passed to the tool below; 1 when testing.
-3. Task *n* takes line *n* + 1 of the file, because line 1 is the header
-   (`awk`'s `NR` counts rows from 1; @sec-text-tools-sed-awk).
-4. `awk` prints nothing, and exits 0, for a row past the end; this
-   check turns that into an error.
-5. `<<<` hands a string to a command's standard input; `cut -f 2` takes
-   the second tab-separated field, the run.
-6. Stop early if the file in the table cannot be read.
-7. `--dry-run` stops after the checks, so you can test the selection
-   anywhere.
-8. Each task writes **its own** output, named by run, through a `.tmp`
-   name. Read 1 only, to keep the example small.
-9. The result check from @sec-shell-scripts-read, for one file: a
-   header and one row. seqkit can report a damaged file and still exit
-   0, leaving a table with only its header; the `.tmp` name alone would
-   then publish it. With the check, a truncated FASTQ stopped the task
-   with exit 1 and kept the previous good result (tested on the
-   laptop; the cluster captures below came from the script before this
-   line was added, which prints nothing when the check passes).
+
+`awk`'s `NR` counts rows from 1 (@sec-text-tools-sed-awk), which is
+why task *n* reads line *n* + 1. The last check is the one from
+@sec-shell-scripts-read, for one file: a header and one row. seqkit can
+report a damaged file and still exit 0, leaving a table with only its
+header; the `.tmp` name alone would then publish it. With the check, a
+truncated FASTQ stopped the task with exit 1 and kept the previous good
+result (tested on the laptop; the cluster captures below came from the
+script before this line was added, which prints nothing when the check
+passes).
 
 Run the selection for every task number before you submit anything,
 one more than you have rows:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# Tasks 1 to 5 by hand: set the task number as SLURM would
 for i in 1 2 3 4 5; do
   SLURM_ARRAY_TASK_ID=$i bash jobs/02_stats_array.sbatch --dry-run
 done
@@ -2094,33 +2137,29 @@ Four tasks, four runs, and task 5 stops, as it should. (A dry run only
 reads a small table, so it is fine on a login node.) Now submit four
 tasks from the project folder on the cluster:
 
-```{.bash filename="Terminal (login node)"}
-sbatch --array=1-4 jobs/02_stats_array.sbatch
-squeue -u $USER
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ # --array=1-4: four tasks of this script, numbered 1 to 4
+$ sbatch --array=1-4 jobs/02_stats_array.sbatch
 Submitted batch job 17720815
+$ squeue -u $USER
              JOBID PARTITION     NAME     USER ST       TIME  NODES NODELIST(REASON)
     17720815_[1-4]      nova 02_stats  <netid> PD       0:00      1 (None)
 ```
 
 One line for all four while they wait. When they have run:
 
-```{.bash filename="Terminal (login node)"}
-ls logs/02_stats_array_* results/
-cat logs/02_stats_array_17720815_2.out
-sacct -j 17720815 --format=JobID%20,State%15,ExitCode,Elapsed,AllocCPUS,MaxRSS,NodeList
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ ls logs/02_stats_array_* results/
 logs/02_stats_array_17720815_1.out  logs/02_stats_array_17720815_3.out
 logs/02_stats_array_17720815_2.out  logs/02_stats_array_17720815_4.out
 
 results/:
 read_counts.tsv  stats_SRR6357070.tsv  stats_SRR6357071.tsv  stats_SRR6357072.tsv  stats_SRR6357076.tsv
+$ cat logs/02_stats_array_17720815_2.out
 task 2: run SRR6357071, file data/raw/SRR6357071_1.fastq.gz, 2 threads, on nova18-wide-10
 task 2 finished Mon Nov 23 03:17:00 PM CST 2026
+$ # NodeList: the node each task ran on
+$ sacct -j 17720815 --format=JobID%20,State%15,ExitCode,Elapsed,AllocCPUS,MaxRSS,NodeList
                JobID           State ExitCode    Elapsed  AllocCPUS     MaxRSS        NodeList
 -------------------- --------------- -------- ---------- ---------- ---------- ---------------
           17720815_1       COMPLETED      0:0   00:00:00          2                  nova18-69
@@ -2206,7 +2245,9 @@ big-memory step, a many-CPU step) or can run side by side. SLURM can
 start one job only after another succeeds:
 
 ```{.bash filename="Terminal (login node)"}
+# --parsable: print only the job ID; $( ) saves it in jid
 jid=$(sbatch --parsable jobs/01_count_reads.sbatch)
+# afterok: start only after that job ends with exit status 0
 sbatch --dependency="afterok:$jid" jobs/02_gtf_summary.sbatch
 squeue -u $USER
 ```
@@ -2290,9 +2331,11 @@ are @sec-gpu.
 here, what do you have queued, and how full is your storage?
 
 ```{.bash filename="Terminal (login node)"}
+# -u: only your processes
 ps -u "$USER"
 squeue -u $USER
-my_quotas                                  # SCINet; Nova: cat /work/<group>/group_storage_usage
+# SCINet; Nova: cat /work/<group>/group_storage_usage
+my_quotas
 ```
 
 `ps` (@sec-linux-system-processes) should show your shell, perhaps
@@ -2403,7 +2446,7 @@ and your current use; whether `seff` exists.
 and one sentence of its user guide ("Interactive sessions: use the
 `short` partition."):
 
-```{.console}
+```{.bash .transcript filename="Terminal (fictional site)"}
 $ sinfo -s
 PARTITION AVAIL  TIMELIMIT   NODES(A/I/O/T) NODELIST
 main*        up 30-00:00:0       40/10/2/52 n[001-052]
@@ -2449,6 +2492,7 @@ in its name. `#SBATCH` lines are not expanded, so do it on the command
 line, where your shell fills in the date before `sbatch` runs:
 
 ```{.bash filename="Terminal (login node)"}
+# %F: today's date as YYYY-MM-DD
 sbatch --output="logs/%x_%j_$(date +%F).out" jobs/count_small.sbatch
 ```
 

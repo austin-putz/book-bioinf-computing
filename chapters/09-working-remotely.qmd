@@ -99,15 +99,15 @@ on the laptop. A Mac's own `/usr/bin/rsync` is an older replacement
 here, and macOS has no tmux. Install both with Homebrew, then check
 that Homebrew's rsync comes first on your `PATH` (@sec-linux-system-path):
 
-```{.bash filename="Terminal (laptop, macOS)"}
-brew install rsync tmux
-type -a rsync
-rsync --version | head -n 1
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop, macOS)"}
+$ brew install rsync tmux
+…
+$ # type -a: every rsync on your PATH, in the order bash finds them
+$ type -a rsync
 rsync is /usr/local/bin/rsync
 rsync is /usr/bin/rsync
+$ # The version; head -n 1 keeps only the first line
+$ rsync --version | head -n 1
 rsync  version 3.5.0  protocol version 32
 ```
 
@@ -139,13 +139,11 @@ its output on your laptop, and logs out. From the laptop, using the
 short name `nova` you set up in @sec-book-setup-ssh (SCINet readers
 use `ceres.scinet.usda.gov` or `atlas-login.hpc.msstate.edu`):
 
-```{.bash filename="Terminal (laptop)"}
-ssh nova hostname
-ssh nova 'pwd; ls'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ssh nova hostname
 nova-login-2
+$ # In quotes, so both commands (; separates them) run on the cluster
+$ ssh nova 'pwd; ls'
 /home/<netid>
 …
 ```
@@ -161,15 +159,13 @@ In double quotes, the laptop expands `$HOME` before `ssh` ever runs; in
 single quotes, the text travels unchanged and the cluster's shell
 expands it (@sec-shell-basics):
 
-```{.bash filename="Terminal (laptop)"}
-ssh nova "echo double: $HOME"
-ssh nova 'echo single: $HOME'
-ssh nova 'exit 3'; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ssh nova "echo double: $HOME"
 double: /Users/you
+$ ssh nova 'echo single: $HOME'
 single: /home/<netid>
+$ # exit 3: end the remote shell with status 3; $? is ssh's status
+$ ssh nova 'exit 3'; echo "status $?"
 status 3
 ```
 
@@ -192,6 +188,8 @@ quiet version that does not print:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch09
+# printf '%s\n' writes each quoted string on its own line, and >
+# saves them in a file: two small scripts, fakessh and quietssh
 printf '%s\n' '#!/usr/bin/env bash' \
   '# fakessh: stands in for ssh in a local demo. rsync runs it as' \
   '#   fakessh HOST COMMAND ...; it skips HOST and runs COMMAND here.' \
@@ -199,6 +197,7 @@ printf '%s\n' '#!/usr/bin/env bash' \
   'shift' 'exec "$@"' > fakessh
 printf '%s\n' '#!/usr/bin/env bash' '# quietssh: the same, without the welcome line.' \
   'shift' 'exec "$@"' > quietssh
+# u+x: let yourself run both scripts
 chmod u+x fakessh quietssh
 mkdir -p src/sub && printf 'A\n' > src/a.txt && printf 'B\n' > src/sub/b.txt
 ```
@@ -207,16 +206,14 @@ The last line makes a small folder, `src/`, with two files; you will use
 it again later. `rsync -e` names the program rsync uses instead of
 `ssh`, and `localhost:` makes rsync treat the destination as "remote":
 
-```{.bash filename="Terminal (laptop)"}
-rsync -av -e ./fakessh src/ localhost:dst-fake/; echo "exit $?"
-rsync -av -e ./quietssh src/ localhost:dst-fake/; echo "exit $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -a: copy folders and keep file details; -v: list each file
+$ rsync -av -e ./fakessh src/ localhost:dst-fake/; echo "exit $?"
 protocol version mismatch -- is your shell clean?
 (see the rsync manpage for an explanation)
 rsync error: protocol incompatibility (code 2) at compat.c(625) [sender=3.5.0]
 exit 2
+$ rsync -av -e ./quietssh src/ localhost:dst-fake/; echo "exit $?"
 sending incremental file list
 created directory dst-fake
 ./
@@ -296,6 +293,7 @@ or something between you and the cluster is pretending to be it. Do not
 change, remove that one entry and connect again:
 
 ```{.bash filename="Terminal (laptop)"}
+# -R: remove this one host's line from ~/.ssh/known_hosts
 ssh-keygen -R nova-login-1.its.iastate.edu
 ```
 
@@ -372,16 +370,15 @@ throughout this chapter is a throwaway made for the book.)
 
 Look at what you made:
 
-```{.bash filename="Terminal (laptop)"}
-ls -l ~/.ssh/id_ed25519*
-cat ~/.ssh/id_ed25519.pub
-ssh-keygen -lf ~/.ssh/id_ed25519.pub
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # * matches both files: id_ed25519 and id_ed25519.pub
+$ ls -l ~/.ssh/id_ed25519*
 -rw------- 1 you you 464 Nov 23 10:16 /home/you/.ssh/id_ed25519
 -rw-r--r-- 1 you you  96 Nov 23 10:16 /home/you/.ssh/id_ed25519.pub
+$ cat ~/.ssh/id_ed25519.pub
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA… laptop-2026
+$ # -l: show the key's fingerprint; -f: of this key file
+$ ssh-keygen -lf ~/.ssh/id_ed25519.pub
 256 SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 (ED25519)
 ```
 
@@ -452,20 +449,19 @@ it a key, and `ssh-add -l` lists the keys it holds.
 - **Ubuntu under WSL** has no agent in a new terminal. Start one, then
   add your key:
 
-  ```{.bash filename="Terminal (Ubuntu)"}
-  echo "SSH_AUTH_SOCK=[$SSH_AUTH_SOCK]"
-  ssh-add -l
-  eval "$(ssh-agent -s)"
-  ssh-add ~/.ssh/id_ed25519
-  ssh-add -l
-  ```
-
-  ```{.console}
+  ```{.bash .transcript filename="Terminal (Ubuntu)"}
+  $ # Can this terminal reach an agent? Empty brackets mean no
+  $ echo "SSH_AUTH_SOCK=[$SSH_AUTH_SOCK]"
   SSH_AUTH_SOCK=[]
+  $ ssh-add -l
   Could not open a connection to your authentication agent.
+  $ # Start an agent; eval applies the settings it prints
+  $ eval "$(ssh-agent -s)"
   Agent pid 649
+  $ ssh-add ~/.ssh/id_ed25519
   Enter passphrase for /home/you/.ssh/id_ed25519:
   Identity added: /home/you/.ssh/id_ed25519 (laptop-2026)
+  $ ssh-add -l
   256 SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 (ED25519)
   ```
 
@@ -496,6 +492,7 @@ key depends on the site, so check its page first (@tbl-site-login).
   then send your public key with one last code-and-password login:
 
   ```{.bash filename="Terminal (laptop)"}
+  # -i: the public key to send (the .pub file)
   ssh-copy-id -i ~/.ssh/id_ed25519.pub <netid>@nova-login-1.its.iastate.edu
   ```
 
@@ -602,6 +599,7 @@ everything else you would otherwise type each time. Before changing
 your real one, back it up under a dated name:
 
 ```{.bash filename="Terminal (laptop)"}
+# $(date +%F) becomes today's date, such as 2026-11-23
 cp ~/.ssh/config ~/.ssh/config.bak-$(date +%F)
 ls -l ~/.ssh
 ```
@@ -629,6 +627,7 @@ Host nova nova-dtn
 ```
 
 ```{.bash filename="Terminal (laptop)"}
+# grep -E: keep only lines starting with one of these four names
 ssh -G nova-dtn | grep -E '^(hostname|user|serveraliveinterval|controlmaster) '
 ```
 
@@ -714,15 +713,14 @@ with a key in the agent, logins ask nothing anyway. On Nova, the first
 `ssh nova` asked for the code and password once, a second `ssh nova`
 asked nothing, and you can see the master:
 
-```{.bash filename="Terminal (laptop)"}
-ssh -O check nova
-ssh -O check nova-dtn
-ssh -O exit nova
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -O check: is a master connection open for this host?
+$ ssh -O check nova
 Master running (pid=27640)
+$ ssh -O check nova-dtn
 Master running (pid=28661)
+$ # -O exit: close the master now
+$ ssh -O exit nova
 Exit request sent.
 ```
 
@@ -759,13 +757,11 @@ Ubuntu (WSL) config. The other lines work in both.
 `Include` line to your `~/.ssh/config`; do not edit what it points to.
 It is worth reading once:
 
-```{.bash filename="Terminal (laptop)"}
-grep -n Include ~/.ssh/config
-cat ~/.step/ssh/config
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -n: show each matching line's number
+$ grep -n Include ~/.ssh/config
 22:	Include "/home/you/.step/ssh/includes"
+$ cat ~/.step/ssh/config
 Match exec "step ssh check-host %h"
 	User <first.last>
 	UserKnownHostsFile "/home/you/.step/ssh/known_hosts"
@@ -890,6 +886,7 @@ every five seconds:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch09
+# printf '%s\n' writes each string on its own line; > saves them
 printf '%s\n' '#!/usr/bin/env bash' \
   '# ticker.sh: print the time every 5 seconds until stopped (Ctrl-C).' \
   'while true; do date +%T; sleep 5; done' > ticker.sh
@@ -912,13 +909,12 @@ in your ordinary terminal, and tmux says:
 
 Close the **whole terminal window**. Open a new one and look:
 
-```{.bash filename="Terminal (laptop)"}
-tmux ls
-tmux attach -t ch09
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # ls: list the sessions running on this machine
+$ tmux ls
 ch09: 1 windows (created Sun Nov 22 15:30:08 2026)
+$ # attach -t: show the session with this name again
+$ tmux attach -t ch09
 ```
 
 The ticker is still running, with no gap in the times: it never
@@ -978,7 +974,7 @@ at random (ISU's FAQ says so, and repeated logins landed on `-2`, `-2`,
 `-1`, `-2`). A session started on `nova-login-1` is invisible from
 `nova-login-2`:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ ssh <netid>@nova.its.iastate.edu 'hostname; tmux ls'
 nova-login-2
 error connecting to /tmp/tmux-<uid>/default (No such file or directory)
@@ -1085,6 +1081,7 @@ Delete the demo copy first:
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch09
 rm -r dst-fake
+# find lists src and everything under it; sort puts it in order
 find src | sort
 ```
 
@@ -1118,13 +1115,8 @@ total size is 4  speedup is 0.02 (DRY RUN)
 ("archive") copies folders and keeps times, permissions, and links; `-v`
 lists each file. Now copy for real, then add a file and copy again:
 
-```{.bash filename="Terminal (laptop)"}
-rsync -av src/ dst3
-printf 'C\n' > src/c.txt
-rsync -av src/ dst3
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ rsync -av src/ dst3
 sending incremental file list
 created directory dst3
 ./
@@ -1134,6 +1126,9 @@ sub/b.txt
 
 sent 234 bytes  received 96 bytes  660.00 bytes/sec
 total size is 4  speedup is 0.01
+$ # Add a file, then run the same copy again
+$ printf 'C\n' > src/c.txt
+$ rsync -av src/ dst3
 sending incremental file list
 ./
 c.txt
@@ -1204,7 +1199,7 @@ Three rules make this reliable.
 **1. Make the destination first.** rsync creates only the **last**
 folder of a destination path, not missing folders above it:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ rsync -av src/ nova-dtn:/work/<group>/<netid>/missing/a/b/
 sending incremental file list
 rsync: [Receiver] mkdir "/work/<group>/<netid>/missing/a/b" failed: No such file or directory (2)
@@ -1333,8 +1328,10 @@ said to check it "after every download or transfer". Here is why, first
 on the laptop. Make a checksum list in `src/`, copy, and check the copy:
 
 ```{.bash filename="Terminal (laptop)"}
+# The list is made inside src/, so it holds paths relative to src/
 cd ~/bioinf-computing/ch09/src && md5sum a.txt sub/b.txt > checksums.md5 && cd ..
 rsync -a src/ dst3
+# -c: check each file in the list against its checksum, in the copy
 cd dst3 && md5sum -c checksums.md5; echo "status $?"
 ```
 
@@ -1347,6 +1344,7 @@ status 0
 Now damage the copy by one byte and check again:
 
 ```{.bash filename="Terminal (laptop)"}
+# >> adds to the end of the file: one more byte
 printf 'x' >> a.txt
 md5sum -c checksums.md5; echo "status $?"
 cd ..
@@ -1379,14 +1377,10 @@ from your home folder on that machine, so it goes through the link
 (rsync writes into the folder the link points to and leaves the link as
 it is):
 
-```{.bash filename="Terminal (laptop)"}
-ssh nova 'mkdir -p ~/bioinf-computing/data/raw'
-rsync -avn --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
-rsync -av  --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
-ssh nova 'cd ~/bioinf-computing/data/raw && md5sum -c checksums.md5'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ssh nova 'mkdir -p ~/bioinf-computing/data/raw'
+$ # -n: a dry run first; --no-p --no-g: let the cluster set group
+$ rsync -avn --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
 sending incremental file list
 ./
 SRR6357070_1.fastq.gz
@@ -1395,6 +1389,7 @@ checksums.md5
 
 sent 167 bytes  received 28 bytes  6.84 bytes/sec
 total size is 4,471,546  speedup is 22,931.01 (DRY RUN)
+$ rsync -av  --no-p --no-g ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/
 sending incremental file list
 ./
 SRR6357070_1.fastq.gz
@@ -1403,6 +1398,8 @@ checksums.md5
 
 sent 4,472,921 bytes  received 76 bytes  146,655.64 bytes/sec
 total size is 4,471,546  speedup is 1.00
+$ # Check on the cluster, against the list that came with the files
+$ ssh nova 'cd ~/bioinf-computing/data/raw && md5sum -c checksums.md5'
 SRR6357070_1.fastq.gz: OK
 SRR6357070_2.fastq.gz: OK
 ```
@@ -1454,12 +1451,15 @@ the check above already used. Dry-run, then copy the project without
 its environment, results, logs, and the book's practice folders:
 
 ```{.bash filename="Terminal (laptop)"}
+# -n: dry run; --exclude: leave this out (why each: after the box)
 rsync -avn --no-p --no-g --exclude .pixi --exclude results --exclude logs \
   --exclude '/ch[0-9][0-9]/' --exclude /practice/ \
   ~/bioinf-computing/ nova-dtn:bioinf-computing/
+# The same, for real
 rsync -av  --no-p --no-g --exclude .pixi --exclude results --exclude logs \
   --exclude '/ch[0-9][0-9]/' --exclude /practice/ \
   ~/bioinf-computing/ nova-dtn:bioinf-computing/
+# Check the raw data on the cluster
 ssh nova 'cd ~/bioinf-computing/data/raw && md5sum -c checksums.md5'
 ```
 
@@ -1484,6 +1484,7 @@ change:
 
 ```{.bash filename="Terminal (compute node)"}
 cd ~/bioinf-computing
+# --locked: install exactly what pixi.lock lists, and change nothing
 pixi install --locked
 ```
 
@@ -1496,13 +1497,11 @@ let it run.
 not as the files it points to, so on the cluster it points at a laptop
 folder that does not exist:
 
-```{.bash filename="Terminal (compute node)"}
-ls -l data/ref
-ls data/ref/
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (compute node)"}
+$ # -l on a link shows where it points (after ->)
+$ ls -l data/ref
 lrwxrwxrwx. 1 <netid> <group> 63 Nov 22 21:26 data/ref -> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
+$ ls data/ref/
 ls: cannot access 'data/ref/': No such file or directory
 ```
 
@@ -1513,14 +1512,12 @@ folder through the DTN into `bioinf-computing-shared`, beside the book
 folder in your project storage (not in your cluster home, which is
 small), and check it there:
 
-```{.bash filename="Terminal (laptop)"}
-ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-computing-shared/references'
-rsync -av --no-p --no-g ~/bioinf-computing-shared/references/yeast_R64-1-1_test \
-  nova-dtn:/work/<group>/<netid>/bioinf-computing-shared/references/
-ssh nova 'cd /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test && md5sum -c checksums.md5'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ssh nova 'mkdir -p /work/<group>/<netid>/bioinf-computing-shared/references'
+$ rsync -av --no-p --no-g ~/bioinf-computing-shared/references/yeast_R64-1-1_test \
+>   nova-dtn:/work/<group>/<netid>/bioinf-computing-shared/references/
+…
+$ ssh nova 'cd /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test && md5sum -c checksums.md5'
 genome.fa.gz: OK
 genes.gtf.gz: OK
 ```
@@ -1533,15 +1530,15 @@ they do not go through the link. Then
 replace the link with the rule from @sec-organizing-projects-shared:
 look, `unlink` without a trailing slash, link, look again:
 
-```{.bash filename="Terminal (compute node)"}
-cd ~/bioinf-computing
-ls -l data/ref
-unlink data/ref
-ln -s /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref
-ls data/ref/
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (compute node)"}
+$ cd ~/bioinf-computing
+$ ls -l data/ref
+…
+$ # unlink: remove the link only, never the folder it points to
+$ unlink data/ref
+$ # ln -s TARGET NAME: a link called data/ref that points at TARGET
+$ ln -s /work/<group>/<netid>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref
+$ ls data/ref/
 checksums.md5  genes.gtf.gz  genome.fa.gz  README.md
 ```
 
@@ -1558,14 +1555,11 @@ would quietly have made the new link **inside** that folder instead.
 on the cluster, check its exit status, and compare its results with the
 laptop's:
 
-```{.bash filename="Terminal (compute node)"}
-pixi run bash src/run_all.sh; echo "run_all status $?"
-md5sum results/*.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (compute node)"}
+$ pixi run bash src/run_all.sh; echo "run_all status $?"
 …
 run_all status 0
+$ md5sum results/*.tsv
 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
 e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv
 ```
@@ -1590,6 +1584,7 @@ repositories must never be mixed. Leave both out, and dry-run first to
 read what would change:
 
 ```{.bash filename="Terminal (laptop)"}
+# As in step 1, and also leave out the cluster's .git/ and data/ref
 rsync -avn --no-p --no-g --exclude .pixi --exclude results --exclude logs \
   --exclude '/ch[0-9][0-9]/' --exclude /practice/ --exclude /.git/ --exclude /data/ref \
   ~/bioinf-computing/ nova-dtn:bioinf-computing/

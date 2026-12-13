@@ -104,6 +104,8 @@ Start with a command you already know. @sec-text-tools counted the
 feature types in the book's annotation file with one pipeline:
 
 ```{.bash filename="Terminal (laptop)"}
+# cut -f3: column 3, the feature type; uniq -c: count each one;
+# sort -k1,1nr: by that count (column 1), largest first
 gunzip -c ~/bioinf-computing/data/ref/genes.gtf.gz | cut -f3 | sort | uniq -c | sort -k1,1nr
 ```
 
@@ -120,6 +122,7 @@ instead. Open a new file in VS Code (or `nano` if you prefer, as in
 @sec-book-setup):
 
 ```{.bash filename="Terminal (laptop)"}
+# Open the file in VS Code; it is created when you save
 code ~/bioinf-computing/ch08/gtf_types.sh
 ```
 
@@ -146,6 +149,7 @@ Run it, first with `bash`, then as a command of its own:
 cd ~/bioinf-computing/ch08
 bash gtf_types.sh
 ./gtf_types.sh
+# u+x: let the file's owner (u) run it (x)
 chmod u+x gtf_types.sh
 ./gtf_types.sh
 ```
@@ -228,17 +232,14 @@ script straight away when you do not.
 Go to the practice folder and store a folder name in a **variable**,
 then list that folder twice, once without quotes and once with them:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-d="Run 3 final"
-ls $d
-ls "$d"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ d="Run 3 final"
+$ ls $d
 ls: cannot access 'Run': No such file or directory
 ls: cannot access '3': No such file or directory
 ls: cannot access 'final': No such file or directory
+$ ls "$d"
 sample_C_R1.fq.gz
 sample_C_R2.fq.gz
 ```
@@ -338,13 +339,12 @@ its place. @sec-organizing-projects's script names its log with
 @sec-orientation's read count can be taken apart. Run the inner part
 first, then the whole line:
 
-```{.bash filename="Terminal (laptop)"}
-gunzip -c ~/bioinf-computing/data/raw/SRR6357070_2.fastq.gz | wc -l
-echo $(( $(gunzip -c ~/bioinf-computing/data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # wc -l: count the lines that gunzip -c writes
+$ gunzip -c ~/bioinf-computing/data/raw/SRR6357070_2.fastq.gz | wc -l
 200000
+$ # $( ): the command's output; $(( )): arithmetic on it
+$ echo $(( $(gunzip -c ~/bioinf-computing/data/raw/SRR6357070_2.fastq.gz | wc -l) / 4 ))
 50000
 ```
 
@@ -356,14 +356,11 @@ decimals belongs in R or Python (@sec-r-essentials,
 
 **Braces, `${name}`**, mark where a variable's name ends. Compare:
 
-```{.bash filename="Terminal (laptop)"}
-sample=WT_REP1
-echo "$sample_R1.fastq.gz"
-echo "${sample}_R1.fastq.gz"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ sample=WT_REP1
+$ echo "$sample_R1.fastq.gz"
 .fastq.gz
+$ echo "${sample}_R1.fastq.gz"
 WT_REP1_R1.fastq.gz
 ```
 
@@ -376,18 +373,15 @@ digit, or `_`.
 part of a value without starting another program. On a path from the
 practice folder:
 
-```{.bash filename="Terminal (laptop)"}
-f="Run 3 final/sample_C_R1.fq.gz"
-echo "${f##*/}"
-echo "${f%.gz}"
-echo "${f/_R1/_R2}"
-basename "$f"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ f="Run 3 final/sample_C_R1.fq.gz"
+$ echo "${f##*/}"
 sample_C_R1.fq.gz
+$ echo "${f%.gz}"
 Run 3 final/sample_C_R1.fq
+$ echo "${f/_R1/_R2}"
 Run 3 final/sample_C_R2.fq.gz
+$ basename "$f"
 sample_C_R1.fq.gz
 ```
 
@@ -418,20 +412,18 @@ list, `rows=(…)`, and promised an explanation. A **list** (bash calls it
 an array) holds several values under one name. Paste the same list
 again:
 
-```{.bash filename="Terminal (laptop)"}
-rows=(sample run_folder condition reads
-  sample_C "Run 3 final" treated 12
-  sample_A run1 control 9
-  sample_B run2 control 30
-  sample_E run5 treated 105
-  sample_B run2 control 30
-  sample_D run4 control 8)
-echo "${#rows[@]} items"
-echo "${rows[5]}"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # A list: items between ( ), split at spaces and new lines
+$ rows=(sample run_folder condition reads
+>   sample_C "Run 3 final" treated 12
+>   sample_A run1 control 9
+>   sample_B run2 control 30
+>   sample_E run5 treated 105
+>   sample_B run2 control 30
+>   sample_D run4 control 8)
+$ echo "${#rows[@]} items"
 28 items
+$ echo "${rows[5]}"
 Run 3 final
 ```
 
@@ -487,6 +479,7 @@ them in the output:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/practice/share
+# For each R1 file: count its lines, print its name and lines / 4
 for f in */*_R1*; do n=$(gunzip -c $f | wc -l); echo "$f $((n/4))"; done
 ```
 
@@ -597,8 +590,10 @@ literal text `*/*.bam`. The next command would fail with a confusing
 told to drop a pattern that matches nothing instead:
 
 ```{.bash filename="Terminal (laptop)"}
+# nullglob: a pattern that matches nothing gives no words at all
 shopt -s nullglob
 for f in */*.bam; do echo "got: $f"; done
+# -u: unset the option again (-s set it)
 shopt -u nullglob
 ```
 
@@ -611,6 +606,7 @@ if it is empty:
 
 ```{.bash filename="in a script"}
 shopt -s nullglob
+# The matching files, as a list; ${#files[@]}: how many there are
 files=(*/*_R1.f*q.gz)
 if (( ${#files[@]} == 0 )); then echo "no R1 files found" >&2; exit 1; fi
 for f in "${files[@]}"; do
@@ -658,13 +654,13 @@ A sample table and the files on disk can disagree, as @sec-text-tools
 warned. Check each row of the practice table against the folders:
 
 ```{.bash filename="Terminal (laptop)"}
-tail -n +2 meta/samples.tsv | while IFS=$'\t' read -r sample folder cond reads; do # <1>
+# tail -n +2: from line 2 on, skipping the header;
+# read takes one line at a time from the pipe
+tail -n +2 meta/samples.tsv | while IFS=$'\t' read -r sample folder cond reads; do
   if [[ -d "$folder" ]]; then echo "$sample: folder '$folder' found"
   else echo "$sample: folder '$folder' MISSING"; fi
 done
 ```
-1. `tail -n +2` skips the header line; `read` takes one line at a time
-   from the pipe.
 
 ```{.console}
 sample_C: folder 'Run 3 final' found
@@ -836,16 +832,14 @@ Every command finishes with an **exit status**, a number you saw with
 of failure. `grep` uses three (@sec-text-tools): 0 found a match, 1
 found none, 2 something went wrong. Check them in the practice folder:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-grep -q sample_E meta/samples.tsv; echo "status $?"
-grep -q sample_F meta/samples.tsv; echo "status $?"
-grep -q sample_E nope.tsv; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ # ; runs one command, then the next; $?: the last exit status
+$ grep -q sample_E meta/samples.tsv; echo "status $?"
 status 0
+$ grep -q sample_F meta/samples.tsv; echo "status $?"
 status 1
+$ grep -q sample_E nope.tsv; echo "status $?"
 grep: nope.tsv: No such file or directory
 status 2
 ```
@@ -854,13 +848,10 @@ status 2
 @sec-linux-system used one such status to choose what to print. Run it
 for a sample that is listed and one that is not:
 
-```{.bash filename="Terminal (laptop)"}
-grep -q sample_E meta/samples.tsv && echo listed || echo "not listed"
-grep -q sample_F meta/samples.tsv && echo listed || echo "not listed"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep -q sample_E meta/samples.tsv && echo listed || echo "not listed"
 listed
+$ grep -q sample_F meta/samples.tsv && echo listed || echo "not listed"
 not listed
 ```
 
@@ -896,19 +887,18 @@ sample_D is in the table
 string, or a number. `[[ … ]]` is a command that does nothing except
 answer such a question with its exit status:
 
-```{.bash filename="Terminal (laptop)"}
-f="Run 3 final/sample_C_R1.fq.gz"
-if [[ -f "$f" ]]; then echo "file exists"; fi
-if [[ -s "$f" ]]; then echo "and is not empty"; fi
-if [[ -d run5 ]]; then echo "run5 found"; else echo "no folder run5"; fi
-x=""
-if [[ -z "$x" ]]; then echo "x is empty"; fi
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ f="Run 3 final/sample_C_R1.fq.gz"
+$ # -f: a regular file; -s: not empty; -d: a folder
+$ if [[ -f "$f" ]]; then echo "file exists"; fi
 file exists
+$ if [[ -s "$f" ]]; then echo "and is not empty"; fi
 and is not empty
+$ if [[ -d run5 ]]; then echo "run5 found"; else echo "no folder run5"; fi
 no folder run5
+$ x=""
+$ # -z: the text is empty
+$ if [[ -z "$x" ]]; then echo "x is empty"; fi
 x is empty
 ```
 
@@ -934,15 +924,13 @@ error. @tbl-tests lists the tests you will use most.
 **The trap in the table.** Inside `[[ ]]`, `<` and `>` compare text, in
 dictionary order, not numbers:
 
-```{.bash filename="Terminal (laptop)"}
-[[ 9 < 30 ]]; echo "status $?"
-(( 9 < 30 )); echo "status $?"
-[[ 9 -lt 30 ]]; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ [[ 9 < 30 ]]; echo "status $?"
 status 1
+$ (( 9 < 30 )); echo "status $?"
 status 0
+$ # -lt: less than, for numbers
+$ [[ 9 -lt 30 ]]; echo "status $?"
 status 0
 ```
 
@@ -1029,22 +1017,23 @@ prints what it was given, in two ways:
 ```{.bash filename="~/bioinf-computing/ch08/args.sh"}
 #!/usr/bin/env bash
 # args.sh: show what a script receives as arguments.
-if [[ $# -lt 1 ]]; then # <1>
-  echo "usage: args.sh ARG [ARG ...]" >&2 # <2>
+# $#: the number of arguments. Fewer than one (-lt 1): say how
+# to use the script, and stop
+if [[ $# -lt 1 ]]; then
+  # >&2 sends the message to stderr (more below)
+  echo "usage: args.sh ARG [ARG ...]" >&2
   exit 2
 fi
+# \$ is a plain $ sign, not a variable: \$0 prints as $0
 echo "script name (\$0): $0"
 echo "number of arguments (\$#): $#"
+# Single quotes print "$@" as typed, not its value
 echo 'with "$@":'
 for a in "$@"; do echo "  [$a]"; done
 echo 'with $* (unquoted):'
-for a in $*; do echo "  [$a]"; done # <3>
+# Deliberately wrong, for comparison; ShellCheck flags it
+for a in $*; do echo "  [$a]"; done
 ```
-1. `$#` is the number of arguments. Fewer than one: print how to use
-   the script and stop.
-2. `>&2` sends the message to stderr (below).
-3. Deliberately wrong, for comparison; ShellCheck flags it
-   (@sec-shell-scripts-debugging).
 
 Run it with two arguments, one with spaces in it:
 
@@ -1090,17 +1079,14 @@ and the others you will meet.
 **A usage check.** Run `args.sh` with no arguments, and then with its
 output sent to a file:
 
-```{.bash filename="Terminal (laptop)"}
-./args.sh; echo "exit $?"
-./args.sh > out.txt; echo "exit $?"
-cat out.txt
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ./args.sh; echo "exit $?"
 usage: args.sh ARG [ARG ...]
 exit 2
+$ ./args.sh > out.txt; echo "exit $?"
 usage: args.sh ARG [ARG ...]
 exit 2
+$ cat out.txt
 ```
 
 The check at the top caught the mistake before the script did any
@@ -1193,22 +1179,19 @@ Copy one practice file next to it (a copy, so the practice folder stays
 as it is), make the script executable, and run it three ways: on the
 copy, on a file that does not exist, and with no argument at all.
 
-```{.bash filename="Terminal (laptop)"}
-cp ~/bioinf-computing/practice/share/run1/sample_A_R1.fastq.gz .
-chmod u+x count.sh
-./count.sh sample_A_R1.fastq.gz; echo "exit $?"
-./count.sh missing.fastq.gz; echo "exit $?"
-./count.sh; echo "exit $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cp ~/bioinf-computing/practice/share/run1/sample_A_R1.fastq.gz .
+$ chmod u+x count.sh
+$ ./count.sh sample_A_R1.fastq.gz; echo "exit $?"
 sample_A_R1.fastq.gz: 2 reads
 done
 exit 0
+$ ./count.sh missing.fastq.gz; echo "exit $?"
 gzip: missing.fastq.gz: No such file or directory
 missing.fastq.gz: 0 reads
 done
 exit 0
+$ ./count.sh; echo "exit $?"
 gunzip: can't stat:  (.gz): No such file or directory
 : 0 reads
 done
@@ -1238,12 +1221,15 @@ echo "done"
 
 Run the same three commands again:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ./count.sh sample_A_R1.fastq.gz; echo "exit $?"
 sample_A_R1.fastq.gz: 2 reads
 done
 exit 0
+$ ./count.sh missing.fastq.gz; echo "exit $?"
 gzip: missing.fastq.gz: No such file or directory
 exit 1
+$ ./count.sh; echo "exit $?"
 ./count.sh: line 4: $1: unbound variable
 exit 1
 ```
@@ -1351,21 +1337,19 @@ statuses apart instead:
 #!/usr/bin/env bash
 set -euo pipefail
 file=names.txt
-if n=$(grep -c ZZZ "$file"); then # <1>
-  : # <2>
+# A command inside an if does not trigger -e: the if tests its status
+if n=$(grep -c ZZZ "$file"); then
+  # : does nothing and succeeds: a match was found, carry on
+  :
 else
-  status=$? # <3>
-  [[ "$status" -eq 1 ]] || exit "$status" # <4>
+  # $?: grep's status; save it before running anything else
+  status=$?
+  # Status 1 (no match) is fine; anything else (2, an error) ends
+  # the script with that status
+  [[ "$status" -eq 1 ]] || exit "$status"
 fi
 echo "n=$n"
 ```
-1. A command inside an `if` does not trigger `-e`; the `if` looks at
-   its status instead.
-2. `:` is a command that does nothing and succeeds: here, "a match was
-   found, carry on".
-3. `$?` is `grep`'s status; save it before running anything else.
-4. Status 1 (no match) is fine; anything else (2, an error) ends the
-   script with that status.
 
 With `names.txt` it prints `n=0` and exits 0. With `file=missing.txt` it
 prints grep's error and exits with 2. When you only need a yes or no,
@@ -1509,34 +1493,28 @@ line per file. Run it with the two output streams of @sec-text-tools
 sent to two different files: results (stdout) to `counts.tsv`, messages
 (stderr) to `run.log`.
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/practice/share
-~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
-echo "exit $?"
-cat ~/bioinf-computing/ch08/counts.tsv
-cat ~/bioinf-computing/ch08/run.log
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/practice/share
+$ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
+$ echo "exit $?"
 exit 0
+$ cat ~/bioinf-computing/ch08/counts.tsv
 sample_C_R1.fq.gz	4
 sample_A_R1.fastq.gz	2
 sample_B_R1.fastq.gz	3
+$ cat ~/bioinf-computing/ch08/run.log
 ```
 
 The table is clean, and the log is empty. Now give it one good file and
 one missing one, with the same redirections:
 
-```{.bash filename="Terminal (laptop)"}
-~/bioinf-computing/ch08/bin/count_reads.sh run1/sample_A_R1.fastq.gz missing.fastq.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
-echo "exit $?"
-cat ~/bioinf-computing/ch08/counts.tsv
-cat ~/bioinf-computing/ch08/run.log
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ~/bioinf-computing/ch08/bin/count_reads.sh run1/sample_A_R1.fastq.gz missing.fastq.gz > ~/bioinf-computing/ch08/counts.tsv 2> ~/bioinf-computing/ch08/run.log
+$ echo "exit $?"
 exit 1
+$ cat ~/bioinf-computing/ch08/counts.tsv
 sample_A_R1.fastq.gz	2
+$ cat ~/bioinf-computing/ch08/run.log
 gzip: missing.fastq.gz: No such file or directory
 ```
 
@@ -1556,7 +1534,9 @@ is a named group of commands (@sec-linux-system); this is the book's
 first use of one:
 
 ```{.bash filename="part of a script"}
+# log: the date and time, then the message, to stderr (>&2)
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >&2; }
+# die: log the message as an error, then stop with exit status 1
 die() { log "ERROR: $*"; exit 1; }
 ```
 
@@ -1571,7 +1551,9 @@ Writing your own reusable functions is @sec-reusable-code.
 keeps everything it prints in a log file, with this form:
 
 ```{.bash filename="part of a script"}
+# A new log file, named with the date and time (mktemp: unique)
 log="$(mktemp "logs/01_count_reads_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
+# { … } 2>&1 | tee: all output, errors too, to screen and log
 {
   …the commands…
 } 2>&1 | tee "$log"
@@ -1661,82 +1643,70 @@ cat ~/bioinf-computing/src/01_count_reads.sh
 
 Before reading on, write in `NOTEBOOK.md`, in your own words, what each
 line does. Use @fig-script-anatomy as the map of its parts. Then
-compare with the annotations below (click a number to see its note).
+compare with @tbl-count-reads-lines below it. The script gets no
+comments here: it must stay exactly as you have it, because its
+checksum is in your logs.
 
-```{.bash filename="src/01_count_reads.sh"}
-#!/usr/bin/env bash # <1>
-# 01_count_reads.sh: check the raw FASTQ files, then count their reads. # <2>
+```{.bash .code-overflow-scroll filename="src/01_count_reads.sh" code-line-numbers="true"}
+#!/usr/bin/env bash
+# 01_count_reads.sh: check the raw FASTQ files, then count their reads.
 # Run from the project folder:  pixi run bash src/01_count_reads.sh
-set -euo pipefail # <3>
+set -euo pipefail
 
-mkdir -p results logs # <4>
-log="$(mktemp "logs/01_count_reads_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")" # <5>
+mkdir -p results logs
+log="$(mktemp "logs/01_count_reads_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
 
-{ # <6>
-  echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")" # <7>
+{
+  echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
   echo "host:     $(hostname)"
-  echo "script:   $(md5sum src/01_count_reads.sh)" # <8>
-  echo "seqkit:   $(seqkit version)" # <9>
+  echo "script:   $(md5sum src/01_count_reads.sh)"
+  echo "seqkit:   $(seqkit version)"
   echo "checking inputs against data/raw/checksums.md5:"
-  (cd data/raw && md5sum -c checksums.md5) # <10>
-  echo "command:  seqkit stats -T data/raw/*.fastq.gz" # <11>
-  seqkit stats --quiet -T data/raw/*.fastq.gz > results/read_counts.tsv.tmp # <12>
-  mv results/read_counts.tsv.tmp results/read_counts.tsv # <13>
-  echo "output:   $(md5sum results/read_counts.tsv)" # <14>
-  echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")" # <15>
-} 2>&1 | tee "$log" # <16>
+  (cd data/raw && md5sum -c checksums.md5)
+  echo "command:  seqkit stats -T data/raw/*.fastq.gz"
+  seqkit stats --quiet -T data/raw/*.fastq.gz > results/read_counts.tsv.tmp
+  mv results/read_counts.tsv.tmp results/read_counts.tsv
+  echo "output:   $(md5sum results/read_counts.tsv)"
+  echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
+} 2>&1 | tee "$log"
 ```
-1. The shebang: run this file with the `bash` found on `PATH`
-   (@sec-linux-system).
-2. The header comment: what the script does, and how and from where to
-   run it. Comments start with `#` and are ignored.
-3. Strict mode (@sec-shell-scripts-strict): stop on any failure, any
-   unset variable, any failing command in a pipeline.
-4. Make the output folders; `-p` means no error if they already exist.
-5. Nested substitutions, run inside out: `date` makes a time stamp,
-   `mktemp` turns the name into a new, unique file, and `$( )` stores
-   its name in `log` (@sec-shell-scripts-logging).
-6. Start of a group: everything up to the closing `}` sends its output
-   into one pipe (line 16).
-7. `$( )` puts the current date and time into the line.
-8. The script's own checksum: if anyone edits the script, this line in
-   the log changes.
-9. The tool's version, for the record.
-10. A **subshell** in parentheses: the `cd` happens in a separate copy
-    of the shell, so the next line still runs from the project folder.
-    `&&` runs `md5sum -c` only if the `cd` worked. If a checksum fails,
-    `md5sum` exits 1 and strict mode stops the script here.
-11. The exact command, written to the log.
-12. The real work, written to a temporary name.
-13. Published under its real name only after the step succeeded.
-14. The result's checksum, for the record.
-15. A log with no `finished:` line means the run did not finish.
-16. `2>&1` joins error messages to the normal output; `tee` shows both
-    on the screen and writes them to the log.
+
+: What each line of `src/01_count_reads.sh` does. {#tbl-count-reads-lines}
+
+| Line | What it does |
+|:-----|:-------------|
+| 1 | The shebang: run this file with the `bash` found on `PATH` (@sec-linux-system). |
+| 2--3 | The header comment: what the script does, and how and from where to run it. Comments start with `#` and are ignored. |
+| 4 | Strict mode (@sec-shell-scripts-strict): stop on any failure, any unset variable, any failing command in a pipeline. |
+| 6 | Make the output folders; `-p` means no error if they already exist. |
+| 7 | Nested substitutions, run inside out: `date` makes a time stamp, `mktemp` turns the name into a new, unique file, and `$( )` stores its name in `log` (@sec-shell-scripts-logging). |
+| 9 | Start of a group: everything up to the closing `}` sends its output into one pipe (line 21). |
+| 10 | `$( )` puts the current date and time into the line. |
+| 12 | The script's own checksum: if anyone edits the script, this line in the log changes. |
+| 13 | The tool's version, for the record. |
+| 15 | A **subshell** in parentheses: the `cd` happens in a separate copy of the shell, so the next line still runs from the project folder. `&&` runs `md5sum -c` only if the `cd` worked. If a checksum fails, `md5sum` exits 1 and strict mode stops the script here. |
+| 16 | The exact command, written to the log. |
+| 17 | The real work, written to a temporary name. |
+| 18 | Published under its real name only after the step succeeded. |
+| 19 | The result's checksum, for the record. |
+| 20 | A log with no `finished:` line means the run did not finish. |
+| 21 | `2>&1` joins error messages to the normal output; `tee` shows both on the screen and writes them to the log. |
 
 **Then break it on purpose.** Never in `data/raw/`, which stays
 read-only (@sec-organizing-projects). Copy the inputs, their checksums,
 and the script to this chapter's folder, make the copied reads writable,
 and append one byte to one of them:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch08/proj-copy/data/raw ~/bioinf-computing/ch08/proj-copy/src
-cd ~/bioinf-computing/ch08/proj-copy
-cp ~/bioinf-computing/data/raw/*.fastq.gz ~/bioinf-computing/data/raw/checksums.md5 data/raw/
-cp ~/bioinf-computing/src/01_count_reads.sh src/
-chmod u+w data/raw/*
-printf 'x' >> data/raw/SRR6357070_2.fastq.gz
-pixi run --manifest-path ~/bioinf-computing/pixi.toml bash src/01_count_reads.sh; echo "exit $?"
-ls -A results
-```
-
-(`--manifest-path` names the project's environment outright. From
-`proj-copy/` pixi would find it anyway, by looking upward for
-`pixi.toml`; but `proj-copy/` gets its own copy of `pixi.toml` later,
-and then the flag stops pixi from building a second environment
-there.)
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ~/bioinf-computing/ch08/proj-copy/data/raw ~/bioinf-computing/ch08/proj-copy/src
+$ cd ~/bioinf-computing/ch08/proj-copy
+$ cp ~/bioinf-computing/data/raw/*.fastq.gz ~/bioinf-computing/data/raw/checksums.md5 data/raw/
+$ cp ~/bioinf-computing/src/01_count_reads.sh src/
+$ # u+w: let yourself (u) write (w) to the copies
+$ chmod u+w data/raw/*
+$ # >> adds to the end of a file: here, one byte, x
+$ printf 'x' >> data/raw/SRR6357070_2.fastq.gz
+$ pixi run --manifest-path ~/bioinf-computing/pixi.toml bash src/01_count_reads.sh; echo "exit $?"
 started:  2026-11-22 15:45:39 -0600
 host:     your-laptop
 script:   76fa8eb6a7b90f212042cfbe6d95cfcc  src/01_count_reads.sh
@@ -1746,7 +1716,15 @@ SRR6357070_1.fastq.gz: OK
 SRR6357070_2.fastq.gz: FAILED
 md5sum: WARNING: 1 computed checksum did NOT match
 exit 1
+$ # -A: every file, hidden ones too
+$ ls -A results
 ```
+
+(`--manifest-path` names the project's environment outright. From
+`proj-copy/` pixi would find it anyway, by looking upward for
+`pixi.toml`; but `proj-copy/` gets its own copy of `pixi.toml` later,
+and then the flag stops pixi from building a second environment
+there.)
 
 The script stopped at the checksum, exit status 1. `results/` is
 empty: no `read_counts.tsv` and no `.tmp`. The log in `logs/` keeps the
@@ -1867,34 +1845,33 @@ open `code src/02_gtf_summary.sh`, paste, and save:
 # Output: results/gtf_feature_counts.tsv (feature, count; most common first)
 set -euo pipefail
 
-log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >&2; } # <1>
+# log: a dated message on stderr; die: log an error, then stop (exit 1)
+log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >&2; }
 die() { log "ERROR: $*"; exit 1; }
 
-[[ -f pixi.toml ]] || die "run from the project folder" # <2>
+# Stop unless run from the project folder (it holds pixi.toml)
+[[ -f pixi.toml ]] || die "run from the project folder"
 
 gtf="data/ref/genes.gtf.gz"
 out="results/gtf_feature_counts.tsv"
-[[ -s "$gtf" ]] || die "missing or empty: $gtf" # <3>
+# -s: the input exists and is not empty
+[[ -s "$gtf" ]] || die "missing or empty: $gtf"
 
 mkdir -p results
 log "start; input md5: $(md5sum "$gtf")"
+# A header line, then the count of each feature type (column 3);
+# awk swaps the two columns and puts a tab between (-v OFS='\t')
 {
-  printf 'feature\tcount\n' # <4>
+  printf 'feature\tcount\n'
   gunzip -c "$gtf" | cut -f3 | sort | uniq -c | sort -k1,1nr \
-    | awk -v OFS='\t' '{print $2, $1}' # <5>
+    | awk -v OFS='\t' '{print $2, $1}'
 } > "$out.tmp"
-mv "$out.tmp" "$out" # <6>
-log "wrote $out ($(( $(wc -l < "$out") - 1 )) feature types)" # <7>
+# Publish the table under its real name only now it is complete
+mv "$out.tmp" "$out"
+# Lines in the file minus the header: the number of feature types
+log "wrote $out ($(( $(wc -l < "$out") - 1 )) feature types)"
 log "output md5: $(md5sum "$out")"
 ```
-1. The `log` and `die` functions from @sec-shell-scripts-logging.
-2. The guard from @sec-shell-scripts-read, using `die`.
-3. Check the input exists and is not empty (`-s`) before starting.
-4. A header line for the table.
-5. @sec-text-tools's count, then `awk` swaps the two columns and
-   separates them with a tab (`-v OFS='\t'`, also @sec-text-tools).
-6. Published only after the step succeeded.
-7. Lines in the file minus the header: the number of feature types.
 
 `02` is deliberately shorter than `01`: its log lines go to the screen
 (stderr), it keeps no log file of its own, and it records input and
@@ -1909,9 +1886,12 @@ log of all of them, with exactly `01`'s form:
 # Run from the project folder:  pixi run bash src/run_all.sh
 # Log: logs/run_all_<date>_XXXX.log (01 also keeps its own log)
 set -euo pipefail
+# Stop unless run from the project folder (it holds pixi.toml)
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
 mkdir -p logs
+# A new log file, named with the date and time (mktemp: unique)
 log="$(mktemp "logs/run_all_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
+# Each step in order; 2>&1 | tee: all output to screen and log
 {
   bash src/01_count_reads.sh
   bash src/02_gtf_summary.sh
@@ -1923,13 +1903,9 @@ Because `pipefail` is set inside the script, a failing step makes
 around `run_all.sh` would not have `pipefail`, and would bring back the
 problem you saw in @sec-shell-scripts-read.) Run the pipeline:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-pixi run bash src/run_all.sh; echo "exit $?"
-cat results/gtf_feature_counts.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ pixi run bash src/run_all.sh; echo "exit $?"
 started:  2026-11-22 14:26:49 -0600
 host:     your-laptop
 script:   f28575917774e7916b14362989eeed68  src/01_count_reads.sh
@@ -1944,6 +1920,7 @@ finished: 2026-11-22 14:26:50 -0600
 [2026-11-22 14:26:50] wrote results/gtf_feature_counts.tsv (5 feature types)
 [2026-11-22 14:26:50] output md5: 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
 exit 0
+$ cat results/gtf_feature_counts.tsv
 feature	count
 exon	129
 transcript	124
@@ -1965,36 +1942,32 @@ project's `pixi.toml`, run `02` once, then swap in a damaged GTF (cut
 to its first 5,000 bytes, on a copy, as in @sec-getting-help) and run
 it again.
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing/ch08/proj-copy
-mkdir -p data/ref
-cp ~/bioinf-computing/pixi.toml .
-cp ~/bioinf-computing/src/02_gtf_summary.sh src/
-cp ~/bioinf-computing/data/ref/genes.gtf.gz data/ref/
-bash src/02_gtf_summary.sh; echo "first run exit $?"
-md5sum results/gtf_feature_counts.tsv
-head -c 5000 ~/bioinf-computing/data/ref/genes.gtf.gz > data/ref/genes.gtf.gz
-bash src/02_gtf_summary.sh; echo "rerun exit $?"
-md5sum results/gtf_feature_counts.tsv
-ls results
-cat results/gtf_feature_counts.tsv.tmp
-```
-
-(`cp` follows the `data/ref` link of @sec-organizing-projects and
-copies the file itself.)
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing/ch08/proj-copy
+$ mkdir -p data/ref
+$ cp ~/bioinf-computing/pixi.toml .
+$ cp ~/bioinf-computing/src/02_gtf_summary.sh src/
+$ # cp follows the data/ref link and copies the file itself
+$ cp ~/bioinf-computing/data/ref/genes.gtf.gz data/ref/
+$ bash src/02_gtf_summary.sh; echo "first run exit $?"
 [2026-11-22 14:44:15] start; input md5: 504334f6741ee771c665ae845429087f  data/ref/genes.gtf.gz
 [2026-11-22 14:44:15] wrote results/gtf_feature_counts.tsv (5 feature types)
 [2026-11-22 14:44:15] output md5: 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
 first run exit 0
+$ md5sum results/gtf_feature_counts.tsv
 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
+$ # head -c 5000: the first 5,000 bytes only, a damaged copy
+$ head -c 5000 ~/bioinf-computing/data/ref/genes.gtf.gz > data/ref/genes.gtf.gz
+$ bash src/02_gtf_summary.sh; echo "rerun exit $?"
 [2026-11-22 14:44:17] start; input md5: 7e4688760800a9e5632424a6f67a00ae  data/ref/genes.gtf.gz
 gunzip: data/ref/genes.gtf.gz: unexpected end of file
 gunzip: data/ref/genes.gtf.gz: uncompress failed
 rerun exit 1
+$ md5sum results/gtf_feature_counts.tsv
 3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
+$ ls results
 gtf_feature_counts.tsv  gtf_feature_counts.tsv.tmp
+$ cat results/gtf_feature_counts.tsv.tmp
 feature	count
 CDS	39
 exon	39
@@ -2149,8 +2122,11 @@ into the project and install them, as in @sec-book-setup:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# -f: stop on a server error; -L: follow redirects;
+# -O: save the file under its own name
 curl -fLO {{< var setup-url >}}/pixi.toml
 curl -fLO {{< var setup-url >}}/pixi.lock
+# --locked: install exactly the versions pixi.lock lists
 pixi install --locked
 pixi run shellcheck --version
 ```
@@ -2211,6 +2187,7 @@ email (they are stored in each commit) and the name for the first
 branch, **before** making a repository:
 
 ```{.bash filename="Terminal (laptop)"}
+# --global: for every repository on this computer
 git config --global user.name "Your Name"
 git config --global user.email "you@example.org"
 git config --global init.defaultBranch main
@@ -2247,24 +2224,21 @@ rules in full.
 **The routine.** Make the project a repository, look, add, commit, and
 look at the history:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-git init
-git status --short
-git add .gitignore src/ README.md NOTEBOOK.md pixi.toml pixi.lock
-git status --short
-git commit -m "Add read-count and GTF summary scripts"
-git log --oneline
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ git init
 Initialized empty Git repository in /home/you/bioinf-computing/.git/
+$ # --short: one line per file
+$ git status --short
 ?? .gitignore
 ?? NOTEBOOK.md
 ?? README.md
 ?? pixi.lock
 ?? pixi.toml
 ?? src/
+$ # Stage the files that the commit will save
+$ git add .gitignore src/ README.md NOTEBOOK.md pixi.toml pixi.lock
+$ git status --short
 A  .gitignore
 A  NOTEBOOK.md
 A  README.md
@@ -2273,10 +2247,14 @@ A  pixi.toml
 A  src/01_count_reads.sh
 A  src/02_gtf_summary.sh
 A  src/run_all.sh
+$ # -m: the commit's message
+$ git commit -m "Add read-count and GTF summary scripts"
 [main (root-commit) 447c010] Add read-count and GTF summary scripts
  8 files changed, 9411 insertions(+)
  create mode 100644 .gitignore
  …
+$ # --oneline: one line per commit
+$ git log --oneline
 447c010 Add read-count and GTF summary scripts
 ```
 
@@ -2289,14 +2267,12 @@ tracked"; `A` means "added, ready to commit". `data/`, `results/`,
 **Break it.** Make a mistake on purpose, comment out the strict-mode
 line, and see what git shows:
 
-```{.bash filename="Terminal (laptop)"}
-sed -i 's/^set -euo pipefail$/# set -euo pipefail/' src/01_count_reads.sh
-git status --short
-git diff
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -i: edit the file in place; s/old/new/ puts # before the line
+$ sed -i 's/^set -euo pipefail$/# set -euo pipefail/' src/01_count_reads.sh
+$ git status --short
  M src/01_count_reads.sh
+$ git diff
 diff --git a/src/01_count_reads.sh b/src/01_count_reads.sh
 index 5b963b8..05e986d 100644
 --- a/src/01_count_reads.sh
@@ -2332,18 +2308,15 @@ it, so there are two commits. For example, in `src/02_gtf_summary.sh`
 change the `# Output:` comment to read `(two columns: feature, count;
 most common first)`, then:
 
-```{.bash filename="Terminal (laptop)"}
-git add src/02_gtf_summary.sh
-git commit -m "Describe the output columns of 02"
-git log --oneline
-git show --stat HEAD
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ git add src/02_gtf_summary.sh
+$ git commit -m "Describe the output columns of 02"
 [main 71bad40] Describe the output columns of 02
  1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline
 71bad40 Describe the output columns of 02
 447c010 Add read-count and GTF summary scripts
+$ git show --stat HEAD
 …
  src/02_gtf_summary.sh | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
@@ -2355,20 +2328,19 @@ older version was better. `HEAD~1` means "one commit before the
 latest". Look at the old file, bring it back, check it, and save the
 recovery as a new commit:
 
-```{.bash filename="Terminal (laptop)"}
-git show HEAD~1:src/02_gtf_summary.sh | head -n 5
-git restore --source=HEAD~1 src/02_gtf_summary.sh
-git status --short
-pixi run bash src/run_all.sh
-git commit -am "Restore the shorter output comment in 02"
-git log --oneline
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ git show HEAD~1:src/02_gtf_summary.sh | head -n 5
 …
 # Output: results/gtf_feature_counts.tsv (feature, count; most common first)
+$ # --source=HEAD~1: take the file from that commit
+$ git restore --source=HEAD~1 src/02_gtf_summary.sh
+$ git status --short
  M src/02_gtf_summary.sh
+$ pixi run bash src/run_all.sh
 …
+$ git commit -am "Restore the shorter output comment in 02"
+…
+$ git log --oneline
 947b2e9 Restore the shorter output comment in 02
 71bad40 Describe the output columns of 02
 447c010 Add read-count and GTF summary scripts
@@ -2468,13 +2440,16 @@ need; keep `set -euo pipefail`.
 # NAME.sh: what this script does, in one line.
 # Run:    bash NAME.sh FILE [MORE ...]   (from the project folder)
 # Input:  what it reads
-# Output: what it writes (results on stdout or in results/, messages on stderr)
+# Output: what it writes (results: stdout or results/; messages: stderr)
 set -euo pipefail
-shopt -s nullglob     # only if the script loops over a glob
+# Only if the script loops over a glob: no match gives an empty list
+shopt -s nullglob
 
+# log: a dated message on stderr; die: log an error, then stop (exit 1)
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >&2; }
 die() { log "ERROR: $*"; exit 1; }
 
+# No arguments: say how to use the script, and stop (exit 2)
 if [[ $# -lt 1 ]]; then
   echo "usage: NAME.sh FILE [MORE ...]" >&2
   exit 2
@@ -2483,10 +2458,13 @@ fi
 out="results/NAME.tsv"
 mkdir -p results
 log "start"
+# One line per input file, all written to a temporary file
 for f in "$@"; do
+  # -s: the file exists and is not empty
   [[ -s "$f" ]] || die "missing or empty: $f"
   printf '%s\t%s\n' "$(basename "$f")" "something about $f"
 done > "$out.tmp"
+# Publish the result under its real name only now it is complete
 mv "$out.tmp" "$out"
 log "wrote $out"
 ```
@@ -2558,7 +2536,7 @@ after each, and record each change in `NOTEBOOK.md`.
 
 The goal, from `~/bioinf-computing/practice/share`:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz
 sample_C_R1.fq.gz	4
 sample_A_R1.fastq.gz	2
@@ -2574,7 +2552,7 @@ count: no arguments (exit 2) and a missing file (exit 1).
 The script as supplied (captured on macOS; on Linux, GNU gzip words
 each error as `gzip: Run.gz: No such file or directory`):
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1*; echo "exit $?"
 gunzip: can't stat: Run (Run.gz): No such file or directory
 Run 0
@@ -2614,7 +2592,7 @@ for f in "$@"; do
 done
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ ~/bioinf-computing/ch08/bin/count_reads.sh */*_R1.f*q.gz; echo "exit $?"
 sample_C_R1.fq.gz	4
 sample_A_R1.fastq.gz	2
@@ -2655,9 +2633,9 @@ It is the loop from @sec-shell-scripts-loops that reads the table with
 
 ```{.bash filename="~/bioinf-computing/ch08/bin/check_samples.sh"}
 #!/usr/bin/env bash
-# check_samples.sh: check that each sample in a table has its run folder.
+# check_samples.sh: check that each sample in a table has its folder.
 # Usage:  check_samples.sh TABLE
-#   TABLE: tab-separated, header line first, columns sample, run_folder, ...
+#   TABLE: tab-separated, a header line, then sample, run_folder, ...
 #   Run it from the folder that the run_folder paths are relative to.
 # Problems go to stderr; exit 1 if any row has a problem.
 set -euo pipefail
@@ -2678,7 +2656,7 @@ bad=0
       bad=1
     fi
     # Your turn: when the folder exists, check that it holds an R1 file
-    # for this sample (sample_X_R1.fastq.gz or .fq.gz), and report it if not.
+    # for this sample (sample_X_R1.f*q.gz), and report it if not.
   done
 } < "$table"
 exit "$bad"
@@ -2711,17 +2689,19 @@ comment with an `else` branch:
       printf '%s: missing folder %s\n' "$sample" "$folder" >&2
       bad=1
     else
+      # The sample's R1 files (nullglob: an empty list if none match)
       r1=("$folder/${sample}"_R1.f*q.gz)
       if (( ${#r1[@]} == 0 )); then
         printf '%s: no R1 file in %s\n' "$sample" "$folder" >&2
         bad=1
       else
+        # Found: the sample and its first R1 file, on stdout
         printf '%s\t%s\n' "$sample" "${r1[0]}"
       fi
     fi
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ bash ~/bioinf-computing/ch08/bin/check_samples.sh meta/samples.tsv; echo "exit $?"
 sample_C	Run 3 final/sample_C_R1.fq.gz
 sample_A	run1/sample_A_R1.fastq.gz
@@ -2743,7 +2723,7 @@ has a duplicate row, which this script does not look for.
 
 The CSV copy (captured with bash 5.3):
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ bash ~/bioinf-computing/ch08/bin/check_samples_csv.sh meta/samples_from_excel.csv
 …check_samples_csv.sh: line 22: ((: 12: arithmetic syntax error: invalid arithmetic operator (error token is "")
 sample_C: reads is not a positive number: 12
@@ -2786,8 +2766,11 @@ not make at all):
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing/ch08/ex3
 cp ~/bioinf-computing/practice/share/run2/sample_B_R1.fastq.gz good.fastq.gz
+# head -c 30: only the first 30 bytes, a truncated copy
 head -c 30 good.fastq.gz > trunc.fastq.gz
+# gzip of nothing (/dev/null): a valid gzip file with no reads
 gzip < /dev/null > empty.fastq.gz
+# Run the script on each file, then print its exit status
 for f in good missing trunc empty; do bash count_ok.sh "$f.fastq.gz"; echo "exit $?"; done
 ```
 
@@ -2802,7 +2785,7 @@ stderr and exit 1, while `good.fastq.gz` still prints `3 reads` and
 
 With `set -euo pipefail` (GNU gzip wording):
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ for f in good missing trunc empty; do bash count_ok.sh "$f.fastq.gz"; echo "exit $?"; done
 good.fastq.gz: 3 reads
 OK
@@ -2828,10 +2811,12 @@ reported a failure. Only a check of the result catches it:
 # count_ok.sh: count the reads in one FASTQ file, then report OK.
 # Usage: count_ok.sh FILE.fastq.gz
 set -euo pipefail
+# Exactly one argument (-ne 1: not equal to 1), or stop with usage
 if [[ $# -ne 1 ]]; then echo "usage: count_ok.sh FILE.fastq.gz" >&2; exit 2; fi
 
 n=$(gunzip -c "$1" | wc -l)
 reads=$((n / 4))
+# The explicit check: a valid file with no reads is a failure too
 if (( reads == 0 )); then
   echo "$(basename "$1"): no reads" >&2
   exit 1
@@ -2840,7 +2825,7 @@ echo "$(basename "$1"): $reads reads"
 echo "OK"
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ bash count_ok.sh empty.fastq.gz; echo "exit $?"
 empty.fastq.gz: no reads
 exit 1
@@ -2874,6 +2859,8 @@ project-folder guard, `log` and `die`, an input check, the `.tmp` and
 prints only the part of each line that matches), so here it is:
 
 ```{.bash filename="the extraction line for src/03_transcript_biotypes.sh"}
+# awk: transcript lines only; grep -o: only the matching part;
+# cut -d'"' -f2: the text between the first two quotes
 gunzip -c "$gtf" | awk -F'\t' '$3 == "transcript"' \
   | grep -o 'transcript_biotype "[^"]*"' | cut -d'"' -f2 \
   | sort | uniq -c | sort -k1,1nr | awk -v OFS='\t' '{print $2, $1}'
@@ -2890,30 +2877,36 @@ the commit with `git show --stat HEAD`.
 
 ```{.bash filename="src/03_transcript_biotypes.sh"}
 #!/usr/bin/env bash
-# 03_transcript_biotypes.sh: count transcripts of each biotype in the reference annotation.
+# 03_transcript_biotypes.sh: count the transcripts of each biotype.
 # Run from the project folder:  pixi run bash src/03_transcript_biotypes.sh
 # Input:  data/ref/genes.gtf.gz
-# Output: results/transcript_biotypes.tsv (biotype, count; most common first)
+# Output: results/transcript_biotypes.tsv (biotype, count)
 set -euo pipefail
 
+# log: a dated message on stderr; die: log an error, then stop (exit 1)
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >&2; }
 die() { log "ERROR: $*"; exit 1; }
 
+# Stop unless run from the project folder (it holds pixi.toml)
 [[ -f pixi.toml ]] || die "run from the project folder"
 
 gtf="data/ref/genes.gtf.gz"
 out="results/transcript_biotypes.tsv"
+# -s: the input exists and is not empty
 [[ -s "$gtf" ]] || die "missing or empty: $gtf"
 
 mkdir -p results
 log "start; input md5: $(md5sum "$gtf")"
+# A header line, then the count of each biotype, as in 02
 {
   printf 'biotype\tcount\n'
   gunzip -c "$gtf" | awk -F'\t' '$3 == "transcript"' \
     | grep -o 'transcript_biotype "[^"]*"' | cut -d'"' -f2 \
     | sort | uniq -c | sort -k1,1nr | awk -v OFS='\t' '{print $2, $1}'
 } > "$out.tmp"
+# Publish the table under its real name only now it is complete
 mv "$out.tmp" "$out"
+# Lines in the file minus the header: the number of biotypes
 log "wrote $out ($(( $(wc -l < "$out") - 1 )) biotypes)"
 log "output md5: $(md5sum "$out")"
 ```
@@ -2922,7 +2915,7 @@ In `run_all.sh`, add `bash src/03_transcript_biotypes.sh` after the
 `02` line, inside the `{ … }` group. The new step's log lines and
 result:
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 [2026-11-22 15:08:39] start; input md5: 504334f6741ee771c665ae845429087f  data/ref/genes.gtf.gz
 [2026-11-22 15:08:39] wrote results/transcript_biotypes.tsv (5 biotypes)
 [2026-11-22 15:08:40] output md5: 06f05e65e07083ae63267ee916dedccc  results/transcript_biotypes.tsv
@@ -2972,7 +2965,7 @@ with `exon	129`: the header is gone, and the count of "feature types"
 is now one short because the script subtracts a header line that is
 not there. Nothing failed; only reading the result shows the problem.
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
 $ git commit -am "Drop header line from GTF summary"
 $ git log --oneline -- src/02_gtf_summary.sh
 <hash> Drop header line from GTF summary

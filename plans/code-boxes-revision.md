@@ -428,7 +428,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 5 Shell basics | 5 | snapshots | **committed** |
 | 6 Text tools | 0 | 68 boxes | **committed** |
 | 7 Linux system | 17 | | **committed** |
-| 8 Shell scripts | 31 | 88 boxes; scripts with snapshots | not started |
+| 8 Shell scripts | 31 | 88 boxes; scripts with snapshots | **committed** |
 | 9 Working remotely | 0 | | not started |
 | 10 HPC and SLURM | 19 | job scripts with snapshots | not started |
 | 11 Language landscape | 10 | | not started |

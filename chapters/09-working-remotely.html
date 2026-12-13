@@ -104,9 +104,10 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-5e7d05a19abcb9169dcbfcac4a6cc76a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-f547095140ea0c3ec4269331ec996434.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-38b774508b1a690fe48a82c10187e65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-3801b7ebe65acce9c2fdd75649deb3ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-38b774508b1a690fe48a82c10187e65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script src="../site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="../site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
@@ -873,13 +874,16 @@ Figure&nbsp;9.1: The three machines of this chapter. You type <code>ssh</code> o
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop, macOS)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Terminal (laptop, macOS)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">brew</span> install rsync tmux</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">type</span> <span class="at">-a</span> rsync</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Terminal (laptop, macOS)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> brew install rsync tmux</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">…</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># type -a: every rsync on your PATH, in the order bash finds them</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> type <span class="at">-a</span> rsync</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> is /usr/local/bin/rsync</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> is /usr/bin/rsync</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># The version; head -n 1 keeps only the first line</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span>  version 3.5.0  protocol version 32</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>rsync is /usr/local/bin/rsync
-rsync is /usr/bin/rsync
-rsync  version 3.5.0  protocol version 32</code></pre>
 <p>(On an Apple-silicon Mac the first path is <code>/opt/homebrew/bin/rsync</code>.) Ubuntu, including Ubuntu under WSL, already has both: Ubuntu 26.04 ships rsync 3.4.1, tmux 3.6, screen, and OpenSSH 10.2. If <code>type -a rsync</code> or <code>type -a tmux</code> finds nothing on your Linux machine, <code>sudo apt install rsync tmux</code> adds them on Ubuntu or Debian, and <code>sudo dnf install rsync tmux</code> on Fedora (other distributions: <a href="07-linux-system.html#tbl-distros" class="quarto-xref">Table&nbsp;<span>7.13</span></a>).</p>
 <p><strong>Without a cluster</strong>, these parts work on the laptop alone: the broken-transfer demonstration in <a href="#sec-working-remotely-command" class="quarto-xref"><span>Section 9.2</span></a>, making a key in <a href="#sec-working-remotely-keys" class="quarto-xref"><span>Section 9.3</span></a>, checking a config file with <code>ssh -G</code> in <a href="#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>, all of tmux on the laptop in <a href="#sec-working-remotely-tmux" class="quarto-xref"><span>Section 9.5</span></a>, and the local <code>rsync</code> and checksum steps in <a href="#sec-working-remotely-transfer" class="quarto-xref"><span>Section 9.6</span></a> and <a href="#sec-working-remotely-move" class="quarto-xref"><span>Section 9.7</span></a>.</p>
 <p>The outputs shown were captured in November 2026: on a Mac (macOS 15, Homebrew bash, rsync 3.5.0, OpenSSH 9.9, tmux 3.7), on Windows 11 with Ubuntu 26.04 under WSL (OpenSSH 10.2), and by logging in to Nova, Atlas, and Ceres. User names, groups, and addresses are replaced by placeholders such as <code>&lt;netid&gt;</code>, <code>&lt;group&gt;</code>, and <code>&lt;project&gt;</code>.</p>
@@ -891,25 +895,27 @@ rsync  version 3.5.0  protocol version 32</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova hostname</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'pwd; ls'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova hostname</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nova-login-2</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># In quotes, so both commands (; separates them) run on the cluster</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'pwd; ls'</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">/home/</span><span class="op">&lt;</span>netid<span class="op">&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">…</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>nova-login-2
-/home/&lt;netid&gt;
-…</code></pre>
 <p>(the <code>…</code> is the list of files in your cluster home). There was no prompt on the cluster and no <code>exit</code>: the command ran on the login node and the connection closed when it finished. This is the <code>ssh host command</code> row of <a href="07-linux-system.html#tbl-startup-files" class="quarto-xref">Table&nbsp;<span>7.8</span></a>: bash on the cluster starts without your interactive settings, runs the command, and quits.</p>
 <p><strong>Quotes decide where expansion happens.</strong> The laptop’s shell reads your command line first, then <code>ssh</code> sends what is left to the cluster. In double quotes, the laptop expands <code>$HOME</code> before <code>ssh</code> ever runs; in single quotes, the text travels unchanged and the cluster’s shell expands it (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">"echo double: </span><span class="va">$HOME</span><span class="st">"</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'echo single: $HOME'</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'exit 3'</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">"echo double: </span><span class="va">$HOME</span><span class="st">"</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">double:</span> /Users/you</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'echo single: $HOME'</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">single:</span> /home/<span class="op">&lt;</span>netid<span class="op">&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># exit 3: end the remote shell with status 3; $? is ssh's status</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'exit 3'</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="ex">status</span> 3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>double: /Users/you
-single: /home/&lt;netid&gt;
-status 3</code></pre>
 <p>The last line shows that the remote command’s exit status comes back to your laptop, so <code>&amp;&amp;</code> and <code>if</code> (<a href="08-shell-scripts.html#sec-shell-scripts-conditionals" class="quarto-xref"><span>Section 8.5</span></a>) work across the connection too.</p>
 <p><strong>Why this matters for copying files.</strong> <code>ssh host command</code> is exactly how <code>rsync</code> works: it runs <code>rsync</code> on the cluster through <code>ssh</code> and the two copies talk to each other over the connection, byte by byte. If the cluster’s shell prints anything on standard output while it starts, a welcome line from <code>~/.bashrc</code>, say, that text lands in the middle of rsync’s conversation and corrupts it. <a href="07-linux-system.html#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a> warned that nothing in <code>~/.bashrc</code> should print; here is what happens when something does.</p>
 <p>You can see it without a cluster. Make a stand-in for <code>ssh</code> that prints one welcome line and then runs the command on your own laptop, and a quiet version that does not print:</p>
@@ -917,46 +923,50 @@ status 3</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# fakessh: stands in for ssh in a local demo. rsync runs it as'</span> <span class="dt">\</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'#   fakessh HOST COMMAND ...; it skips HOST and runs COMMAND here.'</span> <span class="dt">\</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">'echo "Welcome to the cluster!"   # what a chatty startup file does'</span> <span class="dt">\</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">'shift'</span> <span class="st">'exec "$@"'</span> <span class="op">&gt;</span> fakessh</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="st">'# quietssh: the same, without the welcome line.'</span> <span class="dt">\</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">'shift'</span> <span class="st">'exec "$@"'</span> <span class="op">&gt;</span> quietssh</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x fakessh quietssh</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> src/sub <span class="kw">&amp;&amp;</span> <span class="bu">printf</span> <span class="st">'A\n'</span> <span class="op">&gt;</span> src/a.txt <span class="kw">&amp;&amp;</span> <span class="bu">printf</span> <span class="st">'B\n'</span> <span class="op">&gt;</span> src/sub/b.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># printf '%s\n' writes each quoted string on its own line, and &gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># saves them in a file: two small scripts, fakessh and quietssh</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# fakessh: stands in for ssh in a local demo. rsync runs it as'</span> <span class="dt">\</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">'#   fakessh HOST COMMAND ...; it skips HOST and runs COMMAND here.'</span> <span class="dt">\</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">'echo "Welcome to the cluster!"   # what a chatty startup file does'</span> <span class="dt">\</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">'shift'</span> <span class="st">'exec "$@"'</span> <span class="op">&gt;</span> fakessh</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="st">'# quietssh: the same, without the welcome line.'</span> <span class="dt">\</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">'shift'</span> <span class="st">'exec "$@"'</span> <span class="op">&gt;</span> quietssh</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># u+x: let yourself run both scripts</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> u+x fakessh quietssh</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> src/sub <span class="kw">&amp;&amp;</span> <span class="bu">printf</span> <span class="st">'A\n'</span> <span class="op">&gt;</span> src/a.txt <span class="kw">&amp;&amp;</span> <span class="bu">printf</span> <span class="st">'B\n'</span> <span class="op">&gt;</span> src/sub/b.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The last line makes a small folder, <code>src/</code>, with two files; you will use it again later. <code>rsync -e</code> names the program rsync uses instead of <code>ssh</code>, and <code>localhost:</code> makes rsync treat the destination as “remote”:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">-e</span> ./fakessh src/ localhost:dst-fake/<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">-e</span> ./quietssh src/ localhost:dst-fake/<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -a: copy folders and keep file details; -v: list each file</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> <span class="at">-e</span> ./fakessh src/ localhost:dst-fake/<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">protocol</span> version mismatch <span class="at">--</span> is your shell clean<span class="pp">?</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="ex">see</span> the rsync manpage for an explanation<span class="kw">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> error: protocol incompatibility <span class="er">(</span><span class="ex">code</span> 2<span class="kw">)</span> <span class="ex">at</span> compat.c<span class="er">(</span><span class="ex">625</span><span class="kw">)</span> <span class="ex">[sender=3.5.0]</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 2</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> <span class="at">-e</span> ./quietssh src/ localhost:dst-fake/<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"exit </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="ex">created</span> directory dst-fake</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="ex">./</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="ex">a.txt</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="ex">sub/</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="ex">sub/b.txt</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="ex">sent</span> 234 bytes  received 100 bytes  222.67 bytes/sec</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> size is 4  speedup is 0.01</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>protocol version mismatch -- is your shell clean?
-(see the rsync manpage for an explanation)
-rsync error: protocol incompatibility (code 2) at compat.c(625) [sender=3.5.0]
-exit 2
-sending incremental file list
-created directory dst-fake
-./
-a.txt
-sub/
-sub/b.txt
-
-sent 234 bytes  received 100 bytes  222.67 bytes/sec
-total size is 4  speedup is 0.01
-exit 0</code></pre>
 <p>The one welcome line broke the transfer; without it, the same copy worked. rsync’s own message, “is your shell clean?”, is the clue to remember. (Current versions of <code>scp</code> copy over a different channel, SFTP, and are less sensitive; older <code>scp</code> broke the same way.)</p>
 <p>Test your real cluster the same way. <code>wc -c</code> counts the bytes that came back; <code>PIPESTATUS[0]</code> (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>) is the exit status of <code>ssh</code> itself, because zero bytes from a connection that failed prove nothing:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova true <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-c</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"ssh status </span><span class="va">${PIPESTATUS</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span><span class="va">}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova true <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-c</span><span class="kw">;</span> <span class="bu">echo</span> <span class="st">"ssh status </span><span class="va">${PIPESTATUS</span><span class="op">[</span><span class="dv">0</span><span class="op">]</span><span class="va">}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>0
 ssh status 0</code></pre>
@@ -993,7 +1003,8 @@ Host key verification failed.</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-R</span> nova-login-1.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -R: remove this one host's line from ~/.ssh/known_hosts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-R</span> nova-login-1.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A <strong>harmless</strong> cousin of this message appears the first time you use a new name for a machine you already know, such as <code>nova-login-1</code> after <code>nova</code>:</p>
 <pre class="console"><code>The authenticity of host 'nova-login-1.its.iastate.edu (10.94.0.3)' can't be established.
@@ -1030,7 +1041,7 @@ Are you sure you want to continue connecting (yes/no/[fingerprint])?</code></pre
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-C</span> <span class="st">"laptop-2026"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-t</span> ed25519 <span class="at">-C</span> <span class="st">"laptop-2026"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>-t ed25519</code> picks the key type (the modern, short, recommended one); <code>-C</code> adds a comment, a label so you can tell your keys apart later. Press <kbd title="Enter" aria-hidden="true">Enter</kbd><span class="visually-hidden">Enter</span> to accept the suggested file, <code>~/.ssh/id_ed25519</code>. <strong>If it asks <code>Overwrite (y/n)?</code>, answer <code>n</code></strong>: you already have a key with that name, and overwriting it would lock you out of everywhere it is installed. Then <strong>set a passphrase</strong>: a phrase you will remember, typed twice. Nothing appears as you type.</p>
 <pre class="console"><code>Generating public/private ed25519 key pair.
@@ -1051,14 +1062,16 @@ The key's randomart image is:
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> ~/.ssh/id_ed25519<span class="pp">*</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/.ssh/id_ed25519.pub</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-keygen</span> <span class="at">-lf</span> ~/.ssh/id_ed25519.pub</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># * matches both files: id_ed25519 and id_ed25519.pub</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-l</span> ~/.ssh/id_ed25519<span class="pp">*</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">-rw-------</span> 1 you you 464 Nov 23 10:16 /home/you/.ssh/id_ed25519</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">-rw-r--r--</span> 1 you you  96 Nov 23 10:16 /home/you/.ssh/id_ed25519.pub</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat ~/.ssh/id_ed25519.pub</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ssh-ed25519</span> AAAAC3NzaC1lZDI1NTE5AAAA… laptop-2026</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -l: show the key's fingerprint; -f: of this key file</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh-keygen <span class="at">-lf</span> ~/.ssh/id_ed25519.pub</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="ex">256</span> SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 <span class="er">(</span><span class="ex">ED25519</span><span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>-rw------- 1 you you 464 Nov 23 10:16 /home/you/.ssh/id_ed25519
--rw-r--r-- 1 you you  96 Nov 23 10:16 /home/you/.ssh/id_ed25519.pub
-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA… laptop-2026
-256 SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 (ED25519)</code></pre>
 <p>A key is <strong>two files</strong> (<a href="#fig-ssh-key-login" class="quarto-xref">Figure&nbsp;<span>9.2</span></a>):</p>
 <ul>
 <li>the <strong>public key</strong>, <code>id_ed25519.pub</code>: one line, safe to share. You give a copy to every machine you want to log in to, which keeps it in a list called <code>~/.ssh/authorized_keys</code>;</li>
@@ -1162,9 +1175,9 @@ Load key "id_ed25519": bad permissions</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop, macOS)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="~/.ssh/config (laptop, macOS)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>Host *</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    AddKeysToAgent yes</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    UseKeychain yes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="~/.ssh/config (laptop, macOS)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>Host *</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    AddKeysToAgent yes</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    UseKeychain yes</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The first login then asks for the passphrase once, loads the key into the agent, and saves the passphrase in your Keychain; after that, logins ask nothing, even after a restart. You do not need <code>ssh-add</code>. (<code>UseKeychain</code> exists only in Apple’s ssh.)</p></li>
 <li><p><strong>Ubuntu under WSL</strong> has no agent in a new terminal. Start one, then add your key:</p>
@@ -1172,24 +1185,26 @@ Load key "id_ed25519": bad permissions</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (Ubuntu)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="Terminal (Ubuntu)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"SSH_AUTH_SOCK=[</span><span class="va">$SSH_AUTH_SOCK</span><span class="st">]"</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-add</span> <span class="at">-l</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="fu">ssh-agent</span> <span class="at">-s</span><span class="va">)</span><span class="st">"</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-add</span> ~/.ssh/id_ed25519</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh-add</span> <span class="at">-l</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="Terminal (Ubuntu)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># Can this terminal reach an agent? Empty brackets mean no</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="st">"SSH_AUTH_SOCK=[</span><span class="va">$SSH_AUTH_SOCK</span><span class="st">]"</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="va">SSH_AUTH_SOCK</span><span class="op">=</span>[]</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh-add <span class="at">-l</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Could</span> not open a connection to your authentication agent.</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># Start an agent; eval applies the settings it prints</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> eval <span class="st">"</span><span class="va">$(</span><span class="fu">ssh-agent</span> <span class="at">-s</span><span class="va">)</span><span class="st">"</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="ex">Agent</span> pid 649</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh-add ~/.ssh/id_ed25519</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="ex">Enter</span> passphrase for /home/you/.ssh/id_ed25519:</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="ex">Identity</span> added: /home/you/.ssh/id_ed25519 <span class="er">(</span><span class="ex">laptop-2026</span><span class="kw">)</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh-add <span class="at">-l</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="ex">256</span> SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 <span class="er">(</span><span class="ex">ED25519</span><span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>SSH_AUTH_SOCK=[]
-Could not open a connection to your authentication agent.
-Agent pid 649
-Enter passphrase for /home/you/.ssh/id_ed25519:
-Identity added: /home/you/.ssh/id_ed25519 (laptop-2026)
-256 SHA256:/s+YthFDm8UJK3tgWIr5BkzCct90X9txEF/qLboNueA laptop-2026 (ED25519)</code></pre>
 <p>This terminal now knows how to reach the agent; a new terminal normally does not, so you repeat these lines there. The agent itself runs in the background and can keep running after you close the terminal, so before you close it, stop the agent you started:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (Ubuntu)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (Ubuntu)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="fu">ssh-agent</span> <span class="at">-k</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="Terminal (Ubuntu)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">"</span><span class="va">$(</span><span class="fu">ssh-agent</span> <span class="at">-k</span><span class="va">)</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(This is only for an agent you started by hand like this; the Mac’s own agent needs nothing. OpenSSH 10 keeps the agent’s connection point in <code>~/.ssh/agent/</code>, so starting the agent creates <code>~/.ssh</code> if you did not have one yet.)</p></li>
 </ul>
@@ -1200,7 +1215,8 @@ Identity added: /home/you/.ssh/id_ed25519 (laptop-2026)
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ssh-copy-id</span> <span class="at">-i</span> ~/.ssh/id_ed25519.pub <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova-login-1.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -i: the public key to send (the .pub file)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">ssh-copy-id</span> <span class="at">-i</span> ~/.ssh/id_ed25519.pub <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova-login-1.its.iastate.edu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/you/.ssh/id_ed25519.pub"
 /usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
@@ -1214,7 +1230,7 @@ Number of key(s) added:        1</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova-login-1.its.iastate.edu hostname</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova-login-1.its.iastate.edu hostname</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Enter passphrase for key '/home/you/.ssh/id_ed25519':
 nova-login-1</code></pre>
@@ -1331,8 +1347,9 @@ Table&nbsp;9.1: How you prove who you are at the two example sites. Observed 202
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/config ~/.ssh/config.bak-<span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> ~/.ssh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># $(date +%F) becomes today's date, such as 2026-11-23</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ~/.ssh/config ~/.ssh/config.bak-<span class="va">$(</span><span class="fu">date</span> +%F<span class="va">)</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> ~/.ssh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>(If <code>cp</code> says there is no such file, you have no config yet; carry on.) <strong>No cluster account?</strong> Do the same work in a practice file instead, so your real config gets no made-up hosts: <code>code ~/bioinf-computing/ch09/sample-config</code>, and add <code>-F sample-config</code> to every <code>ssh -G</code> below.</p>
 <p><strong>Ask ssh what it will do.</strong> <code>ssh -G host</code> prints the settings ssh would use for that host, after reading your config, <strong>without connecting</strong>. It is the way to check every change in this section. With the entry from <a href="02-book-setup.html#sec-book-setup-ssh" class="quarto-xref"><span>Section 2.4</span></a> plus a second one for the transfer node:</p>
@@ -1340,20 +1357,21 @@ Table&nbsp;9.1: How you prove who you are at the two example sites. Observed 202
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    HostName nova-login-1.its.iastate.edu</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>Host nova-dtn</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    HostName novadtn.its.iastate.edu</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>Host nova nova-dtn</span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    HostName nova-login-1.its.iastate.edu</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>Host nova-dtn</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    HostName novadtn.its.iastate.edu</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>Host nova nova-dtn</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> nova-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(hostname|user|serveraliveinterval|controlmaster) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># grep -E: keep only lines starting with one of these four names</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> nova-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(hostname|user|serveraliveinterval|controlmaster) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>user &lt;netid&gt;
 hostname novadtn.its.iastate.edu
@@ -1365,20 +1383,20 @@ serveraliveinterval 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    HostName nova-login-1.its.iastate.edu</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>Host nova-dtn</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    HostName novadtn.its.iastate.edu</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>Host nova nova-dtn</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    IdentityFile ~/.ssh/id_ed25519</span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>    IdentitiesOnly yes</span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    ServerAliveInterval 60</span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>    ControlMaster auto</span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>    ControlPath ~/.ssh/cm-%C</span>
-<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>    ControlPersist 10h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>Host nova</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    HostName nova-login-1.its.iastate.edu</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>Host nova-dtn</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    HostName novadtn.its.iastate.edu</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>Host nova nova-dtn</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    User &lt;netid&gt;</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    IdentityFile ~/.ssh/id_ed25519</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    IdentitiesOnly yes</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    ServerAliveInterval 60</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>    ControlMaster auto</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>    ControlPath ~/.ssh/cm-%C</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>    ControlPersist 10h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li><code>IdentityFile</code> names your private key, and <code>IdentitiesOnly yes</code> tells ssh to offer <strong>only</strong> that one. Without it, ssh offers every key the agent holds (a GitHub key, a SCINet certificate, …) one after another, and servers give up after a few wrong ones.</li>
@@ -1390,7 +1408,7 @@ serveraliveinterval 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> nova-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|identitiesonly|serveraliveinterval|control)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> nova-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|identitiesonly|serveraliveinterval|control)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>user &lt;netid&gt;
 hostname novadtn.its.iastate.edu
@@ -1418,13 +1436,15 @@ controlpersist 36000</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-O</span> check nova</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-O</span> check nova-dtn</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-O</span> exit nova</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -O check: is a master connection open for this host?</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh <span class="at">-O</span> check nova</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Master</span> running <span class="er">(</span><span class="va">pid</span><span class="op">=</span>27640<span class="kw">)</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh <span class="at">-O</span> check nova-dtn</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Master</span> running <span class="er">(</span><span class="va">pid</span><span class="op">=</span>28661<span class="kw">)</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -O exit: close the master now</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh <span class="at">-O</span> exit nova</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="ex">Exit</span> request sent.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>Master running (pid=27640)
-Master running (pid=28661)
-Exit request sent.</code></pre>
 <p>Four details:</p>
 <ul>
 <li>It is <strong>one master per host</strong>. The master to <code>nova</code> does not serve <code>nova-dtn</code>; the transfer node needed its own sign-in, and after that, <code>rsync</code> and <code>scp</code> to it asked nothing. That is why the shared block names both.</li>
@@ -1441,43 +1461,44 @@ Read from remote host nova-login-1.its.iastate.edu: Unknown error</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-n</span> Include ~/.ssh/config</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> ~/.step/ssh/config</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -n: show each matching line's number</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> grep <span class="at">-n</span> Include ~/.ssh/config</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="ex">22:</span> Include <span class="st">"/home/you/.step/ssh/includes"</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cat ~/.step/ssh/config</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="ex">Match</span> exec <span class="st">"step ssh check-host %h"</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>    <span class="ex">User</span> <span class="op">&lt;</span>first.last<span class="op">&gt;</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="ex">UserKnownHostsFile</span> <span class="st">"/home/you/.step/ssh/known_hosts"</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="ex">ProxyCommand</span> step ssh proxycommand <span class="at">--provisioner</span> keycloak %r %h %p</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>22: Include "/home/you/.step/ssh/includes"
-Match exec "step ssh check-host %h"
-    User &lt;first.last&gt;
-    UserKnownHostsFile "/home/you/.step/ssh/known_hosts"
-    ProxyCommand step ssh proxycommand --provisioner keycloak %r %h %p</code></pre>
 <p><code>Match exec</code> applies these settings only to hosts that <code>step</code> knows are SCINet’s. <code>User</code> is why you never type your SCINet user name. <code>UserKnownHostsFile</code> keeps SCINet’s host keys in step’s own file, which trusts any host certificate SCINet signs; that is why SCINet’s login nodes never ask the host-key question. <code>ProxyCommand</code> runs every SCINet connection through <code>step</code>, which opens the browser for a new certificate when the old one has expired. Two visible side effects: connections to <code>atlas-dtn</code> print <code>Certificate invalid: name is not a listed principal</code> and ask one ordinary host-key question, because that node’s certificate does not list the shared name. It is harmless.</p>
 <p>If you want short names on SCINet, add your own entries <strong>before</strong> the two lines <code>step</code> wrote, <code>Host *</code> and the <code>Include</code> under it. Keep those two lines together: <code>Include</code> reads its file only for the hosts named by the <code>Host</code> line above it, so an alias slipped in between them would leave your other aliases without SCINet’s user name, host keys, and <code>step</code>. The end of the file should look like this (keep the <code>Include</code> path your setup wrote):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>Host atlas</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    HostName atlas-login.hpc.msstate.edu</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>Host atlas-dtn</span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    HostName atlas-dtn.hpc.msstate.edu</span>
-<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>Host ceres</span>
-<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>    HostName ceres.scinet.usda.gov</span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>Host ceres-dtn</span>
-<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    HostName ceres-dtn.scinet.usda.gov</span>
-<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a># Keep the block step wrote after your aliases.</span>
-<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>Host *</span>
-<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>    Include "/home/you/.step/ssh/includes"</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Host atlas</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    HostName atlas-login.hpc.msstate.edu</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>Host atlas-dtn</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    HostName atlas-dtn.hpc.msstate.edu</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>Host ceres</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    HostName ceres.scinet.usda.gov</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>Host ceres-dtn</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    HostName ceres-dtn.scinet.usda.gov</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a># Keep the block step wrote after your aliases.</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>Host *</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>    Include "/home/you/.step/ssh/includes"</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Check a login alias and a transfer alias: both should show your SCINet user name and step’s <code>proxycommand</code>.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> atlas <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|userknownhostsfile|proxycommand) '</span></span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> atlas-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|userknownhostsfile|proxycommand) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> atlas <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|userknownhostsfile|proxycommand) '</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> <span class="at">-G</span> atlas-dtn <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">'^(user|hostname|userknownhostsfile|proxycommand) '</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The rest of this chapter uses <code>atlas-dtn</code> and <code>ceres-dtn</code> only in that sense: short names you defined.</p>
 <p><strong>Jump hosts: recognizing <code>ProxyJump</code>.</strong> Some machines can be reached only through another one: a compute node only through the login node, a cluster only through a gateway (<a href="#fig-proxyjump" class="quarto-xref">Figure&nbsp;<span>9.3</span></a>). <code>ProxyJump</code> tells ssh to go through the first machine to reach the second:</p>
@@ -1485,8 +1506,8 @@ Match exec "step ssh check-host %h"
 <div class="code-with-filename-file">
 <pre><strong>~/.ssh/config (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>Host &lt;allocated-node&gt;</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    ProxyJump nova</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="~/.ssh/config (laptop)"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>Host &lt;allocated-node&gt;</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    ProxyJump nova</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>or, once, <code>ssh -J nova &lt;allocated-node&gt;</code>. The placeholder must be a compute node <strong>you currently hold</strong> (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a> teaches how to get one, connect to it this way, and give it back), so there is nothing to run yet; recognize the entry when you see it. ISU’s own recipe for editors on compute nodes adds <code>ForwardAgent yes</code> and <code>StrictHostKeyChecking no</code> to that one entry; those are ISU’s choices, explained in <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>, and do not belong in a <code>Host *</code> block. On Windows, a jump-host entry must be in the Windows config for VS Code to use it.</p>
 <div id="fig-proxyjump" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -1638,18 +1659,19 @@ Table&nbsp;9.2: The <code>~/.ssh/config</code> options in this chapter. Full lis
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# ticker.sh: print the time every 5 seconds until stopped (Ctrl-C).'</span> <span class="dt">\</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'while true; do date +%T; sleep 5; done'</span> <span class="op">&gt;</span> ticker.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="co"># printf '%s\n' writes each string on its own line; &gt; saves them</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="st">'#!/usr/bin/env bash'</span> <span class="dt">\</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'# ticker.sh: print the time every 5 seconds until stopped (Ctrl-C).'</span> <span class="dt">\</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">'while true; do date +%T; sleep 5; done'</span> <span class="op">&gt;</span> ticker.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Start a tmux session named <code>ch09</code>, and run the ticker inside it:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> new <span class="at">-s</span> ch09</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ticker.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> new <span class="at">-s</span> ch09</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bash</span> ticker.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A green bar appears at the bottom: you are inside tmux. Now <strong>detach</strong>: press <kbd title="Ctrl-B" aria-hidden="true">Ctrl-B</kbd><span class="visually-hidden">Ctrl-B</span>, let go, then press <kbd title="D" aria-hidden="true">D</kbd><span class="visually-hidden">D</span>. You are back in your ordinary terminal, and tmux says:</p>
 <pre class="console"><code>[detached (from session ch09)]</code></pre>
@@ -1658,18 +1680,20 @@ Table&nbsp;9.2: The <code>~/.ssh/config</code> options in this chapter. Full lis
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> ls</span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> attach <span class="at">-t</span> ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># ls: list the sessions running on this machine</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> tmux ls</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ch09:</span> 1 windows <span class="er">(</span><span class="ex">created</span> Sun Nov 22 15:30:08 2026<span class="kw">)</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># attach -t: show the session with this name again</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> tmux attach <span class="at">-t</span> ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>ch09: 1 windows (created Sun Nov 22 15:30:08 2026)</code></pre>
 <p>The ticker is still running, with no gap in the times: it never noticed that you left. Stop it with <kbd title="Ctrl-C" aria-hidden="true">Ctrl-C</kbd><span class="visually-hidden">Ctrl-C</span> and type <code>exit</code> to end the session.</p>
 <p><strong>The same on the cluster.</strong> Log in, note where you are, and start the ticker in tmux:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
-<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> new <span class="at">-s</span> ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hostname</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="ex">tmux</span> new <span class="at">-s</span> ch09</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Run the same <code>while true; do date +%T; sleep 5; done</code> line inside it (or copy <code>ticker.sh</code> over first; <a href="#sec-working-remotely-transfer" class="quarto-xref"><span>Section 9.6</span></a> shows how), detach, and this time <strong>turn your Wi-Fi off for a minute</strong>. The frozen terminal finally gives up:</p>
 <pre class="console"><code>Connection to nova.its.iastate.edu closed by remote host.
@@ -1763,12 +1787,17 @@ Figure&nbsp;9.4: Why a tmux session survives, and how it seems to vanish. The tm
 </figure>
 </div>
 <p><strong>Where it lives.</strong> A tmux session exists on <strong>one</strong> machine. Nova has two login nodes, and <code>nova.its.iastate.edu</code> sends each login to either at random (ISU’s FAQ says so, and repeated logins landed on <code>-2</code>, <code>-2</code>, <code>-1</code>, <code>-2</code>). A session started on <code>nova-login-1</code> is invisible from <code>nova-login-2</code>:</p>
-<pre class="console"><code>$ ssh &lt;netid&gt;@nova.its.iastate.edu 'hostname; tmux ls'
-nova-login-2
-error connecting to /tmp/tmux-&lt;uid&gt;/default (No such file or directory)
-$ ssh &lt;netid&gt;@nova.its.iastate.edu 'hostname; tmux ls'
-nova-login-1
-ch09: 1 windows (created Sun Nov 22 21:17:25 2026)</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova.its.iastate.edu <span class="st">'hostname; tmux ls'</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="ex">nova-login-2</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="ex">error</span> connecting to /tmp/tmux-<span class="op">&lt;</span>uid<span class="op">&gt;</span>/default <span class="er">(</span><span class="ex">No</span> such file or directory<span class="kw">)</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh <span class="op">&lt;</span>netid<span class="op">&gt;</span>@nova.its.iastate.edu <span class="st">'hostname; tmux ls'</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a><span class="ex">nova-login-1</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ch09:</span> 1 windows <span class="er">(</span><span class="ex">created</span> Sun Nov 22 21:17:25 2026<span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p>The habit: run <code>hostname</code> before you detach, and put a named node in your config (<code>HostName nova-login-1</code>, as in <a href="#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>), so <code>ssh nova</code> always lands where your session is: <code>ssh -t nova tmux attach -t ch09</code> reconnects and reattaches in one go. To reach a node your config does not name, give your user name too, because a full host name does not match the <code>Host nova</code> block and ssh would use your laptop user name: <code>ssh -t &lt;netid&gt;@nova-login-2.its.iastate.edu tmux attach -t ch09</code>.</p>
 <p>On SCINet, Atlas’s <code>atlas-login</code> name hands out two login nodes, and both can be reached by name (<code>atlas-login-1.hpc.msstate.edu</code>, <code>atlas-login-2.hpc.msstate.edu</code>) without any extra question. Ceres’s name led to <code>ceres-login-1</code>. The same habit applies everywhere.</p>
 <p>The “nothing here” message has two forms in the tmux version on these clusters (3.2a): <code>error connecting to … (No such file or directory)</code> where tmux has never run, and <code>no server running on …</code> where a session used to be. Newer versions say <code>no server running on …</code>. Both mean no session on <strong>this</strong> machine.</p>
@@ -1898,9 +1927,10 @@ Table&nbsp;9.3: tmux in eight commands, with GNU <code>screen</code>, an older p
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> dst-fake</span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> src <span class="kw">|</span> <span class="fu">sort</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> dst-fake</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="co"># find lists src and everything under it; sort puts it in order</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> src <span class="kw">|</span> <span class="fu">sort</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>src
 src/a.txt
@@ -1911,7 +1941,7 @@ src/sub/b.txt</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--dry-run</span> src/ dst3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--dry-run</span> src/ dst3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>sending incremental file list
 created directory dst3
@@ -1927,34 +1957,35 @@ total size is 4  speedup is 0.02 (DRY RUN)</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> src/ dst3</span>
-<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'C\n'</span> <span class="op">&gt;</span> src/c.txt</span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> src/ dst3</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> src/ dst3</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="ex">created</span> directory dst3</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="ex">a.txt</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="ex">sub/</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="ex">sub/b.txt</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="ex">sent</span> 234 bytes  received 96 bytes  660.00 bytes/sec</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> size is 4  speedup is 0.01</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># Add a file, then run the same copy again</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> printf <span class="st">'C\n'</span> <span class="op">&gt;</span> src/c.txt</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> src/ dst3</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a><span class="ex">./</span></span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a><span class="ex">c.txt</span></span>
+<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a><span class="ex">sent</span> 206 bytes  received 39 bytes  490.00 bytes/sec</span>
+<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> size is 6  speedup is 0.02</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>sending incremental file list
-created directory dst3
-./
-a.txt
-sub/
-sub/b.txt
-
-sent 234 bytes  received 96 bytes  660.00 bytes/sec
-total size is 4  speedup is 0.01
-sending incremental file list
-./
-c.txt
-
-sent 206 bytes  received 39 bytes  490.00 bytes/sec
-total size is 6  speedup is 0.02</code></pre>
 <p>The second run sent only <code>c.txt</code>. rsync compares the two sides and skips files that already match, so rerunning a large copy after an interruption costs little.</p>
 <p><strong>The trailing slash.</strong> Whether the source ends in <code>/</code> changes what arrives (<a href="#fig-rsync-slash" class="quarto-xref">Figure&nbsp;<span>9.5</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src dst1</span>
-<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src/ dst2</span>
-<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> dst1 dst2 <span class="kw">|</span> <span class="fu">sort</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src dst1</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src/ dst2</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> dst1 dst2 <span class="kw">|</span> <span class="fu">sort</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>dst1
 dst1/src
@@ -2046,22 +2077,27 @@ Figure&nbsp;9.5: The trailing slash on the source. <code>rsync -a src dst1</code
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> data/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/myproject/data/</span>
-<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/myproject/results/ results/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> data/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/myproject/data/</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/myproject/results/ results/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Three rules make this reliable.</p>
 <p><strong>1. Make the destination first.</strong> rsync creates only the <strong>last</strong> folder of a destination path, not missing folders above it:</p>
-<pre class="console"><code>$ rsync -av src/ nova-dtn:/work/&lt;group&gt;/&lt;netid&gt;/missing/a/b/
-sending incremental file list
-rsync: [Receiver] mkdir "/work/&lt;group&gt;/&lt;netid&gt;/missing/a/b" failed: No such file or directory (2)
-rsync error: error in file IO (code 11) at main.c(780) [Receiver=3.2.5]</code></pre>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>Terminal (laptop)</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> src/ nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/missing/a/b/</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="ex">rsync:</span> <span class="pp">[</span><span class="ss">Receiver</span><span class="pp">]</span> mkdir <span class="st">"/work/&lt;group&gt;/&lt;netid&gt;/missing/a/b"</span> failed: No such file or directory <span class="er">(</span><span class="ex">2</span><span class="kw">)</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> error: error in file IO <span class="er">(</span><span class="ex">code</span> 11<span class="kw">)</span> <span class="ex">at</span> main.c<span class="er">(</span><span class="ex">780</span><span class="kw">)</span> <span class="ex">[Receiver=3.2.5]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p>Make the folder on the cluster first, with <code>mkdir -p</code> sent through <code>ssh</code> (the login node and the DTN see the same storage, so either works): <code>ssh nova 'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/myproject/data'</code>. Newer rsyncs have a <code>--mkpath</code> option for this; the clusters have it, but older laptops do not, so this book does not rely on it.</p>
 <p><strong>2. Into a project folder, add <code>--no-p --no-g</code>.</strong> Project folders are <strong>group folders</strong>: everything in them should belong to the project’s group, so your labmates can use it. They are set up so that new files inherit that group (the <code>s</code> in <code>drwxrws---</code>, the setgid bit of <a href="07-linux-system.html#sec-linux-system-permissions" class="quarto-xref"><span>Section 7.2</span></a>). Plain <code>-a</code> gets in the way, because it copies the laptop’s group and permission bits. On all three clusters, files copied with plain <code>-av</code> ended up in your <strong>personal</strong> group instead of the project’s, and on Nova the folder also lost its <code>s</code>. <code>--no-p</code> (do not copy permission bits) and <code>--no-g</code> (do not copy the group) let the cluster’s own rules decide: the files get the project’s group and the site’s default permissions. This is SCINet’s own recommendation (<a href="https://scinet.usda.gov/guides/data/transfer/local">SCINet: local data transfer</a>), which also adds <code>-z</code> (compress on the way):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avz</span> <span class="at">--no-p</span> <span class="at">--no-g</span> data/ atlas-dtn:/project/<span class="op">&lt;</span>project<span class="op">&gt;</span>/<span class="op">&lt;</span>user<span class="op">&gt;</span>/myproject/data/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avz</span> <span class="at">--no-p</span> <span class="at">--no-g</span> data/ atlas-dtn:/project/<span class="op">&lt;</span>project<span class="op">&gt;</span>/<span class="op">&lt;</span>user<span class="op">&gt;</span>/myproject/data/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Files that are read-only on your laptop, like your <code>data/raw</code> from <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>, still arrive read-only. Use plain <code>-a</code> for copies on your laptop and for downloads to it.</p>
 <p><strong>3. Rerun to finish, <code>-P</code> for big files.</strong> If a transfer stops, run the same command again: rsync skips what already arrived. For large files, <code>-P</code> shows progress and keeps a partly sent file, so the rerun resumes it instead of starting over. On Atlas and Ceres, a second run with <code>--no-p --no-g</code> sends nothing. Through Nova’s <code>novadtn</code>, files copied this way currently get the time of the copy instead of the laptop’s, so every rerun checks every file again; the result is still correct, only slower (observed November 2026; reported to ISU).</p>
@@ -2084,7 +2120,7 @@ rsync error: error in file IO (code 11) at main.c(780) [Receiver=3.2.5]</code></
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> data/raw/checksums.md5 nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">scp</span> data/raw/checksums.md5 nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>It is fine for a quick file. It does not skip what is already there or resume, and SCINet advises against <code>scp -r</code> for folders into <code>/project</code>, because the copies do not inherit the project’s group. Use rsync for folders. <a href="#tbl-transfer-tools" class="quarto-xref">Table&nbsp;<span>9.4</span></a> compares the options.</p>
 <p><strong>Why the DTN.</strong> The login node is shared by everyone logged in; a big copy through it slows them all. The DTN is a machine built for moving data, on the same storage, so the files land in the same <code>/work</code> or <code>/project</code> folder. Your first connection to a DTN asks the host-key question: it is a different machine. If a transfer fails right after signing in with <code>connection unexpectedly closed</code> and code 255, rerun it once; if it keeps happening, tell the site. (In November 2026, one of Atlas’s two transfer nodes did exactly that, and SCINet was told.)</p>
@@ -2185,9 +2221,11 @@ Table&nbsp;9.4: Ways to move files between your laptop and a cluster.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09/src <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> a.txt sub/b.txt <span class="op">&gt;</span> checksums.md5 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
-<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src/ dst3</span>
-<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> dst3 <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The list is made inside src/, so it holds paths relative to src/</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch09/src <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> a.txt sub/b.txt <span class="op">&gt;</span> checksums.md5 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-a</span> src/ dst3</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a><span class="co"># -c: check each file in the list against its checksum, in the copy</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> dst3 <span class="kw">&amp;&amp;</span> <span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>a.txt: OK
 sub/b.txt: OK
@@ -2197,9 +2235,10 @@ status 0</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'x'</span> <span class="op">&gt;&gt;</span> a.txt</span>
-<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="co"># &gt;&gt; adds to the end of the file: one more byte</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'x'</span> <span class="op">&gt;&gt;</span> a.txt</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">md5sum</span> <span class="at">-c</span> checksums.md5<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"status </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>a.txt: FAILED
 sub/b.txt: OK
@@ -2212,29 +2251,31 @@ status 1</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p ~/bioinf-computing/data/raw'</span></span>
-<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
-<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
-<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'mkdir -p ~/bioinf-computing/data/raw'</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -n: a dry run first; --no-p --no-g: let the cluster set group</span></span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./</span></span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_1.fastq.gz</span></span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_2.fastq.gz</span></span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a><span class="ex">checksums.md5</span></span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a><span class="ex">sent</span> 167 bytes  received 28 bytes  6.84 bytes/sec</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> size is 4,471,546  speedup is 22,931.01 <span class="er">(</span><span class="ex">DRY</span> RUN<span class="kw">)</span></span>
+<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing/data/raw/ nova-dtn:bioinf-computing/data/raw/</span>
+<span id="cb58-13"><a href="#cb58-13" aria-hidden="true" tabindex="-1"></a><span class="ex">sending</span> incremental file list</span>
+<span id="cb58-14"><a href="#cb58-14" aria-hidden="true" tabindex="-1"></a><span class="ex">./</span></span>
+<span id="cb58-15"><a href="#cb58-15" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_1.fastq.gz</span></span>
+<span id="cb58-16"><a href="#cb58-16" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_2.fastq.gz</span></span>
+<span id="cb58-17"><a href="#cb58-17" aria-hidden="true" tabindex="-1"></a><span class="ex">checksums.md5</span></span>
+<span id="cb58-18"><a href="#cb58-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-19"><a href="#cb58-19" aria-hidden="true" tabindex="-1"></a><span class="ex">sent</span> 4,472,921 bytes  received 76 bytes  146,655.64 bytes/sec</span>
+<span id="cb58-20"><a href="#cb58-20" aria-hidden="true" tabindex="-1"></a><span class="ex">total</span> size is 4,471,546  speedup is 1.00</span>
+<span id="cb58-21"><a href="#cb58-21" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># Check on the cluster, against the list that came with the files</span></span>
+<span id="cb58-22"><a href="#cb58-22" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span>
+<span id="cb58-23"><a href="#cb58-23" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_1.fastq.gz:</span> OK</span>
+<span id="cb58-24"><a href="#cb58-24" aria-hidden="true" tabindex="-1"></a><span class="ex">SRR6357070_2.fastq.gz:</span> OK</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>sending incremental file list
-./
-SRR6357070_1.fastq.gz
-SRR6357070_2.fastq.gz
-checksums.md5
-
-sent 167 bytes  received 28 bytes  6.84 bytes/sec
-total size is 4,471,546  speedup is 22,931.01 (DRY RUN)
-sending incremental file list
-./
-SRR6357070_1.fastq.gz
-SRR6357070_2.fastq.gz
-checksums.md5
-
-sent 4,472,921 bytes  received 76 bytes  146,655.64 bytes/sec
-total size is 4,471,546  speedup is 1.00
-SRR6357070_1.fastq.gz: OK
-SRR6357070_2.fastq.gz: OK</code></pre>
 <p>Make the folder, dry-run, copy, verify on the cluster: two <code>OK</code> lines, the same on Nova, Atlas, and Ceres. On SCINet, use <code>atlas</code> or <code>ceres</code> and <code>atlas-dtn</code> or <code>ceres-dtn</code> (your short names), and <code>-avz</code>; the paths stay the same, because they go through the link.</p>
 <p><strong>What the tools check already.</strong> rsync checks each file it sends against a checksum of the whole file, so a file damaged on the way is sent again. But it decides <strong>which</strong> files to send by size and time alone: a file changed without its size or time changing is skipped (exercise 2 shows this trap). Globus can verify files after a transfer, but SCINet’s own advice is to switch that off, because “Do NOT verify file integrity after transfer” “approximately doubles the effective transfer speed” (<a href="https://scinet.usda.gov/guides/data/transfer/globus">SCINet: Globus</a>). Either way, <code>md5sum -c</code> on the receiving side is the check that does not depend on any tool’s settings.</p>
 <p><strong>What a checksum proves depends on where the list came from.</strong> A list you made from the source just before copying proves that the copy matches <strong>that source</strong>; it cannot show damage that was already there when you made the list. A list from the sequencing facility, from ENA, or from the original download (your <code>checksums.md5</code> from <a href="03-organizing-projects.html#sec-organizing-projects-raw" class="quarto-xref"><span>Section 3.4</span></a>) can also catch a file that changed earlier. That is why the book keeps the original list with the data. <code>rsync --checksum</code> makes rsync compare contents instead of size and time; it is slower, and it still compares against your source, not against the original list.</p>
@@ -2259,13 +2300,16 @@ SRR6357070_2.fastq.gz: OK</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
-<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
-<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
-<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
-<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
-<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
-<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -n: dry run; --exclude: leave this out (why each: after the box)</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="co"># The same, for real</span></span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span>  <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="dt">\</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the raw data on the cluster</span></span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd ~/bioinf-computing/data/raw &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>.pixi/</code> stays behind because it is large, built for your laptop’s system, and made of thousands of small files, which count against the cluster’s file limits (<a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>); step 2 rebuilds it. <code>results/</code> and <code>logs/</code> stay behind so that step 4 has to make them again, which is the point of the test. The practice folders are not part of the project. Their patterns are the ones in the project’s <code>.gitignore</code> (<a href="08-shell-scripts.html#sec-shell-scripts-git" class="quarto-xref"><span>Section 8.12</span></a>): the leading <code>/</code> matches only folders at the top of the project, and the quotes stop your shell from reading <code>[0-9]</code> as a wildcard itself. Your project’s <code>.git/</code> comes along, so the cluster copy has the same history. <a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a> shows the usual route for code from then on: push to GitHub, clone on the cluster. Data still moves with rsync.</p>
 <p><strong>2. Environment.</strong> On the cluster, in a compute session (<code>srun</code>, as in <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>), rebuild the environment from <code>pixi.lock</code>, with pixi and its cache set up as in <a href="02-book-setup.html#sec-book-setup-cluster" class="quarto-xref"><span>Section 2.2.3</span></a>. If you installed it there from the same <code>pixi.lock</code>, pixi finds nothing to change:</p>
@@ -2273,8 +2317,9 @@ SRR6357070_2.fastq.gz: OK</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install <span class="at">--locked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a><span class="co"># --locked: install exactly what pixi.lock lists, and change nothing</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> install <span class="at">--locked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A full reinstall took 18 seconds on Atlas and 48 on Ceres. On Nova it took 25 to 40 minutes in November 2026, much longer than the first install, for reasons the site is looking into. If it is slow for you, let it run.</p>
 <p><strong>3. Reference data, then the link.</strong> rsync copies <code>data/ref</code> as a link, not as the files it points to, so on the cluster it points at a laptop folder that does not exist:</p>
@@ -2282,35 +2327,40 @@ SRR6357070_2.fastq.gz: OK</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
-<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/ref/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61" data-filename="Terminal (compute node)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># -l on a link shows where it points (after -&gt;)</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-l</span> data/ref</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="ex">lrwxrwxrwx.</span> 1 <span class="op">&lt;</span>netid<span class="op">&gt;</span> <span class="op">&lt;</span>group<span class="op">&gt;</span> 63 Nov 22 21:26 data/ref <span class="at">-</span><span class="op">&gt;</span> /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls data/ref/</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ls:</span> cannot access <span class="st">'data/ref/'</span>: No such file or directory</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>lrwxrwxrwx. 1 &lt;netid&gt; &lt;group&gt; 63 Nov 22 21:26 data/ref -&gt; /home/you/bioinf-computing-shared/references/yeast_R64-1-1_test
-ls: cannot access 'data/ref/': No such file or directory</code></pre>
 <p>The reference needs its own copy. If your lab or site already keeps this exact reference, you can link to theirs, <strong>after</strong> checking that its checksums match your <code>checksums.md5</code>. Otherwise copy your small folder through the DTN into <code>bioinf-computing-shared</code>, beside the book folder in your project storage (not in your cluster home, which is small), and check it there:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references'</span></span>
-<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing-shared/references/yeast_R64-1-1_test <span class="dt">\</span></span>
-<span id="cb74-3"><a href="#cb74-3" aria-hidden="true" tabindex="-1"></a>  nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/</span>
-<span id="cb74-4"><a href="#cb74-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references/yeast_R64-1-1_test &amp;&amp; md5sum -c checksums.md5'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'mkdir -p /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references'</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> rsync <span class="at">-av</span> <span class="at">--no-p</span> <span class="at">--no-g</span> ~/bioinf-computing-shared/references/yeast_R64-1-1_test <span class="dt">\</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;</span>   nova-dtn:/work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a><span class="ex">…</span></span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ssh nova <span class="st">'cd /work/&lt;group&gt;/&lt;netid&gt;/bioinf-computing-shared/references/yeast_R64-1-1_test &amp;&amp; md5sum -c checksums.md5'</span></span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="ex">genome.fa.gz:</span> OK</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a><span class="ex">genes.gtf.gz:</span> OK</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>genome.fa.gz: OK
-genes.gtf.gz: OK</code></pre>
 <p>(No slash on the source this time: you want the folder itself.) On SCINet these three lines, and the <code>ln -s</code> below, use <code>/project/&lt;project&gt;/&lt;user&gt;/bioinf-computing-shared/…</code> with <code>ceres</code> or <code>atlas</code>, <code>ceres-dtn</code> or <code>atlas-dtn</code>, and <code>-avz</code>: absolute paths, so they do not go through the link. Then replace the link with the rule from <a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a>: look, <code>unlink</code> without a trailing slash, link, look again:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> data/ref</span>
-<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a><span class="fu">unlink</span> data/ref</span>
-<span id="cb76-4"><a href="#cb76-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ln</span> <span class="at">-s</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref</span>
-<span id="cb76-5"><a href="#cb76-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> data/ref/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63" data-filename="Terminal (compute node)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls <span class="at">-l</span> data/ref</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="ex">…</span></span>
+<span id="cb63-4"><a href="#cb63-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># unlink: remove the link only, never the folder it points to</span></span>
+<span id="cb63-5"><a href="#cb63-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> unlink data/ref</span>
+<span id="cb63-6"><a href="#cb63-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># ln -s TARGET NAME: a link called data/ref that points at TARGET</span></span>
+<span id="cb63-7"><a href="#cb63-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ln <span class="at">-s</span> /work/<span class="op">&lt;</span>group<span class="op">&gt;</span>/<span class="op">&lt;</span>netid<span class="op">&gt;</span>/bioinf-computing-shared/references/yeast_R64-1-1_test data/ref</span>
+<span id="cb63-8"><a href="#cb63-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ls data/ref/</span>
+<span id="cb63-9"><a href="#cb63-9" aria-hidden="true" tabindex="-1"></a><span class="ex">checksums.md5</span>  genes.gtf.gz  genome.fa.gz  README.md</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>checksums.md5  genes.gtf.gz  genome.fa.gz  README.md</code></pre>
 <p>Why not just <code>ln -s</code> over the old link? It refuses:</p>
 <pre class="console"><code>ln: failed to create symbolic link 'data/ref': File exists</code></pre>
 <p>and if the old link had pointed at a folder that does exist, <code>ln -s</code> would quietly have made the new link <strong>inside</strong> that folder instead.</p>
@@ -2319,22 +2369,23 @@ genes.gtf.gz: OK</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>Terminal (compute node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79" data-filename="Terminal (compute node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash src/run_all.sh<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"run_all status </span><span class="va">$?</span><span class="st">"</span></span>
-<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="fu">md5sum</span> results/<span class="pp">*</span>.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65" data-filename="Terminal (compute node)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run bash src/run_all.sh<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"run_all status </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="ex">…</span></span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="ex">run_all</span> status 0</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> md5sum results/<span class="pp">*</span>.tsv</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a><span class="ex">3b9c2b4c499d85a7e70aaf3faaef3c99</span>  results/gtf_feature_counts.tsv</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a><span class="ex">e1d81de77934f7ab7b44bf72b7520b32</span>  results/read_counts.tsv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>…
-run_all status 0
-3b9c2b4c499d85a7e70aaf3faaef3c99  results/gtf_feature_counts.tsv
-e1d81de77934f7ab7b44bf72b7520b32  results/read_counts.tsv</code></pre>
 <p>Run <code>md5sum results/*.tsv</code> in the laptop’s project too: the numbers should be the same, and they were, on Nova and on Atlas. Check the exit status, not only the files. On one try, the reference copy had failed without anyone noticing, <code>02_gtf_summary.sh</code> stopped with <code>ERROR: missing or empty: data/ref/genes.gtf.gz</code>, and yet an old <code>results/gtf_feature_counts.tsv</code>, copied over from the laptop, still matched. That is why step 1 leaves <code>results/</code> behind. The move is done when all of these pass: the destination exists, both checksum lists say <code>OK</code>, the new link lists the reference, the environment installed, and the pipeline exits 0 with the same results.</p>
 <p><strong>Updating the cluster copy later.</strong> The commands above are for the first copy. Later, when you have changed scripts on the laptop and want the same on the cluster, two things there must not be overwritten: its <code>data/ref</code>, which now points at the cluster’s reference, and its <code>.git/</code>, if the cluster copy has a history of its own, because two repositories must never be mixed. Leave both out, and dry-run first to read what would change:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
-<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="at">--exclude</span> /.git/ <span class="at">--exclude</span> /data/ref <span class="dt">\</span></span>
-<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="co"># As in step 1, and also leave out the cluster's .git/ and data/ref</span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-avn</span> <span class="at">--no-p</span> <span class="at">--no-g</span> <span class="at">--exclude</span> .pixi <span class="at">--exclude</span> results <span class="at">--exclude</span> logs <span class="dt">\</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--exclude</span> <span class="st">'/ch[0-9][0-9]/'</span> <span class="at">--exclude</span> /practice/ <span class="at">--exclude</span> /.git/ <span class="at">--exclude</span> /data/ref <span class="dt">\</span></span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>  ~/bioinf-computing/ nova-dtn:bioinf-computing/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>If the list is what you expect, run the same command without <code>-n</code>. The cluster’s history then stops following the laptop’s: commit on the laptop, and note commit IDs from there. <a href="22-github.html" class="quarto-xref"><span>Chapter 22</span></a> shows the better route for code: commit on the laptop, push, and pull on the cluster.</p>
 <div id="tbl-move-project" class="quarto-float quarto-figure quarto-figure-center anchored">

@@ -140,13 +140,18 @@ then install it:
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p ch16/stage/star_index
+# Unzip the annotation (-d: decompress; -c: to the screen; > into a file)
 gzip -dc data/ref/genes.gtf.gz > ch16/stage/genes.gtf &&
+# Build the index from the genome and the annotation, with 2 threads;
+# each \ at the end of a line continues the command on the next
 pixi run STAR --runMode genomeGenerate --runThreadN 2 \
   --genomeDir ch16/stage/star_index \
   --genomeFastaFiles data/ref/genome.fa \
   --sjdbGTFfile ch16/stage/genes.gtf \
   --genomeSAindexNbases 7 \
   --outFileNamePrefix ch16/stage/ &&
+# The record: STAR's version ($( ) puts a command's output in the line),
+# the setting, and the inputs' MD5s; { } > writes all three to one file
 { echo "star $(pixi run STAR --version)"
   echo "settings --genomeSAindexNbases 7, annotation genes.gtf.gz"
   (cd data/ref && md5sum genome.fa genes.gtf.gz)
@@ -180,10 +185,13 @@ one STAR. Install it:
 
 ```{.bash filename="Terminal (laptop, writes the shared reference)"}
 SHARED=~/bioinf-computing-shared/references/yeast_R64-1-1_test
+# -e: true if star_index is there already
 if [[ -e "$SHARED/star_index" ]]; then
   echo "star_index is already there: nothing moved"
 else
+  # Writable for a moment (u+w: the owner may write)
   chmod u+w "$SHARED"
+  # Move the index in, then read-only: -R every file in it; a-w: no one
   mv ch16/stage/star_index "$SHARED"/ && chmod -R a-w "$SHARED/star_index"
   chmod a-w "$SHARED"
 fi
@@ -218,13 +226,16 @@ the index matches.
 #!/usr/bin/env bash
 # 08_align.sh: align one run's reads to the reference; sort, index, check.
 # Run from the project folder:  pixi run bash src/08_align.sh
-# Needs: the run's two FASTQ files in data/raw/; in data/ref/, genome.fa,
-# genome.fa.fai, genes.gtf.gz, and star_index/ with its BUILD.txt (Chapter 16).
+# Needs: the run's two FASTQ files in data/raw/; in data/ref/,
+# genome.fa, genome.fa.fai, genes.gtf.gz, and star_index/ with its
+# BUILD.txt (Chapter 16).
 # Writes results/align/: RUN.sorted.bam, its .bai, RUN.flagstat.txt, and
 # STAR's logs. Everything is made in a temporary folder and moved in at the
 # end, the BAM last, so a run that stops leaves no half-made BAM there.
 # Run one copy at a time for a run: two at once would mix their files.
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
+# Stop unless run from the project folder (it holds pixi.toml)
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
 
 RUN=SRR6357070                       # the run to align
@@ -232,16 +243,23 @@ SAMPLE=WT_REP1                       # its sample (data/meta/reads.tsv)
 THREADS=${SLURM_CPUS_PER_TASK:-2}    # a job's CPUs, or 2 on a laptop
 REF=data/ref
 OUT=results/align
-REGION=I:164000-165000               # a region with reads, for the last check
+REGION=I:164000-165000               # a region with reads (last check)
 
 mkdir -p "$OUT" logs
+# A new log file, named with the date and time (mktemp: unique)
 log="$(mktemp "logs/08_align_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
-tmp="$(mktemp -d "$OUT/.tmp.XXXXXX")"                   # same disk as $OUT
-sort_tmp="$(mktemp -d "${TMPDIR:-/tmp}/08_align.XXXXXX")" # sort's temporary files
+# Temporary folders (-d): one on the same disk as $OUT, and one in
+# $TMPDIR (/tmp if unset) for sort's temporary files
+tmp="$(mktemp -d "$OUT/.tmp.XXXXXX")"
+sort_tmp="$(mktemp -d "${TMPDIR:-/tmp}/08_align.XXXXXX")"
+# Delete both when the script ends, however it ends
 trap 'rm -rf "$tmp" "$sort_tmp"' EXIT
 
+# Everything in { } goes to the screen and the log: 2>&1 | tee (the
+# script's last line) sends errors there too
 {
   echo "started:  $(date "+%Y-%m-%d %H:%M:%S %z")"
+  # $0: this script; its MD5 records which version ran
   echo "script:   $(md5sum "$0")"
   echo "STAR:     $(STAR --version)"
   echo "samtools: $(samtools --version | head -n 1)"
@@ -249,6 +267,7 @@ trap 'rm -rf "$tmp" "$sort_tmp"' EXIT
 
   # 1. Inputs: both reads files, the reference, and an index built from it.
   fq1=data/raw/${RUN}_1.fastq.gz fq2=data/raw/${RUN}_2.fastq.gz
+  # {a,b}: one path per name; -s: the file is there and not empty
   for f in "$fq1" "$fq2" "$REF"/{genome.fa,genome.fa.fai,genes.gtf.gz} \
            "$REF"/star_index/{Genome,SA,SAindex}; do
     [[ -s $f ]] || { echo "$f: not found or empty" >&2; exit 1; }
@@ -258,10 +277,14 @@ trap 'rm -rf "$tmp" "$sort_tmp"' EXIT
     echo "settings --genomeSAindexNbases 7, annotation genes.gtf.gz"
     (cd "$REF" && md5sum genome.fa genes.gtf.gz)
   }
+  # diff prints the lines that differ and fails if any do; <( ) hands
+  # the function's output to diff as if it were a file
   diff <(build_record) "$REF/star_index/BUILD.txt" >&2 ||
     { echo "$REF/star_index: not built by this STAR from this reference" >&2; exit 1; }
 
   # 2. Align: STAR writes an unsorted BAM, unmapped reads kept.
+  # gzip -dc: unzip the reads as STAR reads them; STAR's files go in
+  # $tmp, their names starting with the run
   STAR --runThreadN "$THREADS" --runRNGseed 777 \
     --genomeDir "$REF/star_index" \
     --readFilesIn "$fq1" "$fq2" --readFilesCommand gzip -dc \
@@ -269,26 +292,34 @@ trap 'rm -rf "$tmp" "$sort_tmp"' EXIT
     --outSAMattrRGline ID:"$RUN" SM:"$SAMPLE" \
     --outFileNamePrefix "$tmp/${RUN}_"
 
-  # 3. Sort by position, index, count, and check: still in the temporary folder.
+  # 3. Sort by position, index, count, and check, all in the
+  # temporary folder.
   bam=$tmp/$RUN.sorted.bam
+  # -@: threads; -T: where sort's temporary files go; -o: the output
   samtools sort -@ "$THREADS" -T "$sort_tmp/part" -o "$bam" "$tmp/${RUN}_Aligned.out.bam"
   rm "$tmp/${RUN}_Aligned.out.bam"
   samtools index "$bam"
   samtools flagstat "$bam" > "$tmp/$RUN.flagstat.txt"
   samtools quickcheck "$bam"
+  # -c: count the records in the region, through the new index
   n_region=$(samtools view -c "$bam" "$REGION")
   [[ $n_region -gt 0 ]] ||
     { echo "no records in $REGION: is this the right reference?" >&2; exit 1; }
 
   # 4. Move in together, the BAM last; never an old BAM beside a new index.
-  # (.csi files: an old index of another kind, which samtools would prefer.)
+  # (.csi files: an old index of another kind, which samtools
+  # would prefer.)
+  # -f: no error if a file is not there; mv -f: replace without asking
   rm -f "$OUT/$RUN.sorted.bam" "$OUT/$RUN.sorted.bam.csi" "$OUT/$RUN.sorted.csi"
   mv -f "$tmp/${RUN}_Log.final.out" "$tmp/${RUN}_Log.out" "$tmp/${RUN}_SJ.out.tab" \
     "$tmp/$RUN.flagstat.txt" "$bam.bai" "$OUT"/
   mv -f "$bam" "$OUT"/
+  # The same count after the move: the BAM and its index still agree
   [[ $(samtools view -c "$OUT/$RUN.sorted.bam" "$REGION") == "$n_region" ]] ||
     { echo "$OUT: the BAM and its index disagree after the move" >&2; exit 1; }
+  # STAR's unique-mapping percentage: field 2 of that line of its log
   unique=$(grep 'Uniquely mapped reads %' "$OUT/${RUN}_Log.final.out" | cut -f 2)
+  # -F 0x904: leave out unmapped, secondary, supplementary records (§4)
   primary=$(samtools view -c -F 0x904 "$OUT/$RUN.sorted.bam")
   echo "output:   $(md5sum "$OUT/$RUN.sorted.bam")"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
@@ -336,6 +367,7 @@ SRR6357070: 81.79% of read pairs uniquely mapped; 83718 primary mapped records
 ```
 
 ```{.bash filename="Terminal (laptop)"}
+# -c: each file's size in bytes
 wc -c results/align/*
 mkdir -p ch16
 ```
@@ -365,9 +397,12 @@ run it too. Add one line after `02_gtf_summary.sh`:
 # Run from the project folder:  pixi run bash src/run_all.sh
 # Log: logs/run_all_<date>_XXXX.log (01 also keeps its own log)
 set -euo pipefail
+# Stop unless run from the project folder (it holds pixi.toml)
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
 mkdir -p logs
+# A new log file, named with the date and time (mktemp: unique)
 log="$(mktemp "logs/run_all_$(date +%Y-%m-%dT%H%M%S)_XXXX.log")"
+# Each step in order; 2>&1 | tee: all output to screen and log
 {
   bash src/01_count_reads.sh
   bash src/02_gtf_summary.sh
@@ -409,6 +444,8 @@ records there. The region must reach the second mate's start too, so
 it runs to 164,567:
 
 ```{.bash filename="Terminal (laptop)"}
+# The records in the region; awk keeps lines whose first field ($1) is
+# the read's name
 pixi run samtools view results/align/SRR6357070.sorted.bam I:164478-164567 \
   | awk '$1 == "SRR6357070.25017281"' | less -S
 ```
@@ -465,18 +502,16 @@ aligner writes them, and the tools need the `@SQ` lines to make sense
 of the positions. `-H` prints only those; `--no-PG` stops samtools
 from adding a line of its own for the viewing command:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools view --no-PG -H results/align/SRR6357070.sorted.bam | cut -c 1-72
-cut -f 1,2 data/ref/genome.fa.fai
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run samtools view --no-PG -H results/align/SRR6357070.sorted.bam | cut -c 1-72
 @HD	VN:1.4	SO:coordinate
 @SQ	SN:I	LN:230218
 @PG	ID:STAR	PN:STAR	VN:2.7.11b	CL:STAR   --runThreadN 2   --runRNGseed 7
 @PG	ID:samtools	PN:samtools	PP:STAR	VN:1.24	CL:samtools sort -@ 2 -T /va
 @RG	ID:SRR6357070	SM:WT_REP1
 @CO	user command line: STAR --runThreadN 2 --runRNGseed 777 --genomeDir
+$ # -f 1,2: the first two columns of the index, name and length
+$ cut -f 1,2 data/ref/genome.fa.fai
 I	230218
 ```
 
@@ -548,15 +583,12 @@ reference positions does it cover?
 
 The second field, `FLAG`, is a number. `samtools flags` translates it:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools flags 99
-pixi run samtools flags 147
-pixi run samtools flags 77
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run samtools flags 99
 0x63	99	PAIRED,PROPER_PAIR,MREVERSE,READ1
+$ pixi run samtools flags 147
 0x93	147	PAIRED,PROPER_PAIR,REVERSE,READ2
+$ pixi run samtools flags 77
 0x4d	77	PAIRED,UNMAP,MUNMAP,READ1
 ```
 
@@ -566,6 +598,8 @@ itself reversed (147); read 1 of a pair where neither mate aligned
 pipeline, on field 2:
 
 ```{.bash filename="Terminal (laptop)"}
+# Field 2 of every record; count each value (uniq -c); most common
+# first (-k1,1nr: by column 1, as numbers, largest first)
 pixi run samtools view results/align/SRR6357070.sorted.bam \
   | cut -f 2 | sort | uniq -c | sort -k1,1nr
 ```
@@ -681,15 +715,14 @@ If the decoder does not load, `samtools flags` gives the same answer.
 **Filter by bits.** `samtools view -f N` keeps records with **all** the
 bits in N set; `-F N` drops records with **any** of them:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools view -c -f 4 results/align/SRR6357070.sorted.bam
-pixi run samtools view -c -F 4 results/align/SRR6357070.sorted.bam
-pixi run samtools view -c -F 0x904 results/align/SRR6357070.sorted.bam
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -c: count the records instead of printing them; -f 4: unmapped only
+$ pixi run samtools view -c -f 4 results/align/SRR6357070.sorted.bam
 16282
+$ # -F 4: every record except the unmapped ones
+$ pixi run samtools view -c -F 4 results/align/SRR6357070.sorted.bam
 86950
+$ pixi run samtools view -c -F 0x904 results/align/SRR6357070.sorted.bam
 83718
 ```
 
@@ -728,6 +761,7 @@ cat results/align/SRR6357070.flagstat.txt
 beside STAR's log, which counts something else again:
 
 ```{.bash filename="Terminal (laptop)"}
+# -E: | means "or", so lines with any of the three phrases
 grep -E 'input reads|Uniquely mapped reads|multiple loci' results/align/SRR6357070_Log.final.out
 ```
 
@@ -823,6 +857,7 @@ file (STAR's `SJ.out.tab` lists 210 uniquely mapped reads across it,
 at I:142,254–142,619). One read across it:
 
 ```{.bash filename="Terminal (laptop)"}
+# The read's two records at I:142,204; -f 1-6: the first six fields
 pixi run samtools view results/align/SRR6357070.sorted.bam I:142204-142204 \
   | awk '$1 == "SRR6357070.42692509"' | cut -f 1-6
 ```
@@ -871,6 +906,8 @@ The *EFB1* read below them is drawn with its intron shortened.
 The counts come from one pipeline:
 
 ```{.bash filename="Terminal (laptop)"}
+# The CIGARs (field 6) of primary mapped records, cut into pieces like
+# 50M (grep -o: each match on its own line); drop the numbers; count
 pixi run samtools view -F 0x904 results/align/SRR6357070.sorted.bam | cut -f 6 \
   | grep -o '[0-9]*[MIDNSHP=X]' | sed 's/[0-9]*//' | sort | uniq -c | sort -k1,1nr
 ```
@@ -919,6 +956,7 @@ the `RG` the script asked for. One multi-mapped pair shows them
 working together:
 
 ```{.bash filename="Terminal (laptop)"}
+# -f 1-6,12-: fields 1 to 6, then 12 to the end (the tags)
 pixi run samtools view results/align/SRR6357070.sorted.bam \
   | awk '$1 == "SRR6357070.14517941"' | cut -f 1-6,12-
 ```
@@ -996,13 +1034,18 @@ CRAM needs the reference (`-T`); use a copy of it in `ch16/` so §9 can
 take it away safely:
 
 ```{.bash filename="Terminal (laptop)"}
+# A writable copy of the reference (u+w), and its .fai index
 cp data/ref/genome.fa ch16/ && chmod u+w ch16/genome.fa
 pixi run samtools faidx ch16/genome.fa
+# SAM: -h: keep the header; -o: the file to write
 pixi run samtools view -h --no-PG -o ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam
+# The same SAM, compressed with plain gzip
 pixi run samtools view -h --no-PG results/align/SRR6357070.sorted.bam | gzip > ch16/SRR6357070.sam.gz
+# CRAM: -C: write CRAM; -T: the reference to store differences from
 pixi run samtools view -C -T ch16/genome.fa \
   -o ch16/SRR6357070.cram results/align/SRR6357070.sorted.bam
 pixi run samtools index ch16/SRR6357070.cram
+# Sizes in bytes; ? matches any one character (_1 and _2)
 wc -c data/raw/SRR6357070_?.fastq.gz ch16/SRR6357070.* results/align/SRR6357070.sorted.bam*
 ```
 
@@ -1018,10 +1061,11 @@ wc -c data/raw/SRR6357070_?.fastq.gz ch16/SRR6357070.* results/align/SRR6357070.
 44817676 total
 ```
 
-`-h` keeps the header; `-C` writes CRAM. Each file holds the same
-records:
+Each file holds the same records:
 
 ```{.bash filename="Terminal (laptop)"}
+# Per file: its record count, and its first 4 bytes (head -c 4) as
+# hexadecimal digits (xxd -p)
 for f in ch16/SRR6357070.sam results/align/SRR6357070.sorted.bam ch16/SRR6357070.cram; do
   echo "$f: $(pixi run samtools view -c "$f") records, first bytes $(head -c 4 "$f" | xxd -p)"
 done
@@ -1078,6 +1122,7 @@ sequences back, a reader needs that reference. The CRAM's header says
 which one:
 
 ```{.bash filename="Terminal (laptop)"}
+# The @SQ line, one field per line: tr turns each tab into a newline
 pixi run samtools view --no-PG -H ch16/SRR6357070.cram | grep '^@SQ' | tr '\t' '\n'
 ```
 
@@ -1119,13 +1164,11 @@ with, and the path is wrong on any other machine. What travels is the
 Two smaller differences. Decoding a CRAM can add tags the BAM did not
 have: the first record from each file,
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 1 | cut -f 12-
-pixi run samtools view ch16/SRR6357070.cram | head -n 1 | cut -f 12-
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -f 12-: field 12 to the end, the tags
+$ pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 1 | cut -f 12-
 NH:i:1	HI:i:1	AS:i:172	nM:i:4	RG:Z:SRR6357070
+$ pixi run samtools view ch16/SRR6357070.cram | head -n 1 | cut -f 12-
 NH:i:1	HI:i:1	AS:i:172	nM:i:4	MD:Z:14A8G67	NM:i:2	RG:Z:SRR6357070
 ```
 
@@ -1172,14 +1215,11 @@ not enough; the `UR` path points into your machine, not theirs.
 You have used most of the commands already. Two more, one line each:
 predict the output before you run it.
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools idxstats results/align/SRR6357070.sorted.bam
-pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 2 | cut -f 1-6
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run samtools idxstats results/align/SRR6357070.sorted.bam
 I	230218	86950	0
 *	0	0	16282
+$ pixi run samtools view results/align/SRR6357070.sorted.bam | head -n 2 | cut -f 1-6
 SRR6357070.7627075	99	I	1904	255	91M10S
 SRR6357070.7627075	147	I	1904	255	10S91M
 ```
@@ -1225,14 +1265,12 @@ pixi run samtools view -c results/align/SRR6357070.sorted.bam I:164000-165000
 the other 90,000. Now make a copy sorted by read **name** instead, the
 order some tools want, with mates side by side, and try to index it:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools sort -n -o ch16/byname.bam results/align/SRR6357070.sorted.bam
-pixi run samtools view --no-PG -H ch16/byname.bam | head -n 1
-pixi run samtools index ch16/byname.bam
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -n: sort by read name, not position; -o: the file to write
+$ pixi run samtools sort -n -o ch16/byname.bam results/align/SRR6357070.sorted.bam
+$ pixi run samtools view --no-PG -H ch16/byname.bam | head -n 1
 @HD	VN:1.4	SO:queryname	SS:queryname:natural
+$ pixi run samtools index ch16/byname.bam
 [E::hts_idx_push] Unsorted positions on sequence #1: 164566 followed by 72289
 [E::sam_index] Read 'SRR6357070.1367' with ref_name='I', ref_length=230218, flags=83, pos=72289 cannot be indexed
 samtools index: failed to create index for "ch16/byname.bam"
@@ -1311,16 +1349,16 @@ aligned to.
 **(a) Is the file whole? A truncated BAM.** Keep only the first 2 MB, as
 a transfer that stopped would:
 
-```{.bash filename="Terminal (laptop)"}
-head -c 2000000 results/align/SRR6357070.sorted.bam > ch16/trunc.bam
-pixi run samtools quickcheck -v ch16/trunc.bam; echo "status $?"
-pixi run samtools view -c ch16/trunc.bam; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -c 2000000: the first 2,000,000 bytes
+$ head -c 2000000 results/align/SRR6357070.sorted.bam > ch16/trunc.bam
+$ # -v: name a file that fails; ; runs echo either way, and $? is
+$ # the exit status of the command before it (0: success)
+$ pixi run samtools quickcheck -v ch16/trunc.bam; echo "status $?"
 ch16/trunc.bam was missing EOF block when one should be present.
 ch16/trunc.bam
 status 16
+$ pixi run samtools view -c ch16/trunc.bam; echo "status $?"
 [W::bam_hdr_read] EOF marker is absent. The input is probably truncated
 [E::bgzf_read_block] Failed to read BGZF block data at offset 1996081 expected 9567 bytes; hread returned 3901
 [E::bgzf_read] Read block operation failed with error 4 after 0 of 4 bytes
@@ -1337,15 +1375,14 @@ file.
 **(b) Is the file whole? Damage inside.** Overwrite eight bytes in the
 middle of a copy:
 
-```{.bash filename="Terminal (laptop)"}
-cp results/align/SRR6357070.sorted.bam ch16/damaged.bam
-printf 'XXXXXXXX' | dd of=ch16/damaged.bam bs=1 seek=1800000 conv=notrunc 2>/dev/null
-pixi run samtools quickcheck -v ch16/damaged.bam; echo "status $?"
-pixi run samtools view -c ch16/damaged.bam; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cp results/align/SRR6357070.sorted.bam ch16/damaged.bam
+$ # dd writes the 8 X's from byte 1,800,000 on (bs=1: count in bytes;
+$ # conv=notrunc: keep the rest); 2>/dev/null hides dd's report
+$ printf 'XXXXXXXX' | dd of=ch16/damaged.bam bs=1 seek=1800000 conv=notrunc 2>/dev/null
+$ pixi run samtools quickcheck -v ch16/damaged.bam; echo "status $?"
 status 0
+$ pixi run samtools view -c ch16/damaged.bam; echo "status $?"
 [E::bgzf_uncompress] CRC32 checksum mismatch
 [E::bgzf_read] Read block operation failed with error 33 after 0 of 4 bytes
 samtools view: error reading file "ch16/damaged.bam"
@@ -1390,15 +1427,13 @@ case:
 the same records written into a new BAM (recompressed, so every block
 moves), with the old index copied beside it, newer than the BAM:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools view --no-PG -O bam,level=1 -o ch16/recomp.bam results/align/SRR6357070.sorted.bam
-cp results/align/SRR6357070.sorted.bam.bai ch16/recomp.bam.bai
-pixi run samtools quickcheck ch16/recomp.bam; echo "status $?"
-pixi run samtools view -c ch16/recomp.bam I:164000-165000; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -O bam,level=1: write BAM, at the fastest compression level
+$ pixi run samtools view --no-PG -O bam,level=1 -o ch16/recomp.bam results/align/SRR6357070.sorted.bam
+$ cp results/align/SRR6357070.sorted.bam.bai ch16/recomp.bam.bai
+$ pixi run samtools quickcheck ch16/recomp.bam; echo "status $?"
 status 0
+$ pixi run samtools view -c ch16/recomp.bam I:164000-165000; echo "status $?"
 [E::bgzf_read_block] Invalid BGZF header at offset 501
 [E::bgzf_read] Read block operation failed with error 2 after 0 of 4 bytes
 samtools view: retrieval of region #0 failed
@@ -1430,15 +1465,12 @@ no warning when the index looks newer.
 `chrI`, the UCSC-style name (@sec-fasta-fastq-reference), and for a
 region of `I` that really has no reads:
 
-```{.bash filename="Terminal (laptop)"}
-pixi run samtools view -c results/align/SRR6357070.sorted.bam chrI:164000-165000; echo "status $?"
-pixi run samtools view -c results/align/SRR6357070.sorted.bam I:1-1000; echo "status $?"
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run samtools view -c results/align/SRR6357070.sorted.bam chrI:164000-165000; echo "status $?"
 [main_samview] region "chrI:164000-165000" specifies an invalid region or unknown reference. Continue anyway.
 0
 status 0
+$ pixi run samtools view -c results/align/SRR6357070.sorted.bam I:1-1000; echo "status $?"
 0
 status 0
 ```
@@ -1471,6 +1503,7 @@ mkdir -p ch16/no-refs
   trap 'mv ch16/genome.fa.away ch16/genome.fa; mv ch16/genome.fa.fai.away ch16/genome.fa.fai' EXIT
   mv ch16/genome.fa ch16/genome.fa.away && mv ch16/genome.fa.fai ch16/genome.fa.fai.away
   export REF_PATH="$PWD/ch16/no-refs/%s" REF_CACHE="$PWD/ch16/no-refs/%s"
+  # Decode every record (-o /dev/null: keep none of them)
   pixi run samtools view -o /dev/null ch16/SRR6357070.cram; echo "status $?"
   pixi run samtools view -c ch16/SRR6357070.cram
 )
@@ -1505,6 +1538,8 @@ Give samtools a **different** sequence with the same name and length,
 one base changed, and decoding catches it by the digest:
 
 ```{.bash filename="Terminal (laptop)"}
+# A copy with one base changed: on line 100 (NR), the first letter
+# becomes C if it was A, otherwise A; every line is then printed
 awk 'NR == 100 { $0 = (substr($0, 1, 1) == "A" ? "C" : "A") substr($0, 2) } { print }' \
   ch16/genome.fa > ch16/wrong.fa
 pixi run samtools view -T ch16/wrong.fa -o /dev/null ch16/SRR6357070.cram; echo "status $?"
@@ -1563,13 +1598,19 @@ read aligned to it: `samtools idxstats` gives `Gfp_transgene 729 0
 first:
 
 ```{.bash filename="Terminal (laptop, optional download)"}
+# -f: fail on a download error; -L: follow redirects; -o: the file
 curl -fL -o ch16/WT_REP1.sorted.bam {{< var testdata-url >}}/testdata/GSE110004/WT_REP1.sorted.bam
-sha256sum ch16/WT_REP1.sorted.bam    # compare with data/README.md
+# Compare this checksum with the one in data/README.md
+sha256sum ch16/WT_REP1.sorted.bam
 pixi run samtools view --no-PG -H ch16/WT_REP1.sorted.bam | grep '^@SQ'
-pixi run samtools view -C -T data/ref/genome.fa -o ch16/nfcore.cram ch16/WT_REP1.sorted.bam; echo "status $?"
 ```
 
-The checksum and the two `@SQ` lines come first; then the conversion:
+These print the checksum and the two `@SQ` lines of the header above.
+Then the conversion:
+
+```{.bash filename="Terminal (laptop, optional download)"}
+pixi run samtools view -C -T data/ref/genome.fa -o ch16/nfcore.cram ch16/WT_REP1.sorted.bam; echo "status $?"
+```
 
 ```{.console}
 [W::cram_get_ref] Reference file given, but ref 'Gfp_transgene' not present
@@ -1668,26 +1709,33 @@ setting") and try again.
 ## R
 
 ```{.r filename="ch16/bam_count.R"}
-# ch16/bam_count.R: count and read a BAM with Rsamtools (Chapter 16, section 10).
-# Run from the project folder: pixi run Rscript --vanilla ch16/bam_count.R
+# ch16/bam_count.R: count and read a BAM with Rsamtools
+# (Chapter 16, section 10). Run from the project folder:
+#   pixi run Rscript --vanilla ch16/bam_count.R
 suppressPackageStartupMessages(library(Rsamtools))
+# BamFile() (Rsamtools): a handle on the BAM; nothing read yet
 bf <- BamFile("results/align/SRR6357070.sorted.bam")
 
-# 1. The reference sequences named in the header (@SQ)
+# 1. The reference sequences named in the header (@SQ);
+# seqinfo() (Rsamtools)
 seqinfo(bf)
 
 # 2. Records that overlap I:164000-165000 (1-based, as in samtools)
-region <- GenomicRanges::GRanges("I", IRanges::IRanges(164000, 165000))
+# The region: GRanges() (GenomicRanges), IRanges() (IRanges)
+region <- GRanges("I", IRanges(164000, 165000))
+# countBam(), ScanBamParam() (Rsamtools): count in the region
 countBam(bf, param = ScanBamParam(which = region))$records
 
-# 3. Primary mapped records: not unmapped, not secondary, not supplementary
+# 3. Primary mapped records: not unmapped, not secondary, not
+# supplementary; scanBamFlag() (Rsamtools) turns that into bits
 primary <- scanBamFlag(isUnmappedQuery = FALSE, isSecondaryAlignment = FALSE,
                        isSupplementaryAlignment = FALSE)
 countBam(bf, param = ScanBamParam(flag = primary))$records
 
 # 4. One record: Chapter 1's read
-at <- GenomicRanges::GRanges("I", IRanges::IRanges(164478, 164478))
+at <- GRanges("I", IRanges(164478, 164478))
 fields <- c("qname", "flag", "pos", "cigar", "mapq")
+# scanBam() (Rsamtools): these fields and the NH tag, per region
 rec <- scanBam(bf, param = ScanBamParam(which = at, what = fields, tag = "NH"))[[1]]
 records <- data.frame(rec[fields], NH = rec$tag$NH)
 records[records$qname == "SRR6357070.25017281", ]
@@ -1708,9 +1756,9 @@ Seqinfo object with 1 sequence from an unspecified genome:
 ```
 
 The same 13,267 records in the region and 83,718 primary mapped
-records as samtools gave. `GRanges` and `IRanges` come from two other
-Bioconductor packages, written with `::` so you can see which.
-`scanBam()` returns a list of vectors per region, not a data frame,
+records as samtools gave. `GRanges()` and `IRanges()` come from two
+other Bioconductor packages, GenomicRanges and IRanges;
+`library(Rsamtools)` loads them too. `scanBam()` returns a list of vectors per region, not a data frame,
 hence `[[1]]` and `data.frame()`. For the Bioconductor workflows of the
 Transcriptomics book, GenomicAlignments' `readGAlignments()` reads the
 same file into alignment objects.
@@ -1718,21 +1766,25 @@ same file into alignment objects.
 ## Python
 
 ```{.python filename="ch16/bam_count.py"}
-# ch16/bam_count.py: count and read a BAM with pysam (Chapter 16, section 10).
-# Run from the project folder: pixi run python ch16/bam_count.py
+# ch16/bam_count.py: count and read a BAM with pysam
+# (Chapter 16, section 10). Run from the project folder:
+#   pixi run python ch16/bam_count.py
 import pysam
 
 path = "results/align/SRR6357070.sorted.bam"
 
 # %% 1. The reference sequences named in the header (@SQ)
+# "rb": read a binary file, a BAM; with closes it at the end
 with pysam.AlignmentFile(path, "rb") as bam:
     print(bam.references, bam.lengths)
 
-# %% 2. Records that overlap I:164000-165000 (0-based start, end not included)
+# %% 2. Records that overlap I:164000-165000
+# (0-based start, end not included)
 with pysam.AlignmentFile(path, "rb") as bam:
     print(bam.count("I", 163999, 165000))
 
-# %% 3. Primary mapped records: not unmapped, not secondary, not supplementary
+# %% 3. Primary mapped records: not unmapped, not secondary,
+# not supplementary
 with pysam.AlignmentFile(path, "rb") as bam:
     n = sum(1 for a in bam.fetch(until_eof=True)
             if not (a.is_unmapped or a.is_secondary or a.is_supplementary))
@@ -1802,14 +1854,17 @@ pattern:
 #SBATCH --account=<project>       # SCINet; Nova: delete this line
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=4         # STAR and samtools threads (the script reads it)
+#SBATCH --cpus-per-task=4         # threads for STAR and samtools
 #SBATCH --mem=4G                  # peak was 0.6 GB; sort -m is per thread
 #SBATCH --time=00:30:00
 #SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
+# Set by SLURM in a job; "local" with plain bash (:- gives a default)
+job_id=${SLURM_JOB_ID:-local}
 echo "job $job_id on $(hostname), started $(date)"
 echo "temporary files in TMPDIR=${TMPDIR:-unset}"
+# This chapter's script, run in the book environment
 pixi run bash src/08_align.sh
 echo "job $job_id finished $(date)"
 ```

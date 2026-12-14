@@ -85,29 +85,27 @@ until you meet it.
 ## What runs when you type a command? {#sec-language-landscape-what-runs}
 
 **Start hands-on.** From the book folder, ask `file` what three of the
-environment's programs are, then look at one of your own scripts:
+environment's programs are, then look at one of your own scripts. On
+the Intel Mac (paths shortened to `…/bin/`):
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"' # <1>
-file src/01_count_reads.sh
-head -n 1 src/01_count_reads.sh
-```
-1. `pixi run bash -c '…'` runs the quoted line inside the book
-   environment, so `command -v` finds the environment's programs, not
-   any others on your system. `command -v seqkit` prints the path of the
-   file that runs for `seqkit` (@sec-linux-system-path); `file -L`
-   reports what kind of file that is, following links (the `-L`).
-
-On the Intel Mac (paths shortened to `…/bin/`):
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ # file: what kind of file each is (-L: follow links to the file).
+$ # command -v: the path a name runs; $( ) puts that path in its place
+$ pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'
 …/bin/seqkit: Mach-O 64-bit executable x86_64
 …/bin/R:      POSIX shell script text executable, ASCII text
 …/bin/python: Mach-O 64-bit executable x86_64
+$ file src/01_count_reads.sh
 src/01_count_reads.sh: Bourne-Again shell script text executable, ASCII text
+$ # The script's first line: its shebang
+$ head -n 1 src/01_count_reads.sh
 #!/usr/bin/env bash
 ```
+
+`pixi run bash -c '…'` runs the quoted line inside the book
+environment, so `command -v` finds the environment's programs, not any
+others on your system (@sec-linux-system-path).
 
 Two kinds of file appear. `seqkit` and `python` are **native
 executables**: files of machine code (`Mach-O` is macOS's format for
@@ -117,6 +115,8 @@ surprise is `R`: the command you type is a small shell script, not R
 itself.
 
 ```{.bash filename="Terminal (laptop)"}
+# R's first line; then (;) its lines that begin with exec, after any
+# spaces (-n: with line numbers), and of those the last two (tail)
 pixi run bash -c 'head -n 1 "$(command -v R)"; grep -n "^ *exec" "$(command -v R)" | tail -n 2'
 ```
 
@@ -251,6 +251,7 @@ the first line of Python it cannot read as a shell command.
 **Start hands-on.** Ask the laptop what it is:
 
 ```{.bash filename="Terminal (laptop)"}
+# -s: the kernel's name; -m: the CPU type
 uname -sm
 ```
 
@@ -306,15 +307,14 @@ copy `.pixi/` itself.
 Intel Mac (the one you can build in @sec-language-landscape-build),
 copied to Nova and run there (2026-11-30):
 
-```{.bash filename="Terminal (login node)"}
-file count_lines_mac
-./count_lines_mac
-echo $?
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (login node)"}
+$ file count_lines_mac
 count_lines_mac: Mach-O 64-bit x86_64 executable, flags:<NOUNDEFS|DYLDLINK|TWOLEVEL|PIE>
+$ # ./: run the program in this folder
+$ ./count_lines_mac
 -bash: ./count_lines_mac: cannot execute binary file: Exec format error
+$ # $?: the exit status of the command just run
+$ echo $?
 126
 ```
 
@@ -416,6 +416,8 @@ text table.
 ## Bash/AWK
 
 ```{.bash filename="Terminal (laptop)"}
+# Decompress (zcat) and pipe (|) to awk, which at the END
+# prints the number of lines read (NR) divided by 4
 zcat < data/raw/SRR6357070_1.fastq.gz | awk 'END { print NR / 4 }'
 ```
 
@@ -426,6 +428,8 @@ zcat < data/raw/SRR6357070_1.fastq.gz | awk 'END { print NR / 4 }'
 ## R
 
 ```{.bash filename="Terminal (laptop)"}
+# Rscript -e: run R code. readLines() reads every line of the
+# gzipped file (gzfile()), length() counts them, cat() prints
 pixi run Rscript -e 'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz"))) / 4, "\n")'
 ```
 
@@ -436,6 +440,8 @@ pixi run Rscript -e 'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz
 ## Python
 
 ```{.bash filename="Terminal (laptop)"}
+# python -c: run Python code. gzip.open(…, "rt") reads the
+# file as text; sum(1 for _ in …) adds 1 for each line
 pixi run python -c 'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt")) / 4)'
 ```
 
@@ -452,6 +458,7 @@ explains why.
 All three agree with what you already know from `seqkit`:
 
 ```{.bash filename="Terminal (laptop)"}
+# stats: count reads and bases; -T: as a tab-separated table
 pixi run seqkit stats -T data/raw/SRR6357070_1.fastq.gz
 ```
 
@@ -696,11 +703,12 @@ other Java tools pass them their own way, so check each tool's
 documentation:
 
 ```bash
-gatk --java-options "-Xmx6g" ToolName [tool arguments] # <1>
+# --java-options: options for Java; -Xmx6g: a heap of at most 6 GB
+gatk --java-options "-Xmx6g" ToolName [tool arguments]
 ```
-1. `-Xmx6g` caps the heap at 6 GB. `ToolName` and `[tool arguments]`
-   are placeholders, not something to type; @tbl-tool-languages's GATK
-   is covered in the Genomics book.
+
+`ToolName` and `[tool arguments]` are placeholders, not something to
+type; GATK itself is covered in the Genomics book.
 
 An 8 GB job with a 6 GB heap is an illustration of leaving room, not a
 safe rule; how much room a tool needs depends on the tool, and 2 GB may
@@ -786,43 +794,41 @@ line to end with a newline: a last line without one is not counted
 `1`, with no warning.
 
 ```{.makefile filename="Makefile"}
-count_lines: count_lines.c # <1>
-	$(CC) -O2 -o count_lines count_lines.c # <2>
+count_lines: count_lines.c
+	$(CC) -O2 -o count_lines count_lines.c
 ```
-1. A **rule**: the **target** `count_lines` (the file to make), a
-   colon, and the file it needs, `count_lines.c`.
-2. The **recipe**, the command that makes the target. The line must
-   start with a real **tab**, not spaces. `$(CC)` is the C compiler;
-   `pixi run` sets it to the environment's. `-O2` asks for optimized
-   code, and `-o count_lines` names the output file.
+
+The first line is a **rule**: the **target** `count_lines` (the file to
+make), a colon, and the file it needs, `count_lines.c`. The second line
+is the **recipe**, the command that makes the target; it must start
+with a real **tab**, not spaces. `$(CC)` is the C compiler, which
+`pixi run` sets to the environment's; `-O2` asks for optimized code,
+and `-o count_lines` names the output file.
 
 **To run it** (optional): make the practice folder, save the two files
 above into it (in VS Code, or `pixi run nano`), then build, inspect,
 run, and build again:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ~/bioinf-computing/ch11
-cd ~/bioinf-computing/ch11
-# save count_lines.c and Makefile here, then:
-pixi run make # <1>
-file count_lines
-zcat < ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | ./count_lines # <2>
-pixi run make
-```
-1. `ch11/` is inside the book folder, so `pixi run` finds
-   `~/bioinf-computing/pixi.toml` by looking upward, and the command
-   still runs here in `ch11/`.
-2. The program reads **uncompressed** text; `zcat` does the
-   decompressing.
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ~/bioinf-computing/ch11
+$ cd ~/bioinf-computing/ch11
+$ # Save count_lines.c and Makefile here, then:
+$ # make follows the Makefile; pixi run supplies make and the compiler
+$ pixi run make
 x86_64-apple-darwin13.4.0-clang -O2 -o count_lines count_lines.c
+$ file count_lines
 count_lines: Mach-O 64-bit executable x86_64
+$ # The program reads plain text, so zcat decompresses first (|: pipe)
+$ zcat < ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz | ./count_lines
 50000
+$ # The same make again, with nothing changed
+$ pixi run make
 make: 'count_lines' is up to date.
 ```
 
-`make` printed the command it ran: `$(CC)` became the environment's
+`ch11/` is inside the book folder, so `pixi run` finds
+`~/bioinf-computing/pixi.toml` by looking upward, and the command still
+runs here in `ch11/`. `make` printed the command it ran: `$(CC)` became the environment's
 clang compiler for Intel Macs. The result is a native executable of
 8,584 bytes for `osx-64` (on Apple silicon the same source gives a
 33,576-byte `arm64` program, and on Linux a 22,640-byte `ELF` one). It
@@ -978,31 +984,32 @@ your site's modules (`module spider <name>`), then a container.
 ## Julia, Perl, and the rest {#sec-language-landscape-others}
 
 **Start with something to read.** Older pipelines and methods sections
-are full of scripts like this one. Read it and say what it does before
-opening the notes:
+are full of scripts like this one. Read it, with its comments, and say
+how it counts:
 
 ```{.perl filename="count_headers.pl"}
 #!/usr/bin/perl
 # count_headers.pl: count the records in FASTA files
-use strict; # <1>
+# strict: refuse common mistakes, such as an undeclared variable;
+# warnings: report suspicious things, and keep running
+use strict;
 use warnings;
 
-my $n = 0; # <2>
-while (my $line = <>) { # <3>
-    $n++ if $line =~ /^>/; # <4>
+# my: declare a variable; $ marks a single value (a scalar)
+my $n = 0;
+# <>: each line of the files named on the command line, or of
+# standard input, one at a time
+while (my $line = <>) {
+    # Add one to $n if the line starts with > (the regex ^>)
+    $n++ if $line =~ /^>/;
 }
 print "$n records\n";
 ```
-1. `use strict` makes Perl refuse some common mistakes, such as a
-   variable that was never declared; `use warnings` reports suspicious
-   things while the script keeps running. Compare strict mode in bash
-   (@sec-shell-scripts-strict).
-2. `my` declares a variable. `$` marks a single value (a *scalar*);
-   Perl's lists and tables start with `@` and `%`.
-3. `<>` reads the files named on the command line, or standard input,
-   one line at a time.
-4. Add one to `$n` if the line matches the regular expression `^>`, a
-   `>` at the start (@sec-text-tools-regex).
+
+`use strict` is Perl's version of strict mode in bash
+(@sec-shell-scripts-strict). Perl's lists and tables start with `@`
+and `%` instead of `$`, and `^>` is a regular expression, a `>` at the
+start of the line (@sec-text-tools-regex).
 
 On a three-record FASTA file it prints `3 records`. If you know `grep -c
 '^>'` from @sec-text-tools, you already know what it does.
@@ -1091,9 +1098,12 @@ commands. From the book folder:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# Inside the book environment: the path each name runs (command -v),
+# what kind of file each is (file -L), and R's first line
 pixi run bash -c 'command -v seqkit R python'
 pixi run bash -c 'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'
 pixi run bash -c 'head -n 1 "$(command -v R)"'
+# The same two questions for your own script
 file src/01_count_reads.sh
 head -n 1 src/01_count_reads.sh
 ```
@@ -1181,7 +1191,10 @@ only the two source files into a fresh `ch11/` (not the Mac's
 `make` say "up to date" on Linux):
 
 ```{.bash filename="Terminal (laptop)"}
+# ssh runs the quoted command on the cluster: make the folder there
 ssh nova 'mkdir -p ~/bioinf-computing/ch11'
+# Copy the two source files (-a: keep their times; -v: list them);
+# \ continues the command on the next line
 rsync -av ~/bioinf-computing/ch11/count_lines.c ~/bioinf-computing/ch11/Makefile \
   nova-dtn:bioinf-computing/ch11/
 ```

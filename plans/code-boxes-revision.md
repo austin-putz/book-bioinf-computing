@@ -437,7 +437,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 14 Tabular data | 34 | R boxes as transcripts, Python file boxes keep one output box; library() calls wrapped in suppressPackageStartupMessages(); script header comments rewrapped | **committed** |
 | 15 FASTA and FASTQ | 0 | the worked example; audit 2026-12-13: script comments rewrapped, run output re-captured (its printed script MD5 was stale) | **committed** |
 | 16 SAM, BAM, CRAM | 0 | 10 transcripts; only 4 `pkg::fun()` (GRanges, IRanges: now plain, Rsamtools loads them); §9(f) split (only the conversion's output is shown); run_all.sh given Chapter 8's comments; script header comments rewrapped; snapshots and ch16_values.R/.py synced | **committed** |
-| Appendix A Cluster sites | 1 | | not started |
+| Appendix A Cluster sites | 1 | the one box (code-server extensions to project storage): annotation became comments; the Nova path note moved into the text after the box, "no VS Code session running" into the sentence before it | **committed** |
 | Appendix B Software | 0 | | not started |
 
 Annotation counts are the `# <n>` markers as of 2026-12-12.

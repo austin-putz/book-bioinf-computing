@@ -338,15 +338,20 @@ the old setting names, so add the three extra lines that
 @sec-r-essentials-vscode shows.
 
 **Extensions fill home.** Both SCINet and ISU say to move the extensions
-folder to project storage and leave a link in its place, once:
+folder to project storage and leave a link in its place, once, with no
+VS Code session running:
 
 ```{.bash filename="Terminal (cluster)"}
-mkdir -p /project/<project>/<user>/.local/share # <1>
+# Make the folder the extensions move to (-p: with any missing parents)
+mkdir -p /project/<project>/<user>/.local/share
+# Move the extensions folder (code-server keeps them here) into it
 mv ~/.local/share/code-server /project/<project>/<user>/.local/share/
+# Put a link (-s: a symbolic link) at the old place, pointing to the new
 ln -s /project/<project>/<user>/.local/share/code-server ~/.local/share/code-server
 ```
-1. On Nova, use `/work/<group>/<netid>` instead of
-   `/project/<project>/<user>`. Do this with no VS Code session running.
+
+On Nova, use `/work/<group>/<netid>` in place of
+`/project/<project>/<user>` in all three lines.
 
 ## Software on the site {#sec-cluster-sites-software}
 

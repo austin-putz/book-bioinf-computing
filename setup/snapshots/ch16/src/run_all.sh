@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# run_all.sh: run every numbered step in order; stop at the first failure.
+# run_all.sh: run the pipeline steps listed below in order; stop at the
+# first failure. (04-07 are analyses you run by themselves, not steps.)
 # Run from the project folder:  pixi run bash src/run_all.sh
 # Log: logs/run_all_<date>_XXXX.log (01 also keeps its own log)
 set -euo pipefail

@@ -389,11 +389,16 @@ book was checked on (an Intel Mac, and the Nova and Ceres clusters).
 
 **Make it a pipeline step.** The alignment is a real step from reads
 to results, so `src/run_all.sh` (@sec-shell-scripts-pipeline) should
-run it too. Add one line after `02_gtf_summary.sh`:
+run it too. Add one line after the last step: `02_gtf_summary.sh`, or
+`03_transcript_biotypes.sh` if you added it in exercise 4 of
+@sec-shell-scripts (keep that line). Correct the first comment as
+well. It said "every numbered step", but scripts `04` to `07` from
+Chapters 12 to 15 are analyses you run by themselves, not steps:
 
 ```{.bash filename="src/run_all.sh"}
 #!/usr/bin/env bash
-# run_all.sh: run every numbered step in order; stop at the first failure.
+# run_all.sh: run the pipeline steps listed below in order; stop at the
+# first failure. (04-07 are analyses you run by themselves, not steps.)
 # Run from the project folder:  pixi run bash src/run_all.sh
 # Log: logs/run_all_<date>_XXXX.log (01 also keeps its own log)
 set -euo pipefail

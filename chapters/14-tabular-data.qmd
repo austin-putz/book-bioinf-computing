@@ -96,17 +96,15 @@ the first line of three tables the project already holds, with
 @sec-linux-system-line-endings's `cat -A` (a tab shows as `^I`, the end
 of a line as `$`, a Windows carriage return as `^M`):
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-mkdir -p ch14
-head -n 1 data/meta/samples.tsv | cat -A
-head -n 1 data/meta/samplesheet_upstream.csv | cat -A
-head -n 1 practice/share/meta/samples_from_excel.csv | cat -A
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ mkdir -p ch14
+$ # -n 1: the first line only; | hands it on to cat -A
+$ head -n 1 data/meta/samples.tsv | cat -A
 sample^Irun^Igeo_sample^Icondition^Ireplicate$
+$ head -n 1 data/meta/samplesheet_upstream.csv | cat -A
 sample,fastq_1,fastq_2,strandedness$
+$ head -n 1 practice/share/meta/samples_from_excel.csv | cat -A
 sample,run_folder,condition,reads^M$
 ```
 
@@ -119,15 +117,14 @@ first one in your language and ask for its size:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-library(readr)
-library(dplyr)
-library(tidyr)
-samples <- read_tsv("data/meta/samples.tsv")
-dim(samples)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # readr reads tables, dplyr changes them, tidyr reshapes them;
+> # suppressPackageStartupMessages(): load them without a note
+> suppressPackageStartupMessages({
++   library(readr); library(dplyr); library(tidyr)
++ })
+> # read_tsv() (readr): read a tab-separated file
+> samples <- read_tsv("data/meta/samples.tsv")
 Rows: 4 Columns: 5
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: "\t"
@@ -136,6 +133,7 @@ dbl (1): replicate
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+> dim(samples)
 [1] 4 5
 ```
 
@@ -144,7 +142,9 @@ dbl (1): replicate
 ```{.python filename="ch14/explore.py"}
 import pandas as pd
 
+# sep="\t": the columns are separated by tabs
 samples = pd.read_csv("data/meta/samples.tsv", sep="\t")
+# .shape: (rows, columns); .dtypes: the type of each column
 print(samples.shape)
 print(samples.dtypes)
 ```
@@ -184,6 +184,7 @@ Windows line endings (`\r\n`), a description with a comma inside double
 quotes, and a sample ID with a trailing space (`WT_REP2 `):
 
 ```{.bash filename="Terminal (laptop)"}
+# \xef\xbb\xbf: the byte order mark; \r\n: a Windows line ending
 printf '\xef\xbb\xbfsample,description,reads\r\nWT_REP1,"wild type, rep 1",12\r\nWT_REP2 ,wild type rep 2,9\r\n' > ch14/quoted.csv
 cat -A ch14/quoted.csv
 ```
@@ -201,6 +202,7 @@ third column, the read counts (`cat -A` again, so the carriage returns
 show):
 
 ```{.bash filename="Terminal (laptop)"}
+# -d,: split at commas; -f3: keep the third field
 cut -d, -f3 ch14/quoted.csv | cat -A
 ```
 
@@ -224,18 +226,17 @@ Now read the same file with a real CSV reader:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-quoted <- read_csv("ch14/quoted.csv", show_col_types = FALSE)
-quoted
-names(quoted)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # read_csv() (readr): read a comma-separated file;
+> # show_col_types = FALSE: no report of the column types
+> quoted <- read_csv("ch14/quoted.csv", show_col_types = FALSE)
+> quoted
 # A tibble: 2 × 3
   sample  description      reads
   <chr>   <chr>            <dbl>
 1 WT_REP1 wild type, rep 1    12
 2 WT_REP2 wild type rep 2      9
+> names(quoted)
 [1] "sample"      "description" "reads"
 ```
 
@@ -244,6 +245,7 @@ Base R's `read.csv("ch14/quoted.csv")` reads it the same way (R 4.4).
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# Commas are read_csv()'s default separator: no sep needed
 quoted = pd.read_csv("ch14/quoted.csv")
 print(quoted)
 print(quoted.dtypes)
@@ -279,6 +281,7 @@ The same holds for @sec-shell-basics's Windows-style copy, where
 ## R
 
 ```{.r filename="ch14/explore.R"}
+# The copy saved from Excel, with Windows line endings
 excel <- read_csv("practice/share/meta/samples_from_excel.csv", show_col_types = FALSE)
 sum(excel$reads)
 ```
@@ -290,6 +293,7 @@ sum(excel$reads)
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# The copy saved from Excel, with Windows line endings
 excel = pd.read_csv("practice/share/meta/samples_from_excel.csv")
 print(excel["reads"].sum())
 ```
@@ -456,6 +460,7 @@ have (Excel, Numbers, or LibreOffice Calc). Make the list and two
 copies, so the original stays untouched:
 
 ```{.bash filename="Terminal (laptop)"}
+# '%s\n' prints each word on its own line: a one-column CSV
 printf '%s\n' value SEPT2 MARCH1 00123 2310009E13 1-2 > ch14/genes.csv
 cp ch14/genes.csv ch14/genes_convert.csv
 cp ch14/genes.csv ch14/genes_dontconvert.csv
@@ -540,6 +545,7 @@ Readers guess. This section shows what they guess and how to stop them.
 showing one problem:
 
 ```{.bash filename="Terminal (laptop)"}
+# '%s\n' prints each quoted string on its own line: one row each
 printf '%s\n' 'id,WT-REP1' '00123,10' '00456,' '00789,30' '00456 ,n/a' 'NA,12' ',7' > ch14/ids.csv
 printf '%s\n' 'id,WT-REP1' '00123,10' '00456,<5' '00789,30' > ch14/counts_lt5.csv
 cat -A ch14/ids.csv
@@ -568,15 +574,9 @@ readers' defaults:
 
 readr first, then base R's `read.csv()`:
 
-```{.r filename="ch14/explore.R"}
-ids <- read_csv("ch14/ids.csv", show_col_types = FALSE)
-ids
-ids$id
-ids_base <- read.csv("ch14/ids.csv")
-str(ids_base)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> ids <- read_csv("ch14/ids.csv", show_col_types = FALSE)
+> ids
 # A tibble: 6 × 2
   id    `WT-REP1`
   <chr> <chr>
@@ -586,7 +586,12 @@ str(ids_base)
 4 00456 n/a
 5 <NA>  12
 6 <NA>  7
+> # $: one column, as a vector
+> ids$id
 [1] "00123" "00456" "00789" "00456" NA      NA
+> # read.csv(): base R's reader; str(): each column's type
+> ids_base <- read.csv("ch14/ids.csv")
+> str(ids_base)
 'data.frame':	6 obs. of  2 variables:
  $ id     : num  123 456 789 456 NA NA
  $ WT.REP1: chr  "10" "" "30" "n/a" ...
@@ -595,6 +600,7 @@ str(ids_base)
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# No types or missing tokens given: the reader's defaults
 ids = pd.read_csv("ch14/ids.csv")
 print(ids)
 print(ids.dtypes)
@@ -649,22 +655,15 @@ what each column is, and which strings mean "missing":
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-ids <- read_csv("ch14/ids.csv",
-                col_types = cols(id = col_character(), "WT-REP1" = col_integer()),  # <1>
-                na = c("", "n/a"),                                                  # <2>
-                trim_ws = FALSE)                                                    # <3>
-ids
-ids$id
-```
-1. `col_types` names the type of each column: the ID is text, the count
-   a whole number. A name with a `-` in it goes in quotes.
-2. `na` lists the strings that mean "missing", replacing the default
-   `c("", "NA")`. `NA` is no longer one of them, so the sample called
-   `NA` keeps its name.
-3. `trim_ws = FALSE` keeps spaces, so a stray space stays visible.
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # col_types: each column's type; a name with - goes in quotes
+> # na: the strings that mean missing, instead of "" and "NA"
+> # trim_ws = FALSE: keep spaces around values
+> ids <- read_csv("ch14/ids.csv",
++                 col_types = cols(id = col_character(), "WT-REP1" = col_integer()),
++                 na = c("", "n/a"),
++                 trim_ws = FALSE)
+> ids
 # A tibble: 6 × 2
   id       `WT-REP1`
   <chr>        <int>
@@ -674,26 +673,25 @@ ids$id
 4 "00456 "        NA
 5 "NA"            12
 6  <NA>            7
+> ids$id
 [1] "00123"  "00456"  "00789"  "00456 " "NA"     NA
 ```
 
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# dtype: the type of each column (Int64: whole numbers or NA);
+# keep_default_na=False: drop the default list (NA, n/a, ...);
+# na_values: the only strings that mean missing
 ids = pd.read_csv("ch14/ids.csv",
-                  dtype={"id": "str", "WT-REP1": "Int64"},  # <1>
-                  keep_default_na=False,                     # <2>
-                  na_values=["", "n/a"])                     # <3>
+                  dtype={"id": "str", "WT-REP1": "Int64"},
+                  keep_default_na=False,
+                  na_values=["", "n/a"])
 print(ids)
 print(ids.dtypes)
+# .tolist(): the IDs as a list; its quotes show any space
 print(ids["id"].tolist())
 ```
-1. `dtype` names the type of each column: the ID is text, the count
-   pandas' nullable whole number (`Int64`, @sec-python-essentials-pandas).
-2. `keep_default_na=False` drops pandas' long default list of missing
-   strings (`NA`, `null`, `n/a`, `NaN`, …), so the sample called `NA`
-   keeps its name.
-3. `na_values` lists the only strings that mean "missing" here.
 
 ```{.console}
        id  WT-REP1
@@ -711,9 +709,12 @@ dtype: object
 
 :::
 
-Now the zeros, the space, and the sample called `NA` all survive; the
-counts are whole numbers; and only the empty ID and the two listed
-tokens are missing. This is @sec-python-essentials's "two type
+Now the zeros, the space, and the sample called `NA` all survive: `NA`
+is no longer a missing token, and pandas' long default list (`NA`,
+`null`, `n/a`, `NaN`, …) is switched off. The counts are whole numbers
+(in pandas `Int64`, the whole-number type that allows missing values,
+@sec-python-essentials-pandas), and only the empty ID and the two
+listed tokens are missing. This is @sec-python-essentials's "two type
 surprises", resolved, and readr's trimming switched off.
 
 **A value that is not a number.** Ask for whole numbers on
@@ -723,23 +724,22 @@ surprises", resolved, and readr's trimming switched off.
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-lt5 <- read_csv("ch14/counts_lt5.csv",
-                col_types = cols(id = col_character(), "WT-REP1" = col_integer()))
-select(problems(lt5), row, col, expected, actual)
-lt5
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> lt5 <- read_csv("ch14/counts_lt5.csv",
++                 col_types = cols(id = col_character(), "WT-REP1" = col_integer()))
 Warning message:
 One or more parsing issues, call `problems()` on your data frame for details,
 e.g.:
   dat <- vroom(...)
   problems(dat)
+> # problems() (readr): the values that did not parse;
+> # select() (dplyr): keep the columns named
+> select(problems(lt5), row, col, expected, actual)
 # A tibble: 1 × 4
     row   col expected   actual
   <int> <int> <chr>      <chr>
 1     3     2 an integer <5
+> lt5
 # A tibble: 3 × 2
   id    `WT-REP1`
   <chr>     <int>
@@ -777,28 +777,33 @@ Values that were already missing (blanks) do not count:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-lt5 <- read_csv("ch14/counts_lt5.csv", col_types = cols(.default = col_character()))
-x <- lt5$`WT-REP1`
-x2 <- suppressWarnings(as.integer(x))
-lt5[is.na(x2) & !is.na(x), ]
-sum(is.na(x2) & !is.na(x))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # .default = col_character(): read every column as text
+> lt5 <- read_csv("ch14/counts_lt5.csv", col_types = cols(.default = col_character()))
+> # Backquotes: a column name with - in it
+> x <- lt5$`WT-REP1`
+> # as.integer(): text to whole numbers; suppressWarnings():
+> # no warning for the values that cannot be converted
+> x2 <- suppressWarnings(as.integer(x))
+> # The rows missing after the conversion but not before
+> lt5[is.na(x2) & !is.na(x), ]
 # A tibble: 1 × 2
   id    `WT-REP1`
   <chr> <chr>
 1 00456 <5
+> sum(is.na(x2) & !is.na(x))
 [1] 1
 ```
 
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# Every column as text; only an empty field is missing
 lt5 = pd.read_csv("ch14/counts_lt5.csv", dtype=str, keep_default_na=False, na_values=[""])
 col = lt5["WT-REP1"]
+# errors="coerce": a value that is not a number becomes NaN
 coerced = pd.to_numeric(col, errors="coerce")
+# The rows missing after the conversion but not before
 print(lt5.loc[coerced.isna() & col.notna()])
 print((coerced.isna() & col.notna()).sum())
 ```
@@ -841,18 +846,17 @@ a key, check it. On the `ids` table read with the schema above:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-id <- ids$id
-anyDuplicated(id)
-sum(is.na(id))
-id[!is.na(id) & id != trimws(id)]
-anyDuplicated(trimws(id))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> id <- ids$id
+> # anyDuplicated(): where the first repeat is; 0: none
+> anyDuplicated(id)
 [1] 0
+> sum(is.na(id))
 [1] 1
+> # trimws(): remove spaces at both ends; IDs that change
+> id[!is.na(id) & id != trimws(id)]
 [1] "00456 "
+> anyDuplicated(trimws(id))
 [1] 4
 ```
 
@@ -860,8 +864,10 @@ anyDuplicated(trimws(id))
 
 ```{.python filename="ch14/explore.py"}
 s = ids["id"]
+# .duplicated(): True for each repeat; .sum() counts the Trues
 print(s.duplicated().sum())
 print(s.isna().sum())
+# .str.strip(): remove spaces at both ends; IDs that change
 print(s[s.notna() & (s != s.str.strip())].tolist())
 print(s.str.strip().duplicated().sum())
 ```
@@ -905,6 +911,7 @@ not a duplicate. Make a copy where the second `sample_B` row says 31
 reads instead of 30, then check both:
 
 ```{.bash filename="Terminal (laptop)"}
+# 6s: on line 6 only, replace 30 at the end of the line ($) with 31
 sed '6s/30$/31/' practice/share/meta/samples.tsv > ch14/samples_conflict.tsv
 ```
 
@@ -912,19 +919,19 @@ sed '6s/30$/31/' practice/share/meta/samples.tsv > ch14/samples_conflict.tsv
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-share <- read_tsv("practice/share/meta/samples.tsv", show_col_types = FALSE)
-sum(duplicated(share))
-nrow(distinct(share))
-conflict <- read_tsv("ch14/samples_conflict.tsv", show_col_types = FALSE)
-sum(duplicated(conflict))
-conflict[conflict$sample %in% conflict$sample[duplicated(conflict$sample)], ]
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> share <- read_tsv("practice/share/meta/samples.tsv", show_col_types = FALSE)
+> # duplicated(): TRUE for each row that repeats an earlier one
+> sum(duplicated(share))
 [1] 1
+> # distinct() (dplyr): the table without repeated rows
+> nrow(distinct(share))
 [1] 5
+> conflict <- read_tsv("ch14/samples_conflict.tsv", show_col_types = FALSE)
+> sum(duplicated(conflict))
 [1] 0
+> # The rows whose sample appears more than once
+> conflict[conflict$sample %in% conflict$sample[duplicated(conflict$sample)], ]
 # A tibble: 2 × 4
   sample   run_folder condition reads
   <chr>    <chr>      <chr>     <dbl>
@@ -936,9 +943,11 @@ conflict[conflict$sample %in% conflict$sample[duplicated(conflict$sample)], ]
 
 ```{.python filename="ch14/explore.py"}
 share = pd.read_csv("practice/share/meta/samples.tsv", sep="\t")
+# Rows that repeat an earlier row; rows left without repeats
 print(share.duplicated().sum(), len(share.drop_duplicates()))
 conflict = pd.read_csv("ch14/samples_conflict.tsv", sep="\t")
 print(conflict.duplicated().sum())
+# keep=False: mark every copy, not only the later ones
 print(conflict[conflict["sample"].duplicated(keep=False)])
 ```
 
@@ -968,6 +977,8 @@ files:
 ## R
 
 ```{.r filename="ch14/explore.R"}
+# Folders not on disk: file.path() joins the names,
+# file.exists() looks for each one
 share$run_folder[!file.exists(file.path("practice/share", share$run_folder))]
 ```
 
@@ -980,6 +991,7 @@ share$run_folder[!file.exists(file.path("practice/share", share$run_folder))]
 ```{.python filename="ch14/explore.py"}
 from pathlib import Path
 
+# Folders not on disk: Path(...).exists() looks for each
 print([f for f in share["run_folder"] if not Path("practice/share", f).exists()])
 ```
 
@@ -1038,40 +1050,43 @@ gene–sample pair, and back:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-counts <- read_tsv("data/counts/gene_counts.tsv", show_col_types = FALSE)
-dim(counts)
-long <- pivot_longer(counts, -gene_id, names_to = "sample", values_to = "count")
-dim(long)
-head(long, 3)
-wide <- pivot_wider(long, names_from = sample, values_from = count)
-identical(names(wide), names(counts)) && all(wide == counts)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> counts <- read_tsv("data/counts/gene_counts.tsv", show_col_types = FALSE)
+> dim(counts)
 [1] 124   6
+> # pivot_longer() (tidyr): one row per gene and sample;
+> # -gene_id: every column except gene_id
+> long <- pivot_longer(counts, -gene_id, names_to = "sample", values_to = "count")
+> dim(long)
 [1] 620   3
+> head(long, 3)
 # A tibble: 3 × 3
   gene_id sample            count
   <chr>   <chr>             <dbl>
 1 YAL069W WT_REP1               0
 2 YAL069W WT_REP2               0
 3 YAL069W RAP1_IAA_30M_REP1     0
+> # pivot_wider() (tidyr): back to one column per sample
+> wide <- pivot_wider(long, names_from = sample, values_from = count)
+> identical(names(wide), names(counts)) && all(wide == counts)
 [1] TRUE
 ```
 
-`-gene_id` means "every column except `gene_id`". The last line checks
-that the round trip gave back the same column names and the same values.
+The last line checks that the round trip gave back the same column
+names and the same values.
 
 ## Python
 
 ```{.python filename="ch14/explore.py"}
 counts = pd.read_csv("data/counts/gene_counts.tsv", sep="\t")
 print(counts.shape)
+# .melt(): one row per gene and sample, gene_id on each
 long = counts.melt(id_vars="gene_id", var_name="sample", value_name="count")
 print(long.shape)
 print(long.head(3))
+# .pivot(): back to one column per sample, genes as row labels
 wide = long.pivot(index="gene_id", columns="sample", values="count")
+# The original, with gene_id as row labels too
 back = counts.set_index("gene_id")
 print(wide.loc[back.index, back.columns].equals(back))
 ```
@@ -1116,17 +1131,17 @@ together, so each run stays with its own GEO sample:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-cs <- read_tsv("data/meta/count_samples.tsv", show_col_types = FALSE)
-pairs <- separate_longer_delim(cs, c(runs, geo_samples), delim = ",")
-nrow(cs)
-nrow(pairs)
-select(pairs, sample, runs, geo_samples)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> cs <- read_tsv("data/meta/count_samples.tsv", show_col_types = FALSE)
+> # separate_longer_delim() (tidyr): split both columns at the
+> # commas, together: one row per piece
+> pairs <- separate_longer_delim(cs, c(runs, geo_samples), delim = ",")
+> nrow(cs)
 [1] 5
+> nrow(pairs)
 [1] 7
+> # select() (dplyr): keep these columns
+> select(pairs, sample, runs, geo_samples)
 # A tibble: 7 × 3
   sample              runs       geo_samples
   <chr>               <chr>      <chr>
@@ -1143,6 +1158,8 @@ select(pairs, sample, runs, geo_samples)
 
 ```{.python filename="ch14/explore.py"}
 cs = pd.read_csv("data/meta/count_samples.tsv", sep="\t")
+# .str.split(","): each cell becomes a list; .explode():
+# one row per item, both columns together
 pairs = (cs.assign(runs=cs["runs"].str.split(","),
                    geo_samples=cs["geo_samples"].str.split(","))
            .explode(["runs", "geo_samples"]))
@@ -1182,8 +1199,11 @@ per run with a column for each mate:
 
 ```{.r filename="ch14/explore.R"}
 rc <- read_tsv("results/read_counts.tsv", show_col_types = FALSE)
+# mutate() (dplyr): add columns. basename() drops the folders;
+# sub() replaces the match, leaving the run, or the mate (\\1)
 rc <- mutate(rc, run = sub("_[12]\\.fastq\\.gz$", "", basename(file)),
                  mate = sub("^.*_([12])\\.fastq\\.gz$", "\\1", file))
+# pivot_wider() (tidyr): one row per run, a column per mate
 per_run <- pivot_wider(rc, id_cols = run, names_from = mate,
                        names_prefix = "reads_", values_from = num_seqs)
 per_run
@@ -1203,7 +1223,10 @@ per_run
 
 ```{.python filename="ch14/explore.py"}
 rc = pd.read_csv("results/read_counts.tsv", sep="\t")
+# .str.extract(): what each ( ) in the pattern matched
 rc[["run", "mate"]] = rc["file"].str.extract(r"(SRR\d+)_([12])\.fastq\.gz$")
+# One row per run; .add_prefix(): reads_1, reads_2;
+# .reset_index(): run back as a column
 per_run = (rc.pivot(index="run", columns="mate", values="num_seqs")
              .add_prefix("reads_").reset_index())
 per_run.columns.name = None
@@ -1276,6 +1299,8 @@ condition). One run's sample is spelled `WT_rep2`, and `conditions`
 lists `WT_REP1` twice by mistake:
 
 ```{.bash filename="Terminal (laptop)"}
+# '%s\t%s\n' takes the words two at a time: two columns per line;
+# \ at the end of a line continues the command on the next
 printf '%s\t%s\n' run sample run1 WT_REP1 run2 WT_rep2 run3 KO_REP1 run4 KO_REP2 > ch14/runs.tsv
 printf '%s\t%s\n' sample condition WT_REP1 wild_type WT_REP1 wild_type WT_REP2 wild_type \
   KO_REP1 knockout KO_REP2 knockout > ch14/conditions.tsv
@@ -1287,14 +1312,11 @@ printf '%s\t%s\n' sample condition WT_REP1 wild_type WT_REP1 wild_type WT_REP2 w
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-runs <- read_tsv("ch14/runs.tsv", show_col_types = FALSE)
-conditions <- read_tsv("ch14/conditions.tsv", show_col_types = FALSE)
-inner_join(runs, conditions, by = "sample")
-left_join(runs, conditions, by = "sample")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> runs <- read_tsv("ch14/runs.tsv", show_col_types = FALSE)
+> conditions <- read_tsv("ch14/conditions.tsv", show_col_types = FALSE)
+> # inner_join(), left_join() (dplyr): match rows on sample
+> inner_join(runs, conditions, by = "sample")
 # A tibble: 4 × 3
   run   sample  condition
   <chr> <chr>   <chr>
@@ -1302,6 +1324,7 @@ left_join(runs, conditions, by = "sample")
 2 run1  WT_REP1 wild_type
 3 run3  KO_REP1 knockout
 4 run4  KO_REP2 knockout
+> left_join(runs, conditions, by = "sample")
 # A tibble: 5 × 3
   run   sample  condition
   <chr> <chr>   <chr>
@@ -1317,6 +1340,7 @@ left_join(runs, conditions, by = "sample")
 ```{.python filename="ch14/explore.py"}
 runs = pd.read_csv("ch14/runs.tsv", sep="\t")
 conditions = pd.read_csv("ch14/conditions.tsv", sep="\t")
+# .merge(): match rows on sample; how: which rows to keep
 print(runs.merge(conditions, on="sample", how="inner"))
 print(runs.merge(conditions, on="sample", how="left"))
 ```
@@ -1379,16 +1403,14 @@ other. Run it in both directions:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-anti_join(runs, conditions, by = "sample")
-anti_join(conditions, runs, by = "sample")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # anti_join() (dplyr): rows of x with no partner in y
+> anti_join(runs, conditions, by = "sample")
 # A tibble: 1 × 2
   run   sample
   <chr> <chr>
 1 run2  WT_rep2
+> anti_join(conditions, runs, by = "sample")
 # A tibble: 1 × 2
   sample  condition
   <chr>   <chr>
@@ -1404,7 +1426,9 @@ from:
 
 ```{.python filename="ch14/explore.py"}
 check = runs.merge(conditions, on="sample", how="outer", indicator=True)
+# .value_counts(): how many rows of each kind
 print(check["_merge"].value_counts())
+# The rows not found in both tables
 print(check.loc[check["_merge"] != "both"])
 ```
 
@@ -1428,6 +1452,7 @@ Together they say "a spelling difference". The trailing space of
 of `runs` with `WT_REP1 ` (a space after it) and check it:
 
 ```{.bash filename="Terminal (laptop)"}
+# On run1's line, add a space after WT_REP1 (\t: a tab)
 sed 's/^run1\tWT_REP1$/run1\tWT_REP1 /' ch14/runs.tsv > ch14/runs_space.tsv
 ```
 
@@ -1435,18 +1460,16 @@ sed 's/^run1\tWT_REP1$/run1\tWT_REP1 /' ch14/runs.tsv > ch14/runs_space.tsv
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-runs_space <- read_tsv("ch14/runs_space.tsv", show_col_types = FALSE)
-anti_join(runs_space, conditions, by = "sample")
-runs_space <- read_tsv("ch14/runs_space.tsv", show_col_types = FALSE, trim_ws = FALSE)
-anti_join(runs_space, conditions, by = "sample")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> runs_space <- read_tsv("ch14/runs_space.tsv", show_col_types = FALSE)
+> anti_join(runs_space, conditions, by = "sample")
 # A tibble: 1 × 2
   run   sample
   <chr> <chr>
 1 run2  WT_rep2
+> # trim_ws = FALSE: keep spaces around values
+> runs_space <- read_tsv("ch14/runs_space.tsv", show_col_types = FALSE, trim_ws = FALSE)
+> anti_join(runs_space, conditions, by = "sample")
 # A tibble: 2 × 2
   run   sample
   <chr> <chr>
@@ -1484,16 +1507,13 @@ in `samples.tsv`:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-samples <- read_tsv("data/meta/samples.tsv", show_col_types = FALSE)
-anti_join(samples, per_run, by = "run")
-anti_join(per_run, samples, by = "run")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> samples <- read_tsv("data/meta/samples.tsv", show_col_types = FALSE)
+> anti_join(samples, per_run, by = "run")
 # A tibble: 0 × 5
 # ℹ 5 variables: sample <chr>, run <chr>, geo_sample <chr>, condition <chr>,
 #   replicate <dbl>
+> anti_join(per_run, samples, by = "run")
 # A tibble: 0 × 3
 # ℹ 3 variables: run <chr>, reads_1 <dbl>, reads_2 <dbl>
 ```
@@ -1579,6 +1599,7 @@ otherwise:
 ## R
 
 ```{.r filename="ch14/explore.R"}
+# relationship = "one-to-one": stop if a row matches twice
 inner_join(reads, samples, by = "sample", relationship = "one-to-one")
 ```
 
@@ -1592,6 +1613,7 @@ Error in `inner_join()`:
 
 ```{.python filename="ch14/explore.py"}
 # fails on purpose: its own cell, or delete after one run
+# validate: stop unless sample is unique in both tables
 reads.merge(samples, on="sample", validate="one_to_one")
 ```
 
@@ -1623,15 +1645,12 @@ What does each argument check? Not everything:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-one_count <- filter(per_run, run == "SRR6357070")
-left_join(samples, one_count, by = "run",
-          relationship = "one-to-one", unmatched = "error")
-inner_join(samples, one_count, by = "run",
-           relationship = "one-to-one", unmatched = "error")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # filter() (dplyr): keep the rows where the condition is TRUE
+> one_count <- filter(per_run, run == "SRR6357070")
+> # unmatched = "error": stop if a row would be dropped
+> left_join(samples, one_count, by = "run",
++           relationship = "one-to-one", unmatched = "error")
 # A tibble: 4 × 7
   sample            run        geo_sample condition    replicate reads_1 reads_2
   <chr>             <chr>      <chr>      <chr>            <dbl>   <dbl>   <dbl>
@@ -1639,6 +1658,8 @@ inner_join(samples, one_count, by = "run",
 2 WT_REP1           SRR6357071 GSM2879619 wild_type            2      NA      NA
 3 WT_REP2           SRR6357072 GSM2879620 wild_type            3      NA      NA
 4 RAP1_IAA_30M_REP1 SRR6357076 GSM2879624 rap1_degron…         1      NA      NA
+> inner_join(samples, one_count, by = "run",
++            relationship = "one-to-one", unmatched = "error")
 Error in `inner_join()`:
 ! Each row of `x` must have a match in `y`.
 ℹ Row 2 of `x` does not have a match.
@@ -1655,6 +1676,7 @@ the coverage step is the check:
 
 ```{.python filename="ch14/explore.py"}
 one_count = per_run[per_run["run"] == "SRR6357070"]
+# validate checks uniqueness only; indicator=True adds _merge
 cover = samples.merge(one_count, on="run", how="left",
                       validate="one_to_one", indicator=True)
 print(cover["_merge"].value_counts())
@@ -1716,6 +1738,7 @@ inner_join(reads, samples, by = c("run", "sample"),
 ```{.python filename="ch14/explore.py"}
 check = reads.merge(samples, on=["run", "sample"], how="outer",
                     validate="one_to_one", indicator=True)
+# Rows found in both, then the row counts of the two tables
 print(check["_merge"].value_counts()["both"], len(reads), len(samples))
 ```
 
@@ -1749,42 +1772,47 @@ First the labels: the count matrix's sample labels are its column names
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-set.seed(14)
-shuffled <- cs[sample(nrow(cs)), ]
-shuffled$sample
-labels <- colnames(counts)[-1]
-setequal(labels, shuffled$sample)
-anyDuplicated(labels)
-anyDuplicated(shuffled$sample)
-aligned <- shuffled[match(labels, shuffled$sample), ]   # <1>
-identical(aligned$sample, labels)
-```
-1. `match(labels, shuffled$sample)` gives, for each label in turn, the
-   row of `shuffled` that holds it: here `1 4 3 5 2`. Using those
-   numbers as row positions puts the rows in the labels' order.
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # sample(): the row numbers in a random order; set.seed(): the
+> # same random order every time
+> set.seed(14)
+> shuffled <- cs[sample(nrow(cs)), ]
+> shuffled$sample
 [1] "WT_REP1"             "RAP1_UNINDUCED_REP2" "RAP1_IAA_30M_REP1"
 [4] "WT_REP2"             "RAP1_UNINDUCED_REP1"
+> # The labels: the column names minus the first, gene_id
+> labels <- colnames(counts)[-1]
+> # setequal(): the same values, in any order
+> setequal(labels, shuffled$sample)
 [1] TRUE
+> anyDuplicated(labels)
 [1] 0
+> anyDuplicated(shuffled$sample)
 [1] 0
+> # match(): for each label, the row of shuffled that holds it;
+> # as row numbers, they put the rows in the labels' order
+> aligned <- shuffled[match(labels, shuffled$sample), ]
+> identical(aligned$sample, labels)
 [1] TRUE
 ```
+
+Here `match()` gives `1 4 3 5 2`: the first label is in row 1 of
+`shuffled`, the second in row 4, and so on.
 
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# .sample(frac=1): every row, in a random order (seed 14)
 shuffled = cs.sample(frac=1, random_state=14)
 print(shuffled["sample"].tolist())
+# The labels: the column names minus gene_id
 labels = counts.columns.drop("gene_id")
 print(set(labels) == set(shuffled["sample"]), labels.is_unique, shuffled["sample"].is_unique)
-aligned = shuffled.set_index("sample").loc[labels].reset_index()   # <1>
+# set_index(): the sample labels become row labels;
+# .loc[labels]: the rows in the order of labels
+aligned = shuffled.set_index("sample").loc[labels].reset_index()
 print(list(aligned["sample"]) == list(labels))
 ```
-1. `set_index("sample")` makes the sample labels the row labels, and
-   `.loc[labels]` takes the rows in the order of `labels`.
 
 ```{.console}
 ['WT_REP2', 'RAP1_IAA_30M_REP1', 'RAP1_UNINDUCED_REP2', 'WT_REP1', 'RAP1_UNINDUCED_REP1']
@@ -1870,6 +1898,7 @@ four-run `samples.tsv` joined to a count table that holds only
 ## R
 
 ```{.r filename="ch14/explore.R"}
+# Every run of samples; counts only for SRR6357070
 joined <- left_join(samples, one_count, by = "run")
 select(joined, run, sample, reads_1, reads_2)
 ```
@@ -1887,6 +1916,7 @@ select(joined, run, sample, reads_1, reads_2)
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# Every run of samples; counts only for SRR6357070
 joined = samples.merge(one_count, on="run", how="left")
 print(joined[["run", "sample", "reads_1", "reads_2"]])
 print(joined["reads_1"].dtype)
@@ -1927,16 +1957,16 @@ gene, neither 0 nor 1:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-res <- read_tsv("data/counts/deseq2_results.tsv", show_col_types = FALSE)
-sum(is.na(res$padj))
-na_genes <- res$gene_id[is.na(res$padj)]
-zero <- counts$gene_id[rowSums(counts[-1]) == 0]
-sum(na_genes %in% zero)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> res <- read_tsv("data/counts/deseq2_results.tsv", show_col_types = FALSE)
+> sum(is.na(res$padj))
 [1] 18
+> na_genes <- res$gene_id[is.na(res$padj)]
+> # counts[-1]: every column but gene_id; rowSums(): each gene's
+> # total; the genes with 0 in every sample
+> zero <- counts$gene_id[rowSums(counts[-1]) == 0]
+> # %in%: TRUE for each na_genes value also in zero
+> sum(na_genes %in% zero)
 [1] 17
 ```
 
@@ -1945,7 +1975,9 @@ sum(na_genes %in% zero)
 ```{.python filename="ch14/explore.py"}
 res = pd.read_csv("data/counts/deseq2_results.tsv", sep="\t")
 na_genes = res.loc[res["padj"].isna(), "gene_id"]
+# Genes with 0 in every sample (axis=1: add along each row)
 zero = counts.loc[counts.drop(columns="gene_id").sum(axis=1) == 0, "gene_id"]
+# .isin(): True for each na_genes value also in zero
 print(res["padj"].isna().sum(), na_genes.isin(zero).sum())
 ```
 
@@ -1966,16 +1998,15 @@ depending on what you do with it:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-x <- c(10, NA, 20)
-mean(x)
-mean(x, na.rm = TRUE)
-mean(replace_na(x, 0))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> x <- c(10, NA, 20)
+> mean(x)
 [1] NA
+> # na.rm = TRUE: leave out the missing values
+> mean(x, na.rm = TRUE)
 [1] 15
+> # replace_na() (tidyr): put 0 where a value is missing
+> mean(replace_na(x, 0))
 [1] 10
 ```
 
@@ -1983,6 +2014,7 @@ mean(replace_na(x, 0))
 
 ```{.python filename="ch14/explore.py"}
 s = pd.Series([10, None, 20])
+# skipna=False: keep missing values in; .fillna(0): NaN to 0
 print(s.mean(), s.mean(skipna=False), s.fillna(0).mean())
 ```
 
@@ -2002,17 +2034,16 @@ wrong, but the choice changes the answer, so make it on purpose.
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-cat(format_tsv(select(joined, run, reads_1)))
-write.table(select(joined, run, reads_1), stdout(), sep = "\t")
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # format_tsv() (readr): the table as TSV text; cat() prints it
+> cat(format_tsv(select(joined, run, reads_1)))
 run	reads_1
 SRR6357070	50000
 SRR6357071	NA
 SRR6357072	NA
 SRR6357076	NA
+> # write.table(): base R's writer; stdout(): to the screen
+> write.table(select(joined, run, reads_1), stdout(), sep = "\t")
 "run"	"reads_1"
 "1"	"SRR6357070"	50000
 "2"	"SRR6357071"	NA
@@ -2027,6 +2058,8 @@ one field short, unless told otherwise.
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# .to_csv() with no file returns the text; index=False: no
+# row labels; na_rep: what to write for a missing value
 print(joined[["run", "reads_1"]].to_csv(sep="\t", index=False))
 print(joined[["run", "reads_1"]].to_csv(sep="\t", index=False, na_rep="NA"))
 ```
@@ -2099,17 +2132,17 @@ from the shell, and read it back with the same column types:
 
 ## R
 
-```{.r filename="ch14/explore.R"}
-schema <- cols(.default = col_character(), replicate = col_integer())
-samples <- read_tsv("data/meta/samples.tsv", col_types = schema, na = "NA")
-write_tsv(samples, "ch14/samples.tsv.gz", na = "NA")
-back <- read_tsv("ch14/samples.tsv.gz", col_types = schema, na = "NA")
-all.equal(back, samples)
-identical(back, samples)
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop): ch14/explore.R"}
+> # One schema: every column text, replicate a whole number;
+> # na = "NA": only NA means missing
+> schema <- cols(.default = col_character(), replicate = col_integer())
+> samples <- read_tsv("data/meta/samples.tsv", col_types = schema, na = "NA")
+> # write_tsv() (readr): a .gz name means gzip-compressed
+> write_tsv(samples, "ch14/samples.tsv.gz", na = "NA")
+> back <- read_tsv("ch14/samples.tsv.gz", col_types = schema, na = "NA")
+> all.equal(back, samples)
 [1] TRUE
+> identical(back, samples)
 [1] FALSE
 ```
 
@@ -2121,10 +2154,12 @@ differ. Compare values, not objects.
 ## Python
 
 ```{.python filename="ch14/explore.py"}
+# One schema: each column's type; NA the only missing token
 types = {"sample": "str", "run": "str", "geo_sample": "str",
          "condition": "str", "replicate": "int64"}
 samples = pd.read_csv("data/meta/samples.tsv", sep="\t", dtype=types,
                       keep_default_na=False, na_values=["NA"])
+# A .gz name: .to_csv() compresses with gzip
 samples.to_csv("ch14/samples.tsv.gz", sep="\t", index=False, na_rep="NA")
 back = pd.read_csv("ch14/samples.tsv.gz", sep="\t", dtype=types,
                    keep_default_na=False, na_values=["NA"])
@@ -2140,6 +2175,7 @@ True
 :::
 
 ```{.bash filename="Terminal (laptop)"}
+# zcat: decompress to the screen; < feeds the file in
 zcat < ch14/samples.tsv.gz | head -n 3
 ```
 
@@ -2225,7 +2261,7 @@ line, at least one data row, no quote characters); every check stops
 with a message naming the problem values and exit status 1, and leaves
 the previous output untouched. The file checks come first, before a
 table reader can quietly repair the file, so the R and Python scripts
-accept and reject the same files. Read it with the notes beside it.
+accept and reject the same files. Read it with the comments in it.
 
 ::: {.panel-tabset group="language"}
 
@@ -2233,43 +2269,57 @@ accept and reject the same files. Read it with the notes beside it.
 
 ```{.r filename="src/06_run_table.R"}
 #!/usr/bin/env Rscript
-# 06_run_table.R: check the run tables against each other and against the
-# read counts, then write one row per run.
-# Run from the project folder:  pixi run Rscript --vanilla src/06_run_table.R
+# 06_run_table.R: check the run tables against each other and
+# against the read counts, then write one row per run.
+# Run from the project folder:
+#   pixi run Rscript --vanilla src/06_run_table.R
 # Output: results/run_table.tsv (run, sample, geo_sample, condition,
-#   replicate, reads_1, reads_2), sorted by run; NA marks a missing value.
+#   replicate, reads_1, reads_2), sorted by run; NA: missing value.
 # Every check stops with a message and exit status 1, and leaves the
-# previous output as it was. src/06_run_table.py does the same in Python.
+# previous output as it was; src/06_run_table.py does the same.
 suppressPackageStartupMessages({
   library(readr); library(dplyr); library(tidyr)
 })
 
 # ---- settings: edit these ----
-reads_file   <- "data/meta/reads.tsv"  # <1>
+# The three inputs and the output. To test the script, change
+# these in a copy of it, never in this file
+reads_file   <- "data/meta/reads.tsv"
 samples_file <- "data/meta/samples.tsv"
 counts_file  <- "results/read_counts.tsv"
 out_file     <- "results/run_table.tsv"
 
-fail <- function(...) {  # <2>
+# fail(): print "run_table: ..." to standard error and quit
+# with exit status 1; every check below uses it
+fail <- function(...) {
   message("run_table: ", ...)
   quit(save = "no", status = 1)
 }
+# listed(): each value once, joined by commas, or "none"
 listed <- function(x) if (length(x) > 0) paste(unique(x), collapse = ", ") else "none"
 
+# read_text(): check one input file, then read it as text
 read_text <- function(path, needed) {
-  lines <- readLines(path, warn = FALSE)  # <3>
+  # First the file itself, line by line, before a table reader
+  # can repair it: data rows, no quotes, no repeated names
+  lines <- readLines(path, warn = FALSE)
   if (length(lines) < 2) fail(path, ": no data rows")
   if (any(grepl("\"", lines))) fail(path, ": quote character in the file")
   header <- strsplit(lines[1], "\t", fixed = TRUE)[[1]]
   if (anyDuplicated(header)) fail(path, ": column name repeated: ", listed(header[duplicated(header)]))
+  # Fields per line (tabs + 1): all as many as the header
   n_fields <- nchar(gsub("[^\t]", "", lines)) + 1
   ragged <- which(n_fields != n_fields[1])
   if (length(ragged) > 0) fail(path, ": line(s) ", listed(ragged), " do not have ", n_fields[1], " fields")
+  # Every column as text; na = character(): no missing tokens,
+  # so NA stays a name; trim_ws = FALSE: spaces stay visible
   df <- read_tsv(path, col_types = cols(.default = col_character()),
                  na = character(), trim_ws = FALSE, progress = FALSE)
   missing <- setdiff(needed, names(df))
   if (length(missing) > 0) fail(path, ": missing column(s) ", listed(missing))
-  for (col in needed) {  # <4>
+  # Each column the checks use: no empty value, no literal NA
+  # (the reserved marker), no spaces around a value
+  for (col in needed) {
     x <- df[[col]]
     if (any(is.na(x) | trimws(x) == "" | x == "NA")) fail(path, ": empty or NA value in column ", col)
     spaced <- x[x != trimws(x)]
@@ -2282,40 +2332,53 @@ read_text <- function(path, needed) {
 reads   <- read_text(reads_file, c("run", "sample", "fastq_1", "fastq_2"))
 samples <- read_text(samples_file, c("run", "sample", "geo_sample", "condition", "replicate"))
 counts  <- read_text(counts_file, c("file", "num_seqs"))
-if (anyDuplicated(reads$run)) fail(reads_file, ": run repeated: ", listed(reads$run[duplicated(reads$run)]))  # <5>
+# run is the key: unique in both metadata tables
+if (anyDuplicated(reads$run)) fail(reads_file, ": run repeated: ", listed(reads$run[duplicated(reads$run)]))
 if (anyDuplicated(samples$run)) fail(samples_file, ": run repeated: ", listed(samples$run[duplicated(samples$run)]))
+# replicate: up to 9 digits, which as.integer() converts
+# exactly (R's integers stop at 2,147,483,647)
 bad <- samples$replicate[!grepl("^[0-9]{1,9}$", samples$replicate)]
 if (length(bad) > 0) fail(samples_file, ": replicate is not a whole number of up to 9 digits: ", listed(bad))
 
 # Read counts: one row per (run, mate), both mates for every run.
-pattern <- "^(SRR[0-9]+)_([12])\\.fastq\\.gz$"  # <6>
+# Names like SRR..._1.fastq.gz; ( ) catch the run and mate
+pattern <- "^(SRR[0-9]+)_([12])\\.fastq\\.gz$"
 name <- basename(counts$file)
 if (!all(grepl(pattern, name))) fail(counts_file, ": file not named like SRR..._1.fastq.gz: ",
                                      listed(counts$file[!grepl(pattern, name)]))
+# Up to 15 digits: R stores the count as a decimal number,
+# which holds every whole number of that size exactly
 bad <- counts$num_seqs[!grepl("^[0-9]{1,15}$", counts$num_seqs)]
 if (length(bad) > 0) fail(counts_file, ": num_seqs is not a whole number of up to 15 digits: ", listed(bad))
+# run and mate from the name (\\1, \\2: what each ( ) caught)
 counts <- mutate(counts, run = sub(pattern, "\\1", name), mate = sub(pattern, "\\2", name),
                  num_seqs = as.numeric(num_seqs))
+# count() (dplyr): rows per (run, mate); n > 1: a repeat
 twice <- filter(count(counts, run, mate), n > 1)
 if (nrow(twice) > 0) fail(counts_file, ": counted more than once: ", listed(paste0(twice$run, "_", twice$mate)))
-gap <- filter(complete(counts, run, mate = c("1", "2")), is.na(num_seqs))  # <7>
+# complete() (tidyr): add any missing (run, mate), with NA
+gap <- filter(complete(counts, run, mate = c("1", "2")), is.na(num_seqs))
 if (nrow(gap) > 0) fail(paste0(gap$run, ": read ", gap$mate, " count missing", collapse = "; "))
+# One row per run: file_1, file_2, num_seqs_1, num_seqs_2
 wide <- pivot_wider(counts, id_cols = run, names_from = mate, values_from = c(file, num_seqs))
 
-# The two metadata tables: the same runs, and the same sample label for each.
-only_reads   <- anti_join(reads, samples, by = "run")$run  # <8>
+# The two metadata tables: the same runs, the same sample labels.
+# Two anti-joins, reported together
+only_reads   <- anti_join(reads, samples, by = "run")$run
 only_samples <- anti_join(samples, reads, by = "run")$run
 if (length(only_reads) + length(only_samples) > 0)
   fail("runs differ between the metadata tables\n  only in ", reads_file, ": ", listed(only_reads),
        "\n  only in ", samples_file, ": ", listed(only_samples))
+# Join one-to-one, nothing unmatched; the labels must agree
 meta <- inner_join(reads, samples, by = "run", suffix = c("_reads", "_samples"),
                    relationship = "one-to-one", unmatched = "error")
 if (any(meta$sample_reads != meta$sample_samples))
   fail("sample labels differ between the metadata tables for run(s) ",
        listed(meta$run[meta$sample_reads != meta$sample_samples]))
 
-# The read counts: exactly the metadata's runs, from the files reads.tsv lists.
-no_counts <- anti_join(meta, wide, by = "run")$run  # <9>
+# Read counts: exactly the metadata's runs, from the listed files.
+# Both ways; runs with metadata but no counts: what to run
+no_counts <- anti_join(meta, wide, by = "run")$run
 if (length(no_counts) > 0)
   fail("runs without read counts in ", counts_file, ": ", listed(no_counts),
        "\n  If you downloaded Chapter 10's runs: update src/01_count_reads.sh to Chapter 10's",
@@ -2323,76 +2386,48 @@ if (length(no_counts) > 0)
 extra <- anti_join(wide, meta, by = "run")$run
 if (length(extra) > 0) fail(counts_file, ": runs not in the metadata: ", listed(extra))
 table <- inner_join(meta, wide, by = "run", relationship = "one-to-one", unmatched = "error")
-wrong <- table$file_1 != table$fastq_1 | table$file_2 != table$fastq_2  # <10>
+# Counted files must be the ones reads.tsv lists for each run
+wrong <- table$file_1 != table$fastq_1 | table$file_2 != table$fastq_2
 if (any(wrong)) fail("read counts come from other files than ", reads_file, " lists, for run(s) ",
                      listed(table$run[wrong]))
+# Those files must exist, and read 1 must equal read 2
 fastqs <- c(table$fastq_1, table$fastq_2)
 if (!all(file.exists(fastqs))) fail("FASTQ files in ", reads_file, " not found: ", listed(fastqs[!file.exists(fastqs)]))
 if (any(table$num_seqs_1 != table$num_seqs_2))
   fail("read 1 and read 2 counts differ for run(s) ", listed(table$run[table$num_seqs_1 != table$num_seqs_2]))
 
-# Write through a temporary name; report only when the file is in place.
-out <- table |>  # <11>
+# Write via a temporary name; report once the file is in place.
+# Fixed column order; sprintf("%.0f"): whole numbers, no
+# decimals and no 1e+05; arrange() (dplyr): sort by run
+out <- table |>
   transmute(run, sample = sample_samples, geo_sample, condition, replicate = as.integer(replicate),
             reads_1 = sprintf("%.0f", num_seqs_1), reads_2 = sprintf("%.0f", num_seqs_2)) |>
   arrange(run)
 dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
-tmp <- sprintf("%s.%d.tmp", out_file, Sys.getpid())  # <12>
+# A temporary name in the same folder, with the process number
+# (Sys.getpid()), so two runs at once never share it
+tmp <- sprintf("%s.%d.tmp", out_file, Sys.getpid())
 write_tsv(out, tmp, na = "NA")
+# file.rename() only warns and returns FALSE: check it, and on
+# failure delete the temporary file and stop
 if (!suppressWarnings(file.rename(tmp, out_file))) {
   unlink(tmp)
   fail("could not replace ", out_file)
 }
+# The summary line: reached only if every check passed
 n <- nrow(out)
 k <- n_distinct(out$sample)
-cat(sprintf("run table: %d run%s, %d sample label%s; every run has metadata and read counts; read 1 = read 2 for every run\n",  # <13>
+cat(sprintf("run table: %d run%s, %d sample label%s; every run has metadata and read counts; read 1 = read 2 for every run\n",
             n, if (n == 1) "" else "s", k, if (k == 1) "" else "s"))
 cat(sprintf("wrote %s\n", out_file))
 ```
-1. The **settings block**: the three inputs and the output. Changing
-   these is how you point the script at the practice copies below,
-   never at the real metadata.
-2. `fail()` prints a message starting `run_table:` to standard error and
-   quits with exit status 1. Every check uses it, so a failed run never
-   reaches the writing step. The Python script prints the same messages.
-3. First the file itself, line by line, before any table reader
-   repairs it: at least one data row; no double quote anywhere (a
-   writer adds quotes to protect a tab or line break inside a value,
-   which a shell-readable TSV must not have); no column name twice;
-   and every line with as many fields as the header. Then every
-   column as text, **no missing tokens** (`na = character()`, so `NA`
-   stays a name), and `trim_ws = FALSE` so spaces stay visible.
-4. For each column the checks use: no empty value and no literal `NA`
-   (the reserved marker); no spaces around a value.
-5. `run` is the key: unique in both metadata tables. `replicate` must
-   be a whole number of up to 9 digits, which `as.integer()` converts
-   exactly (R's integers stop at 2,147,483,647).
-6. The read-count file names must look like `SRR…_1.fastq.gz` or
-   `_2`, and `num_seqs` must be a whole number of up to 15 digits: R
-   stores it as a decimal number, which holds every whole number of
-   that size exactly. `run` and `mate` come from the name
-   (@sec-tabular-data-tidy).
-7. Exactly one row per (run, mate): `count()` finds repeats, and
-   `complete()` adds any missing (run, mate) pair with `NA`, which then
-   gets its own message ("read 2 count missing"). Then the pivot.
-8. Coverage between the two metadata tables: two anti-joins, reported
-   together. Then an inner join by `run`, one-to-one, with
-   `unmatched = "error"`, and a check that the two `sample` columns
-   agree.
-9. Coverage of the read counts, both ways. A run with metadata but no
-   counts gives the mixed-state message, with what to run.
-10. The counted files must be the files `reads.tsv` lists for that run
-    (so the right totals from the wrong files cannot pass); they must
-    exist; and read 1 must equal read 2.
-11. The output columns, in a fixed order; counts as plain whole numbers
-    (`sprintf("%.0f", …)`: no decimals, no `1e+05`); sorted by `run`.
-12. Written under a temporary name in the same folder, then renamed
-    (@sec-shell-scripts). The name carries the process number
-    (`Sys.getpid()`), so two runs at once never share it. If the rename
-    fails, the script deletes the temporary file and stops:
-    `file.rename()` only warns and returns `FALSE`, so the script must
-    check it.
-13. The summary line, printed only after the file is in place.
+A double quote anywhere stops the script: a writer adds quotes to
+protect a tab or a line break inside a value, which a shell-readable
+TSV must not have. The file names are split into run and mate as in
+@sec-tabular-data-tidy. Checking the counted files against the ones
+`reads.tsv` lists means that the right totals from the wrong files
+cannot pass. The temporary name and the rename follow
+@sec-shell-scripts.
 
 ## Python
 
@@ -2414,23 +2449,31 @@ from pathlib import Path
 import pandas as pd
 
 # ---- settings: edit these ----
-READS_FILE = "data/meta/reads.tsv"  # <1>
+# The three inputs and the output. To test the script, change
+# these in a copy of it, never in this file
+READS_FILE = "data/meta/reads.tsv"
 SAMPLES_FILE = "data/meta/samples.tsv"
 COUNTS_FILE = "results/read_counts.tsv"
 OUT_FILE = "results/run_table.tsv"
 
 
-def fail(*parts):  # <2>
+# fail(): print "run_table: ..." to standard error and exit
+# with status 1; every check below uses it
+def fail(*parts):
     print("run_table: " + "".join(str(p) for p in parts), file=sys.stderr)
     sys.exit(1)
 
 
+# listed(): each value once, joined by commas, or "none"
 def listed(values):
     return ", ".join(dict.fromkeys(values)) or "none"
 
 
+# read_text(): check one input file, then read it as text
 def read_text(path, needed):
-    lines = Path(path).read_text(encoding="utf-8").split("\n")  # <3>
+    # First the file itself, line by line, before pandas can
+    # repair it: data rows, no quotes, no repeated names
+    lines = Path(path).read_text(encoding="utf-8").split("\n")
     if lines[-1] == "":
         lines.pop()
     if len(lines) < 2:
@@ -2441,15 +2484,20 @@ def read_text(path, needed):
     repeated = [c for c in header if header.count(c) > 1]
     if repeated:
         fail(path, ": column name repeated: ", listed(repeated))
+    # Fields per line (tabs + 1): all as many as the header
     n_fields = [line.count("\t") + 1 for line in lines]
     ragged = [str(i) for i, n in enumerate(n_fields, start=1) if n != n_fields[0]]
     if ragged:
         fail(path, ": line(s) ", listed(ragged), " do not have ", n_fields[0], " fields")
+    # Every column as text (dtype=str), no missing tokens, so
+    # NA stays a name; pandas keeps spaces
     df = pd.read_csv(path, sep="\t", dtype=str, keep_default_na=False, na_values=[])
     missing = [c for c in needed if c not in df.columns]
     if missing:
         fail(path, ": missing column(s) ", listed(missing))
-    for col in needed:  # <4>
+    # Each column the checks use: no empty value, no literal
+    # NA (the reserved marker), no spaces around a value
+    for col in needed:
         x = df[col]
         if (x.isna() | (x.str.strip(" \t\r\n") == "") | (x == "NA")).any():
             fail(path, ": empty or NA value in column ", col)
@@ -2463,48 +2511,59 @@ def read_text(path, needed):
 reads = read_text(READS_FILE, ["run", "sample", "fastq_1", "fastq_2"])
 samples = read_text(SAMPLES_FILE, ["run", "sample", "geo_sample", "condition", "replicate"])
 counts = read_text(COUNTS_FILE, ["file", "num_seqs"])
-for path, df in [(READS_FILE, reads), (SAMPLES_FILE, samples)]:  # <5>
+# run is the key: unique in both metadata tables
+for path, df in [(READS_FILE, reads), (SAMPLES_FILE, samples)]:
     if not df["run"].is_unique:
         fail(path, ": run repeated: ", listed(df.loc[df["run"].duplicated(), "run"]))
+# replicate: up to 9 digits, the same limit as the R script
 bad = samples.loc[~samples["replicate"].str.fullmatch(r"[0-9]{1,9}"), "replicate"]
 if len(bad) > 0:
     fail(SAMPLES_FILE, ": replicate is not a whole number of up to 9 digits: ", listed(bad))
 
 # Read counts: one row per (run, mate), both mates for every run.
-parts = counts["file"].str.extract(r"(?:^|/)(SRR[0-9]+)_([12])\.fastq\.gz$")  # <6>
+# Names like SRR..._1.fastq.gz; ( ) catch the run and mate
+parts = counts["file"].str.extract(r"(?:^|/)(SRR[0-9]+)_([12])\.fastq\.gz$")
 if parts.isna().any(axis=None):
     fail(COUNTS_FILE, ": file not named like SRR..._1.fastq.gz: ",
          listed(counts.loc[parts[0].isna(), "file"]))
+# num_seqs: up to 15 digits, the limit the R script needs
 bad = counts.loc[~counts["num_seqs"].str.fullmatch(r"[0-9]{1,15}"), "num_seqs"]
 if len(bad) > 0:
     fail(COUNTS_FILE, ": num_seqs is not a whole number of up to 15 digits: ", listed(bad))
+# run and mate from the name; num_seqs as whole numbers
 counts = counts.assign(run=parts[0], mate=parts[1], num_seqs=counts["num_seqs"].astype("int64"))
+# .duplicated(): a (run, mate) pair seen before is a repeat
 twice = counts.loc[counts.duplicated(["run", "mate"])]
 if len(twice) > 0:
     fail(COUNTS_FILE, ": counted more than once: ", listed(twice["run"] + "_" + twice["mate"]))
-have = set(zip(counts["run"], counts["mate"]))  # <7>
+# The (run, mate) pairs present: a missing mate gets a message
+have = set(zip(counts["run"], counts["mate"]))
 gap = [f"{r}: read {m} count missing" for r in sorted(set(counts["run"])) for m in "12" if (r, m) not in have]
 if gap:
     fail("; ".join(gap))
+# One row per run; flatten the column names to file_1, ...
 wide = counts.pivot(index="run", columns="mate", values=["file", "num_seqs"])
 wide.columns = [f"{value}_{mate}" for value, mate in wide.columns]
 wide = wide.reset_index()
 
-# The two metadata tables: the same runs, and the same sample label for each.
-both = reads.merge(samples, on="run", how="outer", suffixes=("_reads", "_samples"),  # <8>
+# The two metadata tables: the same runs, the same sample labels.
+# Outer, one-to-one merge; indicator: runs unmatched on a side
+both = reads.merge(samples, on="run", how="outer", suffixes=("_reads", "_samples"),
                    validate="one_to_one", indicator=True)
 only_reads = both.loc[both["_merge"] == "left_only", "run"]
 only_samples = both.loc[both["_merge"] == "right_only", "run"]
 if len(only_reads) + len(only_samples) > 0:
     fail("runs differ between the metadata tables\n  only in ", READS_FILE, ": ", listed(only_reads),
          "\n  only in ", SAMPLES_FILE, ": ", listed(only_samples))
+# Then the sample labels must agree
 meta = both.drop(columns="_merge")
 if (meta["sample_reads"] != meta["sample_samples"]).any():
     fail("sample labels differ between the metadata tables for run(s) ",
          listed(meta.loc[meta["sample_reads"] != meta["sample_samples"], "run"]))
 
-# The read counts: exactly the metadata's runs, from the files reads.tsv lists.
-cover = meta.merge(wide, on="run", how="outer", validate="one_to_one", indicator=True)  # <9>
+# Read counts: exactly the metadata's runs, from the listed files.
+# Both ways; runs with metadata but no counts: what to run
+cover = meta.merge(wide, on="run", how="outer", validate="one_to_one", indicator=True)
 no_counts = cover.loc[cover["_merge"] == "left_only", "run"]
 if len(no_counts) > 0:
     fail("runs without read counts in ", COUNTS_FILE, ": ", listed(no_counts),
@@ -2514,10 +2573,12 @@ extra = cover.loc[cover["_merge"] == "right_only", "run"]
 if len(extra) > 0:
     fail(COUNTS_FILE, ": runs not in the metadata: ", listed(extra))
 table = cover.drop(columns="_merge")
-wrong = (table["file_1"] != table["fastq_1"]) | (table["file_2"] != table["fastq_2"])  # <10>
+# Counted files must be the ones reads.tsv lists for each run
+wrong = (table["file_1"] != table["fastq_1"]) | (table["file_2"] != table["fastq_2"])
 if wrong.any():
     fail("read counts come from other files than ", READS_FILE, " lists, for run(s) ",
          listed(table.loc[wrong, "run"]))
+# Those files must exist, and read 1 must equal read 2
 fastqs = list(table["fastq_1"]) + list(table["fastq_2"])
 gone = [f for f in fastqs if not Path(f).exists()]
 if gone:
@@ -2526,68 +2587,37 @@ if (table["num_seqs_1"] != table["num_seqs_2"]).any():
     fail("read 1 and read 2 counts differ for run(s) ",
          listed(table.loc[table["num_seqs_1"] != table["num_seqs_2"], "run"]))
 
-# Write through a temporary name; report only when the file is in place.
-out = pd.DataFrame({"run": table["run"], "sample": table["sample_samples"],  # <11>
+# Write via a temporary name; report once the file is in place.
+# Fixed column order, counts as whole numbers, sorted by run
+out = pd.DataFrame({"run": table["run"], "sample": table["sample_samples"],
                     "geo_sample": table["geo_sample"], "condition": table["condition"],
                     "replicate": table["replicate"].astype("int64"),
                     "reads_1": table["num_seqs_1"].astype("int64"),
                     "reads_2": table["num_seqs_2"].astype("int64")}).sort_values("run")
 Path(OUT_FILE).parent.mkdir(parents=True, exist_ok=True)
-tmp = Path(f"{OUT_FILE}.{os.getpid()}.tmp")  # <12>
+# A temporary name in the same folder, with the process number
+# (os.getpid()), so two runs at once never share it
+tmp = Path(f"{OUT_FILE}.{os.getpid()}.tmp")
+# lineterminator="\n": Linux line endings on every system
 out.to_csv(tmp, sep="\t", index=False, na_rep="NA", lineterminator="\n")
+# If the rename fails: delete the temporary file and stop
 try:
     tmp.replace(OUT_FILE)
 except OSError:
     tmp.unlink()
     fail("could not replace ", OUT_FILE)
+# The summary line: reached only if every check passed
 n, k = len(out), out["sample"].nunique()
-print(f"run table: {n} run{'' if n == 1 else 's'}, {k} sample label{'' if k == 1 else 's'}; "  # <13>
+print(f"run table: {n} run{'' if n == 1 else 's'}, {k} sample label{'' if k == 1 else 's'}; "
       "every run has metadata and read counts; read 1 = read 2 for every run")
 print(f"wrote {OUT_FILE}")
 ```
-1. The **settings block**: the three inputs and the output. Changing
-   these is how you point the script at the practice copies below,
-   never at the real metadata.
-2. `fail()` prints a message starting `run_table:` to standard error and
-   exits with status 1. Every check uses it, so a failed run never
-   reaches the writing step. The R script prints the same messages.
-3. First the file itself, line by line, before pandas repairs it (pandas
-   fills a short row with NaN, renames a repeated column name, and can
-   turn an extra field into row labels): at least one data row; no
-   double quote anywhere; no column name twice; and every line with as
-   many fields as the header. Then every column as text (`dtype=str`),
-   **no missing tokens** (`keep_default_na=False, na_values=[]`, so
-   `NA` stays a name). pandas keeps spaces.
-4. For each column the checks use: no empty value and no literal `NA`
-   (the reserved marker); no spaces around a value.
-5. `run` is the key: unique in both metadata tables. `replicate` must
-   be a whole number of up to 9 digits, the same limit as the R script.
-6. The read-count file names must look like `SRR…_1.fastq.gz` or
-   `_2`, and `num_seqs` must be a whole number of up to 15 digits (the
-   limit the R script needs). `run` and `mate` come from the name
-   (@sec-tabular-data-tidy).
-7. Exactly one row per (run, mate): `.duplicated()` finds repeats, and
-   the set of (run, mate) pairs finds a missing mate, which gets its own
-   message ("read 2 count missing"). Then the pivot, with its two-level
-   column names flattened to `file_1`, `num_seqs_1`, ….
-8. Coverage between the two metadata tables: one outer merge with
-   `indicator=True` and `validate="one_to_one"`, both sides reported
-   together. Then a check that the two `sample` columns agree.
-9. Coverage of the read counts, both ways, the same way. A run with
-   metadata but no counts gives the mixed-state message, with what to
-   run.
-10. The counted files must be the files `reads.tsv` lists for that run
-    (so the right totals from the wrong files cannot pass); they must
-    exist; and read 1 must equal read 2.
-11. The output columns, in a fixed order, counts as whole numbers,
-    sorted by `run`.
-12. Written under a temporary name in the same folder, with the process
-    number (`os.getpid()`) so two runs at once never share it, then
-    renamed (@sec-shell-scripts). If the rename fails, the script
-    deletes the temporary file and stops with the same message as the
-    R script. `lineterminator="\n"` keeps Linux line endings on every
-    system.
-13. The summary line, printed only after the file is in place.
+The file checks come before `pd.read_csv()` because pandas repairs
+what it reads: it fills a short row with NaN, renames a repeated column
+name, and can turn an extra field into row labels. The rest follows the
+R script step by step, with the same messages: one outer merge with
+`indicator=True` and `validate="one_to_one"` for each coverage check,
+and the same temporary name and rename (@sec-shell-scripts).
 
 :::
 
@@ -2600,6 +2630,8 @@ chapter's **Outcome check**.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# --vanilla: no R start-up files; &&: show the table and its
+# MD5 only if the script worked
 pixi run Rscript --vanilla src/06_run_table.R &&
   cat results/run_table.tsv && md5sum results/run_table.tsv
 ```
@@ -2608,6 +2640,7 @@ pixi run Rscript --vanilla src/06_run_table.R &&
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# &&: show the table and its MD5 only if the script worked
 pixi run python src/06_run_table.py &&
   cat results/run_table.tsv && md5sum results/run_table.tsv
 ```
@@ -2665,6 +2698,7 @@ you are, set your name and email as shown there first):
 
 ```{.bash filename="Terminal (laptop)"}
 git add src/06_run_table.R
+# -m: the commit message
 git commit -m "Add 06_run_table.R: one checked row per run"
 ```
 
@@ -2672,6 +2706,7 @@ git commit -m "Add 06_run_table.R: one checked row per run"
 
 ```{.bash filename="Terminal (laptop)"}
 git add src/06_run_table.py
+# -m: the commit message
 git commit -m "Add 06_run_table.py: one checked row per run"
 ```
 
@@ -2687,6 +2722,7 @@ condition has, and rerun:
 ## R
 
 ```{.r filename="src/06_run_table.R (add at the end)"}
+# count() (dplyr): the number of runs for each condition
 print(count(out, condition))
 ```
 
@@ -2701,6 +2737,8 @@ print(count(out, condition))
 ## Python
 
 ```{.python filename="src/06_run_table.py (add at the end)"}
+# The number of runs for each condition; .to_string(): print
+# it without the Name and dtype line
 print(out["condition"].value_counts().to_string())
 ```
 
@@ -2719,7 +2757,10 @@ Every reader gets the same practice inputs, so your own project's state
 good one-run set and three copies with one error each:
 
 ```{.bash filename="Terminal (laptop)"}
+# &&: go into the folder only if mkdir worked
 mkdir -p ch14/breaks/good && cd ch14/breaks
+# A good set of the three inputs, one run each; each printf takes
+# the words 4 (5, 8) at a time, one header or row per line
 printf '%s\t%s\t%s\t%s\n' sample run fastq_1 fastq_2 \
   WT_REP1 SRR6357070 data/raw/SRR6357070_1.fastq.gz data/raw/SRR6357070_2.fastq.gz > good/reads.tsv
 printf '%s\t%s\t%s\t%s\t%s\n' sample run geo_sample condition replicate \
@@ -2727,7 +2768,10 @@ printf '%s\t%s\t%s\t%s\t%s\n' sample run geo_sample condition replicate \
 printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' file format type num_seqs sum_len min_len avg_len max_len \
   data/raw/SRR6357070_1.fastq.gz FASTQ DNA 50000 5050000 101 101.0 101 \
   data/raw/SRR6357070_2.fastq.gz FASTQ DNA 50000 5050000 101 101.0 101 > good/read_counts.tsv
+# Three copies of the good set
 for set in a_typo b_space c_dup; do mkdir -p "$set" && cp good/*.tsv "$set"/; done
+# One error in each copy. sed -i: change the file in place; \t: a
+# tab; tail -n 1 ... >> adds the last row a second time
 sed -i 's/SRR6357070/SRR6357007/' a_typo/samples.tsv
 sed -i 's/^WT_REP1\tSRR6357070\t/WT_REP1\tSRR6357070 \t/' b_space/reads.tsv
 tail -n 1 c_dup/samples.tsv >> c_dup/samples.tsv
@@ -2768,6 +2812,7 @@ out_file     <- "ch14/run_table_test.tsv"
 
 ```{.bash filename="Terminal (laptop)"}
 pixi run Rscript --vanilla ch14/run_table_break.R
+# The checksum of the table it wrote, to compare later
 md5sum ch14/run_table_test.tsv
 ```
 
@@ -2786,6 +2831,7 @@ OUT_FILE = "ch14/run_table_test.tsv"
 
 ```{.bash filename="Terminal (laptop)"}
 pixi run python ch14/run_table_break.py
+# The checksum of the table it wrote, to compare later
 md5sum ch14/run_table_test.tsv
 ```
 
@@ -2807,6 +2853,7 @@ good table is unchanged:
 ## R
 
 ```{.bash filename="Terminal (laptop)"}
+# ;: run echo even if the script failed; $?: its exit status
 pixi run Rscript --vanilla ch14/run_table_break.R; echo "exit status $?"
 md5sum ch14/run_table_test.tsv
 ```
@@ -2814,6 +2861,7 @@ md5sum ch14/run_table_test.tsv
 ## Python
 
 ```{.bash filename="Terminal (laptop)"}
+# ;: run echo even if the script failed; $?: its exit status
 pixi run python ch14/run_table_break.py; echo "exit status $?"
 md5sum ch14/run_table_test.tsv
 ```
@@ -3028,6 +3076,7 @@ space disappears). Sample names should be `S` and a number. In
 it and record the fix, or ask.
 
 ```{.bash filename="Terminal (laptop)"}
+# '%s\r\n': each quoted row, with a Windows line ending
 printf '%s\r\n' 'sample,run,condition,reads' 'S1,SRR01,control,120' 'S2 ,SRR02,control,98' \
   's3,SRR03,treated,<5' 'S4,SRR04,treated,77' 'S4,SRR04,treated,77' 'S5,SRR05,treated,64' \
   'S5,SRR05,control,64' > ch14/samples_messy.csv

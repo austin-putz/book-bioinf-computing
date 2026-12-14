@@ -432,7 +432,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 9 Working remotely | 0 | 73 boxes; no snapshots | **committed** |
 | 10 HPC and SLURM | 19 | job scripts with snapshots | **committed** |
 | 11 Language landscape | 10 | Makefile explained in text, not comments (keeps `Makefile:2` and the figure true) | **committed** |
-| 12 R essentials | 18 | teaches `::` (keep that lesson; apply the rule elsewhere); snapshots | not started |
+| 12 R essentials | 18 | `::` lesson kept; script settings comments moved above their lines (they wrapped) | **committed** |
 | 13 Python essentials | 10 | snapshots | not started |
 | 14 Tabular data | 34 | 81 boxes; snapshot | not started |
 | 15 FASTA and FASTQ | 0 | the worked example | **committed** |

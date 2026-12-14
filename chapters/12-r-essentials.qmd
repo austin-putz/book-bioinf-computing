@@ -119,7 +119,7 @@ cd ~/bioinf-computing
 pixi run R
 ```
 
-```{.console}
+```{.r .transcript filename="R console (laptop)"}
 > 1 + 1
 [1] 2
 > sqrt(16)
@@ -157,6 +157,7 @@ Leave with `q()`; when R asks `Save workspace image? [y/n/c]`, answer
 The same R runs one line from the shell, without opening the console:
 
 ```{.bash filename="Terminal (laptop)"}
+# -e: run the R code in quotes, then exit
 pixi run Rscript -e 'sqrt(16)'
 ```
 
@@ -165,7 +166,7 @@ pixi run Rscript -e 'sqrt(16)'
 ```
 
 Now a script. Make the practice folder, open a new file
-`ch12/hello.R` in VS Code (`code ch12/hello.R`), paste these three
+`ch12/hello.R` in VS Code (`code ch12/hello.R`), paste these
 lines, and save:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -174,8 +175,10 @@ code ~/bioinf-computing/ch12/hello.R
 ```
 
 ```{.r filename="ch12/hello.R"}
-x <- sqrt(16)      # assignment: stores the value, prints nothing
-x                  # a bare value at top level: printed
+# An assignment: stores the value, prints nothing
+x <- sqrt(16)
+# A bare value on its own line: printed
+x
 cat("x is", x, "\n")
 ```
 
@@ -228,17 +231,15 @@ file says, and ends.
 
 **Which R?** A Mac may also have CRAN's R in `/usr/local/bin`, and a
 cluster has R modules (@sec-hpc-slurm-modules). `type -a`
-(@sec-linux-system-path) lists every `R` the shell can find, in order:
-
-```{.bash filename="Terminal (laptop)"}
-type -a Rscript
-pixi run bash -c 'type -a Rscript'
-```
-
+(@sec-linux-system-path) lists every `R` the shell can find, in order.
 On the Intel Mac, which also has CRAN's R (paths shortened):
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -a: every Rscript on the PATH, in order, not only the first
+$ type -a Rscript
 Rscript is /usr/local/bin/Rscript
+$ # The same inside the environment (bash -c: run this command line)
+$ pixi run bash -c 'type -a Rscript'
 Rscript is …/bioinf-computing/.pixi/envs/default/bin/Rscript
 Rscript is /usr/local/bin/Rscript
 ```
@@ -358,6 +359,8 @@ proof: two different R installations can both be 4.4.3. In the R
 terminal:
 
 ```{.r filename="R console (laptop)"}
+# Where this R is installed, where it finds languageserver,
+# and the folders it loads packages from
 R.home()
 find.package("languageserver")
 .libPaths()
@@ -380,6 +383,8 @@ script with three bars:
 
 ```{.r filename="ch12/try.R"}
 library(ggplot2)
+# ggplot() (ggplot2): a tiny table, x on one axis, y on the other;
+# geom_col() draws one bar per x, as tall as its y
 ggplot(data.frame(x = c("a", "b", "c"), y = c(2, 5, 3)), aes(x, y)) +
   geom_col()
 ```
@@ -439,6 +444,7 @@ n_reads / 4
 round(2.567)
 round(2.567, digits = 1)
 round(digits = 1, x = 2.567)
+# log(): the natural log, unless you give a base
 log(100)
 log(100, base = 10)
 ```
@@ -514,6 +520,7 @@ it has fewer.
 
 ```{r}
 #| filename: "R console (laptop)"
+# class(): the type of a value
 class(50000)
 class(50000L)
 class("WT_REP1")
@@ -751,9 +758,11 @@ From the project folder:
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
 mkdir -p data/counts
+# -f: stop on a server error; -L: follow redirects; -o: file to save
 curl -fL -o data/counts/gene_counts.tsv {{< var bookdata-url >}}/gene_counts.tsv
 curl -fL -o data/counts/deseq2_results.tsv {{< var bookdata-url >}}/deseq2_results.tsv
 curl -fL -o data/meta/count_samples.tsv {{< var bookdata-url >}}/count_samples.tsv
+# The three files' checksums, to compare with the book's
 md5sum data/counts/*.tsv data/meta/count_samples.tsv
 ```
 
@@ -772,7 +781,10 @@ c97b33d453310cdc7374970f1ec422b6  deseq2_results.tsv
 ```
 
 ```{.bash filename="Terminal (laptop)"}
+# -c: check each file against the list. && runs the next command
+# only if the one before it worked
 cd data/counts && md5sum -c checksums.md5 && cd ~/bioinf-computing
+# a-w: no one may write, to the files and then to the folder
 chmod a-w data/counts/* data/counts
 ```
 
@@ -824,18 +836,18 @@ options(width = 76)
 
 ```{r}
 #| filename: "R console (laptop)"
-library(readr)                                      # <1>
-counts <- read_tsv("data/counts/gene_counts.tsv")   # <2>
+# library(): attach a package, here readr, the tidyverse's table
+# reader, so its functions work by their short names
+library(readr)
+# read_tsv() (readr): read a tab-separated file
+counts <- read_tsv("data/counts/gene_counts.tsv")
 counts
+# dim(): the number of rows, then of columns
 dim(counts)
 ```
-1. `library()` attaches a package, here readr, the tidyverse's table
-   reader, so its functions work by their short names
-   (@sec-r-essentials-packages).
-2. `read_tsv()` reads a tab-separated file. The path is relative to the
-   **working directory** (`getwd()`), not to any script.
 
-**Name it.** `read_tsv()` first prints a **column specification**: how
+**Name it.** (`library()` gets its own section,
+@sec-r-essentials-packages.) `read_tsv()` first prints a **column specification**: how
 many rows and columns it read, the separator, and the type it chose for
 each column (`chr` for text, `dbl` for double). Read it: it is your
 first check of what the file holds. Here, one text column, `gene_id`,
@@ -845,7 +857,9 @@ and five number columns, as expected. Once you have read it, add
 type) that prints only its first rows and shows each column's type
 under its name. readr reads every number as double, even whole counts;
 that is fine (whole is what matters, below). `read_csv()` is the same
-for commas (`csv-is-csv`). The path rule matters: the book always runs
+for commas (`csv-is-csv`). The path in `read_tsv()` is relative to the
+**working directory** (`getwd()`), not to any script, and that rule
+matters: the book always runs
 R from the project folder, and scripts never call `setwd()`
 (`relative-to-script`). Compressed files ending `.gz` are read directly.
 @tbl-read-functions lists the readers you will meet, for reference.
@@ -858,16 +872,15 @@ then convert:
 ```{r}
 #| filename: "R console (laptop)"
 library(tibble)
-m <- counts |> column_to_rownames("gene_id") |> as.matrix()   # <1>
+# |> (the pipe): the left side becomes the next call's first input.
+# column_to_rownames() (tibble): gene_id becomes the row names
+m <- counts |> column_to_rownames("gene_id") |> as.matrix()
 dim(m)
 m[1:3, ]
 ```
-1. `|>` is the pipe: it passes the left side as the first argument of
-   the next call, so this reads "take `counts`, then move `gene_id` to
-   row names, then make a matrix". `column_to_rownames()` is from the
-   tibble package.
 
-`as.matrix()` gives a numeric matrix only if every remaining column is
+Read `|>` as "then": take `counts`, then move `gene_id` to row names,
+then make a matrix. `as.matrix()` gives a numeric matrix only if every remaining column is
 numeric: leave one text column in (a `gene_name`, say) and the whole
 matrix becomes text. That is why the ID goes to row names first.
 `m[1:3, ]` is base R's bracket form, rows 1 to 3 and all columns; the
@@ -903,21 +916,21 @@ before you check it:
 
 ```{r}
 #| filename: "R console (laptop)"
-stopifnot(nrow(counts) > 0, ncol(counts) > 1)                              # <1>
-stopifnot(all(vapply(counts[-1], is.numeric, logical(1))))                 # <2>
-stopifnot(!anyNA(m), all(is.finite(m)), all(m >= 0), all(m == round(m)))   # <3>
+# stopifnot(): stop with an error if a condition is not TRUE, and
+# print nothing if all are. First: the table is not empty
+stopifnot(nrow(counts) > 0, ncol(counts) > 1)
+# Every column after the first (counts[-1]) is numeric: vapply()
+# runs is.numeric on each column, one TRUE or FALSE per column
+stopifnot(all(vapply(counts[-1], is.numeric, logical(1))))
+# In m: no missing, infinite, or negative values; every value whole
+stopifnot(!anyNA(m), all(is.finite(m)), all(m >= 0), all(m == round(m)))
 ```
-1. `stopifnot()` stops with an error if any condition is not `TRUE`,
-   and prints nothing when all are. An empty table would pass the other
-   checks.
-2. Every column after the first (`counts[-1]`) is numeric. `vapply()`
-   runs `is.numeric` on each column and returns one `TRUE`/`FALSE` per
-   column; a text column would make `m` text.
-3. No missing, infinite, or negative values, and every value whole.
-   `m == round(m)` alone would let negative numbers through and give
-   `NA` for missing values, so those are ruled out first.
 
-No output means every check passed.
+No output means every check passed. The first check is there because
+an empty table would pass the other two; the second, because one text
+column would make all of `m` text (the `as.matrix()` trap above). In
+the third, `m == round(m)` alone would let negative numbers through and
+give `NA` for missing values, so those are ruled out first.
 
 **Not every table of numbers is a count table.** nf-core's test data
 include another small table, `countFile.tsv`. Download it into the
@@ -927,12 +940,8 @@ practice folder and read it:
 curl -fL -o ch12/countFile.tsv {{< var testdata-url >}}/testdata/deseq2qc/countFile.tsv
 ```
 
-```{.r filename="R console (laptop)"}
-cf <- read_tsv("ch12/countFile.tsv")
-cf
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop)"}
+> cf <- read_tsv("ch12/countFile.tsv")
 Rows: 17 Columns: 7
 ── Column specification ────────────────────────────────────────────────────────
 Delimiter: "\t"
@@ -941,6 +950,7 @@ dbl (5): RAP1_IAA_30M_REP1, RAP1_UNINDUCED_REP1, RAP1_UNINDUCED_REP2, WT_REP...
 
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
+> cf
 # A tibble: 17 × 7
    gene_id   gene_name RAP1_IAA_30M_REP1 RAP1_UNINDUCED_REP1 RAP1_UNINDUCED_REP2
    <chr>     <chr>                 <dbl>               <dbl>               <dbl>
@@ -957,14 +967,13 @@ which splits reads that fit several genes. Make a matrix of the five
 number columns (dropping `gene_id` and `gene_name`, the first two) and
 run the whole-number check on it:
 
-```{.r filename="R console (laptop)"}
-cf_m <- as.matrix(cf[, -(1:2)])
-is.numeric(cf_m)
-all(cf_m == round(cf_m))
-```
-
-```{.console}
+```{.r .transcript filename="R console (laptop)"}
+> # cf[, -(1:2)]: every column except the first two
+> cf_m <- as.matrix(cf[, -(1:2)])
+> is.numeric(cf_m)
 [1] TRUE
+> # Is each value equal to itself rounded? all(): every one TRUE?
+> all(cf_m == round(cf_m))
 [1] FALSE
 ```
 
@@ -1046,19 +1055,22 @@ table task:
 ```{r}
 #| filename: "R console (laptop)"
 library(dplyr)
+# select() (dplyr): keep columns, by name
 counts |> select(gene_id, WT_REP1, WT_REP2)
+# filter() (dplyr): keep the rows where the condition is TRUE
 counts |> filter(WT_REP2 > 1000)
 ```
 
 ```{r}
 #| filename: "R console (laptop)"
-counts |> filter(WT_REP2 > 1000) |> select(gene_id, WT_REP1, WT_REP2)   # <1>
+# Read |> as "then": take counts, then keep the rows where WT_REP2
+# is above 1,000, then keep three columns
+counts |> filter(WT_REP2 > 1000) |> select(gene_id, WT_REP1, WT_REP2)
 counts |> filter(gene_id == "YAL005C") |> select(gene_id, WT_REP1, WT_REP2)
 counts |> filter(grepl("^YAR", gene_id)) |> select(gene_id, WT_REP1, WT_REP2)
+# arrange(), desc(), slice_head() (dplyr): sort, largest first, top 5
 counts |> arrange(desc(WT_REP2)) |> slice_head(n = 5) |> select(gene_id, WT_REP2)
 ```
-1. Read `|>` as "then": take `counts`, then keep rows where `WT_REP2`
-   is above 1,000, then keep three columns.
 
 `library(dplyr)` prints a start-up note: dplyr has functions with the
 same names as functions that come with R (`filter`, `setdiff`, …), and
@@ -1097,6 +1109,7 @@ One column as a vector:
 #| filename: "R console (laptop)"
 head(counts$WT_REP2)
 head(counts[["WT_REP2"]])
+# pull() (dplyr): one column of a table, as a vector
 head(pull(counts, WT_REP2))
 ```
 
@@ -1169,6 +1182,7 @@ dim(res)
 sum(is.na(res$padj))
 nrow(filter(res, padj < 0.05))
 nrow(res[res$padj < 0.05, ])
+# !is.na(res$padj) &: only rows whose padj is not missing
 nrow(res[!is.na(res$padj) & res$padj < 0.05, ])
 ```
 
@@ -1177,6 +1191,7 @@ data show why. Four genes, one with a missing `padj`:
 
 ```{r}
 #| filename: "R console (laptop)"
+# tibble() (tibble): build a table from columns
 toy_res <- tibble(gene = c("A", "B", "C", "D"), padj = c(0.01, NA, 0.3, 0.04))
 toy_res$padj < 0.05
 filter(toy_res, padj < 0.05)
@@ -1277,6 +1292,7 @@ sample sheet from @sec-organizing-projects-metadata:
 samples <- read_tsv("data/meta/samples.tsv", show_col_types = FALSE)
 colnames(m)
 setdiff(colnames(m), samples$sample)
+# duplicated(): TRUE for each value seen earlier in the vector
 duplicated(samples$sample)
 ```
 
@@ -1312,8 +1328,11 @@ Now the checks, on the right table:
 
 ```{r}
 #| filename: "R console (laptop)"
+# %in%: is each count column in cs$sample? all(): is every one?
 all(colnames(m) %in% cs$sample)
+# anyDuplicated(): where the first repeated label is; 0 if none
 anyDuplicated(cs$sample) == 0
+# anyNA(): is any label missing? ! turns the answer around
 !anyNA(cs$sample)
 ```
 
@@ -1323,8 +1342,10 @@ checks:
 
 ```{r}
 #| filename: "R console (laptop)"
+# The same rows of cs, in the order 2, 1, 3, 5, 4
 cs_shuffled <- cs[c(2, 1, 3, 5, 4), ]
 all(colnames(m) %in% cs_shuffled$sample)
+# identical(): exactly the same, order included
 identical(colnames(m), cs_shuffled$sample)
 identical(colnames(m), cs$sample)
 ```
@@ -1347,6 +1368,8 @@ tables up.
 
 ```{r}
 #| filename: "R console (laptop)"
+# matrix() fills column by column: A gets 5 and 0, B gets 2 and 12;
+# dimnames: the row names, then the column names
 toy <- matrix(c(5, 0, 2, 12), nrow = 2,
               dimnames = list(c("g1", "g2"), c("A", "B")))
 toy
@@ -1381,22 +1404,22 @@ and order must be checked too, and model inputs need the same order:
 
 ```{r}
 #| filename: "R console (laptop)"
-min_count <- 10                                     # <1>
+# The threshold, set once with a name: change it here, and every
+# line that uses it changes
+min_count <- 10
 totals <- colSums(m)
 genes_ge_min <- colSums(m >= min_count)
-summary_df <- tibble(                               # <2>
+# A table from columns of equal length; min_count is one value,
+# so it is repeated on every row
+summary_df <- tibble(
   sample = names(totals),
+  # unname(): drop the names colSums() added (sample holds them)
   total_counts = unname(totals),
   min_count = min_count,
   genes_ge_min_count = unname(genes_ge_min)
 )
 summary_df
 ```
-1. The threshold is an object with a name, set once, so changing it
-   changes every line that uses it.
-2. `tibble()` builds a table from columns of equal length.
-   `min_count` is one value, so it is repeated for every row; `unname()`
-   drops the names `colSums()` added, since `sample` already holds them.
 
 The threshold goes into the table itself, so the file says what
 `genes_ge_min_count` was counted against. The same totals the tidyverse
@@ -1404,6 +1427,8 @@ way, once, so you recognize it:
 
 ```{r}
 #| filename: "R console (laptop)"
+# summarize() (dplyr): one row of results; across(where(is.numeric),
+# sum): the sum of every number column
 counts |> summarize(across(where(is.numeric), sum))
 ```
 
@@ -1416,6 +1441,7 @@ has the largest count in `WT_REP2`?
 ```{r}
 #| filename: "R console (laptop)"
 sum(rowSums(m) == 0)
+# slice_max() (dplyr): the row with the largest WT_REP2
 counts |> slice_max(WT_REP2, n = 1) |> select(gene_id, WT_REP2)
 ```
 
@@ -1423,6 +1449,7 @@ counts |> slice_max(WT_REP2, n = 1) |> select(gene_id, WT_REP2)
 
 ```{r}
 #| filename: "R console (laptop)"
+# write_tsv() (readr): save the table as a TSV; then read it back
 write_tsv(summary_df, "results/library_sizes.tsv")
 read_tsv("results/library_sizes.tsv", show_col_types = FALSE)
 ```
@@ -1485,10 +1512,6 @@ ggplot2::ggplot
 ggplot
 library(ggplot2)
 ggplot
-library(notapkg)
-packageVersion("ggplot2")
-find.package("ggplot2")
-.libPaths()
 ```
 
 The first line prints the function's code: ggplot2 is **installed**.
@@ -1496,10 +1519,15 @@ The second says `Error: object 'ggplot' not found`, because nothing is
 **attached** yet. After `library(ggplot2)`, `ggplot` alone works. Then
 (paths shortened):
 
-```{.console}
+```{.r .transcript filename="R console (laptop)"}
+> library(notapkg)
 Error in library(notapkg) : there is no package called ‘notapkg’
+> # The version installed, and the folder R loads it from
+> packageVersion("ggplot2")
 [1] ‘4.0.5’
+> find.package("ggplot2")
 [1] "…/bioinf-computing/.pixi/envs/default/lib/R/library/ggplot2"
+> .libPaths()
 [1] "…/bioinf-computing/.pixi/envs/default/lib/R/library"
 ```
 
@@ -1612,26 +1640,25 @@ package in a paper.
 #| fig-cap: "The sum of gene-assigned counts per fixture label. The fixture mixes paired and single-end labels over one chromosome, so the bars are a computing exercise, not a comparison of conditions."
 #| fig-width: 7
 #| fig-height: 4
+library(readr)
 library(ggplot2)
 lib <- read_tsv("results/library_sizes.tsv", show_col_types = FALSE)
-p <- ggplot(lib, aes(x = sample, y = total_counts / 1e3)) +   # <1>
-  geom_col() +                                                # <2>
-  labs(x = NULL, y = "Sum of gene counts (thousands)") +      # <3>
+# ggplot() (ggplot2): the data, and aes(), which column goes on which
+# axis (a calculation is allowed: totals in thousands)
+p <- ggplot(lib, aes(x = sample, y = total_counts / 1e3)) +
+  # geom_col(): the kind of mark, bars as tall as the values
+  geom_col() +
+  # Labels; the y axis says its unit
+  labs(x = NULL, y = "Sum of gene counts (thousands)") +
   theme_minimal()
-p                                                             # <4>
-ggsave("results/library_sizes.png", plot = p, width = 7, height = 4, dpi = 150)   # <5>
+# The plot is an object; printing it draws it
+p
+# ggsave() (ggplot2): write it to a file; .png picks the format
+ggsave("results/library_sizes.png", plot = p, width = 7, height = 4, dpi = 150)
 ```
-1. The data, and the **aesthetic mapping** `aes()`: which column goes
-   on which axis. Calculations are allowed inside it.
-2. A **geom**, the kind of mark: `geom_col()` draws bars whose heights
-   are the values.
-3. Labels; the y axis says its unit (thousands).
-4. The plot is an object; printing it draws it.
-5. `ggsave()` writes it to a file; the extension (`.png`) picks the
-   format.
 
-**Name it.** A ggplot is data plus a mapping plus geoms plus labels,
-added with `+`. It is an object (`p`): shown by printing, saved by
+**Name it.** A ggplot is data plus an **aesthetic mapping** (`aes()`)
+plus **geoms**, the kinds of mark, plus labels, added with `+`. It is an object (`p`): shown by printing, saved by
 naming it in `ggsave(plot = p)`. Without `plot =`, `ggsave()` saves the
 **last** plot shown or changed, which is a different plot as soon as
 there are two. The book's plots follow the series rules: ggplot2 only,
@@ -1662,7 +1689,7 @@ script is `05`).
 ```{.r filename="src/04_count_summary.R"}
 #!/usr/bin/env Rscript
 # 04_count_summary.R: per-sample summary of the gene count table.
-#   Inputs:  data/counts/gene_counts.tsv  genes x samples, whole-number counts
+#   Inputs:  data/counts/gene_counts.tsv  genes x samples, whole counts
 #            data/meta/count_samples.tsv  one row per count column
 #   Outputs: results/library_sizes.tsv    one row per sample
 #            results/library_sizes.png    bar chart of the totals
@@ -1676,44 +1703,64 @@ suppressPackageStartupMessages({
   library(ggplot2)
 })
 
-# --- Settings: change these, not the code below ------------------------------
-counts_file <- "data/counts/gene_counts.tsv"  # count table: gene_id, then samples
-meta_file   <- "data/meta/count_samples.tsv"  # one row per count column
-min_count   <- 10                             # count genes with at least this many
-out_table   <- "results/library_sizes.tsv"    # summary table
-out_plot    <- "results/library_sizes.png"    # bar chart
+# --- Settings: change these, not the code below ---------------------
+# The count table: gene_id, then one column per sample
+counts_file <- "data/counts/gene_counts.tsv"
+# One row per count column
+meta_file   <- "data/meta/count_samples.tsv"
+# Count the genes with at least this many counts
+min_count   <- 10
+# The summary table, and its bar chart
+out_table   <- "results/library_sizes.tsv"
+out_plot    <- "results/library_sizes.png"
 
 # An optional argument replaces the count table's path.
+# commandArgs(trailingOnly = TRUE): the words after the script's name
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) >= 1) counts_file <- args[1]
 
-# --- Read and check -----------------------------------------------------------
+# --- Read and check -------------------------------------------------
+# read_tsv() (readr): read the tab-separated count table
 counts <- read_tsv(counts_file, show_col_types = FALSE)
 cat("read", nrow(counts), "genes x", ncol(counts) - 1, "samples\n")
+# stop() ends the script with this message. || means "or", for
+# single values: no rows, or no sample column
 if (nrow(counts) == 0 || ncol(counts) < 2) stop("no counts in ", counts_file)
+# Every column after gene_id (counts[-1]) must be numeric: vapply()
+# runs is.numeric on each column, one TRUE or FALSE per column
 if (!all(vapply(counts[-1], is.numeric, logical(1)))) {
   stop("every column after gene_id must be numeric: ", counts_file)
 }
+# column_to_rownames() (tibble): gene IDs become row names, so the
+# matrix holds only numbers
 m <- counts |> column_to_rownames("gene_id") |> as.matrix()
+# No NA, nothing infinite, nothing below 0, every value whole
 if (anyNA(m) || !all(is.finite(m)) || any(m < 0) || any(m != round(m))) {
   stop("counts must be whole numbers, 0 or more, with no NA: ", counts_file)
 }
 cat("counts: numeric, finite, non-negative, whole: OK\n")
 
+# Every count column needs a row in the metadata. setdiff(a, b):
+# what is in a but not in b
 meta <- read_tsv(meta_file, show_col_types = FALSE)
 missing <- setdiff(colnames(m), meta[["sample"]])
 if (length(missing) > 0) {
   stop("count columns with no row in ", meta_file, ": ", paste(missing, collapse = ", "))
 }
+# No missing and no repeated labels
 if (anyNA(meta[["sample"]]) || anyDuplicated(meta[["sample"]]) > 0) {
   stop("missing or duplicated sample labels in ", meta_file)
 }
+# sep = "": no spaces added between the pieces
 cat("count columns found in ", meta_file, ": ", ncol(m), " of ", ncol(m),
     ", no duplicates: OK\n", sep = "")
 
-# --- Summarize ----------------------------------------------------------------
+# --- Summarize ------------------------------------------------------
+# colSums(): one total per sample (column)
 totals <- colSums(m)
 summary_df <- tibble(
+  # tibble() (tibble): one row per sample. unname() drops the names
+  # colSums() added; m >= min_count is TRUE where a gene has enough
   sample = names(totals),
   total_counts = unname(totals),
   min_count = min_count,
@@ -1721,18 +1768,24 @@ summary_df <- tibble(
 )
 print(summary_df)
 
+# ggplot() (ggplot2): one bar per sample, its total in thousands
 p <- ggplot(summary_df, aes(x = sample, y = total_counts / 1e3)) +
   geom_col() +
   labs(x = NULL, y = "Sum of gene counts (thousands)") +
   theme_minimal()
 
-# --- Write: to a temporary file in the same folder, then rename ---------------
+# --- Write: to a temporary file in the same folder, then rename -----
+# tempfile(): an unused name, in the output's folder (dirname())
 tmp <- tempfile(tmpdir = dirname(out_table), fileext = ".tsv")
+# write_tsv() (readr): write the table as a TSV
 write_tsv(summary_df, tmp)
+# file.rename() returns FALSE if it failed: then stop
 if (!file.rename(tmp, out_table)) stop("could not write ", out_table)
+# message(): a note on standard error
 message("wrote ", out_table)
 
 tmp <- tempfile(tmpdir = dirname(out_plot), fileext = ".png")
+# ggsave() (ggplot2): save the plot; .png picks the format
 ggsave(tmp, plot = p, width = 7, height = 4, dpi = 150)
 if (!file.rename(tmp, out_plot)) stop("could not write ", out_plot)
 message("wrote ", out_plot)
@@ -1781,7 +1834,7 @@ only when complete.
 - **`library()` lines**, inside `suppressPackageStartupMessages()` so
   the packages' start-up notes do not clutter the output.
 - A **settings block**: paths, `min_count`, output names, one per line,
-  each commented. This is what you change.
+  with comments. This is what you change.
 - An **optional argument**: `commandArgs(trailingOnly = TRUE)` is the
   words after the script's name on the command line (`$1` in a bash
   script, @sec-shell-scripts); here the first one replaces the count
@@ -1810,6 +1863,8 @@ only when complete.
 sample's total with `awk`, from @sec-text-tools, naming the column:
 
 ```{.bash filename="Terminal (laptop)"}
+# -F'\t': split at tabs. Line 1 (NR == 1): name column 2; others:
+# add column 2 to s; END: after the last line, print s
 awk -F'\t' 'NR == 1 {print "column 2 is", $2} NR > 1 {s += $2} END {print s}' data/counts/gene_counts.tsv
 ```
 
@@ -1883,23 +1938,30 @@ change the project's copy to practice errors), each with one mistake:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
-sed 's/nrow(counts), "genes/nrow(countz), "genes/' src/04_count_summary.R > ch12/broken_a.R   # <1>
-sed 's/^totals <- colSums(m)$/totals <- colSums(m/' src/04_count_summary.R > ch12/broken_b.R  # <2>
-sed 's/^totals <- colSums(m)$/print(counts[, 10])\ntotals <- colSums(m)/' src/04_count_summary.R > ch12/broken_c.R  # <3>
-grep -v '^  library(ggplot2)$' src/04_count_summary.R > ch12/broken_d.R                       # <4>
+# Each line writes a copy with one change (sed 's/old/new/')
+# (a) a misspelled object name, countz
+sed 's/nrow(counts), "genes/nrow(countz), "genes/' src/04_count_summary.R > ch12/broken_a.R
+# (b) a missing )
+sed 's/^totals <- colSums(m)$/totals <- colSums(m/' src/04_count_summary.R > ch12/broken_b.R
+# (c) a column that does not exist (6, not 10); \n: a new line
+sed 's/^totals <- colSums(m)$/print(counts[, 10])\ntotals <- colSums(m)/' src/04_count_summary.R > ch12/broken_c.R
+# (d) no library(ggplot2) line (grep -v: the lines that do NOT match)
+grep -v '^  library(ggplot2)$' src/04_count_summary.R > ch12/broken_d.R
 ```
-1. A misspelled object name, `countz`.
-2. A missing `)`.
-3. A column that does not exist: the table has 6 columns, not 10.
-4. The `library(ggplot2)` line removed. (`grep -v` keeps every line
-   that does **not** match, @sec-text-tools.)
 
-Run each one with `pixi run Rscript ch12/broken_a.R`, and so on. The
-outputs:
+Run each one, and read what it prints:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript ch12/broken_a.R
+```
 
 ```{.console}
 Error: object 'countz' not found
 Execution halted
+```
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript ch12/broken_b.R
 ```
 
 ```{.console}
@@ -1910,6 +1972,10 @@ Error: unexpected symbol in:
 "totals <- colSums(m
 summary_df"
 Execution halted
+```
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript ch12/broken_c.R
 ```
 
 ```{.console}
@@ -1928,6 +1994,10 @@ Backtrace:
   …
  13.       └─rlang::abort(...) at work/R/subscript.R:150:3
 Execution halted
+```
+
+```{.bash filename="Terminal (laptop)"}
+pixi run Rscript ch12/broken_d.R
 ```
 
 ```{.console}
@@ -2009,7 +2079,9 @@ it still "works", because the console still remembers `min_count`. Try
 the same with a copy and a fresh R:
 
 ```{.bash filename="Terminal (laptop)"}
+# A copy without the min_count line (-v: the lines that do NOT match)
 grep -v '^min_count' src/04_count_summary.R > ch12/no_min.R
+# --vanilla: a new R that also skips the startup files
 pixi run Rscript --vanilla ch12/no_min.R
 ```
 
@@ -2097,6 +2169,7 @@ happened, and your versions. In R:
 
   ```{.bash filename="Terminal (laptop)"}
   cd ch12
+  # reprex() runs small.R in a clean R and writes small_reprex.md
   pixi run Rscript -e 'reprex::reprex(input = "small.R")'
   cat small_reprex.md
   cd ..
@@ -2295,11 +2368,15 @@ with more than 1,000 counts in `WT_REP2`, largest first.
 
 ```{r}
 #| filename: "R console (laptop)"
+# The tidyverse way: dplyr's filter() and arrange()
 tidy <- counts |> filter(WT_REP2 > 1000) |> arrange(desc(WT_REP2))
+# The base-R way. row.names = 1: the first column becomes row names
 df <- read.delim("data/counts/gene_counts.tsv", row.names = 1)
 x <- df[df$WT_REP2 > 1000, ]
+# order(): row positions in sorted order; the - puts largest first
 base <- x[order(-x$WT_REP2), ]
 base[, c("WT_REP1", "WT_REP2")]
+# The same gene IDs, in the same order?
 identical(tidy$gene_id, rownames(base))
 ```
 
@@ -2337,6 +2414,8 @@ the reshaping:
 ```{r}
 #| filename: "R console (laptop)"
 library(tidyr)
+# pivot_longer() (tidyr): every column but gene_id (-gene_id) becomes
+# rows; the column names go into "sample", the values into "count"
 counts |> pivot_longer(-gene_id, names_to = "sample", values_to = "count")
 ```
 
@@ -2359,9 +2438,12 @@ The script runs the same way as a batch job. The job script is Chapter
 #SBATCH --mem=2G
 #SBATCH --time=00:10:00
 #SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
+# Set by SLURM in a job; "local" with plain bash (:- gives a default)
+job_id=${SLURM_JOB_ID:-local}
 echo "job $job_id on $(hostname), started $(date)"
+# The supplied R script, in a fresh R, in the book environment
 pixi run Rscript --vanilla src/04_count_summary.R
 echo "job $job_id finished $(date)"
 ```
@@ -2377,6 +2459,7 @@ The steps, in order:
 
    ```{.bash filename="Terminal (compute node)"}
    cd ~/bioinf-computing
+   # --locked: install exactly what pixi.lock lists, changing nothing
    pixi install --locked
    mkdir -p results logs
    ```
@@ -2408,6 +2491,8 @@ argument of `parallel` functions. On a cluster, the number to give such
 an option comes from the job:
 
 ```{.r filename="inside a job's R script"}
+# The job's CPU count, from SLURM; "1" outside a job.
+# as.integer(): the value comes as text
 n_cpus <- as.integer(Sys.getenv("SLURM_CPUS_PER_TASK", "1"))
 ```
 

@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# 07_check_fastq.sh: check every run's pair of FASTQ files before using them.
-# Run from the project folder:  pixi run bash src/07_check_fastq.sh [table] [outdir]
-#   table   runs to check (default data/meta/reads.tsv: sample run fastq_1 fastq_2)
+# 07_check_fastq.sh: check every run's pair of FASTQ files before use.
+# Run from the project folder:
+#   pixi run bash src/07_check_fastq.sh [table] [outdir]
+#   table   runs to check (default data/meta/reads.tsv, with columns
+#           sample run fastq_1 fastq_2)
 #   outdir  where fastq_checks.tsv goes (default results)
-# Per run: both files complete (gzip -t) and readable as FASTQ (seqkit), with
-# reads and no empty read, every quality byte in ASCII 33-126; mates in the
-# same order (read IDs); read counts against results/read_counts.tsv.
-# A problem with the table stops the script before any FASTQ is read and
-# leaves fastq_checks.tsv as it was. Otherwise the table is replaced, with a
-# row per run; exit status 1 if a check failed (counts only pending give 0).
+# Per run: both files complete (gzip -t) and readable as FASTQ (seqkit),
+# with reads and no empty read, every quality byte in ASCII 33-126;
+# mates in the same order (read IDs); read counts against
+# results/read_counts.tsv.
+# A problem with the table stops the script before any FASTQ is read
+# and leaves fastq_checks.tsv as it was. Otherwise the table is
+# replaced, with a row per run; exit status 1 if a check failed (counts
+# that are only pending give 0).
 # Not checked: a "+" line that repeats a different header; the quality
 # encoding (Phred+33 is declared, not guessed); IDs that end in /1 and /2.
 # Stop at an error, an unset variable, or a failed step of a pipe
@@ -105,7 +109,8 @@ trap 'rm -rf "$tmp" "$part"' EXIT
         first=$(cmp "$tmp/1.ids" "$tmp/2.ids" || true)
         mates="IDs out of step from read ${first##* }"
       fi
-      # 4. Encoding: declared, with the lowest and highest quality character.
+      # 4. Encoding: declared, with the lowest and highest quality
+      # character.
       LC_ALL=C sort -u "$tmp/1.qual" "$tmp/2.qual" > "$tmp/both.qual"
       qmin=$(head -n 1 "$tmp/both.qual") qmax=$(tail -n 1 "$tmp/both.qual")
       # Declared, not guessed (§6). Nothing below ";" (code 59): Solexa+64
@@ -113,13 +118,14 @@ trap 'rm -rf "$tmp" "$part"' EXIT
       encoding="phred+33 (declared)"
       [[ $(printf '%d' "'$qmin") -lt 59 ]] ||
         encoding="phred+33 (declared; alphabet alone would be ambiguous)"
-      # 5. Counts: each file's rows in results/read_counts.tsv, by exact path.
+      # 5. Counts: each file's rows in results/read_counts.tsv, by exact
+      # path.
       counted=match
       for i in 1 2; do
         if [[ $i == 1 ]]; then fq=$fq1 n=$n1; else fq=$fq2 n=$n2; fi
         found="0 -"
-        # This file's rows in the counts table, by exact path: how many (k),
-        # and the count column of the first (v)
+        # This file's rows in the counts table, by exact path: how many
+        # (k), and the count column of the first (v)
         [[ ! -f $counts ]] || found=$(awk -F'\t' -v f="$fq" '$1 == f { k++; if (k == 1) v = $4 }
           END { print k + 0, (v == "" ? "(blank)" : v) }' "$counts")
         # <<< hands the text to read, which splits it into k and value
@@ -130,7 +136,8 @@ trap 'rm -rf "$tmp" "$part"' EXIT
         elif [[ $value != "$n" ]]; then r="mismatch for $fq"
         else r=match
         fi
-        # Keep the worse of the two files' results: match, then pending, then a failure.
+        # Keep the worse of the two files' results: match, then pending,
+        # then a failure.
         [[ $counted != match && ($counted != pending || $r == match) ]] || counted=$r
       done
     fi

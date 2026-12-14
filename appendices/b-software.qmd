@@ -203,6 +203,8 @@ packages in its cache, longer the first time.
 
 ```{.bash filename="Terminal (laptop)"}
 cd ~/bioinf-computing
+# -e tools: the tools environment; --locked: the exact versions
+# in pixi.lock, never newer ones
 pixi install --locked -e tools
 ```
 
@@ -220,15 +222,22 @@ yeast files are the book's running dataset; the chloroplast files are a separate
 minimap2 card (sources and licenses in the book's `data/README.md`).
 
 ```{.bash filename="Terminal (laptop)"}
+# -p: make the missing parent folders too
 mkdir -p ~/bioinf-computing/practice/appB/inputs
 cd ~/bioinf-computing/practice/appB/inputs
+# -f: stop on a server error; -L: follow a redirect;
+# -O: keep the file's own name (-o: give it a new name)
 curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_1.fastq.gz
 curl -fLO {{< var testdata-url >}}/testdata/GSE110004/SRR6357070_2.fastq.gz
 curl -fLO {{< var testdata-url >}}/reference/genome.fa.gz
 curl -fLO {{< var testdata-url >}}/reference/genes.gtf.gz
 curl -fL -o transcriptome.fa {{< var testdata-url >}}/reference/transcriptome_match_gtf.fa
 curl -fL -o chloroplast_hifi_reads.fa {{< var testdata-modules-url >}}/data/genomics/eukaryotes/arabidopsis_thaliana/plastid/ddAraThal4.HiFi.reads.fasta
+# The chloroplast reference from NCBI; quoted, since & means
+# something else to the shell
 curl -fL -o chloroplast.fa "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_000932.1&rettype=fasta&retmode=text"
+# Unzipped copies for STAR and Salmon (-d: decompress; -c: to the
+# screen, which > sends into a file)
 gzip -dc genome.fa.gz > genome.fa
 gzip -dc genes.gtf.gz > genes.gtf
 ```
@@ -242,18 +251,22 @@ chromosome I, written for the book: a stand-in, not real variants.
 writes the tabs a VCF needs.
 
 ```{.bash filename="Terminal (laptop)"}
+# The four header lines (%s: one value, then a new line); > starts the file
 printf '%s\n' \
   '##fileformat=VCFv4.2' \
   '##contig=<ID=I,length=230218>' \
   '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">' \
   '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">' > tiny.vcf
+# The column names; >> adds to the end of the file
 printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n' >> tiny.vcf
+# The five records, six values each
 printf 'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n' \
   1200 A G 50 31 0/1 \
   5400 C T 12 6 0/1 \
   20150 G GA 45 28 1/1 \
   88001 T C 60 40 0/1 \
   150300 AT A 8 4 0/1 >> tiny.vcf
+# Back to practice/appB, where the cards run
 cd ..
 ```
 
@@ -267,12 +280,16 @@ STAR index 0.2 s, 13 MB; Salmon index 0.2 s, 16 MB (2 threads).
 
 ```{.bash filename="Terminal (laptop)"}
 mkdir -p star_index
+# STAR's index of the genome and its genes, 2 threads (the text
+# below the box explains the last two settings)
 pixi run -e tools STAR --runMode genomeGenerate --runThreadN 2 \
   --genomeDir star_index \
   --genomeFastaFiles inputs/genome.fa \
   --sjdbGTFfile inputs/genes.gtf \
   --genomeSAindexNbases 7 \
   --outFileNamePrefix star_index/
+# Salmon's index of the transcripts (-t), into salmon_index (-i),
+# 2 threads (-p)
 pixi run -e tools salmon index -t inputs/transcriptome.fa -i salmon_index -p 2
 ```
 
@@ -321,6 +338,7 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p fastqc
+    # One report per file, into fastqc/, 2 files at a time
     pixi run -e tools fastqc \
       --threads 2 \
       --outdir fastqc \
@@ -357,6 +375,7 @@ What to look at
     in `summary.txt` inside the zip (file-name column left off):
 
     ```{.bash filename="Terminal (laptop)"}
+    # -p: print a file from the zip; cut: columns 1 and 2
     unzip -p fastqc/SRR6357070_1_fastqc.zip \
       SRR6357070_1_fastqc/summary.txt | cut -f 1-2
     ```
@@ -436,6 +455,8 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p fastp
+    # -i/-I: read 1 and read 2 in; -o/-O: the trimmed files out;
+    # --json, --html: the two reports
     pixi run -e tools fastp --thread 2 \
       -i inputs/SRR6357070_1.fastq.gz \
       -I inputs/SRR6357070_2.fastq.gz \
@@ -445,7 +466,6 @@ Typical command
       --html fastp/SRR6357070.fastp.html
     ```
 
-    `-i`/`-I` are read 1 and read 2 in; `-o`/`-O` the trimmed files out.
     fastp prints its numbers for each read before and after filtering,
     then a summary (end of the output shown):
 
@@ -465,11 +485,11 @@ Typical command
 Sanity check
 :   The two trimmed files hold the same number of reads (pairs stay
     together), fewer than the 50,000 that went in. SeqKit, from the book
-    environment (@sec-book-setup), counts them. `-T` writes a table
-    with tabs, `--quiet` drops the progress line, and `cut -f 1,4` keeps
-    the file name and read count:
+    environment (@sec-book-setup), counts them:
 
     ```{.bash filename="Terminal (laptop)"}
+    # -T: a table with tabs; --quiet: no progress line;
+    # cut -f 1,4: keep the file name and the read count
     pixi run -e tools seqkit stats -T --quiet \
       fastp/*.trimmed.fastq.gz | cut -f 1,4
     ```
@@ -536,6 +556,8 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p star
+    # Both files of the pair; gzip -dc: unzip them as STAR reads;
+    # BAM Unsorted: BAM, not SAM, the two mates side by side
     pixi run -e tools STAR \
       --runThreadN 2 \
       --genomeDir star_index \
@@ -547,11 +569,8 @@ Typical command
       --outFileNamePrefix star/SRR6357070_
     ```
 
-    `--readFilesCommand gzip -dc` lets STAR read gzipped files;
-    `--outSAMtype BAM Unsorted` writes BAM instead of SAM, unsorted
-    (the two mates of a pair next to each other). STAR prints only
-    start and finish times; the summary is in `Log.final.out` (part
-    of it, leading spaces removed):
+    STAR prints only start and finish times; the summary is in
+    `Log.final.out` (part of it, leading spaces removed):
 
     ```{.console}
     Number of input reads |	50000
@@ -567,6 +586,7 @@ Typical command
 
 Sanity check
 :   ```{.bash filename="Terminal (laptop)"}
+    # The log's line for reads that mapped to one place only
     grep "Uniquely mapped reads %" \
       star/SRR6357070_Log.final.out
     ```
@@ -643,17 +663,20 @@ Typical command
     Three steps, in this order (an index needs a sorted file):
 
     ```{.bash filename="Terminal (laptop)"}
+    # Sort by position (-@ 2: two threads) into a new file (-o)
     pixi run -e tools samtools sort -@ 2 \
       -o star/SRR6357070.sorted.bam \
       star/SRR6357070_Aligned.out.bam
+    # Index it: writes SRR6357070.sorted.bam.bai beside it
     pixi run -e tools samtools index \
       star/SRR6357070.sorted.bam
+    # Count the records by flag; > saves the counts in a file
     pixi run -e tools samtools flagstat \
       star/SRR6357070.sorted.bam > star/SRR6357070.flagstat.txt
     ```
 
-    `-@ 2` lets `sort` use two threads. `flagstat` prints its counts;
-    `>` saves them (first lines and one more shown):
+    Nothing prints: `flagstat`'s counts go into the file (its first
+    lines and one more shown):
 
     ```{.console}
     86950 + 0 in total (QC-passed reads + QC-failed reads)
@@ -740,6 +763,8 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p salmon
+    # -i: the index; -l A: detect the library type; -1/-2: read 1
+    # and read 2; -p 2: two threads; -o: the output folder
     pixi run -e tools salmon quant \
       -i salmon_index \
       -l A \
@@ -749,8 +774,7 @@ Typical command
       -o salmon/SRR6357070
     ```
 
-    `-l A` asks Salmon to detect the library type itself. Salmon 2
-    logs about 30 lines; a few of them (time stamps removed):
+    Salmon 2 logs about 30 lines; a few of them (time stamps removed):
 
     ```{.console}
     salmon_quant: mapping reads (selective-alignment mode, 2 threads)
@@ -764,6 +788,7 @@ Sanity check
 :   One row per transcript, plus the header:
 
     ```{.bash filename="Terminal (laptop)"}
+    # -l: count lines
     wc -l salmon/SRR6357070/quant.sf
     ```
 
@@ -855,14 +880,16 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p minimap2
+    # -a: write SAM; -x map-hifi: the preset for HiFi reads;
+    # -t 2: two threads; -o: the output file;
+    # then the reference, then the reads
     pixi run -e tools minimap2 -ax map-hifi -t 2 \
       -o minimap2/chloroplast.sam \
       inputs/chloroplast.fa \
       inputs/chloroplast_hifi_reads.fa
     ```
 
-    Reference first, then reads. minimap2 reports as it goes (last
-    lines):
+    minimap2 reports as it goes (last lines):
 
     ```{.console}
     [M::worker_pipeline::0.345*1.94] mapped 138 sequences
@@ -945,20 +972,22 @@ Typical command
 
     ```{.bash filename="Terminal (laptop)"}
     mkdir -p bcftools
+    # -i: keep the records for which the expression is true;
+    # -o: the output file
     pixi run -e tools bcftools view \
       -i 'QUAL>=20 && INFO/DP>=10' \
       -o bcftools/tiny.filtered.vcf \
       inputs/tiny.vcf
     ```
 
-    `-i` keeps the records for which the expression is true: quality
-    at least 20 and read depth (the `DP` in the INFO column) at least
-    10. It prints nothing.
+    The expression asks for quality at least 20 and read depth (the
+    `DP` in the INFO column) at least 10. It prints nothing.
 
 Sanity check
 :   Count the records (lines not starting with `#`):
 
     ```{.bash filename="Terminal (laptop)"}
+    # -v: lines NOT matching; -c: count them; ^#: starts with #
     grep -vc '^#' bcftools/tiny.filtered.vcf
     ```
 
@@ -973,6 +1002,7 @@ What to look at
 :   The records that are left (header lines `##` left off):
 
     ```{.bash filename="Terminal (laptop)"}
+    # -v: lines NOT matching; ^##: starts with ##
     grep -v '^##' bcftools/tiny.filtered.vcf
     ```
 
@@ -1030,12 +1060,13 @@ Typical command
     :::
 
     ```{.bash filename="Terminal (laptop)"}
+    # Search the four folders; --force: replace an earlier report
     pixi run -e tools multiqc --force --outdir multiqc \
       fastqc fastp star salmon
     ```
 
-    `--force` replaces a report from an earlier run. MultiQC lists what
-    it found (the folder lines, with full paths, left off):
+    MultiQC lists what it found (the folder lines, with full paths,
+    left off):
 
     ```{.console}
     /// MultiQC 🔍 v1.35

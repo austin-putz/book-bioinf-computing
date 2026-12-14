@@ -438,7 +438,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 15 FASTA and FASTQ | 0 | the worked example; audit 2026-12-13: script comments rewrapped, run output re-captured (its printed script MD5 was stale) | **committed** |
 | 16 SAM, BAM, CRAM | 0 | 10 transcripts; only 4 `pkg::fun()` (GRanges, IRanges: now plain, Rsamtools loads them); §9(f) split (only the conversion's output is shown); run_all.sh given Chapter 8's comments; script header comments rewrapped; snapshots and ch16_values.R/.py synced | **committed** |
 | Appendix A Cluster sites | 1 | the one box (code-server extensions to project storage): annotation became comments; the Nova path note moved into the text after the box, "no VS Code session running" into the sentence before it | **committed** |
-| Appendix B Software | 0 | | not started |
+| Appendix B Software | 0 | about 24 boxes, comments only; flag explanations moved from the text into comments; samtools text corrected (flagstat prints nothing, its counts go to a file); `scripts/appB_cards.sh` now runs flagstat on the minimap2 SAM, as the card shows (output re-checked, unchanged) | **committed** |
 
 Annotation counts are the `# <n>` markers as of 2026-12-12.
 "Snapshots": the chapter has rows in `setup/snapshots/index.tsv`;

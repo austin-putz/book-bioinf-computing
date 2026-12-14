@@ -179,9 +179,8 @@ measure salmon_quant salmon quant -i salmon_index -l A \
 measure minimap2 minimap2 -ax map-hifi -t "$threads" \
   -o minimap2/chloroplast.sam inputs/chloroplast.fa inputs/chloroplast_hifi_reads.fa \
   > logs/minimap2.out 2>&1
-run samtools sort -o minimap2/chloroplast.sorted.bam minimap2/chloroplast.sam 2>/dev/null
-run samtools index minimap2/chloroplast.sorted.bam
-run samtools flagstat minimap2/chloroplast.sorted.bam > minimap2/chloroplast.flagstat.txt
+# The card's sanity check: flagstat on the SAM itself, as the card shows it
+run samtools flagstat minimap2/chloroplast.sam > minimap2/chloroplast.flagstat.txt
 measure bcftools bcftools view -i 'QUAL>=20 && INFO/DP>=10' \
   -o bcftools/tiny.filtered.vcf inputs/tiny.vcf
 measure multiqc multiqc --force --outdir multiqc fastqc fastp star salmon \

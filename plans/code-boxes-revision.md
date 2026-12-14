@@ -433,7 +433,7 @@ The script also got comments for syntax a reader may have forgotten:
 | 10 HPC and SLURM | 19 | job scripts with snapshots | **committed** |
 | 11 Language landscape | 10 | Makefile explained in text, not comments (keeps `Makefile:2` and the figure true) | **committed** |
 | 12 R essentials | 18 | `::` lesson kept; script settings comments moved above their lines (they wrapped) | **committed** |
-| 13 Python essentials | 10 | snapshots | not started |
+| 13 Python essentials | 10 | traceback line numbers re-captured (`scripts/ch13_values.py`) and figure updated; script-file boxes keep one output box | **committed** |
 | 14 Tabular data | 34 | 81 boxes; snapshot | not started |
 | 15 FASTA and FASTQ | 0 | the worked example | **committed** |
 | 16 SAM, BAM, CRAM | 0 | ~30 `pkg::fun()`; snapshots | not started |

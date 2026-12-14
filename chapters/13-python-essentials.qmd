@@ -76,14 +76,12 @@ Blocks marked *extension* or *reference* are optional.
 folder, because `pixi run` finds the environment from the folder you
 are in (@sec-book-setup-pixi). In a terminal on the laptop:
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-pixi run python --version
-pixi run python -c 'print(200000 // 4)'
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ pixi run python --version
 Python 3.12.16
+$ # -c: run the Python code in quotes; //: divide, rounding down
+$ pixi run python -c 'print(200000 // 4)'
 50000
 ```
 
@@ -111,9 +109,9 @@ cd ~/bioinf-computing
 pixi run python
 ```
 
-Type the lines after `>>>`. This is the one place in the chapter where
-code is shown with its prompt, so that you recognize it; everywhere
-else, blocks are prompt-free so you can copy them.
+Type the lines after `>>>`. Later REPL boxes in this chapter show the
+prompt too, each line followed by what it printed; their copy buttons
+copy the code alone, without prompts or output.
 
 ```{.console filename="Python (REPL)"}
 Python 3.12.16 (main, Oct 26 2026, 11:52:02) [Clang 21.1.8 ] on darwin
@@ -191,6 +189,7 @@ the shebang line from @sec-linux-system-scripts as the first line,
 path:
 
 ```{.bash filename="Terminal (laptop)"}
+# u+x: let you (u, the user) run (x) the file
 chmod u+x ~/bioinf-computing/ch13/hello.py
 pixi run ~/bioinf-computing/ch13/hello.py
 ```
@@ -206,6 +205,7 @@ anyway.
 Ask Python where it is:
 
 ```{.bash filename="Terminal (laptop)"}
+# ; puts two Python statements on one line
 pixi run python -c 'import sys; print(sys.executable)'
 ```
 
@@ -297,6 +297,7 @@ Add two lines to the end of `hello.py`:
 
 ```{.python filename="ch13/hello.py (add)"}
 import os, sys
+# The Python that runs, and the folder it runs in (os.getcwd())
 print(sys.executable, os.getcwd())
 ```
 
@@ -341,6 +342,7 @@ Try it in a new file, `ch13/cells.py`:
 # %%
 import sys
 from pathlib import Path
+# The Python that runs the cell, and the folder it runs in
 print(sys.executable)
 print(Path.cwd())
 
@@ -432,23 +434,20 @@ Every later section imports something, so packages come first.
 
 Start the REPL (`pixi run python`, from the project folder) and type:
 
-```{.python filename="Python (REPL)"}
-import math
-math.sqrt(2)
-
-from pathlib import Path
-sorted(Path("data/raw").glob("*.fastq.gz"))
-
-import pandas as pd
-pd.__version__
-
-from Bio import SeqIO
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> # math.sqrt(): the square root
+>>> import math
+>>> math.sqrt(2)
 1.4142135623730951
+>>> # glob(): the files that match the pattern; sorted(): in order
+>>> from pathlib import Path
+>>> sorted(Path("data/raw").glob("*.fastq.gz"))
 [PosixPath('data/raw/SRR6357070_1.fastq.gz'), PosixPath('data/raw/SRR6357070_2.fastq.gz')]
+>>> # __version__: the version of the package
+>>> import pandas as pd
+>>> pd.__version__
 '3.1.2'
+>>> from Bio import SeqIO
 ```
 
 (After @sec-hpc-slurm's local data step or the catch-up script, the
@@ -635,14 +634,19 @@ change, and the package is installed. Never use `sudo`.
 and add a package to it:
 
 ```{.bash filename="Terminal (laptop)"}
+# A new workspace: the folder, with an almost empty pixi.toml
 pixi init ~/bioinf-computing/ch13/try-env
 cd ~/bioinf-computing/ch13/try-env
+# Add Python 3.12 and Polars to pixi.toml and pixi.lock
 pixi add python=3.12 polars
 pixi install
 cat pixi.toml
+# -l: count lines
 wc -l pixi.lock
+# -c: run the code in quotes: import Polars, print its version
 pixi run python -c 'import polars; print(polars.__version__)'
 cd ~/bioinf-computing
+# -r: remove the folder and everything in it
 rm -r ~/bioinf-computing/ch13/try-env
 ```
 
@@ -682,26 +686,27 @@ older pandas can be wrong for pandas 3.
 
 **Start hands-on.** In the REPL:
 
-```{.python filename="Python (REPL)"}
-run = "SRR6357070"
-n_lines = 200000
-n_reads = n_lines // 4
-len(run)
-run.startswith("SRR")
-"SRR6357070_1.fastq.gz".removesuffix(".fastq.gz")
-"SRR6357070_1".split("_")
-round(35.21487, 2)
-round(35.21487, ndigits=2)
-print("reads", n_reads, sep="\t")
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> run = "SRR6357070"
+>>> n_lines = 200000
+>>> # //: divide, rounding down to a whole number
+>>> n_reads = n_lines // 4
+>>> len(run)
 10
+>>> run.startswith("SRR")
 True
+>>> # removesuffix(): cut off an ending; split(): cut at each _
+>>> "SRR6357070_1.fastq.gz".removesuffix(".fastq.gz")
 'SRR6357070_1'
+>>> "SRR6357070_1".split("_")
 ['SRR6357070', '1']
+>>> # Round to 2 decimals: by position, then by keyword
+>>> round(35.21487, 2)
 35.21
+>>> round(35.21487, ndigits=2)
 35.21
+>>> # \t: a tab
+>>> print("reads", n_reads, sep="\t")
 reads	50000
 ```
 
@@ -720,6 +725,7 @@ Regular expressions from @sec-text-tools-regex live in the `re` module:
 
 ```{.python filename="Python (REPL)"}
 import re
+# Find in run: SRR at the start (^), then digits ([0-9]+)
 re.search(r"^SRR[0-9]+", run)
 ```
 
@@ -764,21 +770,19 @@ instead of `a b`.
 
 **Start hands-on.** In the REPL:
 
-```{.python filename="Python (REPL)"}
-type(50000)
-type(50000 / 4)
-7 / 2
-7 // 2
-type("50000")
-"50000" + 1
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> # type(): what kind of value it is
+>>> type(50000)
 <class 'int'>
+>>> type(50000 / 4)
 <class 'float'>
+>>> 7 / 2
 3.5
+>>> 7 // 2
 3
+>>> type("50000")
 <class 'str'>
+>>> "50000" + 1
 Traceback (most recent call last):
   File "<stdin>", line 1, in <module>
 TypeError: can only concatenate str (not "int") to str
@@ -815,16 +819,14 @@ True
 
 `==` asks "equal?"; `=` assigns. Now a surprise:
 
-```{.python filename="Python (REPL)"}
-import math
-0.1 + 0.2
-0.1 + 0.2 == 0.3
-math.isclose(0.1 + 0.2, 0.3)
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> import math
+>>> 0.1 + 0.2
 0.30000000000000004
+>>> 0.1 + 0.2 == 0.3
 False
+>>> # math.isclose(): equal within a small tolerance?
+>>> math.isclose(0.1 + 0.2, 0.3)
 True
 ```
 
@@ -899,20 +901,19 @@ does `"50000" * 2` give?
 **Start hands-on.** In the REPL (or as `# %%` cells), type the four runs
 from @sec-hpc-slurm; no files are needed:
 
-```{.python filename="Python (REPL)"}
-runs = ["SRR6357070", "SRR6357071", "SRR6357072", "SRR6357076"]
-len(runs)
-runs[0]
-runs[-1]
-runs[1:3]
-[10, 20] * 2
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> runs = ["SRR6357070", "SRR6357071", "SRR6357072", "SRR6357076"]
+>>> len(runs)
 4
+>>> # [ ]: one item, by its position
+>>> runs[0]
 'SRR6357070'
+>>> runs[-1]
 'SRR6357076'
+>>> # [1:3]: a slice, the items from position 1 to before 3
+>>> runs[1:3]
 ['SRR6357071', 'SRR6357072']
+>>> [10, 20] * 2
 [10, 20, 10, 20]
 ```
 
@@ -926,6 +927,7 @@ once is pandas' or NumPy's job.
 
 ```{.python filename="Python (REPL)"}
 other = runs
+# append(): add an item at the end of the list
 other.append("SRR6357073")
 runs
 ```
@@ -939,19 +941,17 @@ name for the **same** list, not a copy, so `runs` changed too.
 
 A **dict** (dictionary) looks values up by a key:
 
-```{.python filename="Python (REPL)"}
-sample_of = {"SRR6357070": "WT_REP1", "SRR6357071": "WT_REP1",
-             "SRR6357072": "WT_REP2", "SRR6357076": "RAP1_IAA_30M_REP1"}
-sample_of["SRR6357072"]
-"SRR6357070" in sample_of
-print(sample_of.get("SRR0000000"))
-sample_of["SRR0000000"]
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> # A dict: {key: value, ...}, here run: sample label
+>>> sample_of = {"SRR6357070": "WT_REP1", "SRR6357071": "WT_REP1",
+...              "SRR6357072": "WT_REP2", "SRR6357076": "RAP1_IAA_30M_REP1"}
+>>> sample_of["SRR6357072"]
 'WT_REP2'
+>>> "SRR6357070" in sample_of
 True
+>>> print(sample_of.get("SRR0000000"))
 None
+>>> sample_of["SRR0000000"]
 Traceback (most recent call last):
   File "<stdin>", line 1, in <module>
 KeyError: 'SRR0000000'
@@ -962,19 +962,16 @@ A missing key is a `KeyError` (you will meet it again in
 `in` asks whether a key is there. Now the control flow the supplied
 script uses:
 
-```{.python filename="Python (REPL)"}
-kept = []
-for run in runs:
-    if run in sample_of:
-        kept.append(run)
-    else:
-        print(f"{run}: no sample label")
-
-print(kept)
-```
-
-```{.console}
+```{.python .transcript filename="Python (REPL)"}
+>>> kept = []
+>>> for run in runs:
+...     if run in sample_of:
+...         kept.append(run)
+...     else:
+...         print(f"{run}: no sample label")
+...
 SRR6357073: no sample label
+>>> print(kept)
 ['SRR6357070', 'SRR6357071', 'SRR6357072', 'SRR6357076']
 ```
 
@@ -1028,7 +1025,9 @@ wrap each value in `print()`.
 ```{.python filename="ch13/explore.py"}
 import pandas as pd
 
+# pd.read_csv(): read a table; sep="\t": tab-separated columns
 read_counts = pd.read_csv("results/read_counts.tsv", sep="\t")
+# Its size (rows, columns), its column types, and its first rows
 print(read_counts.shape)
 print(read_counts.dtypes)
 print(read_counts.head())
@@ -1087,10 +1086,15 @@ is the two-file table; with eight rows, each column and selection lists
 eight files, and the first row (`.iloc[0]`) is the same:
 
 ```{.python filename="ch13/explore.py (add)"}
+# One column
 print(read_counts["num_seqs"])
+# Two columns: a list of names, so double brackets
 print(read_counts[["file", "num_seqs"]])
+# True or False, row by row
 print(read_counts["num_seqs"] == 50000)
+# .loc[rows, columns]: the rows where that is True, two columns
 print(read_counts.loc[read_counts["num_seqs"] == 50000, ["file", "num_seqs"]])
+# .iloc[0]: the first row, by position
 print(read_counts.iloc[0])
 ```
 
@@ -1133,8 +1137,11 @@ needed:
 ```{.python filename="ch13/explore.py (add)"}
 sheet = pd.read_csv("data/meta/samplesheet_upstream.csv")
 print(sheet.shape)
+# Is each sample label there only once?
 print(sheet["sample"].is_unique)
+# How many rows have each label
 print(sheet["sample"].value_counts())
+# How many rows have no fastq_2
 print(sheet["fastq_2"].isna().sum())
 ```
 
@@ -1180,8 +1187,10 @@ Type in a small results table, the same four genes as in
 @sec-r-essentials, one with a missing adjusted p-value:
 
 ```{.python filename="ch13/explore.py (add)"}
+# A table from a dict: each column name, then its values
 res = pd.DataFrame({"gene": ["g1", "g2", "g3", "g4"],
                     "padj": [0.01, float("nan"), 0.20, 0.03]})
+# The rows that have a padj (notna()) and (&) one below 0.05
 keep = res["padj"].notna() & (res["padj"] < 0.05)
 print(res.loc[keep])
 ```
@@ -1211,6 +1220,7 @@ Write the kept rows to the practice folder:
 ```{.python filename="ch13/explore.py (add)"}
 from pathlib import Path
 
+# Save the kept rows as a tab-separated file in ch13/
 res.loc[keep].to_csv(Path.home() / "bioinf-computing" / "ch13" / "significant.tsv",
                      sep="\t", index=False)
 ```
@@ -1240,10 +1250,14 @@ nine column names:
 ```{.python filename="ch13/explore.py (add)"}
 gtf_columns = ["seqname", "source", "feature", "start", "end",
                "score", "strand", "frame", "attribute"]
+# comment="#": skip lines that start with #; header=None: no
+# header line, so names= gives the column names
 gtf = pd.read_csv("data/ref/genes.gtf.gz", sep="\t", comment="#",
                   header=None, names=gtf_columns)
 print(gtf.shape)
+# How often each feature type appears, sorted by name
 mine = gtf["feature"].value_counts().sort_index()
+# The shell script's counts, with the feature as the row label
 shell = pd.read_csv("results/gtf_feature_counts.tsv", sep="\t",
                     index_col="feature")["count"].sort_index()
 print(mine)
@@ -1274,8 +1288,11 @@ span** is `end - start + 1` (GTF positions are 1-based and include both
 ends), including its introns, so it is not the spliced length:
 
 ```{.python filename="ch13/explore.py (add)"}
+# True for the transcript rows
 is_tx = gtf["feature"] == "transcript"
+# A new column, filled in those rows only: end - start + 1
 gtf.loc[is_tx, "genomic_span_bp"] = gtf.loc[is_tx, "end"] - gtf.loc[is_tx, "start"] + 1
+# describe(): count, mean, spread, and quartiles of a column
 print(gtf.loc[is_tx, "genomic_span_bp"].describe())
 ```
 
@@ -1351,6 +1368,7 @@ Two things changed on the way in:
 Say what each column is, and both are fixed:
 
 ```{.python filename="ch13/explore.py (add)"}
+# dtype=: each column's type: id as text, count as Int64
 toy = pd.read_csv(Path.home() / "bioinf-computing" / "ch13" / "toy_counts.csv",
                   dtype={"id": "str", "count": "Int64"})
 print(toy)
@@ -1372,7 +1390,9 @@ array results (`results/stats_<run>.tsv`, one per run), read them all
 and stack them:
 
 ```{.python filename="ch13/explore.py (add)"}
+# Every results/stats_*.tsv, in order
 files = sorted(Path("results").glob("stats_*.tsv"))
+# Read each file, then stack the tables (pd.concat())
 stats = pd.concat([pd.read_csv(f, sep="\t") for f in files])
 print(stats.shape)
 ```
@@ -1417,11 +1437,15 @@ import gzip
 from Bio import SeqIO
 
 path = "data/raw/SRR6357070_1.fastq.gz"
+# Open the gzip file as text; with closes it when the block ends
 with gzip.open(path, "rt") as handle:
+    # SeqIO.parse(): the FASTQ records, one at a time
     records = SeqIO.parse(handle, "fastq")
+    # next(): take the next record, here the first
     first = next(records)
     print(first.id)
     print(len(first.seq))
+    # [:10]: the first 10 base qualities, as numbers
     print(first.letter_annotations["phred_quality"][:10])
 ```
 
@@ -1458,6 +1482,7 @@ loop's records are used up:
 ```{.python filename="ch13/reads.py (add)"}
 import statistics
 
+# gc_fraction(): the share of G and C in a sequence
 from Bio.SeqUtils import gc_fraction
 
 n = 0
@@ -1466,8 +1491,10 @@ gcs = []
 with gzip.open(path, "rt") as handle:
     for record in SeqIO.parse(handle, "fastq"):
         n += 1
+        # Keep the read's mean quality and its GC fraction
         qualities.append(statistics.mean(record.letter_annotations["phred_quality"]))
         gcs.append(gc_fraction(record.seq))
+# The number of reads, and each list's mean, rounded
 print(n, round(statistics.mean(qualities), 2), round(statistics.mean(gcs), 4))
 ```
 
@@ -1489,6 +1516,7 @@ The printed numbers are averages over reads, each read counting once:
 with the same definition for this file:
 
 ```{.bash filename="Terminal (laptop)"}
+# fx2tab: one line per read; -n -i: the ID only; -g: GC in %
 pixi run seqkit fx2tab -n -i -g data/raw/SRR6357070_1.fastq.gz | head -n 3
 ```
 
@@ -1520,8 +1548,10 @@ same file, and gives the qualities as characters:
 ```{.python filename="ch13/reads.py (add)"}
 import pysam
 
+# pysam.FastxFile(): read a FASTA or FASTQ file
 with pysam.FastxFile(path) as fh:
     for record in fh:
+        # The ID, then the first 20 bases and quality characters
         print(record.name, record.sequence[:20], record.quality[:20])
         break
 ```
@@ -1578,12 +1608,16 @@ matplotlib. Add to `reads.py`:
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+# A figure with one set of axes, 6 by 4 inches
 fig, ax = plt.subplots(figsize=(6, 4))
+# Bar edges at whole numbers, from the lowest to past the highest
 edges = range(int(min(qualities)), int(max(qualities)) + 2)
+# A histogram of the qualities, drawn on ax, in blue
 sns.histplot(x=qualities, bins=edges, color="#0072B2", ax=ax)
 ax.set_xlabel("Mean base quality per read (Phred)")
 ax.set_ylabel("Reads")
 ax.set_title("SRR6357070_1.fastq.gz")
+# Save the PNG (dpi: dots per inch), then free the figure
 fig.savefig(Path.home() / "bioinf-computing" / "ch13" / "quality_hist.png", dpi=150)
 plt.close(fig)
 ```
@@ -1651,7 +1685,8 @@ Output:  results/read_quality_<run>.tsv  (read_id, mean_quality, gc_fraction)
          results/read_quality_<run>.png  (histogram of mean_quality)
          A test run (MAX_READS set) adds _first<N> to <run>.
 """
-import gzip  # <1>
+# The standard library first, then the installed packages (PEP 8)
+import gzip
 import sys
 from itertools import islice
 from pathlib import Path
@@ -1663,36 +1698,51 @@ from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 
 # ---- settings: edit these ----
-INPUT = Path("data/raw/SRR6357070_1.fastq.gz")  # <2>
+# Path(): a path object, so INPUT.name is the file name alone
+INPUT = Path("data/raw/SRR6357070_1.fastq.gz")
 OUTDIR = Path("results")
-MAX_READS = None          # e.g. 1000 for a quick test run; None = all reads
+# e.g. 1000 for a quick test run; None = all reads
+MAX_READS = None
 
 
-def read_stats(record):  # <3>
+# The script's one function: def names it and its input, record;
+# return hands back three values
+def read_stats(record):
     """Return (read ID, mean base quality, GC fraction) for one read."""
     quals = record.letter_annotations["phred_quality"]
     return record.id, sum(quals) / len(quals), gc_fraction(record.seq)
 
 
+# The run's name: the file name without .fastq.gz
 run = INPUT.name.removesuffix(".fastq.gz")
-if MAX_READS is not None:  # a test run gets its own output names  # <4>
+# A test run (MAX_READS set) gets its own output names, such as
+# _first1000, so it never replaces the full run's files
+if MAX_READS is not None:
     run += f"_first{MAX_READS}"
 rows = []
-with gzip.open(INPUT, "rt") as handle:  # <5>
+# One row per read; islice() hands on at most MAX_READS records,
+# then stops (None: all of them)
+with gzip.open(INPUT, "rt") as handle:
     for record in islice(SeqIO.parse(handle, "fastq"), MAX_READS):
         rows.append(read_stats(record))
-if not rows:  # <6>
+# No reads: stop with this message, and exit status 1
+if not rows:
     sys.exit(f"no reads found in {INPUT}")
 
-table = pd.DataFrame(rows, columns=["read_id", "mean_quality", "gc_fraction"])  # <7>
+# The rows become a DataFrame with named columns
+table = pd.DataFrame(rows, columns=["read_id", "mean_quality", "gc_fraction"])
 
+# Make the folder if needed (like mkdir -p)
 OUTDIR.mkdir(parents=True, exist_ok=True)
 tsv = OUTDIR / f"read_quality_{run}.tsv"
 png = OUTDIR / f"read_quality_{run}.png"
-table.to_csv(f"{tsv}.tmp", sep="\t", index=False)  # <8>
+# Write under a temporary name, renamed only when complete: a crash
+# cannot leave half a table under the real name
+table.to_csv(f"{tsv}.tmp", sep="\t", index=False)
 Path(f"{tsv}.tmp").replace(tsv)
 
-fig, ax = plt.subplots(figsize=(6, 4))  # <9>
+# The histogram of mean qualities, titled with the input's name
+fig, ax = plt.subplots(figsize=(6, 4))
 edges = range(int(table["mean_quality"].min()), int(table["mean_quality"].max()) + 2)
 sns.histplot(x=table["mean_quality"], bins=edges, color="#0072B2", ax=ax)
 ax.set_xlabel("Mean base quality per read (Phred)")
@@ -1701,58 +1751,39 @@ ax.set_title(INPUT.name)
 fig.savefig(png, dpi=150)
 plt.close(fig)
 
-note = f" (test run: MAX_READS = {MAX_READS})" if MAX_READS is not None else ""  # <10>
+# The summary line, printed only after both files are saved; it
+# says when MAX_READS was set. :.2f: two decimals
+note = f" (test run: MAX_READS = {MAX_READS})" if MAX_READS is not None else ""
 print(f"{INPUT.name}: {len(table)} reads{note}; "
       f"mean of per-read mean base quality {table['mean_quality'].mean():.2f} (Phred); "
       f"mean per-read GC {100 * table['gc_fraction'].mean():.2f}%")
 print(f"wrote {tsv} and {png}")
 ```
 
-1. **Imports**: the standard library first (`gzip`, `sys`, `pathlib`),
-   then the installed packages, as PEP 8 suggests. Lines 1–10 above are
-   the shebang and a **docstring**, the text in triple quotes that says
-   what the script does, how to run it, and what it writes.
-2. The **settings block**: the input file, the output folder, and
-   `MAX_READS`. This is the part you change. `Path(…)` makes a path
-   object, so `INPUT.name` is the file name without its folders.
-3. The script's one **function**. `def` names it and its input,
-   `record`; the indented lines are its body; `return` hands back three
-   values, the read ID, its mean quality, and its GC fraction.
-4. `MAX_READS is not None`: a setting that is set. Then this is a
-   test run, and `run += …` adds `_first1000` (for 1000) to the output
-   names, so a test run never replaces the full run's files.
-5. The loop from @sec-python-essentials-biopython: open the file, take
-   one record at a time, and `.append()` one row per read to `rows`.
-   `islice(records, MAX_READS)` hands on at most `MAX_READS` records and
-   then stops, without reading the next one; with `None`, it hands on
-   all of them.
-6. A check that stops early with a clear message, and exit status 1, if
-   the file held no reads (`sys.exit()` with a message).
-7. The rows become a DataFrame with named columns.
-8. The table is written under a temporary name (`….tsv.tmp`) and renamed
-   only when complete, so a crash cannot leave half a table under the
-   real name. (It does not tie the table and the plot together: a
-   failed run can still leave an older PNG.)
-9. The plot from @sec-python-essentials-plot, titled with the input
-   file's name.
-10. The **summary line**, printed only after both files are saved. It
-    gives the number of reads actually read, and says when `MAX_READS`
-    was set.
+The first ten lines are the shebang and a **docstring**, the text in
+triple quotes that says what the script does, how to run it, and what
+it writes. The **settings block** below them is the part you change.
+`def` defines the script's one **function**, `read_stats()`; its body
+is the indented lines under it. The loop is the one from
+@sec-python-essentials-biopython, and the plot the one from
+@sec-python-essentials-plot. `islice()` stops after `MAX_READS`
+records without reading the next one. The temporary name protects the
+table only: it does not tie the table and the plot together, so a
+failed run can still leave an older PNG. The **summary line** gives the
+number of reads actually read.
 
 Run it from the project folder, in a fresh terminal: the **Outcome
 check** for this chapter.
 
-```{.bash filename="Terminal (laptop)"}
-cd ~/bioinf-computing
-pixi run python src/05_read_quality.py
-wc -l results/read_quality_SRR6357070_1.tsv
-head -n 3 results/read_quality_SRR6357070_1.tsv
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd ~/bioinf-computing
+$ pixi run python src/05_read_quality.py
 SRR6357070_1.fastq.gz: 50000 reads; mean of per-read mean base quality 35.21 (Phred); mean per-read GC 40.25%
 wrote results/read_quality_SRR6357070_1.tsv and results/read_quality_SRR6357070_1.png
+$ # -l: count lines
+$ wc -l results/read_quality_SRR6357070_1.tsv
 50001 results/read_quality_SRR6357070_1.tsv
+$ head -n 3 results/read_quality_SRR6357070_1.tsv
 read_id	mean_quality	gc_fraction
 SRR6357070.25017281	36.603960396039604	0.42574257425742573
 SRR6357070.6710070	36.76237623762376	0.37623762376237624
@@ -1776,7 +1807,9 @@ settings file if you made it:
 
 ```{.bash filename="Terminal (laptop)"}
 git add src/05_read_quality.py
-git add .vscode/settings.json     # only if you made or changed it
+# Only if you made or changed it
+git add .vscode/settings.json
+# -m: the commit message
 git commit -m "Add 05_read_quality.py: per-read quality and GC"
 ```
 
@@ -1817,7 +1850,7 @@ change before the next one.
 
 ```{.console}
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 38, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 48, in <module>
     with gzip.open(INPUT, "rt") as handle:
          ^^^^^^^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/gzip.py", line 65, in open
@@ -1835,7 +1868,7 @@ where your script started, down to where it failed. Each **frame** is
 two or three lines: the file and line number, the code on that line,
 and carets (`^`) under the part that failed. The **last line** names
 the error type and its message: no such file, and which one. The first
-frame is in your file, line 38; the next two are inside Python's `gzip`
+frame is in your file, line 48; the next two are inside Python's `gzip`
 module, which you do not edit. Python prints your script's **full**
 path even though you typed `src/05_read_quality.py`.
 
@@ -1861,7 +1894,7 @@ KeyError: 'Mean_quality'
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 63, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 81, in <module>
     f"mean of per-read mean base quality {table['Mean_quality'].mean():.2f} (Phred); "
                                           ~~~~~^^^^^^^^^^^^^^^^
   File "/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/pandas/core/frame.py", line 4330, in __getitem__
@@ -1877,7 +1910,7 @@ inside, then raised a second one for your code: "The above exception was
 the direct cause of the following exception". @fig-traceback-anatomy
 shows how to read it: start at the last line (the error: no column
 `Mean_quality`), then go up to the last frame that names **your** file,
-line 63, with the carets under `table['Mean_quality']`. The frames
+line 81, with the carets under `table['Mean_quality']`. The frames
 inside pandas are not where to edit.
 
 ::: {#fig-traceback-anatomy}
@@ -1889,7 +1922,7 @@ inside libraries (grey) are not where to edit. Library paths are
 shortened here.
 :::
 
-The TSV and the PNG were written before line 63 ran, so this time the
+The TSV and the PNG were written before line 81 ran, so this time the
 files were replaced, but no summary line was printed.
 
 **(c) A misspelled import.** Change `from Bio import SeqIO` to `from
@@ -1897,12 +1930,12 @@ Bio import SeqIo`:
 
 ```{.console}
 Traceback (most recent call last):
-  File "/home/you/bioinf-computing/src/05_read_quality.py", line 19, in <module>
+  File "/home/you/bioinf-computing/src/05_read_quality.py", line 20, in <module>
     from Bio import SeqIo
 ImportError: cannot import name 'SeqIo' from 'Bio' (/home/you/bioinf-computing/.pixi/envs/default/lib/python3.12/site-packages/Bio/__init__.py)
 ```
 
-One frame, your line 19. `ImportError`, not `ModuleNotFoundError`:
+One frame, your line 20. `ImportError`, not `ModuleNotFoundError`:
 Python found the package `Bio` (the message says where) but no name
 `SeqIo` inside it. Names are case-sensitive.
 
@@ -1957,7 +1990,7 @@ the frame just above it is inside pandas. Where do you look?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-At the last frame that names your script: here, line 63 of
+At the last frame that names your script: here, line 81 of
 `src/05_read_quality.py`, where the carets point at
 `table['Mean_quality']`.
 :::
@@ -1980,10 +2013,14 @@ It is @sec-hpc-slurm's pattern with a new name and command; save it as
 #SBATCH --mem=2G
 #SBATCH --time=00:15:00
 #SBATCH --output=logs/%x_%j.out   # %x job name, %j job ID
+# Strict mode: stop at an error, an unset variable, a failed pipe
 set -euo pipefail
-export MPLBACKEND=Agg             # plots without a screen
-job_id=${SLURM_JOB_ID:-local}     # set by SLURM in a job; "local" with plain bash
+# Plots without a screen: matplotlib draws straight to files
+export MPLBACKEND=Agg
+# Set by SLURM in a job; "local" with plain bash (:- gives a default)
+job_id=${SLURM_JOB_ID:-local}
 echo "job $job_id on $(hostname), started $(date)"
+# The supplied script, with the book environment's Python
 pixi run python src/05_read_quality.py
 echo "job $job_id finished $(date)"
 ```
@@ -2206,8 +2243,8 @@ that a clean rerun prints the summary line.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-(a) `FileNotFoundError`, line 38; (b) `KeyError`, line 63; (c)
-`ImportError`, line 19. After each fix, `pixi run python
+(a) `FileNotFoundError`, line 48; (b) `KeyError`, line 81; (c)
+`ImportError`, line 20. After each fix, `pixi run python
 src/05_read_quality.py` prints the 50,000-read summary.
 :::
 :::

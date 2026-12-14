@@ -225,7 +225,7 @@ def script_runs(work):
     use('"data/raw/SRR6357070_1.fastq.gz"', '"data/raw/SRR6357070_2.fastq.gz"')
     run(py, work)
     heading("quick test: MAX_READS = 1000")
-    use("MAX_READS = None ", "MAX_READS = 1000 ")
+    use("MAX_READS = None\n", "MAX_READS = 1000\n")
     run(py, work)
     print("full TSV kept:", sum(1 for _ in open(tsv)), "lines; md5",
           hashlib.md5(tsv.read_bytes()).hexdigest())
@@ -236,7 +236,7 @@ def script_runs(work):
     trunc = work / "ch13/truncated.fastq.gz"
     with gzip.open(trunc, "wt") as fh:
         fh.write(good + "@broken\nACGT\n")
-    s1 = original.replace("MAX_READS = None ", "MAX_READS = 1 ")
+    s1 = original.replace("MAX_READS = None\n", "MAX_READS = 1\n")
     script.write_text(s1.replace('"data/raw/SRR6357070_1.fastq.gz"', '"ch13/truncated.fastq.gz"'))
     run(py, work)
     for f in sorted((work / "results").glob("read_quality_truncated*")):

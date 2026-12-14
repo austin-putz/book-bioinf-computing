@@ -107,6 +107,7 @@ div.csl-indent {
 <link href="../site_libs/bootstrap/bootstrap-38b774508b1a690fe48a82c10187e65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/bootstrap/bootstrap-dark-3801b7ebe65acce9c2fdd75649deb3ab.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="../site_libs/bootstrap/bootstrap-38b774508b1a690fe48a82c10187e65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
@@ -800,34 +801,33 @@ div.csl-indent {
 </section>
 <section id="sec-language-landscape-what-runs" class="level2" data-number="11.2">
 <h2 data-number="11.2" class="anchored" data-anchor-id="sec-language-landscape-what-runs"><span class="header-section-number">11.2</span> What runs when you type a command?</h2>
-<p><strong>Start hands-on.</strong> From the book folder, ask <code>file</code> what three of the environment’s programs are, then look at one of your own scripts:</p>
+<p><strong>Start hands-on.</strong> From the book folder, ask <code>file</code> what three of the environment’s programs are, then look at one of your own scripts. On the Intel Mac (paths shortened to <code>…/bin/</code>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-1" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-1-1"><a href="#annotated-cell-1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-1" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-1-2" class="code-annotation-target"><a href="#annotated-cell-1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
-<span id="annotated-cell-1-3"><a href="#annotated-cell-1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> src/01_count_reads.sh</span>
-<span id="annotated-cell-1-4"><a href="#annotated-cell-1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 1 src/01_count_reads.sh</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># file: what kind of file each is (-L: follow links to the file).</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># command -v: the path a name runs; $( ) puts that path in its place</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">…/bin/seqkit:</span> Mach-O 64-bit executable x86_64</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">…/bin/R:</span>      POSIX shell script text executable, ASCII text</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">…/bin/python:</span> Mach-O 64-bit executable x86_64</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> file src/01_count_reads.sh</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">src/01_count_reads.sh:</span> Bourne-Again shell script text executable, ASCII text</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># The script's first line: its shebang</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> head <span class="at">-n</span> 1 src/01_count_reads.sh</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-1" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-1" data-code-lines="2" data-code-annotation="1"><code>pixi run bash -c '…'</code> runs the quoted line inside the book environment, so <code>command -v</code> finds the environment’s programs, not any others on your system. <code>command -v seqkit</code> prints the path of the file that runs for <code>seqkit</code> (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>); <code>file -L</code> reports what kind of file that is, following links (the <code>-L</code>).</span>
-</dd>
-</dl>
-<p>On the Intel Mac (paths shortened to <code>…/bin/</code>):</p>
-<pre class="console"><code>…/bin/seqkit: Mach-O 64-bit executable x86_64
-…/bin/R:      POSIX shell script text executable, ASCII text
-…/bin/python: Mach-O 64-bit executable x86_64
-src/01_count_reads.sh: Bourne-Again shell script text executable, ASCII text
-#!/usr/bin/env bash</code></pre>
+<p><code>pixi run bash -c '…'</code> runs the quoted line inside the book environment, so <code>command -v</code> finds the environment’s programs, not any others on your system (<a href="07-linux-system.html#sec-linux-system-path" class="quarto-xref"><span>Section 7.4</span></a>).</p>
 <p>Two kinds of file appear. <code>seqkit</code> and <code>python</code> are <strong>native executables</strong>: files of machine code (<code>Mach-O</code> is macOS’s format for them, <code>x86_64</code> the Intel CPU). Your <code>01_count_reads.sh</code> is a <strong>script</strong>: a text file, with a shebang line naming the program that reads it. The surprise is <code>R</code>: the command you type is a small shell script, not R itself.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'head -n 1 "$(command -v R)"; grep -n "^ *exec" "$(command -v R)" | tail -n 2'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R's first line; then (;) its lines that begin with exec, after any</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># spaces (-n: with line numbers), and of those the last two (tail)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'head -n 1 "$(command -v R)"; grep -n "^ *exec" "$(command -v R)" | tail -n 2'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>#!/bin/sh
 298:    exec ${debugger} ${debugger_args} "${R_binary}"
@@ -1090,7 +1090,8 @@ Figure&nbsp;11.1: Three ways a program is run. A script stays text, and the inte
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-sm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -s: the kernel's name; -m: the CPU type</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-sm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>Darwin x86_64</code></pre>
 <p><code>Darwin</code> is macOS’s kernel and <code>x86_64</code> the CPU. On a cluster login node the same command printed <code>Linux x86_64</code> (Nova and Ceres, 2026-11-30). Now look at one line of the book environment’s <code>pixi.toml</code> (<a href="02-book-setup.html#sec-book-setup-pixi" class="quarto-xref"><span>Section 2.2</span></a>):</p>
@@ -1164,13 +1165,15 @@ Table&nbsp;11.3: What <code>uname -sm</code> and <code>file</code> show, and pix
 <div class="code-with-filename-file">
 <pre><strong>Terminal (login node)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (login node)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> count_lines_mac</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./count_lines_mac</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="Terminal (login node)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> file count_lines_mac</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">count_lines_mac:</span> Mach-O 64-bit x86_64 executable, flags:<span class="op">&lt;</span>NOUNDEFS<span class="kw">|</span><span class="ex">DYLDLINK</span><span class="kw">|</span><span class="ex">TWOLEVEL</span><span class="kw">|</span><span class="ex">PIE</span><span class="op">&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># ./: run the program in this folder</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./count_lines_mac</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">-bash:</span> ./count_lines_mac: cannot execute binary file: Exec format error</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># $?: the exit status of the command just run</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> echo <span class="va">$?</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="ex">126</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>count_lines_mac: Mach-O 64-bit x86_64 executable, flags:&lt;NOUNDEFS|DYLDLINK|TWOLEVEL|PIE&gt;
--bash: ./count_lines_mac: cannot execute binary file: Exec format error
-126</code></pre>
 <p>Same CPU family, different operating system: Linux cannot load a macOS file. Exit status 126 is “found but cannot run”, as in <a href="07-linux-system.html#tbl-run-attempts" class="quarto-xref">Table&nbsp;<span>7.4</span></a>. The fix is not to copy programs at all: install the environment on each machine. <a href="#tbl-platform-errors" class="quarto-xref">Table&nbsp;<span>11.4</span></a> lists this message and three others you may meet, for reference.</p>
 <div id="tbl-platform-errors" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1270,7 +1273,9 @@ Table&nbsp;11.4: Messages that mean a program does not fit the machine.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="op">&lt;</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'END { print NR / 4 }'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Decompress (zcat) and pipe (|) to awk, which at the </span><span class="re">END</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># prints the number of lines read (NR) divided by 4</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="op">&lt;</span> data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="fu">awk</span> <span class="st">'END { print NR / 4 }'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>50000</code></pre>
 </div>
@@ -1279,7 +1284,9 @@ Table&nbsp;11.4: Messages that mean a program does not fit the machine.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz"))) / 4, "\n")'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rscript -e: run R code. readLines() reads every line of the</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># gzipped file (gzfile()), length() counts them, cat() prints</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'cat(length(readLines(gzfile("data/raw/SRR6357070_1.fastq.gz"))) / 4, "\n")'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>50000</code></pre>
 </div>
@@ -1288,7 +1295,9 @@ Table&nbsp;11.4: Messages that mean a program does not fit the machine.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt")) / 4)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># python -c: run Python code. gzip.open(…, "rt") reads the</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># file as text; sum(1 for _ in …) adds 1 for each line</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'import gzip; print(sum(1 for _ in gzip.open("data/raw/SRR6357070_1.fastq.gz", "rt")) / 4)'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>50000.0</code></pre>
 <p>In Python, dividing two whole numbers with <code>/</code> gives a decimal number (a <em>float</em>), even when the division is exact; <a href="13-python-essentials.html" class="quarto-xref"><span>Chapter 13</span></a> explains why.</p>
@@ -1300,7 +1309,8 @@ Table&nbsp;11.4: Messages that mean a program does not fit the machine.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> data/raw/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># stats: count reads and bases; -T: as a tab-separated table</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run seqkit stats <span class="at">-T</span> data/raw/SRR6357070_1.fastq.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>file    format  type    num_seqs    sum_len min_len avg_len max_len
 data/raw/SRR6357070_1.fastq.gz  FASTQ   DNA 50000   5050000 101 101.0   101</code></pre>
@@ -1702,13 +1712,9 @@ Table&nbsp;11.7: Tools in this series, what they are written in, and what runnin
 </ul>
 <p>You install and run these programs; you do not write them. One more thing belongs to the <strong>tool</strong>, not to its language: whether it can use several cores, the option’s name, and its default. seqkit’s is <code>-j</code>; others say <code>--threads</code>, <code>-t</code>, or <code>-p</code>. <a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a> showed how to pass your job’s CPU count to the tool; check each tool’s help for its own option.</p>
 <p><strong>Java memory: <code>-Xmx</code>.</strong> One runtime detail matters as soon as you run a Java tool in a job. The JVM keeps most of the tool’s data in an area called the <strong>heap</strong>, and <code>-Xmx</code> sets the <strong>maximum heap size</strong>. It does not set how much memory Java uses in total: the JVM also needs memory outside the heap, and anything else in the job needs its share. Your job’s <code>--mem</code> (<a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a>) must cover all of it. GATK passes Java options with <code>--java-options</code> (its <a href="https://github.com/broadinstitute/gatk">README</a> shows the same form); other Java tools pass them their own way, so check each tool’s documentation:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-13"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><a class="code-annotation-anchor" data-target-cell="annotated-cell-13" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-13-1" class="code-annotation-target"><a href="#annotated-cell-13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gatk</span> <span class="at">--java-options</span> <span class="st">"-Xmx6g"</span> ToolName [tool arguments]</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-13" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-13" data-code-lines="1" data-code-annotation="1"><code>-Xmx6g</code> caps the heap at 6 GB. <code>ToolName</code> and <code>[tool arguments]</code> are placeholders, not something to type; <a href="#tbl-tool-languages" class="quarto-xref">Table&nbsp;<span>11.7</span></a>’s GATK is covered in the Genomics book.</span>
-</dd>
-</dl>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># --java-options: options for Java; -Xmx6g: a heap of at most 6 GB</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gatk</span> <span class="at">--java-options</span> <span class="st">"-Xmx6g"</span> ToolName [tool arguments]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>ToolName</code> and <code>[tool arguments]</code> are placeholders, not something to type; GATK itself is covered in the Genomics book.</p>
 <p>An 8 GB job with a 6 GB heap is an illustration of leaving room, not a safe rule; how much room a tool needs depends on the tool, and 2 GB may not be enough. When a Java job fails, read the tool’s error and the job’s state first (<a href="10-hpc-slurm.html#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>), because there are two different failures:</p>
 <ul>
 <li><strong>the heap fills</strong>: the tool stops with an error that mentions <code>Java heap space</code> (<code>java.lang.OutOfMemoryError</code>). If the input really needs more, a larger <code>-Xmx</code> can help; check that <code>--mem</code> still leaves room outside the heap, and raise it too if not. A bigger heap does not fix a tool that is given far more work than it can hold;</li>
@@ -1779,47 +1785,31 @@ Table&nbsp;11.7: Tools in this series, what they are written in, and what runnin
 <div class="code-with-filename-file">
 <pre><strong>Makefile</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-15" data-filename="Makefile"><pre class="sourceCode makefile code-annotation-code code-with-copy code-annotated"><code class="sourceCode makefile"><a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-15-1" class="code-annotation-target"><a href="#annotated-cell-15-1" aria-hidden="true" tabindex="-1"></a><span class="dv">count_lines:</span><span class="dt"> count_lines.c</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-15" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-15-2" class="code-annotation-target"><a href="#annotated-cell-15-2" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> -O2 -o count_lines count_lines.c</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Makefile"><pre class="sourceCode makefile code-with-copy"><code class="sourceCode makefile"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dv">count_lines:</span><span class="dt"> count_lines.c</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="er">    </span><span class="ch">$(</span><span class="dt">CC</span><span class="ch">)</span> -O2 -o count_lines count_lines.c</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-15" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-15" data-code-lines="1" data-code-annotation="1">A <strong>rule</strong>: the <strong>target</strong> <code>count_lines</code> (the file to make), a colon, and the file it needs, <code>count_lines.c</code>.</span>
-</dd>
-<dt data-target-cell="annotated-cell-15" data-target-annotation="2">2</dt>
-<dd>
-<span data-code-cell="annotated-cell-15" data-code-lines="2" data-code-annotation="2">The <strong>recipe</strong>, the command that makes the target. The line must start with a real <strong>tab</strong>, not spaces. <code>$(CC)</code> is the C compiler; <code>pixi run</code> sets it to the environment’s. <code>-O2</code> asks for optimized code, and <code>-o count_lines</code> names the output file.</span>
-</dd>
-</dl>
+<p>The first line is a <strong>rule</strong>: the <strong>target</strong> <code>count_lines</code> (the file to make), a colon, and the file it needs, <code>count_lines.c</code>. The second line is the <strong>recipe</strong>, the command that makes the target; it must start with a real <strong>tab</strong>, not spaces. <code>$(CC)</code> is the C compiler, which <code>pixi run</code> sets to the environment’s; <code>-O2</code> asks for optimized code, and <code>-o count_lines</code> names the output file.</p>
 <p><strong>To run it</strong> (optional): make the practice folder, save the two files above into it (in VS Code, or <code>pixi run nano</code>), then build, inspect, run, and build again:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-16" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-annotation-code code-with-copy code-annotated"><code class="sourceCode bash"><span id="annotated-cell-16-1"><a href="#annotated-cell-16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/bioinf-computing/ch11</span>
-<span id="annotated-cell-16-2"><a href="#annotated-cell-16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing/ch11</span>
-<span id="annotated-cell-16-3"><a href="#annotated-cell-16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># save count_lines.c and Makefile here, then:</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-16-4" class="code-annotation-target"><a href="#annotated-cell-16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run make</span>
-<span id="annotated-cell-16-5"><a href="#annotated-cell-16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> count_lines</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-16" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-16-6" class="code-annotation-target"><a href="#annotated-cell-16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">zcat</span> <span class="op">&lt;</span> ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="ex">./count_lines</span></span>
-<span id="annotated-cell-16-7"><a href="#annotated-cell-16-7" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run make</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="Terminal (laptop)"><pre class="sourceCode bash transcript code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> mkdir <span class="at">-p</span> ~/bioinf-computing/ch11</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> cd ~/bioinf-computing/ch11</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># Save count_lines.c and Makefile here, then:</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># make follows the Makefile; pixi run supplies make and the compiler</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run make</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="ex">x86_64-apple-darwin13.4.0-clang</span> <span class="at">-O2</span> <span class="at">-o</span> count_lines count_lines.c</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> file count_lines</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="ex">count_lines:</span> Mach-O 64-bit executable x86_64</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># The program reads plain text, so zcat decompresses first (|: pipe)</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> zcat <span class="op">&lt;</span> ~/bioinf-computing/data/raw/SRR6357070_1.fastq.gz <span class="kw">|</span> <span class="ex">./count_lines</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="ex">50000</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> <span class="co"># The same make again, with nothing changed</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> pixi run make</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="ex">make:</span> <span class="st">'count_lines'</span> is up to date.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-16" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="4" data-code-annotation="1"><code>ch11/</code> is inside the book folder, so <code>pixi run</code> finds <code>~/bioinf-computing/pixi.toml</code> by looking upward, and the command still runs here in <code>ch11/</code>.</span>
-</dd>
-<dt data-target-cell="annotated-cell-16" data-target-annotation="2">2</dt>
-<dd>
-<span data-code-cell="annotated-cell-16" data-code-lines="6" data-code-annotation="2">The program reads <strong>uncompressed</strong> text; <code>zcat</code> does the decompressing.</span>
-</dd>
-</dl>
-<pre class="console"><code>x86_64-apple-darwin13.4.0-clang -O2 -o count_lines count_lines.c
-count_lines: Mach-O 64-bit executable x86_64
-50000
-make: 'count_lines' is up to date.</code></pre>
-<p><code>make</code> printed the command it ran: <code>$(CC)</code> became the environment’s clang compiler for Intel Macs. The result is a native executable of 8,584 bytes for <code>osx-64</code> (on Apple silicon the same source gives a 33,576-byte <code>arm64</code> program, and on Linux a 22,640-byte <code>ELF</code> one). It needs only the system’s own C library, so <code>./count_lines</code> runs without <code>pixi run</code>. It prints 50000, like every other count in this chapter. And the second <code>make</code> did nothing. This rule rebuilds <code>count_lines</code> only if it is missing or <code>count_lines.c</code> is newer than it: <code>make</code> compares the files’ modification times. Edit <code>count_lines.c</code> (or <code>touch</code> it, which only updates its time) and <code>make</code> compiles it again. Changing the compiler, the options, or the Makefile itself does not trigger this rule; delete <code>count_lines</code> to force a rebuild. <a href="25-workflow-managers.html" class="quarto-xref"><span>Chapter 25</span></a> builds on exactly that idea. <a href="#fig-build-steps" class="quarto-xref">Figure&nbsp;<span>11.3</span></a> steps through it.</p>
+<p><code>ch11/</code> is inside the book folder, so <code>pixi run</code> finds <code>~/bioinf-computing/pixi.toml</code> by looking upward, and the command still runs here in <code>ch11/</code>. <code>make</code> printed the command it ran: <code>$(CC)</code> became the environment’s clang compiler for Intel Macs. The result is a native executable of 8,584 bytes for <code>osx-64</code> (on Apple silicon the same source gives a 33,576-byte <code>arm64</code> program, and on Linux a 22,640-byte <code>ELF</code> one). It needs only the system’s own C library, so <code>./count_lines</code> runs without <code>pixi run</code>. It prints 50000, like every other count in this chapter. And the second <code>make</code> did nothing. This rule rebuilds <code>count_lines</code> only if it is missing or <code>count_lines.c</code> is newer than it: <code>make</code> compares the files’ modification times. Edit <code>count_lines.c</code> (or <code>touch</code> it, which only updates its time) and <code>make</code> compiles it again. Changing the compiler, the options, or the Makefile itself does not trigger this rule; delete <code>count_lines</code> to force a rebuild. <a href="25-workflow-managers.html" class="quarto-xref"><span>Chapter 25</span></a> builds on exactly that idea. <a href="#fig-build-steps" class="quarto-xref">Figure&nbsp;<span>11.3</span></a> steps through it.</p>
 <div id="fig-build-steps" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-build-steps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2080,40 +2070,29 @@ Table&nbsp;11.9: Ways to get a tool, in the order to try them.
 </section>
 <section id="sec-language-landscape-others" class="level2 page-columns page-full" data-number="11.8">
 <h2 data-number="11.8" class="anchored" data-anchor-id="sec-language-landscape-others"><span class="header-section-number">11.8</span> Julia, Perl, and the rest</h2>
-<p><strong>Start with something to read.</strong> Older pipelines and methods sections are full of scripts like this one. Read it and say what it does before opening the notes:</p>
+<p><strong>Start with something to read.</strong> Older pipelines and methods sections are full of scripts like this one. Read it, with its comments, and say how it counts:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>count_headers.pl</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-19" data-filename="count_headers.pl"><pre class="sourceCode perl code-annotation-code code-with-copy code-annotated"><code class="sourceCode perl"><span id="annotated-cell-19-1"><a href="#annotated-cell-19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">#!/usr/bin/perl</span></span>
-<span id="annotated-cell-19-2"><a href="#annotated-cell-19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_headers.pl: count the records in FASTA files</span></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="1" onclick="event.preventDefault();">1</a><span id="annotated-cell-19-3" class="code-annotation-target"><a href="#annotated-cell-19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">strict</span>;</span>
-<span id="annotated-cell-19-4"><a href="#annotated-cell-19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">warnings</span>;</span>
-<span id="annotated-cell-19-5"><a href="#annotated-cell-19-5" aria-hidden="true" tabindex="-1"></a></span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="2" onclick="event.preventDefault();">2</a><span id="annotated-cell-19-6" class="code-annotation-target"><a href="#annotated-cell-19-6" aria-hidden="true" tabindex="-1"></a><span class="kw">my</span> <span class="dt">$n</span> = <span class="dv">0</span>;</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="3" onclick="event.preventDefault();">3</a><span id="annotated-cell-19-7" class="code-annotation-target"><a href="#annotated-cell-19-7" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> (<span class="kw">my</span> <span class="dt">$line</span> = &lt;&gt;) {</span>
-<a class="code-annotation-anchor" data-target-cell="annotated-cell-19" data-target-annotation="4" onclick="event.preventDefault();">4</a><span id="annotated-cell-19-8" class="code-annotation-target"><a href="#annotated-cell-19-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">$n</span>++ <span class="cf">if</span> <span class="dt">$line</span> =~ <span class="ot">/</span><span class="ch">^</span><span class="ot">&gt;/</span>;</span>
-<span id="annotated-cell-19-9"><a href="#annotated-cell-19-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="annotated-cell-19-10"><a href="#annotated-cell-19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span> <span class="ot">"</span><span class="dt">$n</span><span class="st"> records</span><span class="ch">\n</span><span class="ot">"</span>;</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="count_headers.pl"><pre class="sourceCode perl code-with-copy"><code class="sourceCode perl"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">#!/usr/bin/perl</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># count_headers.pl: count the records in FASTA files</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># strict: refuse common mistakes, such as an undeclared variable;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># warnings: report suspicious things, and keep running</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">strict</span>;</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="fu">use</span> <span class="kw">warnings</span>;</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co"># my: declare a variable; $ marks a single value (a scalar)</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="kw">my</span> <span class="dt">$n</span> = <span class="dv">0</span>;</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;&gt;: each line of the files named on the command line, or of</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co"># standard input, one at a time</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> (<span class="kw">my</span> <span class="dt">$line</span> = &lt;&gt;) {</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Add one to $n if the line starts with &gt; (the regex ^&gt;)</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">$n</span>++ <span class="cf">if</span> <span class="dt">$line</span> =~ <span class="ot">/</span><span class="ch">^</span><span class="ot">&gt;/</span>;</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span> <span class="ot">"</span><span class="dt">$n</span><span class="st"> records</span><span class="ch">\n</span><span class="ot">"</span>;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<dl class="code-annotation-container-grid">
-<dt data-target-cell="annotated-cell-19" data-target-annotation="1">1</dt>
-<dd>
-<span data-code-cell="annotated-cell-19" data-code-lines="3" data-code-annotation="1"><code>use strict</code> makes Perl refuse some common mistakes, such as a variable that was never declared; <code>use warnings</code> reports suspicious things while the script keeps running. Compare strict mode in bash (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>).</span>
-</dd>
-<dt data-target-cell="annotated-cell-19" data-target-annotation="2">2</dt>
-<dd>
-<span data-code-cell="annotated-cell-19" data-code-lines="6" data-code-annotation="2"><code>my</code> declares a variable. <code>$</code> marks a single value (a <em>scalar</em>); Perl’s lists and tables start with <code>@</code> and <code>%</code>.</span>
-</dd>
-<dt data-target-cell="annotated-cell-19" data-target-annotation="3">3</dt>
-<dd>
-<span data-code-cell="annotated-cell-19" data-code-lines="7" data-code-annotation="3"><code>&lt;&gt;</code> reads the files named on the command line, or standard input, one line at a time.</span>
-</dd>
-<dt data-target-cell="annotated-cell-19" data-target-annotation="4">4</dt>
-<dd>
-<span data-code-cell="annotated-cell-19" data-code-lines="8" data-code-annotation="4">Add one to <code>$n</code> if the line matches the regular expression <code>^&gt;</code>, a <code>&gt;</code> at the start (<a href="06-text-tools.html#sec-text-tools-regex" class="quarto-xref"><span>Section 6.7</span></a>).</span>
-</dd>
-</dl>
+<p><code>use strict</code> is Perl’s version of strict mode in bash (<a href="08-shell-scripts.html#sec-shell-scripts-strict" class="quarto-xref"><span>Section 8.7</span></a>). Perl’s lists and tables start with <code>@</code> and <code>%</code> instead of <code>$</code>, and <code>^&gt;</code> is a regular expression, a <code>&gt;</code> at the start of the line (<a href="06-text-tools.html#sec-text-tools-regex" class="quarto-xref"><span>Section 6.7</span></a>).</p>
 <p>On a three-record FASTA file it prints <code>3 records</code>. If you know <code>grep -c '^&gt;'</code> from <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>, you already know what it does.</p>
 <p><strong>Perl</strong> was the main scripting language of bioinformatics in the 1990s and 2000s, with BioPerl as its toolkit <span class="citation" data-cites="stajich2002bioperl">(<a href="../references.html#ref-stajich2002bioperl" role="doc-biblioref">Stajich et al. 2002</a>)</span>. You still meet it in maintained tools, older pipelines, and helper scripts in methods sections, and it is installed on most Linux systems (<code>perl --version</code> on Nova printed 5.32.1). To run a Perl script you need Perl and any modules it <code>use</code>s. Some tools have moved on: Trim Galore, long a Perl wrapper, was rewritten in Rust for version 2. The book uses R and Python for new analysis scripts.</p>
 <div class="no-row-height column-margin column-container"></div><p><strong>Julia</strong> is a language for numerical work that compiles code just before running it, with its own bioinformatics packages (<a href="https://biojulia.dev">BioJulia</a>); see <a href="https://julialang.org">julialang.org</a>. It is not in the book environment.</p>
@@ -2266,12 +2245,15 @@ Table&nbsp;11.10: The languages in this chapter.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'command -v seqkit R python'</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'head -n 1 "$(command -v R)"'</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> src/01_count_reads.sh</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 1 src/01_count_reads.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/bioinf-computing</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Inside the book environment: the path each name runs (command -v),</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="co"># what kind of file each is (file -L), and R's first line</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'command -v seqkit R python'</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'file -L "$(command -v seqkit)" "$(command -v R)" "$(command -v python)"'</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run bash <span class="at">-c</span> <span class="st">'head -n 1 "$(command -v R)"'</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The same two questions for your own script</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="fu">file</span> src/01_count_reads.sh</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span> <span class="at">-n</span> 1 src/01_count_reads.sh</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>For <code>seqkit</code>, <code>R</code>, <code>python</code>, and <code>src/01_count_reads.sh</code>, write one line each with three fields: <strong>which file</strong> runs (the path), <strong>what kind of file</strong> it is (script or native executable), and the <strong>evidence</strong> for how it runs: the interpreter a script names, or the OS and CPU a native file is built for. Then answer one more question: where would you find out what <code>seqkit</code> is written in?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -2348,9 +2330,12 @@ Table&nbsp;11.10: The languages in this chapter.
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p ~/bioinf-computing/ch11'</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> ~/bioinf-computing/ch11/count_lines.c ~/bioinf-computing/ch11/Makefile <span class="dt">\</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  nova-dtn:bioinf-computing/ch11/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ssh runs the quoted command on the cluster: make the folder there</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ssh</span> nova <span class="st">'mkdir -p ~/bioinf-computing/ch11'</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy the two source files (-a: keep their times; -v: list them);</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># \ continues the command on the next line</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rsync</span> <span class="at">-av</span> ~/bioinf-computing/ch11/count_lines.c ~/bioinf-computing/ch11/Makefile <span class="dt">\</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  nova-dtn:bioinf-computing/ch11/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Then, on the login node (the build takes a second), run <code>pixi run make</code> in <code>~/bioinf-computing/ch11</code> and the same <code>zcat … | ./count_lines</code> line. Run <code>file count_lines</code> on each machine and compare. Use your own cluster’s names in place of <code>nova</code> and <code>nova-dtn</code> (<a href="09-working-remotely.html#sec-working-remotely-config" class="quarto-xref"><span>Section 9.4</span></a>).</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">

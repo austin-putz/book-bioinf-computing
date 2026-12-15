@@ -10,9 +10,10 @@
 # the supplied src/09_check_annotation.sh and its breakages; the
 # exercises' answers. Then runs scripts/ch17_values.R and
 # scripts/ch17_values.py (the R | Python tabs).
-# Every number the text depends on, the exit statuses it shows, and the
-# key words of the messages it quotes are checked with expect(),
-# status() and says(): the script stops at the first one that differs.
+# Selected values, exit statuses, and key words of quoted messages are
+# checked with expect(), status() and says() (the "ok" lines): the script
+# stops at the first one that differs. Other output is only printed, to
+# compare with the chapter by eye.
 #
 #   bash scripts/ch17_values.sh [workdir]      (from the book repo)
 #
@@ -26,7 +27,8 @@
 #
 # Run 2026-12-14 on osx-64, and on linux-64 (Nova, Ceres, Ubuntu 26.04):
 # samtools, bgzip, tabix, bcftools 1.24 (HTSlib 1.24), bedtools 2.31.1,
-# pixi 0.84.2.
+# pixi 0.84.2. Revised after the chapter review and run again 2026-12-15
+# on osx-64 only.
 # Inputs and checksums: data/README.md. Code: MIT (LICENSE-CODE).
 set -euo pipefail
 BOOK=$(cd "$(dirname "$0")/.." && pwd)
@@ -45,9 +47,11 @@ status() {   # expected-status command...: show the output and the status; check
   echo "status $got"
   expect "status of ${*: -1}" "$want" "$got"
 }
-says() {   # fragment command...: show the output (stdout and stderr); it must contain fragment
-  local frag=$1 out; shift
-  out=$("$@" 2>&1 || true); printf '%s\n' "$out"
+says() {   # expected-status fragment command...: show the output (stdout and stderr); check both
+  local want=$1 frag=$2 out got=0; shift 2
+  out=$("$@" 2>&1) || got=$?
+  printf '%s\n' "$out"
+  [[ $got == "$want" ]] || { echo "MISMATCH status with '$frag': expected $want, got $got" >&2; exit 1; }
   [[ $out == *"$frag"* ]] && echo "ok  message: $frag" || { echo "MISSING message '$frag'" >&2; exit 1; }
 }
 expect() {   # what expected actual
@@ -85,9 +89,9 @@ if [[ ! -e $S/star_index ]]; then      # Chapter 16's STAR index
   } > "$stage/star_index/BUILD.txt"
   mv "$stage/star_index" "$S/" && rm -rf "$stage"
 fi
-cp "$BOOK/setup/snapshots/ch16/src/08_align.sh" "$P/src/"
-cp "$BOOK/setup/snapshots/ch17/src/09_check_annotation.sh" "$P/src/"
-cp "$BOOK/setup/pixi.toml" "$P/"   # the scripts want a project folder
+cp -f "$BOOK/setup/snapshots/ch16/src/08_align.sh" "$P/src/"
+cp -f "$BOOK/setup/snapshots/ch17/src/09_check_annotation.sh" "$P/src/"
+cp -f "$BOOK/setup/pixi.toml" "$P/"   # the scripts want a project folder
 [[ -e $P/data/ref ]] || ln -s "$S" "$P/data/ref"
 chmod a-w "$S"/genome.fa* "$S"/genes.gtf.gz "$S" "$P"/data/raw/* 2>/dev/null || true
 cd "$P"
@@ -187,8 +191,8 @@ md5sum ch17/ngscheckmate.bed
 cat ch17/ngscheckmate.bed
 h "4. mixed field counts"
 printf 'I\t10\t20\nI\t30\t40\tx\n' > ch17/mixed.bed
-says "Differing number of BED fields encountered at line: 2" px bedtools sort -i ch17/mixed.bed
-says "wrong number of fields" px bedtools merge -i ch17/mixed.bed
+says 1 "Differing number of BED fields encountered at line: 2" px bedtools sort -i ch17/mixed.bed
+says 1 "wrong number of fields" px bedtools merge -i ch17/mixed.bed
 h "4. GTF to BED"
 gzip -dc data/ref/genes.gtf.gz |
   awk -F'\t' 'BEGIN { OFS = "\t" }
@@ -202,7 +206,8 @@ expect "first BED line" "$(printf 'I\t334\t649\tYAL069W\t0\t+')" "$(head -n 1 ch
 h "4. sorted as text"
 LC_ALL=C sort -k1,1 -k2,2 ch17/transcripts.bed | sed -n '1,3p'
 h "4. same answer two ways"
-grep -w YAL038W ch17/transcripts.bed > ch17/cdc19.bed
+awk -F'\t' '$4 == "YAL038W"' ch17/transcripts.bed > ch17/cdc19.bed
+expect "grep -w also takes YAL038W-A" 2 "$(printf 'YAL038W\nYAL038W-A\n' | grep -c -w YAL038W)"
 cat ch17/cdc19.bed
 px samtools view -c -L ch17/cdc19.bed $B
 expect "-L cdc19" 11093 "$(px samtools view -c -L ch17/cdc19.bed $B)"
@@ -245,7 +250,7 @@ h "5. names that do not match"
 printf 'chrI\t71839\t71841\n' > ch17/chr.bed
 status 0 px bedtools intersect -a ch17/chr.bed -b data/ref/genes.gtf.gz
 expect "chr overlaps" 0 "$(px bedtools intersect -a ch17/chr.bed -b data/ref/genes.gtf.gz 2>/dev/null | wc -l)"
-says "inconsistent naming convention" px bedtools intersect -a ch17/chr.bed -b data/ref/genes.gtf.gz
+says 0 "inconsistent naming convention" px bedtools intersect -a ch17/chr.bed -b data/ref/genes.gtf.gz
 
 # --- Section 6 ------------------------------------------------------------------------
 h "6. the toy VCF"
@@ -272,20 +277,20 @@ expect "toy 71842" A "$(seq_of data/ref/genome.fa I:71842-71842)"
 h "6. undefined FILTER and a wrong REF (exercise 5's bad.vcf)"
 grep -v '^##FILTER' ch17/toy.vcf | awk 'BEGIN { FS = OFS = "\t" } $2 == 71841 { $4 = "A"; $5 = "AT" } { print }' > ch17/bad.vcf
 md5sum ch17/bad.vcf
-says "FILTER 'LowQual' at I:71842 is not defined in the header" px bcftools view -H ch17/bad.vcf
-says "Reference allele mismatch at I:71841 .. REF_SEQ:'G' vs VCF:'A'" px bcftools norm -c e -f data/ref/genome.fa ch17/bad.vcf -o /dev/null
+says 0 "FILTER 'LowQual' at I:71842 is not defined in the header" px bcftools view -H ch17/bad.vcf
+says 255 "Reference allele mismatch at I:71841 .. REF_SEQ:'G' vs VCF:'A'" px bcftools norm -c e -f data/ref/genome.fa ch17/bad.vcf -o /dev/null
 status 255 px bcftools norm -c e -f data/ref/genome.fa ch17/bad.vcf -o /dev/null 2>/dev/null
 h "6. the real VCF"
 rm -f ch17/calls.vcf.gz.tbi ch17/calls.vcf.gz.csi
 px bcftools mpileup -f data/ref/genome.fa -a AD,DP $B 2> ch17/mpileup.log |
   px bcftools call -mv -Oz -o ch17/calls.vcf.gz 2> ch17/call.log
 cat ch17/mpileup.log ch17/call.log
-says "assuming all sites are diploid" cat ch17/call.log
-says "maximum number of reads per input file set to -d 250" cat ch17/mpileup.log
+says 0 "assuming all sites are diploid" cat ch17/call.log
+says 0 "maximum number of reads per input file set to -d 250" cat ch17/mpileup.log
 h "6. header"
 px bcftools view -h ch17/calls.vcf.gz 2>&1 | grep -E '^##(contig|reference)|^#CHROM|MQ'
 px bcftools view -h ch17/calls.vcf.gz 2>/dev/null | wc -l
-says "MQ should be declared as Type=Float" px bcftools view -h ch17/calls.vcf.gz
+says 0 "MQ should be declared as Type=Float" px bcftools view -h ch17/calls.vcf.gz
 h "6. records"
 expect "records" 239 "$(px bcftools view -H ch17/calls.vcf.gz 2>/dev/null | wc -l)"
 expect "SNPs" 235 "$(px bcftools view -H -v snps ch17/calls.vcf.gz 2>/dev/null | wc -l)"
@@ -307,22 +312,22 @@ h "6. one variant, two spellings"
 } > ch17/norm.vcf
 px samtools faidx data/ref/genome.fa I:228850-228865
 px bcftools norm -f data/ref/genome.fa ch17/norm.vcf | grep -v '^##'
-says "2/0/0/2/0" px bcftools norm -f data/ref/genome.fa ch17/norm.vcf -o /dev/null
+says 0 "2/0/0/2/0" px bcftools norm -f data/ref/genome.fa ch17/norm.vcf -o /dev/null
 expect "normalized" "228855 CA C;228855 CA C;" "$(px bcftools norm -f data/ref/genome.fa ch17/norm.vcf 2>/dev/null | grep -v '^#' | awk '{ printf "%s %s %s;", $2, $4, $5 }')"
 h "6. pysam without an index"
-says "Could not retrieve index file for 'ch17/calls.vcf.gz'" px python -c '
+says 0 "Could not retrieve index file for 'ch17/calls.vcf.gz'" px python -c '
 import pysam
 with pysam.VariantFile("ch17/calls.vcf.gz") as vcf:
     print(sum(1 for r in vcf))'
 
-# --- Section 7 ---
+# --- Section 7 ------------------------------------------------------------------------
 # tabix and bgzip ask before overwriting; a rerun starts without them
 rm -f ch17/*.tbi ch17/*.csi ch17/genes.gtf.bgz ch17/genes.sorted.gtf.gz ch17/plain.bed.gz \
-  ch17/unsorted.bed.gz ch17/stale.bed.gz ch17/aged.bed.gz---------------------------------------------------------------------
+  ch17/unsorted.bed.gz ch17/stale.bed.gz ch17/aged.bed.gz
 h "7. plain gzip"
 gzip -c ch17/transcripts.bed > ch17/plain.bed.gz
 status 1 px tabix -p bed ch17/plain.bed.gz
-says "is not BGZF" px tabix -p bed ch17/plain.bed.gz
+says 1 "is not BGZF" px tabix -p bed ch17/plain.bed.gz
 h "7. bgzip and tabix"
 rm -f ch17/transcripts.bed.gz ch17/transcripts.bed.gz.tbi
 px bgzip -k ch17/transcripts.bed
@@ -350,22 +355,31 @@ px tabix ch17/genes.sorted.gtf.gz I:71786-71786 | cut -f 1-5
 h "7. unsorted"
 printf 'I\t500\t600\nI\t100\t200\n' | px bgzip > ch17/unsorted.bed.gz
 status 1 px tabix -p bed ch17/unsorted.bed.gz
-says "Unsorted positions on sequence #1: 501 followed by 101" px tabix -p bed ch17/unsorted.bed.gz
+says 1 "Unsorted positions on sequence #1: 501 followed by 101" px tabix -p bed ch17/unsorted.bed.gz
 h "7. a stale index: the file rewritten"
 printf 'I\t100\t200\ta\nI\t300\t400\tb\nI\t500\t600\tc\n' | px bgzip > ch17/stale.bed.gz
 px tabix -p bed ch17/stale.bed.gz
-sleep 1
+touch -d '1 minute ago' ch17/stale.bed.gz.tbi
 printf 'I\t100\t200\ta\nI\t250\t260\tnew\nI\t300\t400\tb\nI\t500\t600\tc\n' | px bgzip > ch17/stale.bed.gz
 status 0 px tabix ch17/stale.bed.gz I:301-301
-says "The index file is older than the data file" px tabix ch17/stale.bed.gz I:301-301
+says 0 "The index file is older than the data file" px tabix ch17/stale.bed.gz I:301-301
 h "7. a stale index: the file untouched, only its date newer"
 printf 'I\t100\t200\ta\nI\t300\t400\tb\nI\t500\t600\tc\n' | px bgzip > ch17/aged.bed.gz
 px tabix -p bed ch17/aged.bed.gz
 touch -d '+1 minute' ch17/aged.bed.gz 2>/dev/null || touch -d "$(date -d '+1 minute' '+%Y-%m-%d %H:%M:%S')" ch17/aged.bed.gz
-says "The index file is older than the data file" px tabix ch17/aged.bed.gz I:301-301
+says 0 "The index file is older than the data file" px tabix ch17/aged.bed.gz I:301-301
 h "7. tabix -f rebuilds"
 px tabix -f -p bed ch17/stale.bed.gz
-status 0 px tabix ch17/stale.bed.gz I:251-251
+expect "the new line, index rebuilt" "$(printf 'I\t250\t260\tnew')" "$(px tabix ch17/stale.bed.gz I:251-251 2>&1)"
+h "7. a position a .tbi cannot hold"
+printf 'I\t600000000\t600000100\n' | px bgzip > ch17/long.bed.gz
+says 1 "cannot be stored in a tbi index" px tabix -p bed ch17/long.bed.gz
+px tabix -C -p bed ch17/long.bed.gz
+h "6. which records -r and -t find (toy deletion, POS 1309, REF CA)"
+px bgzip -c ch17/toy.vcf > ch17/toy.vcf.gz
+px tabix -p vcf ch17/toy.vcf.gz
+expect "-r I:1310 finds it" 1309 "$(px bcftools view -H -r I:1310-1310 ch17/toy.vcf.gz | cut -f 2)"
+expect "-t I:1310 does not" "" "$(px bcftools view -H -t I:1310-1310 ch17/toy.vcf.gz | cut -f 2)"
 h "7. VCF index and region"
 px bcftools index -t ch17/calls.vcf.gz 2>/dev/null
 ls ch17/calls.vcf.gz*
@@ -381,6 +395,8 @@ ls results/annotation
 px tabix results/annotation/transcripts.bed.gz I:71786-71786
 expect "outcome 71786" "$(printf 'I\t71785\t73288\tYAL038W\t0\t+')" "$(px tabix results/annotation/transcripts.bed.gz I:71786-71786)"
 expect "outcome 71785" "" "$(px tabix results/annotation/transcripts.bed.gz I:71785-71785)"
+expect "outcome 73288" "YAL038W YAL037C-B" "$(px tabix results/annotation/transcripts.bed.gz I:73288-73288 | cut -f 4 | paste -s -d ' ' -)"
+expect "outcome 73289" "YAL037C-B" "$(px tabix results/annotation/transcripts.bed.gz I:73289-73289 | cut -f 4 | paste -s -d ' ' -)"
 expect "script BED = section 4's" "$(md5sum < ch17/transcripts.bed)" "$(gzip -dc results/annotation/transcripts.bed.gz | md5sum)"
 px shellcheck src/09_check_annotation.sh && echo "shellcheck: clean"
 h "8. the breakages"
@@ -423,8 +439,18 @@ h "exercise 4: VCF records in transcript spans"
 expect "ex4 -u" 114 "$(px bedtools intersect -a ch17/calls.vcf.gz -b ch17/transcripts.bed -u 2>/dev/null | wc -l)"
 expect "ex4 -v" 125 "$(px bedtools intersect -a ch17/calls.vcf.gz -b ch17/transcripts.bed -v 2>/dev/null | wc -l)"
 expect "ex4 snps" 113 "$(px bcftools view -v snps ch17/calls.vcf.gz 2>/dev/null | px bedtools intersect -a stdin -b ch17/transcripts.bed -u | wc -l)"
+expect "ex4 bedtools prints no warning" "" "$(px bedtools intersect -a ch17/calls.vcf.gz -b ch17/transcripts.bed -u 2>&1 > /dev/null)"
 h "exercise 6: TFC3's region"
-px tabix ch17/genes.sorted.gtf.gz I:147594-151166 | cut -f 3 | sort | uniq -c
+tfc3() { px tabix "$1" I:147594-151166 2>/dev/null | cut -f 3 | sort | uniq -c | awk '{ printf "%s%s %s", (NR > 1 ? " " : ""), $1, $2 }'; }
+expect "ex6 original" "2 CDS 2 exon 1 start_codon 1 transcript" "$(tfc3 ch17/genes.sorted.gtf.gz)"
+command cp -f ch17/genes.sorted.gtf.gz ch17/copy.gtf.gz
+px tabix -f -p gff ch17/copy.gtf.gz
+touch -d '1 minute ago' ch17/copy.gtf.gz.tbi
+gzip -dc ch17/genes.sorted.gtf.gz | awk -F'\t' '!($3 == "start_codon" && $4 == 151164)' | px bgzip > ch17/copy.gtf.gz
+says 0 "The index file is older than the data file" px tabix ch17/copy.gtf.gz I:147594-151166
+expect "ex6 old index" "2 CDS 2 exon 1 transcript" "$(tfc3 ch17/copy.gtf.gz)"
+px tabix -f -p gff ch17/copy.gtf.gz
+expect "ex6 rebuilt" "2 CDS 2 exon 1 transcript" "$(tfc3 ch17/copy.gtf.gz)"
 
 # --- The R | Python tabs --------------------------------------------------------------
 h "tabs: R"

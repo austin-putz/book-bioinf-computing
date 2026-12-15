@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img" aria-labelledby="annotation-check-title"
      data-step-labels="Inputs|Syntax|Names, bounds|Stage, check|Publish">
-  <title id="annotation-check-title">The path of src/09_check_annotation.sh, in five stages. 1, inputs: genes.gtf.gz exists and gzip -t passes; genome.fa.fai exists and every line is a name and four whole numbers, length greater than 0, each name once. 2, syntax, on every non-comment GTF line, whatever its sequence: nine tab-separated fields, 1 ≤ start ≤ end, strand +, - or ., and each transcript line one transcript_id, used once; a bad line stops the script with its line number. 3, names and bounds: lines on a sequence the .fai does not name are left out and counted, here 1 line on not_in_genome; a line ending past its sequence's length, or no transcript left, is a failure. 4, stage and check: in a staging folder, transcripts become BED6 lines with start − 1 and the same end, sorted with LC_ALL=C sort -k1,1 -k2,2n, compressed with bgzip and indexed with tabix -p bed; the staged BED is read back: one line per transcript, each matched by ID with start − 1 and the same end, and tabix finds the first transcript at its first base. 5, publish: the old .tbi is removed, then transcripts.bed.gz is moved into results/annotation/, then its .tbi, and one summary line is printed. A failure in stages 1 to 4 ends the script with exit status 1, and nothing is published.</title>
+  <title id="annotation-check-title">The path of src/09_check_annotation.sh, in five stages. 1, inputs: nothing but a file has an output's name; genes.gtf.gz exists and gzip -t passes; genome.fa.fai exists and every line is a name and four whole numbers, length greater than 0, each name once. 2, syntax, on every non-comment GTF line, whatever its sequence: nine tab-separated fields, 1 ≤ start ≤ end, strand +, - or ., and each transcript line exactly one transcript_id, each ID used once; a bad line stops the script with its line number. 3, names and bounds: lines on a sequence the .fai does not name are left out and counted, here 1 line on not_in_genome; a line ending past its sequence's length, or no transcript left, is a failure. 4, stage and check: in a staging folder, transcripts become BED6 lines with start − 1 and the same end, sorted with LC_ALL=C sort -k1,1 -k2,2n, compressed with bgzip and indexed with tabix -p bed; the staged BED is read back: every transcript once, matched by ID, with the same sequence and strand, start − 1 and the same end, and tabix finds the first transcript at its first base. 5, publish: the old .tbi, and any .csi, is removed, then transcripts.bed.gz is moved into results/annotation/, then its .tbi, and one summary line is printed. A failure in stages 1 to 4 ends the script with exit status 1, and earlier output is left as it was. A run cut off in stage 5 leaves a BED without an index and prints no summary.</title>
   <desc data-caption="1">Both inputs must exist; the GTF must be complete gzip, and the .fai a name and four whole numbers per line, each name once.</desc>
   <desc data-caption="2">Every line's syntax is checked first, on any sequence; a bad line stops the script with its line number.</desc>
   <desc data-caption="3">Lines on sequences the genome lacks are left out and counted; a line past a sequence's end, or no transcript left, is a failure.</desc>
@@ -57,7 +57,7 @@
   </g>
   <g>
     <rect x="20" y="88" width="541" height="26" rx="6" class="fill-warn-soft stroke-warn"/>
-    <text x="290.5" y="106" font-size="13" text-anchor="middle" font-weight="700" class="fill-warn">✗ exit 1: nothing published</text>
+    <text x="290.5" y="106" font-size="13" text-anchor="middle" font-weight="700" class="fill-warn">✗ exit 1: nothing published, earlier output untouched</text>
   </g>
   <g data-show="1" data-hide="2">
     <rect x="20" y="132" width="680" height="254" rx="8" class="fill-surface stroke-line"/>
@@ -66,8 +66,9 @@
     <text x="52" y="210" font-size="13">• <tspan class="mono fill-ref">genome.fa.fai</tspan> exists and is not empty</text>
     <text x="52" y="232" font-size="13">• every .fai line: five tab-separated columns, a name and four whole numbers</text>
     <text x="52" y="254" font-size="13">• the length (column 2) is greater than 0, and every name appears once</text>
-    <text x="40" y="284" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
-    <text x="52" y="304" font-size="13">the message names the file (and the .fai line); exit status 1</text>
+    <text x="52" y="276" font-size="13">• nothing but a file has the name of an output</text>
+    <text x="40" y="306" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
+    <text x="52" y="326" font-size="13">the message names the file (and the .fai line); exit status 1</text>
   </g>
   <g data-show="2" data-hide="3">
     <rect x="20" y="132" width="680" height="254" rx="8" class="fill-surface stroke-line"/>
@@ -75,7 +76,7 @@
     <text x="52" y="188" font-size="13">• nine tab-separated fields</text>
     <text x="52" y="210" font-size="13">• start and end are whole numbers, with 1 ≤ start ≤ end</text>
     <text x="52" y="232" font-size="13">• strand is <tspan class="mono">+</tspan>, <tspan class="mono">-</tspan>, or <tspan class="mono">.</tspan></text>
-    <text x="52" y="254" font-size="13">• a <tspan class="mono">transcript</tspan> line has one <tspan class="mono">transcript_id</tspan>, and no ID is used twice</text>
+    <text x="52" y="254" font-size="13">• a <tspan class="mono">transcript</tspan> line has exactly one <tspan class="mono">transcript_id</tspan>, and no ID is used twice</text>
     <text x="40" y="284" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
     <text x="52" y="304" font-size="13">the message names the line: <tspan class="mono">&lt;file&gt;: line &lt;n&gt;: &lt;what is wrong&gt;</tspan></text>
     <text x="52" y="324" font-size="13">exit status 1</text>
@@ -97,8 +98,8 @@
     <text x="52" y="188" font-size="13">• transcripts → BED6: <tspan class="mono">start − 1</tspan>, the same end, ID, score 0, strand</text>
     <text x="52" y="210" font-size="13">• <tspan class="mono">LC_ALL=C sort -k1,1 -k2,2n</tspan> → <tspan class="mono">bgzip</tspan> → <tspan class="mono">tabix -p bed</tspan></text>
     <text x="40" y="240" font-size="13"><tspan font-weight="700">Read back before publishing</tspan></text>
-    <text x="52" y="262" font-size="13">• one BED line per transcript</text>
-    <text x="52" y="284" font-size="13">• each matched by ID: same sequence, <tspan class="mono">start − 1</tspan>, the same end</text>
+    <text x="52" y="262" font-size="13">• every transcript once</text>
+    <text x="52" y="284" font-size="13">• each matched by ID: same sequence and strand, <tspan class="mono">start − 1</tspan>, the same end</text>
     <text x="52" y="306" font-size="13">• <tspan class="mono">tabix</tspan> finds the first transcript at its first base <tspan class="fill-good" font-weight="700">✓</tspan></text>
     <text x="40" y="336" font-size="13" font-weight="700" class="fill-warn">If it fails</text>
     <text x="52" y="356" font-size="13">exit 1; the staging folder is deleted, files already published untouched</text>
@@ -106,14 +107,14 @@
   <g data-show="5">
     <rect x="20" y="132" width="680" height="254" rx="8" class="fill-surface stroke-line"/>
     <text x="40" y="160" font-size="15" font-weight="700">5 · Publish: only a staged pair that passed</text>
-    <text x="52" y="188" font-size="13">1. <tspan class="mono">rm -f</tspan> the old <tspan class="mono fill-ref">transcripts.bed.gz.tbi</tspan> (a stale index must not outlive its BED)</text>
+    <text x="52" y="188" font-size="13">1. <tspan class="mono">rm -f</tspan> the old <tspan class="mono fill-ref">.tbi</tspan>, and a <tspan class="mono">.csi</tspan> if there is one (no index may outlive its BED)</text>
     <text x="52" y="210" font-size="13">2. move <tspan class="mono fill-ref">transcripts.bed.gz</tspan> into <tspan class="mono">results/annotation/</tspan></text>
     <text x="52" y="232" font-size="13">3. move <tspan class="mono fill-ref">transcripts.bed.gz.tbi</tspan> beside it</text>
     <text x="40" y="264" font-size="13" font-weight="700" class="fill-good">Summary line</text>
     <rect x="40" y="274" width="640" height="52" rx="4" class="fill-good-soft stroke-good"/>
     <text x="52" y="295" font-size="12" class="mono">annotation: 124 transcripts on 1 sequence, all within the genome;</text>
     <text x="52" y="314" font-size="12" class="mono">1 line on a sequence not in the genome (not_in_genome), left out</text>
-    <text x="40" y="352" font-size="13" class="fill-muted">If the run stops between the two moves, the BED has no index and tabix refuses it;</text>
+    <text x="40" y="352" font-size="13" class="fill-muted">If the run stops during this stage: a BED with no index (tabix refuses it), no summary;</text>
     <text x="40" y="372" font-size="13" class="fill-muted">run the script again.</text>
   </g>
 </svg>

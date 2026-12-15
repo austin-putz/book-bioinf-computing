@@ -7,16 +7,18 @@
 #   fai     the genome's index (default data/ref/genome.fa.fai)
 #   outdir  where transcripts.bed.gz and its .tbi go
 #           (default results/annotation)
-# Fails (exit 1, nothing published) on: a missing or incomplete input;
+# Fails (exit 1, earlier output left as it was) on: an output name
+# taken by something that is not a file; a missing or incomplete input;
 # a .fai line that is not a name and four whole numbers, or a name
 # twice; a GTF line without nine tab-separated fields, a start or end
 # that is not a whole number, start < 1 or start > end, a strand other
-# than + - or .; a transcript line without a transcript_id, or one
-# used twice; a line that ends past its sequence's length; no
+# than + - or .; a transcript line whose attributes are not key "value";
+# pairs, or without exactly one transcript_id, or with an ID used
+# before; a line that ends past its sequence's length; no
 # transcript left. Lines on sequences the .fai does not name are left
 # out, counted, and named in the summary (exit 0).
-# A structure and bounds check: it does not prove that the GTF was
-# made for this genome assembly.
+# A check of these fields only: it does not prove that the GTF was
+# made for this genome assembly. Run one at a time per output folder.
 # Stop at an error, an unset variable, or a failed step of a pipe
 set -euo pipefail
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
@@ -45,7 +47,12 @@ trap 'rm -rf "$stage"' EXIT
   echo "gtf:      $gtf"
   echo "fai:      $fai"
 
-  # 1. The inputs: both there, the GTF a complete gzip file, and the
+  # 1. The output names: free, or files from an earlier run (moving a
+  # file onto a folder's name would put it inside the folder).
+  for f in "$bed" "$bed.tbi" "$bed.csi"; do
+    [[ ! -e $f || -f $f ]] || { echo "$f: exists and is not a file" >&2; exit 1; }
+  done
+  # The inputs: both there, the GTF a complete gzip file, and the
   # .fai five tab-separated columns: a name, then four whole numbers
   # (length > 0), every name once.
   [[ -f $gtf ]] || { echo "$gtf: not found" >&2; exit 1; }
@@ -60,10 +67,28 @@ trap 'rm -rf "$stage"' EXIT
 
   # 2. The syntax of every line that is not a comment, on any sequence.
   # A gene line has only gene_id, so only transcript lines must have a
-  # transcript_id, written as GTF writes it: transcript_id "...";
+  # transcript_id. id_of() takes the attributes off one key "value"; pair
+  # at a time, so only a key that is exactly transcript_id counts. The
+  # IDs go to ids.tsv (line number, ID) for step 3.
   gzip -dc "$gtf" > "$stage/genes.gtf"
-  awk -F'\t' -v f="$gtf" '
+  awk -F'\t' -v f="$gtf" -v out="$stage/ids.tsv" '
     function fail(why) { print f ": line " NR ": " why > "/dev/stderr"; exit 1 }
+    function id_of(rest,   key, value, id, n) {
+      while (rest ~ /[^ ]/) {
+        # A key, spaces, a value (quoted or not), and ; (or the end)
+        if (!match(rest, /^ *[^ ";]+ +("[^"]*"|[^ ";]+) *(;|$)/))
+          fail("attributes must be key \"value\"; pairs")
+        key = value = substr(rest, 1, RLENGTH)
+        rest = substr(rest, RLENGTH + 1)
+        sub(/^ */, "", key); sub(/ .*/, "", key)
+        if (key != "transcript_id") continue
+        sub(/^ *[^ ]+ +"?/, "", value); sub(/"? *;?$/, "", value)
+        id = value; n++
+      }
+      if (id == "") fail("transcript line without a transcript_id")
+      if (n > 1) fail("transcript line with more than one transcript_id")
+      return id
+    }
     /^#/ { next }
     NF != 9 { fail("needs nine tab-separated fields, has " NF) }
     $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/ { fail("start and end must be whole numbers") }
@@ -72,27 +97,28 @@ trap 'rm -rf "$stage"' EXIT
     $4 + 0 > $5 + 0 { fail("start " $4 " is after end " $5) }
     $7 !~ /^[-+.]$/ { fail("strand must be + - or .") }
     $3 == "transcript" {
-      if (!match($9, /transcript_id "[^"]+"/)) fail("transcript line without a transcript_id")
-      # The value between the quotes: RSTART and RLENGTH come from match()
-      id = substr($9, RSTART + 15, RLENGTH - 16)
+      id = id_of($9)
       if (seen[id]++) fail("transcript_id used twice: " id)
+      print NR "\t" id > out
     }' "$stage/genes.gtf"
+  touch "$stage/ids.tsv"   # no transcript line: an empty file
 
-  # 3. Names and bounds, for well-formed lines. The .fai first (NR == FNR),
-  # then the GTF. A line on a sequence the .fai does not name is left
-  # out and counted; a line past its sequence's end fails. Each
-  # transcript goes to accepted.tsv with the GTF's own numbers
-  # (ID, sequence, start, end, strand), for the BED and for step 5.
+  # 3. Names and bounds, for well-formed lines. Three files in turn, and
+  # file= says which one awk is in: the .fai, step 2's IDs, the GTF. A
+  # line on a sequence the .fai does not name is left out and counted; a
+  # line past its sequence's end fails. Each transcript goes to
+  # accepted.tsv with the GTF's own numbers (ID, sequence, start, end,
+  # strand), for the BED and for step 5.
   awk -F'\t' -v f="$gtf" -v out="$stage/accepted.tsv" -v miss="$stage/missing.txt" '
     BEGIN { OFS = "\t" }
-    NR == FNR { len[$1] = $2; next }
+    file == "fai" { len[$1] = $2; next }
+    file == "ids" { id[$1] = $2; next }
     /^#/ { next }
     !($1 in len) { print $1 > miss; next }
     $5 + 0 > len[$1] { print f ": line " FNR ": end " $5 " is past the end of " $1 \
                        " (" len[$1] ")" > "/dev/stderr"; exit 1 }
-    $3 == "transcript" { match($9, /transcript_id "[^"]+"/)
-                         print substr($9, RSTART + 15, RLENGTH - 16), $1, $4, $5, $7 > out }
-  ' "$fai" "$stage/genes.gtf"
+    $3 == "transcript" { print id[FNR], $1, $4, $5, $7 > out }
+  ' file=fai "$fai" file=ids "$stage/ids.tsv" file=gtf "$stage/genes.gtf"
   touch "$stage/accepted.tsv" "$stage/missing.txt"
   n=$(wc -l < "$stage/accepted.tsv")
   [[ $n -gt 0 ]] || { echo "$gtf: no transcript on a sequence named in $fai" >&2; exit 1; }
@@ -106,28 +132,32 @@ trap 'rm -rf "$stage"' EXIT
   bgzip "$stage/transcripts.bed"
   tabix -p bed "$stage/transcripts.bed.gz"
 
-  # 5. Read the staged BED back and check it before publishing: one line
-  # per accepted transcript, each found by its ID on the same sequence
-  # with start - 1 and the same end (a BED with both ends shifted fails);
-  # and tabix finds the first transcript at its first base.
+  # 5. Read the staged BED back and check it before publishing: as many
+  # lines as accepted transcripts, and every ID once (delete: a second
+  # line with the same ID finds nothing left to match), on the same
+  # sequence and strand, with start - 1 and the same end (a BED with both
+  # ends shifted fails); and tabix finds the first transcript at its first base.
   [[ $(gzip -dc "$stage/transcripts.bed.gz" | wc -l) -eq $n ]] ||
     { echo "staged BED: line count differs from $n transcripts" >&2; exit 1; }
   gzip -dc "$stage/transcripts.bed.gz" | awk -F'\t' '
-    NR == FNR { want[$1] = $2 "\t" ($3 - 1) "\t" $4; next }
-    !($4 in want) || want[$4] != $1 "\t" $2 "\t" $3 {
-      print "staged BED: " $4 " does not match the GTF" > "/dev/stderr"; bad = 1; exit 1 }
-    END { exit bad }' "$stage/accepted.tsv" -
-  read -r id1 seq1 start1 _ < "$stage/accepted.tsv"
+    NR == FNR { want[$1] = $2 "\t" ($3 - 1) "\t" $4 "\t" $5; next }
+    !($4 in want) || want[$4] != $1 "\t" $2 "\t" $3 "\t" $6 {
+      print "staged BED: " $4 " does not match the GTF" > "/dev/stderr"; exit 1 }
+    { delete want[$4] }' "$stage/accepted.tsv" -
+  IFS=$'\t' read -r id1 seq1 start1 _ < "$stage/accepted.tsv"
   tabix "$stage/transcripts.bed.gz" "$seq1:$start1-$start1" | cut -f 4 | grep -qxF "$id1" ||
     { echo "staged BED: tabix does not find $id1 at $seq1:$start1" >&2; exit 1; }
 
-  # 6. Publish: the old index first (a stale .tbi must not outlive its
-  # BED), then the BED, then its index. If the run stops between the two
-  # moves, the BED has no index and tabix refuses it; run the script again.
-  rm -f "$bed.tbi"
+  # 6. Publish: remove the old indexes first (.tbi, and a .csi, which
+  # tabix would use before the .tbi), then move the BED, then its index.
+  # A run that stops in this step leaves a BED without an index, which
+  # tabix refuses, and prints no summary; run the script again.
+  rm -f "$bed.tbi" "$bed.csi"
   mv -f "$stage/transcripts.bed.gz" "$bed"
   mv -f "$stage/transcripts.bed.gz.tbi" "$bed.tbi"
-  echo "output:   $(md5sum "$bed")"
+  # sum=$( ): a failed md5sum stops the script; inside echo it would not
+  sum=$(md5sum "$bed")
+  echo "output:   $sum"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
 
   # 7. The summary: transcripts, sequences, and any lines left out

@@ -1410,3 +1410,14 @@ Where the chapter differs from the plan above:
   records kept, 617 bytes, captured with the tools environment's
   bcftools 1.24); `scripts/appB_cards.sh` writes the same file. The
   card's time and memory lines were not re-measured.
+- **After the chapter review** (`reviews/chapter_17_codex_review.md`,
+  2026-12-15): the script (now 176 lines) reads attributes pair by pair
+  (`id_of()`), refuses a folder with an output's name, removes a
+  leftover `.csi`, checks each staged ID once with its strand, and runs
+  `md5sum` as its own command; the stale-index steps age the index with
+  `touch -d`; exercise 6 works on a copy. `ch18.sh` asserts exit 1
+  exactly and covers these cases; `ch17_values.sh` now makes 104 checks
+  (rerun on osx-64 only; the four Linux runs above predate this).
+  Not taken: a lock against parallel runs (one sentence instead), and
+  weakening the CDS/stop-codon row (Ensembl release 63's GTF and GFF3
+  and the GFF3 specification support it).

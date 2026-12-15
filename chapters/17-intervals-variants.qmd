@@ -9,7 +9,7 @@ By the end of this chapter you should be able to:
 
 1. Convert a position between 0-based half-open and 1-based closed
    counting, and say which one BED, GTF, GFF3, SAM, VCF, region
-   strings, R, and Python use.
+   strings, and the R and Python packages here use.
 2. Read a GTF or GFF3 line, including its attributes, and explain how
    transcripts, exons, and CDS lines fit together.
 3. Make a BED file from a GTF without an off-by-one error, sort it, and
@@ -38,10 +38,10 @@ chromosome names (@sec-fasta-fastq-index, @sec-fasta-fastq-reference)
 **Have:** on the laptop, the book folder as @sec-sam-bam-cram leaves
 it: the book environment (this chapter's version adds bedtools,
 bcftools, rtracklayer, VariantAnnotation, and pyranges1: if you
-installed it before this chapter, download `pixi.toml` and `pixi.lock`
-again as in @sec-book-setup-pixi, or run the catch-up script below,
-which replaces an older book version of the pair and keeps a copy of
-yours); the `data/ref` link to the shared reference with `genome.fa`,
+installed it before this chapter, repeat Steps 2 and 3 of
+@sec-book-setup-pixi, then the two post-link commands in
+@sec-fasta-fastq-fasta's "Background" box; or run the catch-up script
+below, which does all of it and keeps a copy of your old pair); the `data/ref` link to the shared reference with `genome.fa`,
 `genome.fa.fai`, and `genes.gtf.gz` (@sec-fasta-fastq-index); and
 `results/align/SRR6357070.sorted.bam` with its `.bai`
 (@sec-sam-bam-cram). This chapter adds `src/09_check_annotation.sh`
@@ -82,22 +82,27 @@ $ pixi run samtools view -c results/align/SRR6357070.sorted.bam I:71786-73288
 The annotation says CDC19's transcript runs from base 71,786 to 73,288
 of chromosome I, on the plus strand, and that its first three bases are
 a start codon. The genome, asked for those three bases, returns `ATG`,
-the start codon. The BAM, asked for the same span, returns 11,093
-alignment records that overlap it. The three lookups agree because the
-three tools count positions the same way here. The count is not an
+the start codon: the annotation's numbers land where they should in this
+genome. The BAM, asked for the same span, returns 11,093 alignment
+records that overlap it. The numbers could be passed from one file to
+the next unchanged because a GTF and samtools' region strings count
+positions the same way. Neither lookup proves that all three files came
+from the same assembly (§8). And the count is not an
 expression value: it includes every record the region query finds,
 whatever a quantification tool would keep (the Transcriptomics book
 counts reads per gene properly).
 
+::: {.wide-table}
 | Format | A line is | Counting | Typical extensions | Index | Where you meet it |
 |:-------|:----------|:---------|:-------------------|:------|:------------------|
 | BED | an interval | 0-based, half-open (§2) | `.bed`, `.bed.gz` | `.tbi` (§7) | regions of interest, peaks, targets, genome browser tracks |
 | GTF | one feature of a gene model | 1-based, closed | `.gtf`, `.gtf.gz` | `.tbi` | gene annotation (Ensembl), aligners, read counters |
 | GFF3 | one feature, linked to others by `ID` and `Parent` | 1-based, closed | `.gff3`, `.gff`, `.gff.gz` | `.tbi` | gene annotation (Ensembl, NCBI, gene predictors) |
 | VCF | a variant site | 1-based `POS` | `.vcf`, `.vcf.gz` | `.tbi` or `.csi` | variant callers (the Genomics book) |
-| SAM, BAM (for comparison) | an alignment | 1-based `POS` | `.sam`, `.bam` | `.bai`, `.csi` | aligners (@sec-sam-bam-cram) |
+| SAM (for comparison) | an alignment | 1-based `POS`, also when `samtools view` prints a BAM (inside the file, BAM counts from 0) | `.sam`, `.bam` | `.bai`, `.csi` (BAM) | aligners (@sec-sam-bam-cram) |
 
 : Four files that point at places on a genome, with SAM for comparison. {#tbl-position-formats}
+:::
 
 ::: {.callout-important}
 ## Key idea
@@ -125,9 +130,10 @@ The tabs carry a lesson of their own: the same interval prints as
 different numbers in R and in Python, and both are right.
 
 There are two sittings. The first (§1–§5) is coordinates, annotation,
-BED, and bedtools. The second (§6–§8) is VCF, `bgzip` and `tabix`, and
-the project's script, which ends with an indexed transcript BED in
-`results/annotation/`.
+BED, and bedtools. The second starts at @sec-intervals-variants-vcf
+(§6–§8) and is VCF, `bgzip` and `tabix`, and the project's script, which
+ends with an indexed transcript BED in `results/annotation/`. It needs
+one file from the first sitting, `ch17/transcripts.bed` (§4).
 
 ## Counting positions two ways {#sec-intervals-variants-coordinates}
 
@@ -180,7 +186,7 @@ different ways (@fig-coordinate-systems):
   `toy:3-5` count this way.
 - **0-based, half-open** counting numbers the *gaps* between bases 0,
   1, 2, …, like fence posts, and an interval runs from post 2 to post
-  5. BED and Python count this way.
+  5. BED and Python slices count this way.
 
 The length is `end − start + 1` in the first and `end − start` in the
 second, 3 either way. To convert an interval from 1-based closed to
@@ -205,12 +211,15 @@ start and an end; the figure marks the bases and writes the interval
 in the other system. Try `3` and `5` as 1-based closed, then switch to
 0-based half-open and type `2` and `5`: the same bases. Then type the
 same numbers in both systems and see which base appears or disappears.
+The numbers above the bases are the 0-based fence posts (BED, Python
+slices); those below are the 1-based base numbers (GTF, GFF3, region
+strings, R's range packages).
 
 ```{ojs}
 //| echo: false
 viewof convSystem = Inputs.radio(
-  ["1-based, closed (GTF, GFF3, region strings, R)", "0-based, half-open (BED, Python)"],
-  {label: "Numbers are", value: "1-based, closed (GTF, GFF3, region strings, R)"})
+  ["1-based, closed", "0-based, half-open"],
+  {label: "Numbers are", value: "1-based, closed"})
 ```
 
 ```{ojs}
@@ -242,7 +251,7 @@ viewof convEnd = Inputs.number([0, 20], {label: "End", value: 5, step: 1})
   else if (!oneBased && s >= e) problem = "In 0-based half-open counting the start must be before the end (start = end is an empty interval, which has no 1-based form).";
   const W = 720, left = 40, bw = 30, top = 34, bh = 34;
   const x = (i) => left + i * bw;
-  const fig = htl.svg`<svg class="diagram" viewBox="0 0 ${W} 130" role="img"
+  const fig = htl.svg`<svg class="diagram" viewBox="0 0 ${W} 96" role="img"
       aria-label="${problem ? problem : `bases ${start0 + 1} to ${end0}, counting from 1`}">
     ${Array.from({length: n + 1}, (_, i) => htl.svg`<g>
       <line x1="${x(i)}" x2="${x(i)}" y1="${top - 8}" y2="${top}" class="stroke-muted" stroke-width="1"/>
@@ -256,7 +265,6 @@ viewof convEnd = Inputs.number([0, 20], {label: "End", value: 5, step: 1})
               class="mono" font-weight="${inside ? 700 : 400}">${c}</text>
         <text x="${x(i) + bw / 2}" y="${top + bh + 18}" font-size="12" text-anchor="middle" class="mono fill-muted">${i + 1}</text></g>`;
     })}
-    <text x="${left}" y="${top + bh + 44}" font-size="12" class="fill-muted">Above: 0-based fence posts (BED, Python). Below: 1-based base numbers (GTF, region strings, R). Marked bases: the interval.</text>
   </svg>`;
   if (problem) return htl.html`<div>${fig}<p><strong>Not a valid interval:</strong> ${problem}</p></div>`;
   const bases = seq.slice(start0, end0);
@@ -395,18 +403,21 @@ name.
 
 :::
 
-R prints `3 5`; Python prints `2 5`. The tabs are not inconsistent:
-each language follows its own rule, and errors creep in where files
-cross the boundary, when you read a BED into R or write one from
-Python. The packages convert for you when they read a file of a known
-format (§3, §5); your own arithmetic does not.
+IRanges prints `3 5`; pyranges1 prints `2 5`. The tabs are not
+inconsistent: each package follows its own rule. The rule belongs to the
+package, not to the language: a BED read into R as a plain table, with
+`read_tsv()`, keeps BED's numbers, and pysam reports some positions from
+0 and others from 1 (@tbl-coordinate-systems). Errors creep in at that
+boundary. The range packages convert for you when they read a file of a
+known format (§3, §5); a plain table and your own arithmetic do not.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "Position 100 means the same base in every file"
-**Reality.** BED counts from 0 and leaves the end out; GTF, GFF3, SAM,
-VCF, and region strings count from 1 and include the end. R's range
-packages follow the 1-based rule, Python's the 0-based one. To convert
-an interval, change the start and never the end.
+**Reality.** BED counts from 0 and leaves the end out; GTF, GFF3, and
+region strings count from 1 and include the end. `POS` in SAM and VCF is
+one position, counted from 1. R's range packages follow the 1-based
+rule, pyranges1 the 0-based one, and pysam uses both. To convert an
+interval, change the start and never the end.
 :::
 
 ::: {.check}
@@ -561,8 +572,9 @@ genome is not the length of the spliced transcript.
 TFC3 on chromosome I, drawn to scale, with its GTF lines. The
 transcript spans 3,573 bases; its two exons add up to 3,483, and the
 90-base intron between them has no line. On the minus strand the gene
-reads from right to left, so its start codon is at the right end. A
-GFF3 file links the same pieces with `ID` and `Parent`.
+reads from right to left, so its start codon is at the right end. At the
+bottom, the toy gene of the GFF3 example below, not TFC3: its lines are
+linked with `ID` and `Parent`.
 :::
 
 ### GFF3 beside GTF
@@ -574,12 +586,12 @@ read its first lines:
 ```{.bash filename="Terminal (laptop)"}
 # -f: fail on an HTTP error; -L: follow redirects; -o: save as
 curl -fL -o ch17/genes.gff.gz {{< var testdata-url >}}/reference/genes.gff.gz
-md5sum ch17/genes.gff.gz
-gzip -dc ch17/genes.gff.gz | head -n 5
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ md5sum ch17/genes.gff.gz
 d673b6276a02a6c425def5555e5f271a  ch17/genes.gff.gz
+$ gzip -dc ch17/genes.gff.gz | head -n 5
 # gffread -F --keep-exon-attrs genes.gtf
 # gffread v0.11.4
 ##gff-version 3
@@ -587,7 +599,7 @@ I	ensembl	transcript	335	649	.	+	.	ID=YAL069W;Parent=YAL069W;geneID=YAL069W;gene
 I	ensembl	exon	335	649	.	+	.	Parent=YAL069W;exon_id=YAL069W.1;exon_number=1;exon_version=1;gene_biotype=protein_coding;gene_name=YAL069W;gene_source=ensembl;gene_version=1;p_id=P3634;transcript_biotype=protein_coding;transcript_source=ensembl;transcript_version=1;tss_id=TSS1129
 ```
 
-The first two lines record the command that made the file:
+The first two lines of the file record the command that made the file:
 [gffread](https://github.com/gpertea/gffread) converted a GTF to GFF3.
 That is provenance kept inside the file, not proof that it was made
 from the GTF you have. In the test data's history the GFF3 last changed
@@ -610,7 +622,8 @@ the same numbers, because both formats count from 1 and include the
 end. Only column 9 differs, `Parent=YAL038W;exon_id=YAL038W.1;…`:
 `key=value`, no quotes, `;` with no space. But the **CDS** ends at
 73,288 here and at 73,285 in the GTF: this file includes the three
-stop-codon bases in the CDS. There are other differences: the GFF3
+stop-codon bases in the CDS. (Ensembl's own two files for yeast, release
+63, differ for CDC19 in the same way.) There are other differences: the GFF3
 has 119 CDS lines and the GTF 118, because the GFF3 has CDS lines for
 YAL069W and YAR070C that the GTF lacks, and the GTF's only YAL069W
 CDS line was moved to `not_in_genome` (@sec-shell-basics met that
@@ -626,8 +639,8 @@ refuse such a file or misread it. So learn the hierarchy from a small
 GFF3 of your own:
 
 ```{.bash filename="Terminal (laptop)"}
-# A five-line GFF3: the version line, a gene, an mRNA, and two exons,
-# each line's Parent pointing at the ID one level up
+# A five-line GFF3: the version line, a gene (the root, no Parent), an
+# mRNA, and two exons, whose Parent is the ID one level up
 {
   printf '##gff-version 3\n'
   printf 'I\tbook\tgene\t1000\t2000\t.\t+\t.\tID=gene1;Name=toyA\n'
@@ -664,7 +677,7 @@ a `;` in a gene description is written `%3B` (@sec-numbers-encodings).
 | How lines are linked | by repeating `gene_id` and `transcript_id` | by `Parent` pointing at an `ID` |
 | Version line | none | `##gff-version 3` first |
 | Other parts | — | `###` (all forward references resolved), an optional `##FASTA` section |
-| CDS and stop codon (Ensembl) | stop codon left out of the CDS, on its own line | stop codon inside the CDS |
+| CDS and stop codon (Ensembl's files; for GFF3, also its specification) | stop codon left out of the CDS, on its own line | stop codon inside the CDS |
 | Gene lines (Ensembl's files) | yes | yes, `ID=gene:…` |
 | Typical tools | STAR (`--sjdbGTFfile`), featureCounts (default), Salmon's helpers | genome browsers, gene predictors, NCBI and Ensembl downloads |
 
@@ -676,7 +689,8 @@ expects GTF attributes and is told otherwise with `-F` and `-g`.
 
 Now read the annotation with a parser, in either language. The parser
 splits the attribute column into named columns, and each package
-reports CDC19's start in its own system:
+reports CDC19's start in its own system (the Python tab uses `pr`,
+imported in §2):
 
 ::: {.panel-tabset group="language"}
 
@@ -761,8 +775,8 @@ bases. The span, 3,573, includes the 90-base intron.
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 No. The CDS ends at 73,285, and the stop codon (`TAA`) is
-73,286–73,288 on a line of its own. In the GFF3 made from an older
-GTF, the CDS runs to 73,288 and includes it.
+73,286–73,288 on a line of its own. In the test data's GFF3, the CDS
+runs to 73,288 and includes it.
 :::
 :::
 
@@ -773,12 +787,12 @@ it whole:
 
 ```{.bash filename="Terminal (laptop)"}
 curl -fL -o ch17/ngscheckmate.bed {{< var testdata-url >}}/reference/ngscheckmate.bed
-md5sum ch17/ngscheckmate.bed
-cat ch17/ngscheckmate.bed
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ md5sum ch17/ngscheckmate.bed
 36446763bb683a429771a297cf0c1a59  ch17/ngscheckmate.bed
+$ cat ch17/ngscheckmate.bed
 I	71839	71841	.	0	.
 I	71840	71842	.	0	.
 I	71841	71843	.	0	.
@@ -844,12 +858,12 @@ gzip -dc data/ref/genes.gtf.gz |
     $3 == "transcript" { match($9, /transcript_id "[^"]+"/)
       print $1, $4 - 1, $5, substr($9, RSTART + 15, RLENGTH - 16), 0, $7 }' |
   LC_ALL=C sort -k1,1 -k2,2n > ch17/transcripts.bed
-wc -l ch17/transcripts.bed
-head -n 3 ch17/transcripts.bed
 ```
 
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ wc -l ch17/transcripts.bed
 124 ch17/transcripts.bed
+$ head -n 3 ch17/transcripts.bed
 I	334	649	YAL069W	0	+
 I	537	792	YAL068W-A	0	+
 I	1806	2169	YAL068C	0	-
@@ -857,8 +871,9 @@ I	1806	2169	YAL068C	0	-
 
 124 lines, one per transcript, the first being YAL069W at `334 649`.
 (`RSTART + 15` skips `transcript_id "`, 15 characters; `RLENGTH − 16`
-also drops the closing quote. It works for this GTF; §8's script does
-the same and says where the format would need a parser.)
+also drops the closing quote. It works for this GTF, but it would also
+match a longer key that ends in `transcript_id`; §8's script reads the
+attributes one by one.)
 
 **Why the sort keys.** Interval files are sorted by sequence name as
 text and by start as a number. Leave out the `n`, and starts are
@@ -884,21 +899,21 @@ or give wrong answers on either.
 it through the BED file, as @sec-sam-bam-cram's `samtools view -L`
 does:
 
-```{.bash filename="Terminal (laptop)"}
-# -w: YAL038W as a whole word, so YAL038W-A would not match
-grep -w YAL038W ch17/transcripts.bed > ch17/cdc19.bed
-# -L: only records that overlap the BED file's intervals
-pixi run samtools view -c -L ch17/cdc19.bed results/align/SRR6357070.sorted.bam
-```
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Lines whose name (column 4) is exactly YAL038W. grep -w would also
+$ # take a name like YAL038W-A: for grep, a word ends at the hyphen
+$ awk -F'\t' '$4 == "YAL038W"' ch17/transcripts.bed > ch17/cdc19.bed
+$ # -L: only records that overlap the BED file's intervals
+$ pixi run samtools view -c -L ch17/cdc19.bed results/align/SRR6357070.sorted.bam
+11093
+$ # The usual mistake: the GTF start copied unchanged into the BED
+$ printf 'I\t71786\t73288\n' > ch17/cdc19_copied.bed
+$ pixi run samtools view -c -L ch17/cdc19_copied.bed results/align/SRR6357070.sorted.bam
 11093
 ```
 
 11,093, as the region string `I:71786-73288` gave in §1: one interval
-written two ways, one answer. Now make the usual mistake, the GTF start
-copied unchanged into the BED (`I 71786 73288`), and count again: it
-also gives 11,093. A read count barely notices one base, so counts
+written two ways, one answer. But the wrong BED also gives 11,093. A read count barely notices one base, so counts
 cannot check coordinates. Sequence can: the same mistake on YAL069W's
 start codon gave `TG` instead of `ATG` (§2).
 
@@ -906,7 +921,8 @@ start codon gave `TG` instead of `ATG` (§2).
 ## Pitfall: convert intervals at the boundary
 GTF or GFF3 to BED subtracts 1 from the start only; BED to GTF adds 1
 to the start only. A VCF record is not an interval: its anchor (`POS`),
-its span on the reference (BED `POS − 1` to `POS − 1 + length(REF)`),
+its span on the reference (BED `POS − 1` to `POS − 1 + length(REF)`,
+when the alleles are written out in bases),
 and the bases it changes are three different things (§6). Say which
 one you mean.
 :::
@@ -1000,9 +1016,11 @@ $ awk '{ bp += $3 - $2 } END { print bp }' ch17/merged.bed
 145831
 ```
 
-124 transcripts become 105 intervals covering 145,831 bases: 19 pairs
-of transcripts overlap, on either strand (`-s` would merge each strand
-separately). `merge` also joins intervals that only touch: `I 10 20`
+124 transcripts become 105 intervals covering 145,831 bases, because
+some transcripts overlap, on either strand (`-s` would merge each strand
+separately). The difference, 19, is not a count of overlapping pairs:
+three transcripts that all overlap one another make three pairs but
+shorten the list by two. `merge` also joins intervals that only touch: `I 10 20`
 and `I 20 30` become `I 10 30`, because in half-open counting one ends
 exactly where the next begins.
 
@@ -1053,6 +1071,7 @@ genome file for the chromosome's length; `getfasta -s` reads a
 minus-strand interval as its reverse complement.
 :::
 
+::: {.wide-table}
 | Command | Question it answers | Example | Needs sorted input? |
 |:--------|:--------------------|:--------|:-------------------:|
 | `intersect` | which intervals overlap? `-u` each once; `-v` those with no overlap; `-wa -wb` both lines; `-c` a count per interval | `-a peaks.bed -b genes.gtf.gz -u` | no (yes with `-sorted`) |
@@ -1065,6 +1084,7 @@ minus-strand interval as its reverse complement.
 
 : Common bedtools commands. bedtools reads BED, GTF and GFF, VCF, and
 BAM. {#tbl-bedtools-commands}
+:::
 
 **Names that do not match.** @sec-fasta-fastq warned that tools
 compare sequence names as exact text. Here is what bedtools does with
@@ -1102,7 +1122,8 @@ first (@sec-fasta-fastq-reference).
 
 The same overlap in code, in either language: the BED and the GTF read
 as ranges, and the BED intervals that overlap CDC19's transcript
-counted. This tab continues §3's (it uses `cdc19`).
+counted. These tabs continue §3's: they use its `cdc19`, and the Python
+tab also `pr` from §2.
 
 ::: {.panel-tabset group="language"}
 
@@ -1220,8 +1241,8 @@ padding base) and removes the `A` at 1310; the insertion `G`→`GT` at
   sequence with its length (`##contig`), and a definition for every
   `FILTER`, `INFO`, and `FORMAT` key the records use.
 - **One header line** starts with `#CHROM` and names the columns.
-- **Records**, one per line: eight fixed columns, then `FORMAT` and
-  one column per sample.
+- **Records**, one per line: eight fixed columns, then, only if the file
+  has samples, `FORMAT` and one column per sample.
 
 | Column | Meaning | First record |
 |:-------|:--------|:-------------|
@@ -1231,9 +1252,9 @@ padding base) and removes the `A` at 1310; the insertion `G`→`GT` at
 | `REF` | the reference bases at `POS`; must match the genome | `A` |
 | `ALT` | the other alleles, separated by commas | `G` |
 | `QUAL` | a quality score for the site (Phred-scaled) | `50` |
-| `FILTER` | `PASS`, or the filters the site failed | `PASS` |
-| `INFO` | `key=value` facts about the site, separated by `;` | `DP=31` |
-| `FORMAT` | the keys of the sample columns, separated by `:` | `GT` |
+| `FILTER` | `PASS`, or the filters the site failed; `.` if no filters were applied | `PASS` |
+| `INFO` | facts about the site, separated by `;`: `key=value`, or a key alone (a flag, such as `INDEL`) | `DP=31` |
+| `FORMAT` | the keys of the sample columns, separated by `:` (only with samples) | `GT` |
 | `A`, `B` | one column per sample, in `FORMAT`'s order | `0/1`, `1/1` |
 
 : VCF columns, with the toy's first record. {#tbl-vcf-columns}
@@ -1263,14 +1284,19 @@ three different positions:
   `I 1308 1310`;
 - the **changed base** alone: 1310, BED `I 1309 1310`.
 
-Which one a tool uses decides what overlaps the record. bedtools and
-`bcftools view -r` use the `REF` span, so the unchanged padding base
-counts. (The `A` at 1310 is the first of five `A`s; deleting any one
+Which one a tool uses decides what overlaps the record. For alleles
+written out in bases, as here, bedtools and `bcftools view -r` use the
+`REF` span, so the unchanged padding base counts (`bcftools view -t`
+looks only at `POS`). (The `A` at 1310 is the first of five `A`s; deleting any one
 of them gives the same sequence, which matters below.) An event at the
 very first base of a chromosome has no base before it, so it pads on
 the right instead, with the base after
 ([VCF 4.2](https://samtools.github.io/hts-specs/VCFv4.2.pdf),
-the definition of `REF`). Complex events are the Genomics book's.
+the definition of `REF`): deleting the first `A` of a chromosome that
+starts `ACGT` is `POS` 1, `AC` → `C`, and there `POS` is the deleted base
+itself. Large events may be written with a symbol, such as `<DEL>`, in
+place of the `ALT` bases; their end is then in `INFO` (`END=`), not in
+the length of `REF`. Complex events are the Genomics book's.
 
 **Genotypes** (@tbl-genotypes) give one allele number per copy of the
 chromosome: `0` is `REF`, `1` the first `ALT`, `2` the second.
@@ -1329,7 +1355,9 @@ Genomics book's; here the caller is a black box, as STAR was in
 ```{.bash filename="Terminal (laptop)"}
 # mpileup: stack the reads at each position (-f: the genome; -a AD,DP:
 # add allele depths and depth). call: -m the multiallelic caller,
-# -v variant sites only, -Oz bgzipped VCF, -o the file
+# -v variant sites only, -Oz bgzipped VCF, -o the file.
+# rm -f: an index left from an earlier try would not fit the new file
+rm -f ch17/calls.vcf.gz.tbi
 pixi run bcftools mpileup -f data/ref/genome.fa -a AD,DP \
   results/align/SRR6357070.sorted.bam |
   pixi run bcftools call -mv -Oz -o ch17/calls.vcf.gz
@@ -1363,7 +1391,8 @@ The `##contig` length is the `.fai`'s, 230,218 (@sec-fasta-fastq's
 check, done for you by the caller). The sample is `WT_REP1`, the read
 group @sec-sam-bam-cram's script gave the BAM. The full header has 32
 lines, including the two commands that made the file. The warning
-appears every time a tool reads this file: bcftools 1.24 writes the
+appears whenever a tool built on HTSlib, such as bcftools or pysam,
+reads this file's header: bcftools 1.24 writes the
 definition of `MQ` as an integer, and HTSlib 1.24's check says it should
 be a decimal number. It is a warning; the tool goes on.
 
@@ -1386,7 +1415,9 @@ I	228855	CAAAAA	CAAAA	24	1/1	16
 I	228869	ATATTATTA	ATATTA	21	1/1	19
 ```
 
-239 records; `-v snps` gives 235, so 4 are indels. The one at 164,036
+239 records; `-v snps` gives 235, so 4 are indels. Their columns, in the
+format string's order: sequence, `POS`, `REF`, `ALT`, the site's depth,
+the genotype, and the sample's depth. The one at 164,036
 lies in @sec-sam-bam-cram's region: `ATTT` becomes `ATT`, one of three
 `T`s deleted, written at the base before the run. Its two depths are
 the site's `INFO/DP` (145 reads) and the sample's `FORMAT/DP` (142
@@ -1499,11 +1530,11 @@ numbers.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "A VCF indel's POS is the first changed base"
-**Reality.** For a simple indel, `POS` is the padding base before the
-change (after it, at a chromosome's first base); the inserted or
-deleted bases follow it, and the record's `REF` span includes the
-unchanged padding base. In `I 1309 . CA C`, the deleted base is the `A`
-at 1310.
+**Reality.** For a simple indel, `POS` is normally the unchanged padding
+base, and the inserted or deleted bases follow it: in `I 1309 . CA C`,
+the deleted base is the `A` at 1310. The one exception is a change at a
+chromosome's first base, which is padded after it. Either way, the `REF`
+span includes the padding base.
 :::
 
 ::: {.callout-caution .misconception}
@@ -1539,7 +1570,18 @@ allele.
 
 ## bgzip and tabix: jump to a region {#sec-intervals-variants-tabix}
 
-Start with a failure. Compress the transcript BED with plain `gzip` and
+This section uses `ch17/transcripts.bed` (§4) and `ch17/calls.vcf.gz`
+(§6). `bgzip -k` and the index commands do not replace a file that
+exists, so if you have worked through §6 or §7 before, delete the old
+results first (harmless the first time):
+
+```{.bash filename="Terminal (laptop)"}
+# Practice files only: the compressed copy and every index in ch17/.
+# -f: no error if a file is not there
+rm -f ch17/transcripts.bed.gz ch17/*.tbi
+```
+
+Now start with a failure. Compress the transcript BED with plain `gzip` and
 ask `tabix` to index it:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -1576,9 +1618,10 @@ there.
 
 **BGZF** compresses a file in independent blocks of up to 64 KB, so a
 reader can start at any block (@fig-bgzf-blocks). It is still valid
-gzip: `gzip -t` passes, and `gzip -dc` reads it as usual. It is a
-little larger: the GTF, sorted and bgzipped, is 11,226 bytes against
-10,452 for the test data's plain gzip. `htsfile` (from HTSlib, with
+gzip: `gzip -t` passes, and `gzip -dc` reads it as usual. The price is
+usually a slightly larger file; here the GTF, sorted and bgzipped, is
+11,226 bytes against 10,452 for the test data's plain gzip (some of that
+may come from the new line order). `htsfile` (from HTSlib, with
 samtools) tells the kinds apart:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -1594,9 +1637,9 @@ ch17/calls.vcf.gz:	VCF version 4.2 BGZF-compressed variant calling data
 `bcftools call -Oz` already wrote BGZF. **tabix** writes an index
 (`.tbi`) listing which blocks hold which positions, for any
 tab-separated file sorted by sequence and position; `-p bed`, `-p gff`,
-and `-p vcf` tell it which columns hold them. For sequences longer than
-2^29^ bases (about 537 million) it writes a `.csi` index instead
-(`tabix -C`).
+and `-p vcf` tell it which columns hold them. A `.tbi` cannot hold
+positions past 2^29^ (about 537 million): for longer chromosomes tabix
+stops with an error, and you ask for a `.csi` index with `tabix -C`.
 
 ::: {#fig-bgzf-blocks}
 {{< svg ../figures/bgzf-blocks.svg >}}
@@ -1640,12 +1683,16 @@ pixi run tabix -p gff ch17/genes.sorted.gtf.gz
 ```
 
 **A stale index.** An index describes one version of its file. Make a
-three-line file and its index, then rewrite the file with a new line:
+three-line file and its index, then rewrite the file with a new line.
+The two steps take less than a second here, so `touch` gives the index
+an older date, as if you had made it earlier:
 
 ```{.bash filename="Terminal (laptop)"}
 # Three intervals, compressed and indexed
 printf 'I\t100\t200\ta\nI\t300\t400\tb\nI\t500\t600\tc\n' | pixi run bgzip > ch17/stale.bed.gz
 pixi run tabix -p bed ch17/stale.bed.gz
+# touch -d: set a file's date, here to a minute ago
+touch -d '1 minute ago' ch17/stale.bed.gz.tbi
 # The same file rewritten with a fourth line; the index is not rebuilt
 printf 'I\t100\t200\ta\nI\t250\t260\tnew\nI\t300\t400\tb\nI\t500\t600\tc\n' | pixi run bgzip > ch17/stale.bed.gz
 pixi run tabix ch17/stale.bed.gz I:301-301
@@ -1658,8 +1705,9 @@ I	300	400	b
 
 tabix warns and still prints the right line, with exit status 0. The
 warning comes from the files' dates: a file only touched, its contents
-unchanged, gets the same warning, and a file changed without its date
-moving would get none. On this tiny file the old index still pointed
+unchanged, gets the same warning, and a file rewritten within the same
+second as its index gets none (leave out the `touch` line and run the
+box quickly). On this tiny file the old index still pointed
 at the right block; on a larger file a stale index can point into the
 wrong blocks, and the answer cannot be trusted. Rebuild the index
 whenever the file changes (`-f` replaces the old one):
@@ -1695,6 +1743,7 @@ gene (@sec-hpc-slurm).
 
 Every index file of this part of the book, in one table:
 
+::: {.wide-table}
 | Index | For | Made by | Chapter | When stale |
 |:------|:----|:--------|:-------:|:-----------|
 | `.fai` | FASTA (plain or bgzipped) | `samtools faidx`, `seqkit faidx` | @sec-fasta-fastq | wrong bases; seqkit says nothing |
@@ -1706,16 +1755,17 @@ Every index file of this part of the book, in one table:
 
 : Index files and what goes wrong when one is stale. Rebuild any of
 them whenever its file changes. {#tbl-index-files}
+:::
 
 ::: {.callout-warning}
 ## Pitfall: sort, bgzip, index, in that order
-An index needs a sorted, bgzipped file. Sort first, then `bgzip`, then
+A tabix index needs a sorted, bgzipped file. Sort first, then `bgzip`, then
 `tabix`, and rebuild the index whenever the file changes.
 :::
 
 ::: {.callout-caution .misconception}
 ## Misconception: "A `.gz` file is a `.gz` file; any gzip will do for an index"
-**Reality.** Indexing needs BGZF, from `bgzip`. It is valid gzip, but
+**Reality.** tabix needs BGZF, from `bgzip`. It is valid gzip, but
 made of blocks a reader can enter one by one; plain gzip can only be
 read from the start. `tabix` says `is not BGZF` when it gets plain
 gzip.
@@ -1752,7 +1802,7 @@ be wrong first. @tbl-reference-checks (@sec-fasta-fastq) said an
 annotation's sequence names must exist in the genome and its intervals
 must fit within the sequences' lengths. This chapter added more: a
 start no larger than its end and at least 1, nine tab-separated
-fields, a strand, and an ID on every transcript.
+fields, a strand, and exactly one ID on every transcript.
 
 The supplied script checks all of these, then writes the transcripts
 as a sorted, bgzipped, indexed BED file. Save it as
@@ -1773,16 +1823,18 @@ worked example and the tests.
 #   fai     the genome's index (default data/ref/genome.fa.fai)
 #   outdir  where transcripts.bed.gz and its .tbi go
 #           (default results/annotation)
-# Fails (exit 1, nothing published) on: a missing or incomplete input;
+# Fails (exit 1, earlier output left as it was) on: an output name
+# taken by something that is not a file; a missing or incomplete input;
 # a .fai line that is not a name and four whole numbers, or a name
 # twice; a GTF line without nine tab-separated fields, a start or end
 # that is not a whole number, start < 1 or start > end, a strand other
-# than + - or .; a transcript line without a transcript_id, or one
-# used twice; a line that ends past its sequence's length; no
+# than + - or .; a transcript line whose attributes are not key "value";
+# pairs, or without exactly one transcript_id, or with an ID used
+# before; a line that ends past its sequence's length; no
 # transcript left. Lines on sequences the .fai does not name are left
 # out, counted, and named in the summary (exit 0).
-# A structure and bounds check: it does not prove that the GTF was
-# made for this genome assembly.
+# A check of these fields only: it does not prove that the GTF was
+# made for this genome assembly. Run one at a time per output folder.
 # Stop at an error, an unset variable, or a failed step of a pipe
 set -euo pipefail
 [[ -f pixi.toml ]] || { echo "run from the project folder" >&2; exit 1; }
@@ -1811,7 +1863,12 @@ trap 'rm -rf "$stage"' EXIT
   echo "gtf:      $gtf"
   echo "fai:      $fai"
 
-  # 1. The inputs: both there, the GTF a complete gzip file, and the
+  # 1. The output names: free, or files from an earlier run (moving a
+  # file onto a folder's name would put it inside the folder).
+  for f in "$bed" "$bed.tbi" "$bed.csi"; do
+    [[ ! -e $f || -f $f ]] || { echo "$f: exists and is not a file" >&2; exit 1; }
+  done
+  # The inputs: both there, the GTF a complete gzip file, and the
   # .fai five tab-separated columns: a name, then four whole numbers
   # (length > 0), every name once.
   [[ -f $gtf ]] || { echo "$gtf: not found" >&2; exit 1; }
@@ -1826,10 +1883,28 @@ trap 'rm -rf "$stage"' EXIT
 
   # 2. The syntax of every line that is not a comment, on any sequence.
   # A gene line has only gene_id, so only transcript lines must have a
-  # transcript_id, written as GTF writes it: transcript_id "...";
+  # transcript_id. id_of() takes the attributes off one key "value"; pair
+  # at a time, so only a key that is exactly transcript_id counts. The
+  # IDs go to ids.tsv (line number, ID) for step 3.
   gzip -dc "$gtf" > "$stage/genes.gtf"
-  awk -F'\t' -v f="$gtf" '
+  awk -F'\t' -v f="$gtf" -v out="$stage/ids.tsv" '
     function fail(why) { print f ": line " NR ": " why > "/dev/stderr"; exit 1 }
+    function id_of(rest,   key, value, id, n) {
+      while (rest ~ /[^ ]/) {
+        # A key, spaces, a value (quoted or not), and ; (or the end)
+        if (!match(rest, /^ *[^ ";]+ +("[^"]*"|[^ ";]+) *(;|$)/))
+          fail("attributes must be key \"value\"; pairs")
+        key = value = substr(rest, 1, RLENGTH)
+        rest = substr(rest, RLENGTH + 1)
+        sub(/^ */, "", key); sub(/ .*/, "", key)
+        if (key != "transcript_id") continue
+        sub(/^ *[^ ]+ +"?/, "", value); sub(/"? *;?$/, "", value)
+        id = value; n++
+      }
+      if (id == "") fail("transcript line without a transcript_id")
+      if (n > 1) fail("transcript line with more than one transcript_id")
+      return id
+    }
     /^#/ { next }
     NF != 9 { fail("needs nine tab-separated fields, has " NF) }
     $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/ { fail("start and end must be whole numbers") }
@@ -1838,27 +1913,28 @@ trap 'rm -rf "$stage"' EXIT
     $4 + 0 > $5 + 0 { fail("start " $4 " is after end " $5) }
     $7 !~ /^[-+.]$/ { fail("strand must be + - or .") }
     $3 == "transcript" {
-      if (!match($9, /transcript_id "[^"]+"/)) fail("transcript line without a transcript_id")
-      # The value between the quotes: RSTART and RLENGTH come from match()
-      id = substr($9, RSTART + 15, RLENGTH - 16)
+      id = id_of($9)
       if (seen[id]++) fail("transcript_id used twice: " id)
+      print NR "\t" id > out
     }' "$stage/genes.gtf"
+  touch "$stage/ids.tsv"   # no transcript line: an empty file
 
-  # 3. Names and bounds, for well-formed lines. The .fai first (NR == FNR),
-  # then the GTF. A line on a sequence the .fai does not name is left
-  # out and counted; a line past its sequence's end fails. Each
-  # transcript goes to accepted.tsv with the GTF's own numbers
-  # (ID, sequence, start, end, strand), for the BED and for step 5.
+  # 3. Names and bounds, for well-formed lines. Three files in turn, and
+  # file= says which one awk is in: the .fai, step 2's IDs, the GTF. A
+  # line on a sequence the .fai does not name is left out and counted; a
+  # line past its sequence's end fails. Each transcript goes to
+  # accepted.tsv with the GTF's own numbers (ID, sequence, start, end,
+  # strand), for the BED and for step 5.
   awk -F'\t' -v f="$gtf" -v out="$stage/accepted.tsv" -v miss="$stage/missing.txt" '
     BEGIN { OFS = "\t" }
-    NR == FNR { len[$1] = $2; next }
+    file == "fai" { len[$1] = $2; next }
+    file == "ids" { id[$1] = $2; next }
     /^#/ { next }
     !($1 in len) { print $1 > miss; next }
     $5 + 0 > len[$1] { print f ": line " FNR ": end " $5 " is past the end of " $1 \
                        " (" len[$1] ")" > "/dev/stderr"; exit 1 }
-    $3 == "transcript" { match($9, /transcript_id "[^"]+"/)
-                         print substr($9, RSTART + 15, RLENGTH - 16), $1, $4, $5, $7 > out }
-  ' "$fai" "$stage/genes.gtf"
+    $3 == "transcript" { print id[FNR], $1, $4, $5, $7 > out }
+  ' file=fai "$fai" file=ids "$stage/ids.tsv" file=gtf "$stage/genes.gtf"
   touch "$stage/accepted.tsv" "$stage/missing.txt"
   n=$(wc -l < "$stage/accepted.tsv")
   [[ $n -gt 0 ]] || { echo "$gtf: no transcript on a sequence named in $fai" >&2; exit 1; }
@@ -1872,28 +1948,32 @@ trap 'rm -rf "$stage"' EXIT
   bgzip "$stage/transcripts.bed"
   tabix -p bed "$stage/transcripts.bed.gz"
 
-  # 5. Read the staged BED back and check it before publishing: one line
-  # per accepted transcript, each found by its ID on the same sequence
-  # with start - 1 and the same end (a BED with both ends shifted fails);
-  # and tabix finds the first transcript at its first base.
+  # 5. Read the staged BED back and check it before publishing: as many
+  # lines as accepted transcripts, and every ID once (delete: a second
+  # line with the same ID finds nothing left to match), on the same
+  # sequence and strand, with start - 1 and the same end (a BED with both
+  # ends shifted fails); and tabix finds the first transcript at its first base.
   [[ $(gzip -dc "$stage/transcripts.bed.gz" | wc -l) -eq $n ]] ||
     { echo "staged BED: line count differs from $n transcripts" >&2; exit 1; }
   gzip -dc "$stage/transcripts.bed.gz" | awk -F'\t' '
-    NR == FNR { want[$1] = $2 "\t" ($3 - 1) "\t" $4; next }
-    !($4 in want) || want[$4] != $1 "\t" $2 "\t" $3 {
-      print "staged BED: " $4 " does not match the GTF" > "/dev/stderr"; bad = 1; exit 1 }
-    END { exit bad }' "$stage/accepted.tsv" -
-  read -r id1 seq1 start1 _ < "$stage/accepted.tsv"
+    NR == FNR { want[$1] = $2 "\t" ($3 - 1) "\t" $4 "\t" $5; next }
+    !($4 in want) || want[$4] != $1 "\t" $2 "\t" $3 "\t" $6 {
+      print "staged BED: " $4 " does not match the GTF" > "/dev/stderr"; exit 1 }
+    { delete want[$4] }' "$stage/accepted.tsv" -
+  IFS=$'\t' read -r id1 seq1 start1 _ < "$stage/accepted.tsv"
   tabix "$stage/transcripts.bed.gz" "$seq1:$start1-$start1" | cut -f 4 | grep -qxF "$id1" ||
     { echo "staged BED: tabix does not find $id1 at $seq1:$start1" >&2; exit 1; }
 
-  # 6. Publish: the old index first (a stale .tbi must not outlive its
-  # BED), then the BED, then its index. If the run stops between the two
-  # moves, the BED has no index and tabix refuses it; run the script again.
-  rm -f "$bed.tbi"
+  # 6. Publish: remove the old indexes first (.tbi, and a .csi, which
+  # tabix would use before the .tbi), then move the BED, then its index.
+  # A run that stops in this step leaves a BED without an index, which
+  # tabix refuses, and prints no summary; run the script again.
+  rm -f "$bed.tbi" "$bed.csi"
   mv -f "$stage/transcripts.bed.gz" "$bed"
   mv -f "$stage/transcripts.bed.gz.tbi" "$bed.tbi"
-  echo "output:   $(md5sum "$bed")"
+  # sum=$( ): a failed md5sum stops the script; inside echo it would not
+  sum=$(md5sum "$bed")
+  echo "output:   $sum"
   echo "finished: $(date "+%Y-%m-%d %H:%M:%S %z")"
 
   # 7. The summary: transcripts, sequences, and any lines left out
@@ -1916,14 +1996,17 @@ trap 'rm -rf "$stage"' EXIT
 What it does, in the order of the numbered comments
 (@fig-annotation-check):
 
-1. checks that both inputs exist, that the GTF is complete gzip, and
+1. checks that nothing but a file has an output's name, that both inputs
+   exist, that the GTF is complete gzip, and
    that the `.fai` has five tab-separated columns, whole numbers in
    columns 2–5, no length 0, and every name once;
 2. checks the syntax of **every** line that is not a comment, on any
    sequence: nine fields, whole-number start and end with 1 ≤ start ≤
-   end, a strand of `+`, `-`, or `.`, and on transcript lines a
-   `transcript_id`, each used once (a gene line has only `gene_id`, so
-   other features are not asked for one);
+   end, a strand of `+`, `-`, or `.`, and on transcript lines exactly one
+   `transcript_id`, each ID used once (a gene line has only `gene_id`, so
+   other features are not asked for one). The function `id_of()` takes
+   the attributes apart pair by pair, so a key such as
+   `my_transcript_id` is not mistaken for `transcript_id`;
 3. then, for well-formed lines: a line on a sequence the `.fai` does not
    name is left out and counted; a line that ends past its sequence's
    length is a failure; if no transcript is left, the script fails
@@ -1931,15 +2014,18 @@ What it does, in the order of the numbered comments
 4. writes the transcripts as BED6 (§4's conversion) into a staging
    folder inside the output folder, sorts it, compresses it with
    `bgzip`, and indexes it with `tabix`;
-5. reads the staged BED back and checks it before publishing: one line
-   per transcript, each found **by its ID** with the GTF start − 1 and
-   the same end (so a BED with both ends shifted fails, which a check
+5. reads the staged BED back and checks it before publishing: every
+   transcript there once, found **by its ID**, with the same sequence
+   and strand, the GTF start − 1, and the same end (so a BED with both ends shifted fails, which a check
    of lengths alone would miss), and tabix finds the first transcript
    at its first base;
-6. publishes: removes any old index, moves the BED into place, then the
-   index. If the run is cut off between the two moves, the BED has no
-   index and tabix refuses it; the next run rebuilds both from the
-   start, because the script never reuses earlier output;
+6. publishes: removes any old index (a leftover `.csi` too, which tabix
+   would use before the new `.tbi`), moves the BED into place, then the
+   index. If the run is cut off during this step, there is a BED without
+   an index, which tabix refuses, and no summary line; the next run
+   rebuilds both from the start, because the script never reuses earlier
+   output. Do not start two runs with the same output folder at once:
+   their moves could mix;
 7. logs everything to `logs/` and prints one summary line.
 
 Run it:
@@ -1949,13 +2035,13 @@ pixi run bash src/09_check_annotation.sh
 ```
 
 ```{.console}
-started:  2026-12-14 15:13:03 -0600
-script:   ef5c87ae4a6ee25783f1a12414041a9a  src/09_check_annotation.sh
+started:  2026-12-15 12:07:20 -0600
+script:   1f92d20add3bb516f9087e11e9218f39  src/09_check_annotation.sh
 tabix:    tabix (htslib) 1.24
 gtf:      data/ref/genes.gtf.gz
 fai:      data/ref/genome.fa.fai
 output:   cf5eff7b84bc9ed2a18a12fc603d9756  results/annotation/transcripts.bed.gz
-finished: 2026-12-14 15:13:03 -0600
+finished: 2026-12-15 12:07:20 -0600
 annotation: 124 transcripts on 1 sequence, all within the genome; 1 line on a sequence not in the genome (not_in_genome), left out
 ```
 
@@ -1963,8 +2049,9 @@ The summary names the one line it left out: the CDS line on
 `not_in_genome` that @sec-shell-basics met. Your dates differ, and so
 does the script's MD5 if your copy differs from the book's by even a
 space. The summary describes a **structure and bounds check**: the
-names exist and the intervals fit the genome the `.fai` describes. It
-does not establish that the GTF was made for this assembly; names and
+names exist and the intervals fit the lengths in the `.fai`. It does not
+test the `.fai` itself (its offsets into the FASTA are only checked to
+be numbers), and it does not establish that the GTF was made for this assembly; names and
 lengths cannot (@tbl-reference-checks).
 
 ::: {#fig-annotation-check}
@@ -1973,8 +2060,8 @@ lengths cannot (@tbl-reference-checks).
 The path of `src/09_check_annotation.sh`. The inputs are checked, then
 the syntax of every line, then names and bounds; the BED is built,
 compressed, indexed, and checked in a staging folder; only then are
-the BED and its index published. Any failure stops the script with exit
-status 1, and nothing is published.
+the BED and its index published. A failure in stages 1 to 4 stops the
+script with exit status 1 and leaves earlier output as it was.
 :::
 
 ::: {.callout-warning}
@@ -2045,14 +2132,18 @@ millions of lines; the script runs as it is on a login node for small
 genomes and as a job for large ones (@sec-hpc-slurm).
 
 ::: {.check}
-**Check yourself.** The script reports one line left out. Is the
-annotation usable?
+**Check yourself.** The script reports one line left out, the CDS line
+of YAL069W on `not_in_genome`. Which can you use as it is: the transcript
+BED, to find transcripts on chromosome I, or the GTF, to collect the
+coding sequence of every gene?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-Yes, for chromosome I, because you know which line and why: one CDS
-line on `not_in_genome`, a sequence the genome does not have. A count
-you could not explain would be a reason to stop and look.
+The BED: all 124 transcript lines are on `I`, and the line left out is
+not a transcript. Not the GTF: it has no CDS line for YAL069W on
+chromosome I, so that gene would be missing from the coding sequences.
+The script reports the line; it does not repair the GTF. A count you
+could not explain would be a reason to stop and look.
 :::
 :::
 
@@ -2060,13 +2151,13 @@ you could not explain would be a reason to stop and look.
 
 - **Annotation, interval, and variant files** are tables of positions
   on a genome. Check positions against the sequence.
-- **Two ways to count.** BED and Python count gaps from 0 and leave the
-  end out; GTF, GFF3, region strings, and R count bases from 1 and
-  include the end. Convert the start, never the end. SAM and VCF `POS`
+- **Two ways to count.** BED, Python slices, and pyranges1 count gaps
+  from 0 and leave the end out; GTF, GFF3, region strings, and R's range
+  packages count bases from 1 and include the end. Convert the start, never the end. SAM and VCF `POS`
   are single 1-based positions.
 - **GTF and GFF3** share eight columns and differ in column 9:
-  `key "value";` with `gene_id` and `transcript_id` on every line, or
-  `key=value` with `ID` and `Parent` links. Converted files can differ
+  `key "value";` with `gene_id` on every line and `transcript_id` on
+  those below the gene, or `key=value` with `ID` and `Parent` links. Converted files can differ
   in what a feature includes; compare one gene in both.
 - **BED** is three required columns and nine optional ones. Make it
   from a GTF with start − 1, sort it with `LC_ALL=C sort -k1,1 -k2,2n`,
@@ -2075,8 +2166,8 @@ you could not explain would be a reason to stop and look.
   `complement`, `getfasta`. Zero overlaps with exit status 0 can mean
   mismatched names.
 - **VCF** is meta-information lines, a header line, and one record per
-  site: eight fixed columns, then `FORMAT` and the samples. Simple
-  indels carry a padding base at `POS`; one indel can be written
+  site: eight fixed columns, then `FORMAT` and the samples, if any.
+  Simple indels carry a padding base, normally at `POS`; one indel can be written
   several ways, so normalize with `bcftools norm -f` before comparing.
 - **bgzip and tabix**: BGZF is gzip in blocks; a sorted, bgzipped file
   with a `.tbi` index answers region queries without being read whole.
@@ -2106,13 +2197,22 @@ you could not explain would be a reason to stop and look.
 
 The chapter's outcome, with the script and by hand:
 
-1. From the project folder, run `pixi run bash
-   src/09_check_annotation.sh`, then `pixi run tabix
-   results/annotation/transcripts.bed.gz I:71786-71786`. Why is the
-   start printed (71785) one less than the position you asked for
-   (71786)? What does `I:71785-71785` print, and why? Confirm with
-   `samtools faidx data/ref/genome.fa I:71786-71788` that the
-   transcript starts with a start codon.
+1. From the project folder, run:
+
+   ```{.bash filename="Terminal (laptop)"}
+   pixi run bash src/09_check_annotation.sh
+   # CDC19's first base, then the base before it
+   pixi run tabix results/annotation/transcripts.bed.gz I:71786-71786
+   pixi run tabix results/annotation/transcripts.bed.gz I:71785-71785
+   # The first three bases of the transcript
+   pixi run samtools faidx data/ref/genome.fa I:71786-71788
+   ```
+
+   Why is the start that the first query prints (71785) one less than
+   the position you asked for (71786)? What does the second query print,
+   and why? Does the transcript start with a start codon? A harder one,
+   at the other end: predict what `I:73288-73288` and `I:73289-73289`
+   find, then run them.
 2. For the toy `ACGTACGTAC`, write bases 3–5 as a BED line, a GTF start
    and end, a region string, and a Python slice, and give the length
    formula for each.
@@ -2123,7 +2223,9 @@ The chapter's outcome, with the script and by hand:
    CDC19's first base, 71,786, is BED start 71,785. tabix converted
    your query to BED's numbers. `I:71785-71785` prints nothing: base
    71,785 is the base just before CDC19 (BED interval 71784–71785),
-   which no transcript covers. `faidx` gives `ATG`.
+   which no transcript covers. `faidx` gives `ATG`. At the other end,
+   73,288 is CDC19's last base, so the query finds it, together with
+   YAL037C-B, which overlaps it; 73,289 finds only YAL037C-B.
 2. BED `toy 2 5` (length end − start); GTF start 3, end 5 (end − start
    + 1); region `toy:3-5` (end − start + 1); Python `s[2:5]` (end −
    start). All give 3.
@@ -2216,7 +2318,8 @@ $ pixi run bcftools view -v snps ch17/calls.vcf.gz | pixi run bedtools intersect
 113
 ```
 
-(Each command also prints the `MQ` warning.) 114 + 125 = 239. The
+(The third command also prints the `MQ` warning, from bcftools; bedtools
+reads the file without it.) 114 + 125 = 239. The
 count is of records whose `REF` span overlaps a transcript's span.
 Transcript spans include introns, and an indel's `REF` span includes
 its unchanged padding base, so "overlaps a transcript span" is not
@@ -2258,17 +2361,33 @@ reports `4/0/0/0/0/0/0` and exits 0.
 ::: {.check}
 **Exercise 6: index and query.** Query TFC3's region,
 `I:147594-151166`, in `ch17/genes.sorted.gtf.gz` from §7, and count the
-lines by feature. Then rewrite the file with one line changed (as in
-§7's stale index), query again, and record the warning and what
-`tabix -f` changes.
+lines by feature. Then make a copy to practice on, index it, and rewrite
+it without TFC3's `start_codon` line:
+
+```{.bash filename="Terminal (laptop)"}
+cp ch17/genes.sorted.gtf.gz ch17/copy.gtf.gz
+# -f: replace an index left from an earlier try
+pixi run tabix -f -p gff ch17/copy.gtf.gz
+# Give the index an older date, as in §7
+touch -d '1 minute ago' ch17/copy.gtf.gz.tbi
+# awk: every line but (!) the start codon that starts at 151,164
+gzip -dc ch17/genes.sorted.gtf.gz |
+  awk -F'\t' '!($3 == "start_codon" && $4 == 151164)' |
+  pixi run bgzip > ch17/copy.gtf.gz
+```
+
+Predict the counts for the same region in `ch17/copy.gtf.gz`. Query it,
+rebuild the index with `tabix -f`, query again, and record what changes.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 `pixi run tabix ch17/genes.sorted.gtf.gz I:147594-151166 | cut -f 3 |
 sort | uniq -c` gives 2 CDS, 2 exon, 1 start_codon, 1 transcript.
-After the rewrite, tabix warns `The index file is older than the data
-file`; after `tabix -f -p gff`, the warning is gone and the query
-reflects the new file.
+The copy gives 2 CDS, 2 exon, and 1 transcript, with the warning `The
+index file is older than the data file`. After `pixi run tabix -f -p gff
+ch17/copy.gtf.gz` the counts are the same and the warning is gone. The
+old index happened to be good enough for this small file; only after
+rebuilding can you rely on the answer.
 :::
 :::
 
@@ -2311,7 +2430,9 @@ its own language's system.
 - @quinlan2010bedtools, "BEDTools: a flexible suite of utilities for
   comparing genomic features" --- the paper behind bedtools; its
   [documentation](https://bedtools.readthedocs.io/) has a page for
-  every command, with pictures of what each one does.
+  every command, with pictures of what each one does. For the BED format
+  itself, see UCSC's [BED page](https://genome.ucsc.edu/FAQ/FAQformat.html#format1)
+  and the [GA4GH specification](https://samtools.github.io/hts-specs/BEDv1.pdf).
 - @danecek2011variant, "The variant call format and VCFtools" --- where
   VCF was defined. The current rules are in the
   [VCF specification](https://samtools.github.io/hts-specs/VCFv4.2.pdf)
@@ -2337,9 +2458,6 @@ its own language's system.
   and [VariantAnnotation](https://bioconductor.org/packages/VariantAnnotation/),
   and the [pysam](https://pysam.readthedocs.io/) and
   [pyranges1](https://pyranges1.readthedocs.io/) documentation, cover
-  the tabs' packages.
-- Format pages: UCSC's [BED format](https://genome.ucsc.edu/FAQ/FAQformat.html#format1),
-  the [GA4GH BED specification](https://samtools.github.io/hts-specs/BEDv1.pdf),
-  Ensembl's [GFF/GTF page](https://www.ensembl.org/info/website/upload/gff.html),
-  and the [GFF3 specification](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md)
-  --- the definitions this chapter summarizes.
+  the tabs' packages. For GTF and GFF3, the formats rtracklayer reads, see
+  Ensembl's [GFF/GTF page](https://www.ensembl.org/info/website/upload/gff.html)
+  and the [GFF3 specification](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md).

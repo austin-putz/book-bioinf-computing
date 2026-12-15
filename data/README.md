@@ -65,9 +65,10 @@ R64-1-1 (`GCA_000146045.2`), UCSC `sacCer3`; chromosome I is `I` here,
 
 Files added in Chapter 17 (same source, commit, and license; practice
 files that readers download into `ch17/`, from `testdata-url` +
-`/reference/`; checked 2026-12-14). The GFF3 was made by gffread from an
-older version of the GTF (its first line records the command), so the
-two differ in a few CDS lines (Chapter 17, §3).
+`/reference/`; checked 2026-12-14). The GFF3's first line records a
+gffread command on a `genes.gtf`; which version of the GTF that was is
+not recorded. The GFF3 last changed in 2019 and the GTF in 2023, and the
+two differ in some CDS lines (Chapter 17, §3).
 
 | File | Path at the commit | Last changed | Size (bytes) | MD5 | SHA-256 |
 |:-----|:-------------------|:-------------|-------------:|:----|:--------|

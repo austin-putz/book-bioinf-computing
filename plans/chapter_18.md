@@ -1759,6 +1759,34 @@ row promises only the script (*checked* in `chapter_17.md`).
 - *HDF5 user block:* named in one clause, not shown; the chapter's
   files have none.
 
+## Review of the draft (2026-12-15)
+
+Codex's review of the written chapter
+(`reviews/chapter_18_codex_review.md`), each claim tested first; values
+in `scripts/ch18_values.sh`.
+
+**Taken:** all nine findings in substance, in the chapter's text.
+Testing added three things the review did not have:
+
+- readr's *reader* is not exact: 131 of 1,000 random numbers written by
+  `write_tsv()` come back off in about the last digit;
+  `read.delim()` and pandas are exact.
+- `.rds` is not slow because of gzip: uncompressed it is only a little
+  faster.
+- HDF5 locks: two readers are fine; any writer blocks the rest.
+
+**Not taken:**
+
+- *VariantAnnotation in the BCF row:* `readVcf()` 1.52.0 misreads BCF
+  with no error (three records become two rows at position 0). Now a
+  pitfall callout instead.
+- *Staging and strict mode for the per-read table:* an overview chapter;
+  it gets a required row count instead (Chapter 8 teaches the rest).
+- *Null-count code in the tabs:* one sentence instead.
+- *HDF5 signature at offset 512; broken pipe with `head`:* left out
+  (rare; Chapter 8 covers `141`).
+- *Chapter 19 forward references:* kept; its plan covers them.
+
 ## Open questions
 
 - None open. The cluster and WSL checks are done

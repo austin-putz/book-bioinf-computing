@@ -7,8 +7,8 @@
 
 By the end of this chapter you should be able to:
 
-1. Tell a text file from a binary one by its first bytes, and name the
-   tool that reads each binary format you meet.
+1. Use a file's first bytes to work out what kind of file it probably
+   is, and name the tool that reads each binary format you meet.
 2. Explain what a text table loses on the way to disk and back (types,
    digits, leading zeros), and what a binary format keeps.
 3. Save and reload an object in R's `.rds` and Python's pickle, and say
@@ -108,18 +108,20 @@ including the files you are about to make.
 
 | Format | First bytes, as `od -c` shows them | What `file` says |
 |:-------|:-----------------------------------|:-----------------|
-| text (TSV, FASTA, GTF) | its first characters | `ASCII text` |
-| gzip (`.gz`, and R's `.rds`, §4) | `037 213` (`1f 8b` with `-t x1`) | `gzip compressed data` |
+| text (TSV, FASTA, GTF) | its first characters | `ASCII text`; `UTF-8` text if it has characters such as é |
+| gzip (`.gz`, and an `.rds` as `saveRDS()` writes it, §4) | `037 213` (`1f 8b` with `-t x1`) | `gzip compressed data` |
 | BAM | gzip's; inside it, `B A M 001` | `Blocked GNU Zip Format`, or `gzip` |
 | BAM index (`.bai`) | `B A I 001` | `SAMtools BAI` |
 | pickle (§4) | `200 005` (`80 05` with `-t x1`) | a wrong guess: `XENIX 8086 relocatable …` |
 | Parquet (§5) | `P A R 1`, again at the end | `Apache Parquet` |
 | Feather (§6) | `A R R O W 1` | `data`: it does not know |
-| HDF5 (`.h5ad`, §7) | `211 H D F` | `Hierarchical Data Format (version 5) data` |
+| HDF5 (`.h5ad`, §7) | `211 H D F \r \n 032 \n` | `Hierarchical Data Format (version 5) data` |
 
-: Magic numbers: the first bytes of this chapter's files. A byte that is
-not a printable character shows as a three-digit octal number, such as
-`037`. {#tbl-ch18-magic}
+: Magic numbers: the first bytes of this chapter's files, as the commands
+here write them. Other settings can change them: an `.rds` saved without
+compression is not gzip, and older pickles start differently. A byte
+that is not a printable character shows as a three-digit octal number,
+such as `037`. {#tbl-ch18-magic}
 
 ::: {.callout-important}
 ## Key idea
@@ -137,10 +139,20 @@ you know neither yet, read the text between them. Keep their code in two
 practice files:
 
 - **R:** `ch18/explore.R`. Run its lines in the R console of
-  @sec-r-essentials-vscode, started in the project folder.
+  @sec-r-essentials-vscode, started in the project folder with
+  `pixi run R`.
 - **Python:** `ch18/explore.py`. Run it from the project folder with
   `pixi run python ch18/explore.py`, or line by line in Python
   (@sec-python-essentials-run).
+
+Each tab carries on from the tabs before it. If you skip ahead, first
+run the earlier `library()` or `import` lines. If one of them says
+`there is no package called 'arrow'` or `No module named 'pyarrow'`,
+your book environment is older than this chapter: see *Before you start*.
+
+Every output was captured on the book's laptop;
+`scripts/ch18_values.sh` in the book's repository reruns them and stops
+if a number the text relies on differs.
 
 ::: {.check}
 **Check yourself.** A colleague sends `results.txt`. `file` says `gzip
@@ -180,8 +192,10 @@ bytes would `50000000` take each way?
 Nine as text (eight digits and the newline), and still four as an
 integer: a 4-byte integer takes four bytes whatever its value, up to
 about 2 billion. `cat ch18/n.bin` would show noise, because those four
-bytes are not characters. (Why they look backwards, the smallest part
-first, is in @sec-numbers-encodings.)
+bytes are not characters. Nor does the file say what they are: you had
+to tell `od` to read a 4-byte integer. (The bytes look backwards because
+laptops and clusters store the smallest part first, called
+**little-endian**: @sec-numbers-encodings.)
 
 R and Python can write the same four bytes. The tabs are optional:
 
@@ -309,6 +323,14 @@ Two things went wrong, at two moments (@fig-text-vs-binary):
   `read.delim()` and pandas take it for a number and give `7`. readr
   guesses text. Giving the type yourself works with every reader.
 
+The reader matters for the digits too. These two numbers came back equal
+with readr, but of 1,000 random numbers written by `write_tsv()`,
+`read_tsv()` returned 131 that differed in about the last digit.
+`read.delim()` returned all 1,000 exactly from the same file, as
+pandas does from its own. The difference is far too small to matter for
+an analysis, but `==` sees it: compare computed numbers with a tolerance
+(`all.equal()`, @sec-r-essentials).
+
 You have a file of the first kind already:
 `data/counts/deseq2_results.tsv` was written by `write.table()`, and
 its first mean is `0.137526730807469`, 15 digits. For a results table
@@ -326,21 +348,22 @@ depend on the writer, the type on the reader.
 
 Now the general rule. A **text format** stores characters: the writer
 decides how many digits to write, and each reader works out the types
-again. A **binary format** stores typed values: a 4-byte integer, an
-8-byte decimal number, a piece of text with its length. The binary
-formats in this chapter, used as shown here, give back the values and
-types that went in. (That is a property of each format and its
-settings. A format can also store fewer digits on purpose, to save
-space.) @tbl-text-binary compares the two.
+again. A **binary format** stores values as the computer holds them: a
+4-byte integer, a `double` (an 8-byte number that can have decimals), a
+piece of text with its length. Unlike the bare `n.bin`, the table
+formats in this chapter also store each column's type, and used as shown
+here they give back the values and types that went in. (That is a
+property of each format and its settings. A format can also store fewer
+digits on purpose, to save space.) @tbl-text-binary compares the two.
 
 | | Text (TSV, CSV) | Binary (the formats in this chapter) |
 |:--|:----------------|:-------------------------------------|
 | Read by | any tool and any person | the format's own library |
 | `grep`, `diff`, git | work | do not help |
 | Column types | guessed again by every reader | stored in the file |
-| Digits | as many as the writer wrote | all of them |
-| Size | larger; gzip helps a lot | smaller, when it is encoded or compressed |
-| Reading | slower: every number is parsed | faster; some can read only a part |
+| Digits | as many as the writer wrote | all of them, unless told to keep fewer |
+| Size | larger; gzip helps a lot | often smaller, when it is encoded or compressed |
+| Reading | every number has to be parsed | often faster; some can read only a part |
 | In twenty years | still readable | if software for the format still exists |
 
 : Text and binary files compared. {#tbl-text-binary}
@@ -350,20 +373,22 @@ space.) @tbl-text-binary compares the two.
 **Reality.** The writer decides how many digits to write: base R's
 `write.table()` writes 15, so `0.1 + 0.2` does not come back equal. And
 every reader guesses the types again, which can drop leading zeros. Use
-a writer that keeps the digits, give the types when you read, or save
-the table in a format that stores both.
+a writer that keeps the digits and give the types when you read. If the
+numbers must come back exactly, save the table in a format that stores
+both, such as Parquet.
 :::
 
 ::: {.check}
 **Check yourself.** You compute `p <- 1 / 3` in R and save it with
-`write.table()`; the file says `0.333333333333333`. Read back, is it
-equal to `1 / 3`? And with readr's `write_tsv()`?
+`write.table()`; the file says `0.333333333333333`. Read back with
+`read.delim()`, is it equal to `1 / 3`? And if readr's `write_tsv()`
+wrote the file?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
 Not with `write.table()`: it kept 15 digits, and this number needs 16.
 With `write_tsv()` the file says `0.3333333333333333`, and it is equal.
-The writer decides, not the number.
+A reader cannot bring back digits that the writer left out.
 :::
 :::
 
@@ -412,14 +437,24 @@ $ wc -c ch18/read_stats.tsv.gz
 888092 ch18/read_stats.tsv.gz
 ```
 
-A header and 100,000 reads, 4.9 MB as text and 0.89 MB with gzip. (That
+A header and 100,000 reads, 50,000 from each mate. **Check that count
+before you go on.** If seqkit cannot read a file it prints an error, but
+the loop carries on and leaves a shorter table that looks fine. With any
+number other than 100,001, fix what the error names and run the whole
+block again, from the `printf` line.
+
+The table is 4.9 MB as text and 0.89 MB with gzip. (That
 is GNU gzip, as on Linux and from Homebrew in @sec-orientation. The
 `gzip` that comes with macOS gives 888,567 bytes: the same data, packed
 slightly differently.) This is a small table for a computer and
 already too long to read by eye; a full sequencing run has tens of
 millions of reads.
 
-Three facts about it will matter:
+`length` is in bases and `gc` is a percentage. `avg_qual` is one score
+per read, averaged the way seqkit does it, through the error
+probabilities (@sec-fasta-fastq-averages).
+
+Three facts about the table will matter:
 
 - `run` is `SRR6357070` on every row. Those 100,000 copies take 1.1 of
   the 4.9 million bytes.
@@ -448,7 +483,7 @@ means missing.
 
 ```{.bash filename="Terminal (laptop)"}
 # Rscript -e: run R code; col_types: one letter per column (c =
-# text, i = whole number, d = decimal); na: what counts as missing;
+# text, i = whole number, d = double); na: what counts as missing;
 # saveRDS(): save one R object to a file
 pixi run Rscript -e '
   reads <- readr::read_tsv("ch18/read_stats.tsv", col_types = "cicidd",
@@ -482,9 +517,11 @@ is the same as the table it came from:
 [1] TRUE
 ```
 
-`as.data.frame()` is there because `read_tsv()` attaches notes about
-how the file was read to its result, and the saved copy does not carry
-them in the same form. The columns are identical.
+`as.data.frame()` drops the notes that `read_tsv()` attaches to its
+result, so that only the columns are compared. One of those notes is a
+link to something in this R session's memory, which no file can save:
+without `as.data.frame()` the answer is `FALSE`. The columns are
+identical.
 
 ## Python
 
@@ -515,18 +552,20 @@ XENIX, an operating system of the 1980s. A short signature is easy to
 match by accident.
 
 Turning an object in memory into bytes that can be read back is called
-**serialization**. It works for almost any object, not only tables: a
-fitted model, a DESeq2 result, a list of plots. That is the use of these
+**serialization**. It works for most objects, not only tables: a
+fitted model, a DESeq2 result, a list of plots. (The exceptions are
+objects tied to the running session, such as an open file or a database
+connection.) That is the use of these
 formats: keeping an object between two steps of **your own** analysis,
 in **one** language. @tbl-native-formats gives their limits.
 
 | | `.rds` (R) | `.RData` (R) | pickle (Python) |
 |:--|:-----------|:-------------|:----------------|
 | Write, read | `saveRDS()`, `readRDS()` | `save()`, `load()` | `.to_pickle()`, `pd.read_pickle()`; the `pickle` module |
-| Holds | one object of any kind | several objects and their names | one object, almost any kind |
+| Holds | one object, almost any kind | several objects and their names | one object, almost any kind |
 | Read by | R | R | Python |
-| Compressed | yes, gzip | yes, gzip | not by default |
-| Depends on versions | the object's package must be installed | the same | can fail with another version of pandas or Python |
+| Compressed | gzip by default | gzip by default | not by default |
+| Depends on versions | an object from a package needs that package | the same | can fail with another version of pandas or Python |
 | From someone else | only from people you trust | only from people you trust | only from people you trust: loading can run code |
 | Use it for | your own saved steps | avoid: `load()` replaces objects of the same name without asking | your own saved steps |
 
@@ -591,7 +630,7 @@ other language* wrote:
 ```{.r .transcript filename="R console (laptop): ch18/explore.R"}
 > suppressPackageStartupMessages(library(arrow))
 > # read_parquet() (arrow); as_data_frame = FALSE keeps it as an
-> # Arrow table, whose $schema is the types stored in the file
+> # Arrow table, whose $schema is the column names and types
 > tab <- read_parquet("ch18/read_stats.parquet",
 +                     as_data_frame = FALSE)
 > tab$schema
@@ -610,8 +649,8 @@ See $metadata for additional Schema metadata
 
 ```{.python .transcript filename="Python (laptop): ch18/explore.py"}
 >>> import pyarrow.parquet as pq
->>> # read_schema(): the types stored in the file, without the
->>> # extra notes R keeps there (remove_metadata)
+>>> # read_schema(): the column names and types, without the
+>>> # extra notes R keeps in the file (remove_metadata)
 >>> schema = pq.read_schema("ch18/read_stats_r.parquet")
 >>> print(schema.remove_metadata())
 run: string
@@ -625,10 +664,11 @@ avg_qual: double
 :::
 
 The two schemas agree: `int32`, a 4-byte integer, for `mate` and
-`length`; `double`, an 8-byte decimal number, for `gc` and `avg_qual`.
+`length`; `double` for `gc` and `avg_qual`.
 Both files mark the same 87 GC values as missing. The one difference is
-a name: R's file says `string` and Python's `large_string`, two kinds of
-text that both languages read. Nobody had to give the types again:
+a name, `string` or `large_string`: two ways to hold text in memory
+(§6). In the Parquet files themselves, both are the same type of text.
+Nobody had to give the types again:
 **they travel with the file**.
 
 **The trap: guesses travel too.** Now write the table after letting
@@ -654,8 +694,8 @@ gc: double
 avg_qual: double
 ```
 
-`mate` and `length` are now `double`: readr reads every number as a
-decimal unless told otherwise. Whoever opens this file gets that guess:
+`mate` and `length` are now `double`: readr guesses `double` for every
+column of numbers, whole or not. Whoever opens this file gets that guess:
 
 ::: {.panel-tabset group="language"}
 
@@ -686,7 +726,9 @@ or as a double, so only the schema shows the difference.
 :::
 
 The missing values changed as well: without `na =`, readr keeps `NaN` as
-a number, so this file marks no GC value as missing. Set the types, and
+a number, so this file marks no GC value as missing. That is easy to
+overlook: R's `is.na()` and pandas' `isna()` count 87 in either file.
+Other tools may keep the two apart. Set the types, and
 what counts as missing, when you read the text, before you write
 Parquet.
 
@@ -733,8 +775,9 @@ mate
 
 :::
 
-Mate 2 is a little worse than mate 1 on average, and more of its reads
-are below 20, as is common for the second read of a pair. The text file
+`mean_qual` is the mean of the reads' scores, and `low` counts reads, not
+bases. Mate 2 is a little worse than mate 1 on average, and more of its
+reads are below 20, as is common for the second read of a pair. The text file
 gives the same answer (*Check your understanding*, at the end), but a
 program has to go through all of it.
 
@@ -749,7 +792,8 @@ takes. @tbl-ch18-columns sets those sizes beside the text file's.
 
 The same table by row, as text, and by column, as Parquet. Reading one
 column of a text file means reading all of it. A Parquet reader starts
-at the footer and goes to the columns it needs.
+at the footer and goes to the columns it needs. This file is one block
+of rows; a large file repeats this layout, one block after another.
 :::
 
 | Column | Different values | Bytes in the text file | Bytes in Parquet |
@@ -762,7 +806,8 @@ at the footer and goes to the columns it needs.
 | `avg_qual` | 1,967 | 599,763 | 146,543 |
 
 : Size of each column of the per-read table, as text (with the tab or
-newline after each value) and in `ch18/read_stats.parquet`.
+newline after each value, without the header line) and in
+`ch18/read_stats.parquet` (encoded and compressed, without the footer).
 {#tbl-ch18-columns}
 
 `run`, `mate`, and `length` cost almost nothing, and `read_id` is about
@@ -789,7 +834,7 @@ The sizes come from the footer. Reading it yourself is optional:
 > # read_parquet_metadata() (nanoparquet): what the footer holds
 > f <- "ch18/read_stats.parquet"
 > meta <- nanoparquet::read_parquet_metadata(f)
-> # column_chunks: one row per column; keep its name and its size
+> # column_chunks: one row per column in each row group (here one)
 > data.frame(column = unlist(meta$column_chunks$path_in_schema),
 +            bytes = meta$column_chunks$total_compressed_size)
     column  bytes
@@ -832,7 +877,8 @@ side by side. The last two rows are files you make in exercise 1 and in
 ::: {.wide-table}
 : The same 100,000-row table in seven files. Times are in milliseconds,
 the mean of five reads after one warm-up read, on one laptop (an Intel
-Mac, 2026-12-14); yours will differ. Every read fills a whole table in
+Mac, 2026-12-14; `scripts/ch18_values.R` and `scripts/ch18_values.py`);
+yours will differ. Every read fills a whole table in
 memory. The text files are read with the column types given, as in §4.
 {#tbl-ch18-sizes}
 
@@ -843,18 +889,20 @@ memory. The text files are read with the column types given, as in §4.
 | `read_stats.rds` | 811,589 | 72 | — | yes | R |
 | `read_stats.pkl` | 6,878,059 | — | 3 | yes | Python, with a pandas that can load it |
 | `read_stats.parquet` (compressed with snappy, the default) | 1,202,216 | 22 | 7 | yes | R, Python, DuckDB, and many more |
-| `read_stats_zstd.parquet` (compressed with zstd) | 735,003 | 22 | 6 | yes | the same |
+| `read_stats_zstd.parquet` (compressed with zstd; Python's) | 735,003 | 22 | 6 | yes | the same |
 | `read_stats.feather` (§6) | 2,263,698 | 21 | 4 | yes | R, Python, and other Arrow tools |
 :::
 
 Gzipped text is *smaller* than Parquet with its default compression
 here. The default, snappy, is chosen for speed; zstd packs tighter and
-gives the smallest file of all. At this size no read time matters, but
-the order is worth knowing. Parquet and Feather are read at least twice
-as fast as the text table, in both languages. The pickle is fastest
-because nothing in it is compressed, and it is the largest file. In R the
-`.rds` is slowest: it has to be decompressed first. The case for Parquet is all of it together: types that are kept,
-columns read one at a time, speed, and one file for every language.
+gives the smallest of these files. At this size no read time matters,
+and another table could give another order. For this one, Parquet and
+Feather were read at least twice as fast as the text, in both languages.
+The pickle was fastest and is the largest file: nothing in it is
+compressed. The `.rds` was the slowest in R, and not mainly because of
+gzip: saved without compression, it was only a little faster. The
+case for Parquet is all of it together: types that are kept, columns
+read one at a time, speed, and one file for every language.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "Parquet is always smaller than a gzipped text file"
@@ -875,13 +923,16 @@ book.
 
 ::: {.check}
 **Check yourself.** R wrote a Parquet file. In pandas, its `mate` column
-reads `1.0`, `2.0`. What happened, and where do you fix it?
+reads `1.0`, `2.0`. What probably happened, how do you make sure, and
+where do you fix it?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-The table in R had `mate` as a double, because readr guessed it, and the
-file kept that type. Fix it in R: give `col_types` when reading the
-text, then write the file again.
+Probably the table in R had `mate` as a double, because readr guessed
+it, and the file kept that type. Look at the schema to make sure. If it
+says `double`, fix it in R: give `col_types` when reading the text, then
+write the file again. If it says `int32`, the file is fine, and the
+column has a missing value: pandas then shows whole numbers as `1.0`.
 :::
 :::
 
@@ -969,7 +1020,8 @@ opens only one of the two files. Optional, in code:
 :::
 
 That is how people work with tables larger than their computer's
-memory. Asking such questions in SQL is @sec-databases. Two other tools
+memory: read only the part you need. That part must still fit, because
+pandas loads every matching row, and so does `collect()` in R. Asking such questions in SQL is @sec-databases. Two other tools
 you will see named: [Polars](https://pola.rs/), a fast table library
 for Python built on Arrow, and
 [data.table](https://rdatatable.gitlab.io/data.table/) in R, whose
@@ -1112,8 +1164,11 @@ RAP1_UNINDUCED_REP1 RAP1_UNINDUCED_REP2
 ```
 
 The paths that end in `/values` are how this version of anndata stores
-text columns. Another version may store them differently, so list the
-file first. R also has readers for the whole `.h5ad`:
+text columns; `mask`, beside each, marks the missing ones (none here).
+Another version may store them differently, so list the file first, and
+see the
+[format's description](https://anndata.readthedocs.io/en/stable/fileformat-prose.html)
+for the rest. R also has readers for the whole `.h5ad`:
 [zellkonverter](https://bioconductor.org/packages/zellkonverter/) and
 the newer [anndataR](https://bioconductor.org/packages/anndataR/), which
 needs R 4.5 or later, newer than this book's environment.
@@ -1142,8 +1197,9 @@ YAL068C's five counts, 4, 4, 3, 4, and 20, are the ones in
 R says 124 × 5. Two separate things are going on:
 
 - **A rule about meaning.** AnnData puts **observations** (samples, or
-  cells) in rows and **variables** (genes) in columns. Bioconductor
-  packages such as DESeq2 put genes in rows. `make_h5ad.py` used `.T` to
+  cells) in rows and **variables** (genes) in columns. DESeq2, and the
+  `SummarizedExperiment` object that many Bioconductor packages share,
+  put genes in rows. `make_h5ad.py` used `.T` to
   turn @sec-r-essentials's table around.
 - **A rule about storage.** HDF5 stores a matrix row by row, and R fills
   a matrix column by column. rhdf5 does not rearrange the numbers, so R
@@ -1153,7 +1209,8 @@ So check the dimension names before you use a matrix from a file.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "A count matrix always has genes in rows and samples in columns"
-**Reality.** It does for DESeq2 and the rest of Bioconductor. AnnData
+**Reality.** It does for DESeq2 and Bioconductor's
+`SummarizedExperiment`. AnnData
 and Scanpy put samples or cells in rows, and an HDF5 matrix read into R
 may appear turned. Look at the row and column names, not at the
 convention you are used to.
@@ -1161,11 +1218,15 @@ convention you are used to.
 
 **Is it worth it?** Not for this matrix: `counts.h5ad` is 39,632 bytes,
 and the two text tables it came from are 3,240 together. The structure
-costs more than the data. It pays off for tens of thousands of cells by
+takes more room than the data, though one file that keeps the matrix and
+its tables together can still be worth having. The room pays off for tens of thousands of cells by
 tens of thousands of genes, where most counts are zero: such a matrix is
 stored **sparse** (only the values that are not zero, and where they
-are), and HDF5 can cut it into compressed blocks, so that a program reads
-one part without the rest. That is where you will meet these files
+are), and HDF5 can cut it into compressed blocks, so that a program can
+read one part without the rest. `counts.h5ad` uses none of this: every
+count is stored, uncompressed, in one piece. And the reader has to ask
+for a part: `ad.read_h5ad()` loads the whole file unless you add
+`backed="r"`, which leaves the matrix on disk. That is where you will meet these files
 (@tbl-ch18-single-cell); the Transcriptomics book works with them.
 
 ::: {.wide-table}
@@ -1178,13 +1239,16 @@ one part without the rest. That is where you will meet these files
 | `.loom` | [loompy](https://loompy.org/) (older) | HDF5 | loompy | LoomExperiment |
 | `.rds` | [Seurat](https://satijalab.org/seurat/) and Bioconductor users | one R object | — | `readRDS()` |
 | a saved `SingleCellExperiment` | [HDF5Array](https://bioconductor.org/packages/HDF5Array/) | a folder: HDF5 and an `.rds` | — | `loadHDF5SummarizedExperiment()` |
-| `.zarr` | [Zarr](https://zarr.dev/); anndata writes it too | the same idea as HDF5, as many small files in a folder; made for cloud storage | `ad.read_zarr()` | anndataR |
+| `.zarr` | [Zarr](https://zarr.dev/); anndata writes it too | the same idea as HDF5, usually as a folder of many small files; made for cloud storage | `ad.read_zarr()` | anndataR |
 :::
 
 One message to recognize: HDF5 locks a file while a program has it open.
-`unable to lock file`, or only `unable to open file` from `h5ls`, often
-means that another program, such as your own R or Python session, still
-has it open. Close it there.
+Several programs can read it at once, but nothing else can open it while
+one has it open for **writing**, and nothing can write to it while
+others read. `unable to lock file` means that: close the file in the
+other program, often your own R or Python session. `h5ls` says only
+`unable to open file`, and it says the same when the path is wrong or
+the file is not HDF5, so check those first.
 
 ::: {.check}
 **Check yourself.** You read a colleague's `.h5ad` in R and find genes in
@@ -1212,7 +1276,7 @@ Which format would you use for each of these? Decide before you read
 
 | Job | Format | Why |
 |:----|:-------|:----|
-| 1. Small table for a person | TSV or CSV | anyone can open it; say which columns are text, since a spreadsheet guesses types too (@sec-tabular-data-spreadsheets) |
+| 1. Small table for a person | TSV or CSV | anyone can open it; say which columns are text, since a spreadsheet guesses types too, and import it with those columns set to text (@sec-tabular-data-spreadsheets) |
 | 2. Large table, several languages | Parquet | types kept, only the needed columns read |
 | 3. An object for your own next step | `.rds`, or pickle in Python | keeps the whole object; you made it, so you can trust it |
 | 4. Matrix with its tables | `.h5ad`, or what the tool asks for | one file, the arrangement the tool expects |
@@ -1234,9 +1298,10 @@ the files (@sec-organizing-projects-provenance), record:
 - how **missing values** are written (`NA`, an empty cell, `NaN`). §5
   showed one reader taking `NaN` for a number.
 
-Smaller is not always better, either. A CRAM is smaller than its BAM
-because it leaves the reference sequence out, and it cannot be read
-without it (@sec-sam-bam-cram-cram). Ask what a file needs beside it.
+Smaller is not always better, either. The usual kind of CRAM is smaller
+than its BAM largely because it leaves the reference sequence out, and
+it cannot be read in full without that same reference
+(@sec-sam-bam-cram-cram). Ask what a file needs beside it.
 
 ::: {.wide-table}
 : Quick reference: how to look inside each format. The first bytes are in
@@ -1244,16 +1309,26 @@ without it (@sec-sam-bam-cram-cram). Ask what a file needs beside it.
 
 | Format | Kind | In the shell | R | Python | Good for |
 |:-------|:-----|:-------------|:--|:-------|:---------|
-| TSV, CSV | text | `head`, `less -S` | `read_tsv()` (readr); `fread()` (data.table) for large files | `pd.read_csv()` | small tables, people, sharing |
-| `.tsv.gz` | compressed text | `gzip -dc f \| head` | the same readers | the same reader | larger text tables |
+| TSV, CSV | text | `head`, `less -S` | `read_tsv()`, `read_csv()` (readr); `fread()` (data.table) for large files | `pd.read_csv()`, with `sep="\t"` for TSV | small tables, people, sharing |
+| `.tsv.gz` | compressed text | `gzip -dc`, piped to `head` | the same readers | the same reader | larger text tables |
 | `.rds` | binary, gzipped | — | `readRDS()` | — | your own R objects |
 | pickle | binary | — | — | `pd.read_pickle()` | your own Python objects |
 | Parquet | binary, by column, compressed | `file`; DuckDB (@sec-databases) | `read_parquet()` (arrow) | `pd.read_parquet()` | large tables, several languages |
 | Feather (Arrow IPC) | binary, by column | — | `read_feather()` (arrow) | `pd.read_feather()` | passing tables between R and Python |
 | HDF5, `.h5ad` | binary, arrays in a tree | `h5ls -r` | `h5read()` (rhdf5) | `ad.read_h5ad()`; [h5py](https://docs.h5py.org/) for any HDF5 file | matrices with their tables |
 | BAM, CRAM | binary, compressed | `samtools view` | Rsamtools | pysam | alignments (@sec-sam-bam-cram) |
-| BCF | binary VCF, compressed | `bcftools view` | — | pysam | variants, large files (@sec-intervals-variants) |
+| BCF | binary VCF, compressed | `bcftools view` | convert it to `.vcf.gz` first (see below) | pysam | variants, large files (@sec-intervals-variants) |
 | `.sra` | NCBI's own binary format | convert it to FASTQ first | — | — | downloads from SRA (@sec-fasta-fastq-archives) |
+:::
+
+::: {.callout-warning}
+## Pitfall: `readVcf()` does not read BCF
+Given a `.bcf`, VariantAnnotation's `readVcf()` (version 1.52.0) does not
+stop with an error. It reads the binary bytes as if they were text and
+returns nonsense: for a test file of three variants, two rows with
+position 0 and no alleles. Convert the file first with
+`bcftools view -Oz -o calls.vcf.gz calls.bcf`, and compare the number of
+variants with what you expect.
 :::
 
 ::: {.check}
@@ -1271,12 +1346,13 @@ column's meaning and unit, and how missing values are written.
 
 ## Summary {#sec-efficient-formats-summary}
 
-- **Every file is bytes.** The first few, the magic number, say what
-  most files are. `file` reads them and guesses; `od` shows them.
+- **Every file is bytes.** The first few, the magic number, are a good
+  clue to what a file is. `file` reads them and guesses; `od` shows
+  them; opening the file with its own tool confirms it.
 - **Text** is readable everywhere, but the writer decides the digits and
   every reader guesses the types again. **Binary** formats store typed
   values and need their own library. Binary does not mean compressed.
-- **`.rds` and pickle** save any object for your own next step, in one
+- **`.rds` and pickle** save most objects for your own next step, in one
   language. Do not share or archive them, and do not open a pickle from
   someone you do not trust.
 - **Parquet** stores a table by column, with its types. R and Python
@@ -1368,7 +1444,9 @@ readr keeps the text. From Parquet, every reader gives the text `007`,
 **Exercise 3: four runs.** This one needs the three extra runs of
 @sec-hpc-slurm. Change §3's loop to go over every run in
 `data/meta/reads.tsv`, writing `ch18/four_runs.tsv`, then make its
-`.gz` and its Parquet file. Are the sizes four times those of one run?
+`.gz` and its Parquet file. (First check that `reads.tsv` has five lines,
+a header and four runs, and that `data/raw/` has eight `.fastq.gz` files;
+if not, the catch-up script adds what is missing.) Are the sizes four times those of one run?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
@@ -1382,6 +1460,15 @@ for run in $(tail -n +2 data/meta/reads.tsv | cut -f 2); do
         >> ch18/four_runs.tsv
   done
 done
+# Must be 400001: a header and 4 x 100,000 reads
+wc -l ch18/four_runs.tsv
+gzip -c ch18/four_runs.tsv > ch18/four_runs.tsv.gz
+# As in §4 and §5: read with the types given, then write Parquet
+pixi run python -c '
+import pandas as pd
+reads = pd.read_csv("ch18/four_runs.tsv", sep="\t",
+                    dtype={"mate": "int32", "length": "int32"})
+reads.to_parquet("ch18/four_runs.parquet")'
 ```
 
 400,001 lines. The text is 19,518,281 bytes, the `.gz` about 3.5 million,

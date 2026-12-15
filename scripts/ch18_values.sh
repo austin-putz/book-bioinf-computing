@@ -233,6 +233,38 @@ print(reads["length"].value_counts().to_dict())'
 wc -l ch18/four_runs.tsv
 expect "four runs: bytes" "19518281 3547343 4581255" "$(bytes ch18/four_runs.tsv) $(bytes ch18/four_runs.tsv.gz) $(bytes ch18/four_runs.parquet)"
 
+h "8. the pitfall: readVcf() given a BCF"
+{
+  printf '##fileformat=VCFv4.2\n##contig=<ID=I,length=230218>\n'
+  printf '##INFO=<ID=DP,Number=1,Type=Integer,Description="Depth">\n'
+  printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n'
+  printf 'I\t100\t.\tA\tG\t50\tPASS\tDP=10\nI\t250\t.\tCT\tC\t60\tPASS\tDP=20\nI\t900\t.\tG\tT\t70\tPASS\tDP=30\n'
+} > ch18/three.vcf
+px bcftools view -Ob -o ch18/three.bcf ch18/three.vcf
+px bcftools view -Oz -o ch18/three.vcf.gz ch18/three.bcf
+expect "records in the BCF" 3 "$(px bcftools view -H ch18/three.bcf | wc -l | tr -d ' ')"
+px Rscript -e '
+  suppressPackageStartupMessages(library(VariantAnnotation))
+  ok <- readVcf("ch18/three.vcf.gz"); bad <- suppressWarnings(readVcf("ch18/three.bcf"))
+  print(start(ok)); print(start(bad)); print(as.character(ref(bad)))
+  stopifnot(identical(start(ok), c(100L, 250L, 900L)), all(start(bad) == 0))'
+
+h "7. HDF5 locks: another program while the file is open"
+px python -c '
+import h5py, subprocess, sys
+def other(mode):   # can a second program open the file in this mode?
+    code = "import h5py; h5py.File(%r, %r)" % ("ch18/counts.h5ad", mode)
+    p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    return "opens" if p.returncode == 0 else p.stderr.strip().splitlines()[-1]
+seen = {}
+for mine in ["r", "r+"]:
+    with h5py.File("ch18/counts.h5ad", mine):
+        for theirs in ["r", "r+"]:
+            seen[mine, theirs] = other(theirs)
+            print("open here as", mine, "| elsewhere as", theirs, "|", seen[mine, theirs])
+assert seen["r", "r"] == "opens"
+assert all(v != "opens" for k, v in seen.items() if k != ("r", "r"))'
+
 # --- The R | Python tabs --------------------------------------------------------------
 h "tabs: R"
 px R --vanilla --quiet -f "$BOOK/scripts/ch18_values.R"

@@ -1302,9 +1302,10 @@
 - id: positions-mean-the-same
   claim: "Position 100 means the same base in every file."
   reality: >
-    BED counts from 0 and leaves the end out; GTF, GFF3, SAM, VCF, and
-    region strings count from 1 and include the end. R's range packages
-    follow the 1-based rule, Python's the 0-based one. To convert an
+    BED counts from 0 and leaves the end out; GTF, GFF3, and region
+    strings count from 1 and include the end. POS in SAM and VCF is one
+    position, counted from 1. R's range packages follow the 1-based rule,
+    pyranges1 the 0-based one, and pysam uses both. To convert an
     interval, change the start and never the end.
   probe: >
     A BED line `I 334 337` and a GTF line `335 337`: the same bases?
@@ -1337,10 +1338,10 @@
 - id: pos-is-the-changed-base
   claim: "A VCF indel's POS is the first changed base."
   reality: >
-    For a simple indel, POS is the padding base before the change (after
-    it, at a chromosome's first base); the inserted or deleted bases
-    follow it, and the record's REF span includes the unchanged padding
-    base.
+    For a simple indel, POS is normally the unchanged padding base, and
+    the inserted or deleted bases follow it. The one exception is a
+    change at a chromosome's first base, which is padded after it.
+    Either way, the REF span includes the padding base.
   probe: >
     `I 1309 . CA C`: which base is deleted? (Correct: the A at 1310; the
     C at 1309 is the padding base.)
@@ -1376,7 +1377,7 @@
     The writer decides how many digits to write: base R's write.table()
     writes 15 significant digits, so 0.1 + 0.2 does not come back equal.
     And every reader guesses the types again, which can drop leading
-    zeros. Binary formats such as Parquet store the typed values.
+    zeros; readr's reader can also be off in the last digit. Binary formats such as Parquet store the typed values.
   probe: >
     You write p = 0.1 + 0.2 with write.table() and read it back. Is it
     equal to 0.1 + 0.2? (Correct: no; the file holds 0.3.)
@@ -1420,7 +1421,7 @@
 - id: matrix-orientation-is-fixed
   claim: "A count matrix always has genes in rows and samples in columns."
   reality: >
-    Bioconductor and DESeq2 put genes in rows; AnnData and Scanpy put
+    DESeq2 and SummarizedExperiment put genes in rows; AnnData and Scanpy put
     samples or cells in rows; and an HDF5 matrix read with rhdf5's
     defaults appears turned. Check the dimension names.
   probe: >

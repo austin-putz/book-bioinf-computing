@@ -23,12 +23,30 @@ back_base$id
 back_readr$id
 read.delim("ch18/digits_base.tsv", colClasses = c(id = "character"))$id
 
+# Section 2: 1,000 random numbers through write_tsv() and two readers.
+# The file holds enough digits (read.delim() is exact); read_tsv()'s own
+# parser is off by about the last digit for some
+set.seed(1)
+u <- runif(1000)
+write_tsv(data.frame(u), "ch18/random.tsv")
+r <- read_tsv("ch18/random.tsv", show_col_types = FALSE)$u
+d <- read.delim("ch18/random.tsv")$u
+c(readr_differ = sum(r != u), read.delim_differ = sum(d != u))
+stopifnot(sum(r != u) == 131, all(d == u), isTRUE(all.equal(r, u)))
+
 # Section 4: the saved copy
 reads <- read_tsv("ch18/read_stats.tsv", col_types = "cicidd",
                   na = c("", "NA", "NaN"))
 back <- readRDS("ch18/read_stats.rds")
 identical(as.data.frame(reads), as.data.frame(back))
 identical(reads, back)
+# Is gzip why .rds is slow to read? Mean ms of 7 reads, with and without
+saveRDS(reads, "ch18/read_stats_raw.rds", compress = FALSE)
+ms <- function(f) {
+  readRDS(f)
+  mean(replicate(7, system.time(readRDS(f))[["elapsed"]])) * 1000
+}
+round(c(gzip = ms("ch18/read_stats.rds"), none = ms("ch18/read_stats_raw.rds")))
 
 # Section 5: Parquet
 suppressPackageStartupMessages(library(arrow))
@@ -37,6 +55,9 @@ sum(is.na(read_parquet("ch18/read_stats_r.parquet")$gc))
 guess <- read_parquet("ch18/read_stats_guess.parquet",
                       as_data_frame = FALSE)
 guess$schema$mate
+# NaN kept as a number: is.na() counts it as it counts a missing value
+g <- read_parquet("ch18/read_stats_guess.parquet")$gc
+stopifnot(sum(is.na(g)) == 87, sum(is.nan(g)) == 87)
 suppressPackageStartupMessages(library(dplyr))
 two <- read_parquet("ch18/read_stats.parquet",
                     col_select = c(mate, avg_qual))

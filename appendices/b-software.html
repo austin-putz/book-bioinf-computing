@@ -779,7 +779,7 @@ div.csl-indent {
 <li><strong>Looking at results:</strong> <a href="#sec-software-reports-viewers">reports and viewers</a>, <a href="#sec-software-analysis-packages">R and Python packages</a>.</li>
 </ul>
 <p><strong>Looking for one tool?</strong> Search this page for its name (<kbd title="Ctrl-F" aria-hidden="true">Ctrl-F</kbd><span class="visually-hidden">Ctrl-F</span>, or <kbd title="Cmd-F" aria-hidden="true">Cmd-F</kbd><span class="visually-hidden">Cmd-F</span> on a Mac). The tables also list the commands people type, so a search for <code>bwa mem</code>, <code>featureCounts</code>, or <code>blastn</code> finds the right row even when the paper names the package (BWA, Subread, BLAST+).</p>
-<p>The <a href="#sec-software-cards">tool cards</a> then show eight of these tools at work on small test data, one command each: six on the book’s yeast reads, minimap2 on chloroplast reads, and bcftools on a tiny hand-written VCF.</p>
+<p>The <a href="#sec-software-cards">tool cards</a> then show eight of these tools at work on small test data, one command each: six on the book’s yeast reads, minimap2 on chloroplast reads, and bcftools on a small hand-written VCF.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2060,28 +2060,27 @@ Figure&nbsp;B.2: How to read a card, with Salmon as the example. The middle of e
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-dc</span> genes.gtf.gz <span class="op">&gt;</span> genes.gtf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>transcriptome.fa</code> holds exactly the 124 transcripts in <code>genes.gtf</code> (the folder’s other transcript file adds a GFP transgene).</p>
-<p><strong>3. A tiny VCF for the bcftools card.</strong> Five made-up records on yeast chromosome I, written for the book: a stand-in, not real variants. <code>printf</code> repeats its pattern for each group of six values, and <code>\t</code> writes the tabs a VCF needs.</p>
+<p><strong>3. A small VCF for the bcftools card.</strong> <a href="../chapters/17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>’s toy VCF: four records for two samples on yeast chromosome I, checked against the genome (they are written for the book, not real calls). <code>\t</code> writes the tabs a VCF needs.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># The four header lines (%s: one value, then a new line); &gt; starts the file</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'%s\n'</span> <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">'##fileformat=VCFv4.2'</span> <span class="dt">\</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">'##contig=&lt;ID=I,length=230218&gt;'</span> <span class="dt">\</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">'##INFO=&lt;ID=DP,Number=1,Type=Integer,Description="Read depth"&gt;'</span> <span class="dt">\</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">'##FORMAT=&lt;ID=GT,Number=1,Type=String,Description="Genotype"&gt;'</span> <span class="op">&gt;</span> tiny.vcf</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># The column names; &gt;&gt; adds to the end of the file</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n'</span> <span class="op">&gt;&gt;</span> tiny.vcf</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The five records, six values each</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n'</span> <span class="dt">\</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  1200 A G 50 31 0/1 <span class="dt">\</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  5400 C T 12 6 0/1 <span class="dt">\</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  20150 G GA 45 28 1/1 <span class="dt">\</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  88001 T C 60 40 0/1 <span class="dt">\</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  150300 AT A 8 4 0/1 <span class="op">&gt;&gt;</span> tiny.vcf</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Back to practice/appB, where the cards run</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Five definition lines (##), the header line (#CHROM), then four</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># records for samples A and B; { } sends every printf to one file</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'##fileformat=VCFv4.2\n'</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'##contig=&lt;ID=I,length=230218&gt;\n'</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'##FILTER=&lt;ID=LowQual,Description="Quality below 30"&gt;\n'</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'##INFO=&lt;ID=DP,Number=1,Type=Integer,Description="Read depth"&gt;\n'</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'##FORMAT=&lt;ID=GT,Number=1,Type=String,Description="Genotype"&gt;\n'</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB\n'</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'I\t335\t.\tA\tG\t50\tPASS\tDP=31\tGT\t0/1\t1/1\n'</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'I\t1309\t.\tCA\tC\t40\tPASS\tDP=20\tGT\t0/1\t0/0\n'</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'I\t71841\t.\tG\tGT\t35\tPASS\tDP=25\tGT\t1/1\t./.\n'</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'I\t71842\t.\tA\tT,G\t20\tLowQual\tDP=9\tGT\t1/2\t0/1\n'</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="op">&gt;</span> toy.vcf</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Back to practice/appB, where the cards run</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>4. The two indexes.</strong> STAR and Salmon each need an index of the reference before they can align or quantify. Building them here keeps each card to one command.</p>
 <div class="compute-note">
@@ -2762,7 +2761,7 @@ Table&nbsp;B.21: bcftools: filtering a VCF file.
 <dl class="page-columns page-full">
 <dt>What it does</dt>
 <dd>
-Works on VCF and BCF files: views, filters, merges, normalizes, and (with <code>mpileup</code> and <code>call</code>) calls variants. Here it keeps the records of the tiny VCF that pass a quality and a depth filter.
+Works on VCF and BCF files: views, filters, merges, normalizes, and (with <code>mpileup</code> and <code>call</code>) calls variants. Here it keeps the records of a small VCF that pass a quality and a depth filter.
 </dd>
 <dt>Use it when / not when</dt>
 <dd>
@@ -2770,11 +2769,11 @@ Any VCF or BCF task on the command line. Overlaps of variants with genes: bedtoo
 </dd>
 <dt>Inputs</dt>
 <dd>
-<code>inputs/tiny.vcf</code> from the setup: five made-up records on yeast chromosome I (<a href="../chapters/17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>).
+<code>inputs/toy.vcf</code> from the setup: <a href="../chapters/17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>’s four records for two samples on yeast chromosome I.
 </dd>
 <dt>Outputs</dt>
 <dd>
-<code>bcftools/tiny.filtered.vcf</code> (559 bytes).
+<code>bcftools/toy.filtered.vcf</code> (617 bytes).
 </dd>
 <dt>Typical command</dt>
 <dd>
@@ -2790,8 +2789,8 @@ Any VCF or BCF task on the command line. Overlaps of variants with genes: bedtoo
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="co"># -o: the output file</span></span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run <span class="at">-e</span> tools bcftools view <span class="dt">\</span></span>
 <span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-i</span> <span class="st">'QUAL&gt;=20 &amp;&amp; INFO/DP&gt;=10'</span> <span class="dt">\</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> bcftools/tiny.filtered.vcf <span class="dt">\</span></span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  inputs/tiny.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> bcftools/toy.filtered.vcf <span class="dt">\</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  inputs/toy.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 The expression asks for quality at least 20 and read depth (the <code>DP</code> in the INFO column) at least 10. It prints nothing.
 </dd>
@@ -2803,7 +2802,7 @@ Count the records (lines not starting with <code>#</code>):
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -v: lines NOT matching; -c: count them; ^#: starts with #</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-vc</span> <span class="st">'^#'</span> bcftools/tiny.filtered.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-vc</span> <span class="st">'^#'</span> bcftools/toy.filtered.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <pre class="console"><code>3</code></pre>
 </dd>
@@ -2819,13 +2818,13 @@ The records that are left (header lines <code>##</code> left off):
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># -v: lines NOT matching; ^##: starts with ##</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> <span class="st">'^##'</span> bcftools/tiny.filtered.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-v</span> <span class="st">'^##'</span> bcftools/toy.filtered.vcf</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<pre class="console"><code>#CHROM  POS ID  REF ALT QUAL    FILTER  INFO    FORMAT  sampleA
-I   1200    .   A   G   50  PASS    DP=31   GT  0/1
-I   20150   .   G   GA  45  PASS    DP=28   GT  1/1
-I   88001   .   T   C   60  PASS    DP=40   GT  0/1</code></pre>
-Positions 5400 (QUAL 12, DP 6) and 150300 (QUAL 8, DP 4) are gone. bcftools also adds <code>##bcftools_viewCommand</code> to the header: the file records how it was made.
+<pre class="console"><code>#CHROM  POS ID  REF ALT QUAL    FILTER  INFO    FORMAT  A   B
+I   335 .   A   G   50  PASS    DP=31   GT  0/1 1/1
+I   1309    .   CA  C   40  PASS    DP=20   GT  0/1 0/0
+I   71841   .   G   GT  35  PASS    DP=25   GT  1/1 ./.</code></pre>
+Position 71842 (QUAL 20, DP 9) is gone: its depth is below 10. bcftools also adds <code>##bcftools_viewCommand</code> to the header: the file records how it was made.
 </dd>
 <dt>Common mistakes</dt>
 <dd>

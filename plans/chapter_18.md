@@ -1,6 +1,6 @@
 ---
 title: "Chapter 18 — Efficient data formats"
-subtitle: "Chapter plan · overview · draft"
+subtitle: "Chapter plan · overview · chapter drafted 2026-12-14"
 date: 2026-12-14
 ---
 
@@ -82,8 +82,8 @@ or a fact found while checking):
   default, 5 × 124 with `h5read(…, native = TRUE)` (*checked*): AnnData
   puts observations in rows, Bioconductor genes in rows, and HDF5 and R
   lay out matrices in opposite orders.
-- **pandas 3 and pyarrow** (§5): Chapter 14 told readers pyarrow is not
-  in the book environment; it is from this chapter (*Environment*).
+- **pandas 3 and pyarrow** (§5): Chapter 14 names pyarrow and says it is in
+  the book environment; §5 is where readers first use it.
 
 `PLAN_CHAPTERS.md` and the chapter stub are updated to match when this
 plan is agreed.
@@ -117,8 +117,8 @@ link in the chapter text, *checked* with `grep` 2026-12-13):
     column in the Arrow format (`dtype_backend="pyarrow"`, which needs
     the pyarrow package, **not in the book environment**). Fast table
     formats are @sec-efficient-formats." With this chapter pyarrow
-    joins the environment, so that sentence changes when the tagged
-    environment ships (*Drafting tasks* 3). §5 shows
+    joined the environment, so the sentence now says "included in the
+    book environment" (changed 2026-12-14). §5 shows
     `dtype_backend="pyarrow"` in one line.
   - Line 2230: "Tables too big for memory, and faster formats than
     text (`data.table::fread()`, Polars, Parquet, Arrow) are
@@ -286,8 +286,9 @@ in `setup/README.md`, *Adding a chapter*):
   `ch18/`." If you changed your `pixi.toml` yourself, the catch-up
   script keeps your copy, so check that the new packages are there:
   one line, `pixi run python -c "import pyarrow, h5py, anndata"` and
-  `pixi run Rscript -e "library(arrow); library(rhdf5)"` (*to check*
-  at drafting: one line or two). The callout ends "Skipped ahead? On
+  `pixi run Rscript -e "library(arrow); library(rhdf5)"` (the Python
+  line prints nothing; the R line prints arrow's "Attaching package"
+  note, which is fine; what matters is no error, *checked* on WSL). The callout ends "Skipped ahead? On
   the laptop: `bash ~/bioinf-computing-setup.sh 18`
   (@sec-book-setup-skipping)".
 - **Adds to the project:** nothing but the environment (*Decisions* 1). Practice files in `~/bioinf-computing/ch18/`:
@@ -387,7 +388,8 @@ readers run or work out, then names the idea. **Working directory:**
 every command runs from the project folder (`cd ~/bioinf-computing`);
 practice files live in `ch18/` (made with `mkdir -p ch18` in §1).
 Everything runs on the **laptop** in seconds; a login node would do
-too. §7 adds one cluster pitfall (HDF5 file locking).
+too. §7's HDF5 commands also work
+in project storage on all three clusters (`chapter_18_checks.md`).
 
 **One sitting**, about an hour (overview). Required: §1–§3 and the
 shell parts of §4–§7; the tabsets are optional for a reader who knows
@@ -422,7 +424,12 @@ aids*.
    and, by Codex, on the Chapter 16 catch-up fixture. The BAM's block
    length and the padding after the names are copied from the capture
    script's run at drafting; the FASTQ line is long, so the chapter
-   may show it cut with "…" and say so. Linux `file` *to check*.)
+   may show it cut with "…" and say so. Linux's `file`
+   5.39 prints the same on Nova, with block length 492 for Chapter 16's
+   real BAM. **Ubuntu 26.04's `file` 5.46 does not recognize BGZF**:
+   it calls the BAM "gzip compressed data, extra field, original size
+   modulo 2^32 0" (*checked* on WSL 2026-12-14), so the text says some
+   versions stop at "gzip", and the next box looks inside.)
    *Then the bytes `file` looked at:*
 
    ```{.bash .transcript filename="Terminal (laptop)"}
@@ -434,11 +441,15 @@ aids*.
    $ head -c 2 data/raw/SRR6357070_1.fastq.gz | od -t x1
    0000000 1f 8b
    0000002
+   $ # Inside the BAM's gzip layer: the format's own first bytes
+   $ gzip -dc results/align/SRR6357070.sorted.bam | head -c 4 | od -c
+   0000000   B   A   M 001
+   0000004
    ```
 
    (`s a m p` is the start of Chapter 3's header `sample<TAB>run…`;
-   *checked* by Codex on the catch-up fixture; uutils spacing *to
-   check*.) The text file starts with letters; the gzip file starts
+   *checked* by Codex on the catch-up fixture; the same from GNU `od`
+   and from uutils 0.10.0 on Ubuntu 26.04, 2026-12-14.) The text file starts with letters; the gzip file starts
    with two bytes that are not characters at all, `1f 8b`, which every
    gzip file starts with. *Then name it:* a **magic number**
    (signature) is a fixed run of bytes at a known place in a format,
@@ -446,8 +457,8 @@ aids*.
    them and reports its best guess, so it can be fooled (§4 shows it
    calling a pickle an old XENIX program) and it can stop at the
    outside layer: "gzip" says the file is compressed, not what was
-   compressed (§4's `.rds` is gzip around R's own format). The next
-   step after "gzip" is to look inside: `gzip -dc file | head -c 16 |
+   compressed (the BAM just shown; §4's `.rds` is gzip around R's own
+   format). The next step after "gzip" is to look inside: `gzip -dc file | head -c 16 |
    od -c` (the §1 self-check asks for it). Key idea: "Every file is bytes. Text
    is bytes that are characters, readable by any tool; a binary format
    stores values in a layout that only its own tools read. Choose by
@@ -618,7 +629,8 @@ aids*.
 
    (*checked*: 100,001 lines, 4,876,261 bytes, MD5
    `1e032539741a28ae8315f14aca7694e6`; gzip's default level 888,567
-   bytes with Apple's `gzip`; GNU gzip size *to check*.) `avg_qual` is
+   bytes with Apple's `gzip`; GNU gzip 1.12 gives 888,092, so
+   the text says sizes can differ a little, *checked*.) `avg_qual` is
    seqkit's per-read average, the score of the mean error probability
    (Chapter 15 §7; first read 36.39, as there). *Then why this table:*
    100,000 rows is small for a computer and already too big to read by
@@ -705,7 +717,9 @@ aids*.
    ch18/read_stats.pkl: XENIX 8086 relocatable or 80286 small model
    ```
 
-   (*checked* with file 5.41; Linux's `file` *to check*.) An `.rds` is
+   (*checked* with file 5.41; `file` 5.39 on Nova says the same, and
+   5.46 on Ubuntu 26.04 writes "or i286 small model". The `.rds` size
+   is 6877733 wherever the terminal uses UTF-8.) An `.rds` is
    R's serialized object, gzipped (`gzip -dc ch18/read_stats.rds | head -c
    2` gives `X` and a newline, R's "XDR" marker, *checked*); the
    pickle's first two bytes are `80 05` (pickle protocol 5), which
@@ -1193,22 +1207,18 @@ aids*.
    files in a folder, for cloud storage; anndata writes it too). R's
    proper reader for `.h5ad` (anndataR, zellkonverter) named, not
    installed (*to check* which Bioconductor release and R version
-   anndataR needs). **Cluster pitfall** (only if the checks find the
-   failure): HDF5 locks files it opens, and some network file systems
-   refuse the lock (`unable to lock file`). The simple answer for this
-   exercise is to work on local or site-supported scratch storage. If
-   a lock failure is documented on a book cluster, the workaround is
-   scoped to the one command and a file only you use, e.g.
-   `HDF5_USE_FILE_LOCKING=FALSE pixi run h5ls -r ch18/counts.h5ad`,
-   never an `export` (which would switch locking off for every later
-   HDF5 command in that shell). Turning locking off is safe when every
-   access is read-only, or when one process writes and nothing else
-   touches the file (The HDF Group's file-locking page, linked).
-   (*to check* on Nova, Ceres, and Atlas: do `h5ls` and
-   `make_h5ad.py` work in project storage without the variable?)
+   anndataR needs). **No cluster pitfall callout:**
+   `make_h5ad.py`, `h5ls`, and rhdf5 work in project storage, home, and
+   scratch on Nova, Ceres, and Atlas, login and compute nodes, with
+   nothing set (*checked* 2026-12-14, `chapter_18_checks.md`). One
+   sentence in the text instead, true on any computer: HDF5 locks a
+   file while a program has it open, so "unable to lock file" (or, from
+   `h5ls`, "unable to open file") usually means another program, often
+   your own R or Python session, still has it open; close it there.
+   `HDF5_USE_FILE_LOCKING` is not taught.
    Misconception `matrix-orientation-is-fixed`.
-   [`fig-hdf5-tree`, `tbl-ch18-single-cell`; pitfall (file locking,
-   if confirmed); misconception callout; self-check]
+   [`fig-hdf5-tree`, `tbl-ch18-single-cell`; misconception callout;
+   self-check]
 
 8. **Choosing a format.** *Start with a question:* for each of five
    jobs, which format? (Readers answer before the table.) A table for a
@@ -1339,7 +1349,6 @@ Outcomes labeled in text, never color alone.
 | 5 | Misconception | `parquet-always-smaller` |
 | 5 | Background | pandas 3 and pyarrow (Chapter 14's promise) |
 | 7 | Misconception | `matrix-orientation-is-fixed` |
-| 7 | Pitfall | HDF5 file locking on cluster storage (only if the checks confirm it) |
 
 ### Self-checks and exercises (§4)
 
@@ -1539,14 +1548,11 @@ the series rule). Two are already in `references.bib`.
 
 ## Checks to capture
 
-1. The reader's own `file` output on `results/align/` BAM and `.bai`
-   (§1: *checked* by Codex on the Chapter 16 catch-up fixture, Intel
-   Mac), and `file` 5.4x on Linux/WSL for `.pkl`, `.rds`, `.parquet`,
-   `.feather` (pickle's XENIX line may differ).
-2. `od` spacing on GNU coreutils and uutils (Ubuntu 26.04) for every
-   `od` box.
-3. GNU gzip's default-level size of `read_stats.tsv.gz` (Linux) vs Apple's
-   888,567.
+1. (done 2026-12-14, `chapter_18_checks.md`: `file` 5.39 on Nova and
+   5.46 on Ubuntu 26.04. Both call Feather only `data`; 5.46 calls a
+   BAM plain gzip and words the pickle line differently.)
+2. (done: GNU and uutils `od` print every box as in the plan.)
+3. (done: GNU gzip 1.12 and 1.14 give 888,092 bytes, Apple's 888,567.)
 4. (done: §3's loop gives MD5 `1e032539…`, *checked*.)
 5. **Every size and time re-captured from the final files** (the
    `int32`, NaN-as-missing tables of §4): `tbl-ch18-sizes`, the
@@ -1557,10 +1563,8 @@ the series rule). Two are already in `references.bib`.
    with anndata 0.13.5 (the `layers:` line).
 7. `nanoparquet::read_parquet_metadata()` box output width inside a
    tabset (~62 characters; may need `[, c(…)]` columns).
-8. HDF5 file locking on Nova, Ceres, Atlas project storage: `h5ls` and
-   `make_h5ad.py` with nothing set; only if that fails, the same with
-   `HDF5_USE_FILE_LOCKING=FALSE` on the one command, and on local or
-   scratch storage.
+8. (done 2026-12-14: no HDF5 lock problem on Nova, Ceres, or Atlas;
+   §7's pitfall dropped, `chapter_18_checks.md`.)
 9. Whether `pd.read_csv(…, dtype_backend="pyarrow")` works as one line
    for Chapter 14's promise, and what `dtypes` shows (*checked* by
    Codex to work; output still to capture).
@@ -1568,21 +1572,22 @@ the series rule). Two are already in `references.bib`.
 11. (done: `deseq2_results.tsv` is written by base `write.table()` in
     `scripts/ch12_count_tables.R`, *checked*.)
 12. anndataR's Bioconductor release and R version (named in §7).
-13. Fresh `pixi install --locked` with the **combined Chapter 17 + 18**
-    pair on osx-arm64, linux-64, and osx-64, and an upgrade from the
-    last published pair (*Before you start*, *Environment checks
-    before publishing*).
-14. The new pre-flight line for readers with an edited `pixi.toml`
-    (`import pyarrow, h5py, anndata`; `library(arrow); library(rhdf5)`):
-    silent when the packages are there, and the message when not.
+13. Fresh `pixi install --locked` of the combined pair: done on linux-64
+    (Nova, Ceres, Atlas, Ubuntu 26.04 on WSL, 2026-12-14) and osx-64
+    (56 s, 2.9 GB, same day); osx-arm64 still to run, and an upgrade from the last published
+    pair (*Before you start*, *Environment checks before publishing*).
+14. (done on WSL: the pre-flight lines succeed; R's prints arrow's
+    attach note. The message when a package is missing is still to
+    capture.)
 15. The `tests/catchup/ch19.sh` smoke run in a temporary `ch18/`
     (§3–§5 and §7 values), in CI on Linux as well as the Mac.
 16. **Earlier chapters' pandas output with pyarrow installed.** With
     pyarrow in the environment, pandas 3 stores text columns through
     pyarrow instead of Python objects. No captured output in Chapters
     13–16 shows the storage directly (*checked* with `grep`
-    2026-12-14), but re-run their capture scripts on the new
-    environment and compare before the pair is published.
+    2026-12-14). **Done 2026-12-14:** their capture scripts print the
+    same values with the `2026-12-10-ch16` pair and the combined pair
+    (`chapter_18_checks.md`, section 4).
 
 ## Drafting tasks (beyond the chapter itself)
 
@@ -1592,14 +1597,43 @@ the series rule). Two are already in `references.bib`.
    run (*Before you start*), CI list, and Chapter 18's first command
    at the end of `tests/catchup/ch18.sh`. `SETUP_URL` and `setup-url`
    pointed at the tag when the pair is published.
-3. Chapter 14, Background callout "Text in pandas 3": "(… which needs the pyarrow package, not in
-   the book environment)" → "(… which uses the pyarrow package, in the
-   book environment from @sec-efficient-formats)", applied with the
-   tagged release.
+3. Chapter 14, Background callout "Text in pandas 3": now says pyarrow
+   is "included in the book environment". Done 2026-12-14.
 4. Chapter 2's `tbl-setup-by-chapter`: the **19** row (*Before you start*).
 5. `misconceptions.yml`: five new entries, three revisits.
 6. `index.qmd`: nothing changes (label stays overview).
 7. `references.bib`: three new entries from their DOIs.
+
+## Drafted (2026-12-14)
+
+`chapters/18-efficient-formats.qmd` is a first draft. Every value comes
+from `scripts/ch18_values.sh` (with its `.R` and `.py`), run on osx-64.
+Where the draft differs from the plan above:
+
+- **Gzipped table: 888,092 bytes**, not 888,567. Chapter 1 has Mac
+  readers install GNU gzip, so Apple's size is the exception and is
+  named in one sentence.
+- **Read times re-measured** with the types given and every column
+  filled: R 47, 67, 72, 22, 22, 21 ms and Python 29, 41, 3, 7, 6, 4 ms
+  in the table's order. `.rds` is slower than text in R, so the text
+  claims speed for Parquet and Feather only.
+- **The footer box in R** builds a small data frame: once readr or dplyr
+  is loaded, the planned line prints `<chr [1]>` instead of the names.
+- **Python tabs use `print()`**, so `ch18/explore.py` shows the same
+  output run as a script or line by line.
+- **The folder of Parquet files** is written by a shell line
+  (`ch18/by_mate`), read in the tabs.
+- **Signatures are one table in §1** (`tbl-ch18-magic`), not repeated in
+  `tbl-ch18-formats`. A new `tbl-ch18-columns` holds the column sizes;
+  zstd's are in exercise 1.
+- **The check** moved to its own section at the end, so there are four
+  exercises, not five.
+- **`binary-means-compressed`** is a self-check, not a callout.
+- anndataR needs R 4.5 or later (Bioconductor 3.22 on), so it and
+  zellkonverter are named, not installed.
+
+Not done: the message shown when a package is missing (check 14), the
+osx-arm64 install and the upgrade (check 13).
 
 ## Austin's notes
 
@@ -1727,5 +1761,5 @@ row promises only the script (*checked* in `chapter_17.md`).
 
 ## Open questions
 
-- None open. Next: the *Checks to capture* (cluster ones on Nova,
-  Ceres, Atlas).
+- None open. The cluster and WSL checks are done
+  (`chapter_18_checks.md`).

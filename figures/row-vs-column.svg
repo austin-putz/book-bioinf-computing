@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 296" role="img" aria-labelledby="row-vs-column-title"
+     data-step-labels="By row|By column|Encoded|Read two">
+  <title id="row-vs-column-title">A table stored by row and by column, in four steps. Step 1: the text file read_stats.tsv stores row after row, so to get avg_qual a program reads every value of every row. Step 2: Parquet stores the same values column after column: run, mate, read_id, length, gc, avg_qual. Step 3: repeated values are stored once with a count: run is SRR6357070 times 100,000, mate is 1 times 50,000 then 2 times 50,000, and length is 101 times 100,000. These three columns take about 350 bytes each, while read_id takes 953,759, gc 97,115, and avg_qual 146,543. Step 4: to read mate and avg_qual, a reader starts at the footer at the end of the file, which holds the schema and each column's place and size, and reads only those two columns.</title>
+  <desc data-caption="1">By row: the text file stores one read after another, so every value must be read to get one column.</desc>
+  <desc data-caption="2">By column: Parquet stores all the values of one column together, then the next column.</desc>
+  <desc data-caption="3">Encoded: a value that repeats is stored once with a count, so run, mate, and length cost almost nothing.</desc>
+  <desc data-caption="4">Read two: the footer says where each column is, so a reader can take mate and avg_qual and skip the rest.</desc>
+  <defs>
+    <marker id="row-vs-column-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-ink"/>
+    </marker>
+  </defs>
+  <g data-hide="2">
+  <text x="20" y="26" font-size="13" font-weight="700">1 · The text file: row after row</text>
+  <text x="20" y="46" font-size="12" class="fill-muted">read_stats.tsv, its first three reads, in the order the bytes are stored</text>
+  <text x="20" y="76" font-size="12" class="fill-muted">read 1</text>
+  <rect x="20" y="82" width="98" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="69.0" y="101" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <rect x="124" y="82" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="101" font-size="12" class="mono" text-anchor="middle">1</text>
+  <rect x="190" y="82" width="166" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="273.0" y="101" font-size="12" class="mono" text-anchor="middle">SRR6357070.25017281</text>
+  <rect x="362" y="82" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="392.0" y="101" font-size="12" class="mono" text-anchor="middle">101</text>
+  <rect x="428" y="82" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="458.0" y="101" font-size="12" class="mono" text-anchor="middle">42.57</text>
+  <rect x="494" y="82" width="76" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="101" font-size="12" class="mono" text-anchor="middle">36.39</text>
+  <text x="580" y="101" font-size="12" class="fill-muted">then the next row</text>
+  <text x="20" y="138" font-size="12" class="fill-muted">read 2</text>
+  <rect x="20" y="144" width="98" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="69.0" y="163" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <rect x="124" y="144" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="163" font-size="12" class="mono" text-anchor="middle">1</text>
+  <rect x="190" y="144" width="166" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="273.0" y="163" font-size="12" class="mono" text-anchor="middle">SRR6357070.6710070</text>
+  <rect x="362" y="144" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="392.0" y="163" font-size="12" class="mono" text-anchor="middle">101</text>
+  <rect x="428" y="144" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="458.0" y="163" font-size="12" class="mono" text-anchor="middle">37.62</text>
+  <rect x="494" y="144" width="76" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="163" font-size="12" class="mono" text-anchor="middle">36.63</text>
+  <text x="580" y="163" font-size="12" class="fill-muted">then the next row</text>
+  <text x="20" y="200" font-size="12" class="fill-muted">read 3</text>
+  <rect x="20" y="206" width="98" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="69.0" y="225" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <rect x="124" y="206" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="225" font-size="12" class="mono" text-anchor="middle">1</text>
+  <rect x="190" y="206" width="166" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="273.0" y="225" font-size="12" class="mono" text-anchor="middle">SRR6357070.5843839</text>
+  <rect x="362" y="206" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="392.0" y="225" font-size="12" class="mono" text-anchor="middle">101</text>
+  <rect x="428" y="206" width="60" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="458.0" y="225" font-size="12" class="mono" text-anchor="middle">30.69</text>
+  <rect x="494" y="206" width="76" height="28" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="225" font-size="12" class="mono" text-anchor="middle">36.69</text>
+  <text x="580" y="225" font-size="12" class="fill-muted">… 100,000 rows</text>
+  <text x="20" y="270" font-size="13">To get avg_qual, a program reads every value of every row.</text>
+  </g>
+  <g data-show="2" data-hide="3">
+  <text x="20" y="26" font-size="13" font-weight="700">2 · Parquet: column after column</text>
+  <text x="20" y="46" font-size="12" class="fill-muted">the same values, each column stored together</text>
+  <text x="69.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">run</text>
+  <rect x="20" y="82" width="98" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="69.0" y="102" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <text x="69.0" y="126" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <text x="69.0" y="150" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <text x="69.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="154.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">mate</text>
+  <rect x="124" y="82" width="60" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="102" font-size="12" class="mono" text-anchor="middle">1</text>
+  <text x="154.0" y="126" font-size="12" class="mono" text-anchor="middle">1</text>
+  <text x="154.0" y="150" font-size="12" class="mono" text-anchor="middle">1</text>
+  <text x="154.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="273.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">read_id</text>
+  <rect x="190" y="82" width="166" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="273.0" y="102" font-size="12" class="mono" text-anchor="middle">SRR6357070.25017281</text>
+  <text x="273.0" y="126" font-size="12" class="mono" text-anchor="middle">SRR6357070.6710070</text>
+  <text x="273.0" y="150" font-size="12" class="mono" text-anchor="middle">SRR6357070.5843839</text>
+  <text x="273.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="392.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">length</text>
+  <rect x="362" y="82" width="60" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="392.0" y="102" font-size="12" class="mono" text-anchor="middle">101</text>
+  <text x="392.0" y="126" font-size="12" class="mono" text-anchor="middle">101</text>
+  <text x="392.0" y="150" font-size="12" class="mono" text-anchor="middle">101</text>
+  <text x="392.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="458.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">gc</text>
+  <rect x="428" y="82" width="60" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="458.0" y="102" font-size="12" class="mono" text-anchor="middle">42.57</text>
+  <text x="458.0" y="126" font-size="12" class="mono" text-anchor="middle">37.62</text>
+  <text x="458.0" y="150" font-size="12" class="mono" text-anchor="middle">30.69</text>
+  <text x="458.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="532.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">avg_qual</text>
+  <rect x="494" y="82" width="76" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="102" font-size="12" class="mono" text-anchor="middle">36.39</text>
+  <text x="532.0" y="126" font-size="12" class="mono" text-anchor="middle">36.63</text>
+  <text x="532.0" y="150" font-size="12" class="mono" text-anchor="middle">36.69</text>
+  <text x="532.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="20" y="270" font-size="13">Values of one kind sit side by side, so they compress well.</text>
+  </g>
+  <g data-show="3" data-hide="4">
+  <text x="20" y="26" font-size="13" font-weight="700">3 · Encoded: a repeated value is stored once</text>
+  <text x="20" y="46" font-size="12" class="fill-muted">run, mate, and length: each value, and how many times it repeats</text>
+  <text x="69.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">run</text>
+  <rect x="20" y="82" width="98" height="46" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="69.0" y="101" font-size="12" class="mono" text-anchor="middle">SRR6357070</text>
+  <text x="69.0" y="118" font-size="12" class="mono" text-anchor="middle">× 100,000</text>
+  <text x="154.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">mate</text>
+  <rect x="124" y="82" width="60" height="46" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="101" font-size="12" class="mono" text-anchor="middle">1 ×50k</text>
+  <text x="154.0" y="118" font-size="12" class="mono" text-anchor="middle">2 ×50k</text>
+  <text x="273.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">read_id</text>
+  <rect x="190" y="82" width="166" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="273.0" y="102" font-size="12" class="mono" text-anchor="middle">SRR6357070.25017281</text>
+  <text x="273.0" y="126" font-size="12" class="mono" text-anchor="middle">SRR6357070.6710070</text>
+  <text x="273.0" y="150" font-size="12" class="mono" text-anchor="middle">SRR6357070.5843839</text>
+  <text x="273.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="392.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">length</text>
+  <rect x="362" y="82" width="60" height="46" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="392.0" y="101" font-size="12" class="mono" text-anchor="middle">101</text>
+  <text x="392.0" y="118" font-size="12" class="mono" text-anchor="middle">× 100k</text>
+  <text x="458.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">gc</text>
+  <rect x="428" y="82" width="60" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="458.0" y="102" font-size="12" class="mono" text-anchor="middle">42.57</text>
+  <text x="458.0" y="126" font-size="12" class="mono" text-anchor="middle">37.62</text>
+  <text x="458.0" y="150" font-size="12" class="mono" text-anchor="middle">30.69</text>
+  <text x="458.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="532.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">avg_qual</text>
+  <rect x="494" y="82" width="76" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="102" font-size="12" class="mono" text-anchor="middle">36.39</text>
+  <text x="532.0" y="126" font-size="12" class="mono" text-anchor="middle">36.63</text>
+  <text x="532.0" y="150" font-size="12" class="mono" text-anchor="middle">36.69</text>
+  <text x="532.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <text x="69.0" y="214" font-size="12" text-anchor="middle" font-weight="700">350</text>
+  <text x="154.0" y="214" font-size="12" text-anchor="middle" font-weight="700">348</text>
+  <text x="273.0" y="214" font-size="12" text-anchor="middle" font-weight="700">953,759</text>
+  <text x="392.0" y="214" font-size="12" text-anchor="middle" font-weight="700">340</text>
+  <text x="458.0" y="214" font-size="12" text-anchor="middle" font-weight="700">97,115</text>
+  <text x="532.0" y="214" font-size="12" text-anchor="middle" font-weight="700">146,543</text>
+  <text x="580" y="214" font-size="12" class="fill-muted">bytes in the file</text>
+  <text x="20" y="270" font-size="13">read_id hardly repeats, so it takes most of the file.</text>
+  </g>
+  <g data-show="4">
+  <text x="20" y="26" font-size="13" font-weight="700">4 · Read two columns: mate and avg_qual</text>
+  <text x="20" y="46" font-size="12" class="fill-muted">only the marked columns are read; the rest stay on disk</text>
+  <text x="69.0" y="74" font-size="12" class="mono fill-muted" text-anchor="middle" font-weight="700">run</text>
+  <rect x="20" y="82" width="98" height="46" rx="3" class="fill-surface stroke-line"/>
+  <text x="69.0" y="101" font-size="12" class="mono fill-muted" text-anchor="middle">SRR6357070</text>
+  <text x="69.0" y="118" font-size="12" class="mono fill-muted" text-anchor="middle">× 100,000</text>
+  <text x="154.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">mate</text>
+  <rect x="124" y="82" width="60" height="46" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="154.0" y="101" font-size="12" class="mono" text-anchor="middle">1 ×50k</text>
+  <text x="154.0" y="118" font-size="12" class="mono" text-anchor="middle">2 ×50k</text>
+  <text x="273.0" y="74" font-size="12" class="mono fill-muted" text-anchor="middle" font-weight="700">read_id</text>
+  <rect x="190" y="82" width="166" height="112" rx="3" class="fill-surface stroke-line"/>
+  <text x="273.0" y="102" font-size="12" class="mono fill-muted" text-anchor="middle">SRR6357070.25017281</text>
+  <text x="273.0" y="126" font-size="12" class="mono fill-muted" text-anchor="middle">SRR6357070.6710070</text>
+  <text x="273.0" y="150" font-size="12" class="mono fill-muted" text-anchor="middle">SRR6357070.5843839</text>
+  <text x="273.0" y="180" font-size="12" class="mono fill-muted" text-anchor="middle">…</text>
+  <text x="392.0" y="74" font-size="12" class="mono fill-muted" text-anchor="middle" font-weight="700">length</text>
+  <rect x="362" y="82" width="60" height="46" rx="3" class="fill-surface stroke-line"/>
+  <text x="392.0" y="101" font-size="12" class="mono fill-muted" text-anchor="middle">101</text>
+  <text x="392.0" y="118" font-size="12" class="mono fill-muted" text-anchor="middle">× 100k</text>
+  <text x="458.0" y="74" font-size="12" class="mono fill-muted" text-anchor="middle" font-weight="700">gc</text>
+  <rect x="428" y="82" width="60" height="112" rx="3" class="fill-surface stroke-line"/>
+  <text x="458.0" y="102" font-size="12" class="mono fill-muted" text-anchor="middle">42.57</text>
+  <text x="458.0" y="126" font-size="12" class="mono fill-muted" text-anchor="middle">37.62</text>
+  <text x="458.0" y="150" font-size="12" class="mono fill-muted" text-anchor="middle">30.69</text>
+  <text x="458.0" y="180" font-size="12" class="mono fill-muted" text-anchor="middle">…</text>
+  <text x="532.0" y="74" font-size="12" class="mono" text-anchor="middle" font-weight="700">avg_qual</text>
+  <rect x="494" y="82" width="76" height="112" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="532.0" y="102" font-size="12" class="mono" text-anchor="middle">36.39</text>
+  <text x="532.0" y="126" font-size="12" class="mono" text-anchor="middle">36.63</text>
+  <text x="532.0" y="150" font-size="12" class="mono" text-anchor="middle">36.69</text>
+  <text x="532.0" y="180" font-size="12" class="mono" text-anchor="middle">…</text>
+  <rect x="20" y="224" width="556" height="40" rx="3" class="fill-surface stroke-ink"/>
+  <text x="32" y="241" font-size="12" font-weight="700">footer, at the end of the file</text>
+  <text x="32" y="257" font-size="12">the schema (names and types), and each column's place and size</text>
+  <line x1="154.0" y1="222" x2="154.0" y2="130" class="stroke-ink" stroke-width="1.5" marker-end="url(#row-vs-column-arrow)"/>
+  <line x1="532.0" y1="222" x2="532.0" y2="197" class="stroke-ink" stroke-width="1.5" marker-end="url(#row-vs-column-arrow)"/>
+  <text x="20" y="284" font-size="13">The reader starts at the footer, then goes straight to those columns.</text>
+  </g>
+</svg>

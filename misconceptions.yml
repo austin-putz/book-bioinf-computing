@@ -404,7 +404,7 @@
   probe: >
     How do you see the first read of a 10 GB `.fastq.gz`? (Correct:
     `gunzip -c file | head -n 4`, or `zless`.)
-  chapters: [05-shell-basics, 15-fasta-fastq]
+  chapters: [05-shell-basics, 15-fasta-fastq, 18-efficient-formats]
 
 # Chapter 6 -----------------------------------------------------------------
 
@@ -1083,7 +1083,7 @@
     readr and pandas read the same CSV; a join works in R and fails in
     Python. One likely cause? (Correct: readr trimmed a trailing space from
     an ID; pandas kept it.)
-  chapters: [14-tabular-data]
+  chapters: [14-tabular-data, 18-efficient-formats]
 
 - id: join-keeps-rows
   claim: "A join gives back as many rows as my table had."
@@ -1259,7 +1259,7 @@
   probe: >
     You send a colleague a CRAM. What else must they have? (Correct: the
     same reference FASTA, matching by MD5.)
-  chapters: [16-sam-bam-cram]
+  chapters: [16-sam-bam-cram, 18-efficient-formats]
 
 - id: zero-means-none
   claim: "My region query returned 0, so there are no reads there."
@@ -1367,3 +1367,64 @@
     do? (Correct: decompress, sort if needed, recompress with bgzip,
     then index.)
   chapters: [17-intervals-variants]
+
+# Chapter 18 ----------------------------------------------------------------
+
+- id: text-keeps-numbers-exact
+  claim: "Saving a table as CSV or TSV keeps my numbers exactly as they were."
+  reality: >
+    The writer decides how many digits to write: base R's write.table()
+    writes 15 significant digits, so 0.1 + 0.2 does not come back equal.
+    And every reader guesses the types again, which can drop leading
+    zeros. Binary formats such as Parquet store the typed values.
+  probe: >
+    You write p = 0.1 + 0.2 with write.table() and read it back. Is it
+    equal to 0.1 + 0.2? (Correct: no; the file holds 0.3.)
+  chapters: [18-efficient-formats]
+
+- id: binary-means-compressed
+  claim: "A binary file is just a compressed text file."
+  reality: >
+    Binary means that values are stored in a layout only the format's own
+    tools read; compression is a separate step. A gzipped TSV is
+    compressed text, a 4-byte integer in a file is binary and not
+    compressed, and a BAM is both.
+  probe: >
+    Is every binary file compressed? (Correct: no.)
+  chapters: [18-efficient-formats]
+
+- id: native-format-for-sharing
+  claim: "An .rds or a pickle is a good way to send or archive results."
+  reality: >
+    Only one language reads it, it can depend on package versions, and
+    loading a pickle can run code. Use them for your own steps; share and
+    archive TSV, Parquet, or HDF5.
+  probe: >
+    A reviewer asks for your results table; you have results.pkl. What
+    do you send? (Correct: a TSV or Parquet file, with the versions in
+    the README.)
+  chapters: [18-efficient-formats]
+
+- id: parquet-always-smaller
+  claim: "Parquet is always smaller than a gzipped text file."
+  reality: >
+    With its default compression (snappy, chosen for speed) it can be
+    larger: 1.20 MB against 0.89 MB for Chapter 18's table; zstd gives
+    0.74 MB. Its advantages are types, reading only some columns, speed,
+    and one file for every language.
+  probe: >
+    Your Parquet file is bigger than the .tsv.gz. Switch back to text?
+    (Correct: not for that reason; try zstd, and weigh types and speed.)
+  chapters: [18-efficient-formats]
+
+- id: matrix-orientation-is-fixed
+  claim: "A count matrix always has genes in rows and samples in columns."
+  reality: >
+    Bioconductor and DESeq2 put genes in rows; AnnData and Scanpy put
+    samples or cells in rows; and an HDF5 matrix read with rhdf5's
+    defaults appears turned. Check the dimension names.
+  probe: >
+    The same .h5ad is 5 x 124 in Python and 124 x 5 in R. Which is right?
+    (Correct: both hold the same numbers; the names say which dimension
+    is genes.)
+  chapters: [18-efficient-formats]

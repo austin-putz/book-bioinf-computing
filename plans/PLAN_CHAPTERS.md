@@ -462,10 +462,14 @@ linking to the Proteomics & Metabolomics book.
 
 ### 18. Efficient data formats [overview]
 
-- Text vs binary
-- R and Python native formats (`.rds`, pickle)
-- Arrow and Parquet
-- HDF5-based formats (e.g., `.h5ad`) briefly
+- Text vs binary: magic numbers (`file`, `od`); what a text table loses
+  (digits, types, leading zeros)
+- R and Python native formats (`.rds`, pickle), for your own steps only
+- Arrow and Parquet: types kept, columns read one at a time, an honest
+  size comparison with gzipped text; Feather and folders of Parquet
+  files briefly
+- HDF5-based formats (e.g., `.h5ad`) briefly; which way round a matrix is
+- Choosing a format: who reads it next, how big, how long it must last
 
 ### 19. Databases (basics) [core]
 
@@ -477,16 +481,30 @@ linking to the Proteomics & Metabolomics book.
 
 ### 20. Reference data and public repositories [core]
 
-- Ensembl, NCBI, UCSC: where references come from
-- Basic downloads with `curl` / `wget`; verify the file and record its
-  source
+- Ensembl, NCBI, UCSC: where references come from; assembly vs
+  annotation vs release (one assembly, R64-1-1, carries several
+  annotations)
+- Basic downloads with `curl` from a pinned release (Ensembl release
+  116, never `current_…`); `wget` compared in a table, not installed;
+  verify the file (a provider's checksum is not always an MD5:
+  Ensembl's `CHECKSUMS` hold `sum` output) and record its source
+- Four downloads of one chromosome (Ensembl, UCSC, NCBI, the book's
+  `genome.fa`): three names, different file checksums, the same
+  per-sequence digest; `dna` / `dna_sm` / `dna_rm`
+- Annotation releases: IDs that change between releases, a file name
+  whose number is not the release, reading the README; a second
+  shared reference (Ensembl 116 genome and GTF) installed beside the
+  test one, not linked into the project
 - Downloading reads: SRA, ENA, `fasterq-dump`, building on Chapter
   15 §10's first look; adds the SRA Toolkit (sra-tools) to the book
   environment, so readers run Chapter 15's `prefetch`/`fasterq-dump`
-  listings; every run of a study from a sample sheet, in a cluster job;
-  recording each file's source
-- NCBI Datasets, GEO
-- Programmatic access (Entrez, biomaRt, REST APIs)
+  listings; every run of a study from a sample sheet, in a cluster job
+  array (small runs of PRJNA307609, in `ch20/jobs/`); recording each
+  file's source
+- NCBI Datasets (adds ncbi-datasets-cli), GEO (supplementary files are
+  processed data; read `filelist.txt` before the tar)
+- Programmatic access: Entrez (E-utilities), REST APIs (R | Python
+  tabsets on Ensembl REST), biomaRt named with one optional R box
 - Licenses and citation for public data
 
 ---

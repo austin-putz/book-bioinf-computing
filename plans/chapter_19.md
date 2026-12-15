@@ -20,9 +20,12 @@ dbplyr 2.6.0, txdbmaker 1.2.0; R 4.4.3, Python 3.12.16). Nothing was
 written in the reader's folder. Anything not run is marked *to check*
 and listed under *Checks to capture*. **Reviewed 2026-12-14 (evening):**
 §1–§9's commands re-run with the published pair; corrections are in the
-text.
+text. **Codex review 2026-12-15:** what was taken and what was not is
+under *Codex review* near the end. **Cluster checks 2026-12-15:**
+`chapter_19_checks.md`; §9 rewritten from them. **Final review
+2026-12-15:** corrections in the text.
 
-Written after the Chapter 17 and 18 plans (Chapter 17 has since been
+Written after the Chapter 17 and 18 plans (both chapters have since been
 drafted), and in step with them: Chapter 18's *Boundaries* and
 *Decisions* 1 hand this chapter SQL, DuckDB, querying Parquet with SQL,
 filters pushed into the scan and row-group skipping, and say "Chapter
@@ -67,7 +70,8 @@ chapter would otherwise meet first):
   long with `UNPIVOT` (Chapter 14's tidy data, `pivot_longer()`), then
   totals per sample: `WT_REP1` 84,365, the same as Chapter 12's
   `colSums()` and `awk` (*checked*). "Core SQL" without `GROUP BY`
-  would leave out the commonest query.
+  would leave out the commonest query. Totals carry their unit: read
+  pairs for the three paired labels, reads for the two single-end ones.
 - **Joins in SQL, with Chapter 14's two checks** (§4): coverage (a
   `LEFT JOIN` keeps `ACT1`, a gene not on chromosome I, with `NULL`s;
   the `INNER JOIN` drops it silently) and cardinality (joining counts to
@@ -77,7 +81,7 @@ chapter would otherwise meet first):
   `show_query()` in R; the duckdb module in Python, including SQL on a
   pandas DataFrame; query parameters (`?`) instead of pasting values
   into SQL.
-- **A database file is tied to its engine's version** (§5): a
+- **A database file is tied to its storage version** (§5): a
   `.duckdb` file written by DuckDB 2.0.1 does not open in R's duckdb
   1.5.5 ("Trying to read a database file with version number 999, but
   we can only read versions between 64 and 68", *checked*). Why the
@@ -112,14 +116,16 @@ chapter would otherwise meet first):
   CDS line (Chapter 17), and says so (*checked*).
 - **Magic numbers, continued** (§7, §8): `SQLite format 3\0` at the
   start of a SQLite file; `DUCK` at byte 8 of a DuckDB file, which
-  `file` calls only "data" (*checked*). Extends Chapter 18's
+  older versions of `file` call only "data" (*checked*). Extends Chapter 18's
   `tbl-ch18-magic`.
 - **DuckDB on a cluster** (§9): by default DuckDB uses every core and
   80% of the memory it can see (16 threads and 51.1 GiB on the 64 GiB
   Mac, *checked*); in a job, set `threads`, `memory_limit`, and
   `temp_directory` from the job's request (Chapter 10's
-  `cpus-sets-threads`). What DuckDB sees inside a SLURM job is *to
-  check* on Nova, Ceres, and Atlas.
+  `cpus-sets-threads`). In a SLURM job DuckDB on Linux reads the
+  request itself (2 threads, 3.0 GiB for 2 CPUs and 4 GB), but without
+  `--mem` it plans for the whole node's memory (*checked* on Nova,
+  Ceres, and Atlas, `chapter_19_checks.md`).
 
 `PLAN_CHAPTERS.md` and the chapter stub are updated to match when this
 plan is agreed (as for Chapter 18).
@@ -158,7 +164,7 @@ Promises made by drafted chapters and plans (*checked* with `grep`
   the `not_in_genome` line. Chapter 17 owns GTF parsing; §3 extracts
   three attributes with `regexp_extract()` for one table and says that
   a parser (Chapter 17) is the right tool for real work.
-- **Chapter 18** (plan, *Boundaries* and *Decisions* 1): DuckDB named
+- **Chapter 18** (drafted; plan, *Boundaries* and *Decisions* 1): DuckDB named
   with a forward link; "Chapter 19 shows filters pushed into the scan,
   skipping row groups (which depends on the statistics the writer
   stored and on the reader using them), and joins"; the per-read table
@@ -183,8 +189,8 @@ Chapter 12 can follow).
 |:-------:|:------------------|:--|:-------|
 | §5 | open `ch19/yeast.duckdb` read-only, run §4's query, get a data frame | `dbConnect(duckdb::duckdb(), …, read_only = TRUE)`, `dbGetQuery()` (DBI) | `duckdb.connect(…, read_only=True)`, `.sql(…).df()` |
 | §5 | one value passed as a parameter | `dbGetQuery(…, params = list("YAL038W"))` | `con.execute(…, ["YAL038W"])` |
-| §5 | the language's own verbs turned into SQL | `tbl()`, `filter()`, `show_query()` (dbplyr) | SQL on a pandas DataFrame by its name (`duckdb.sql("… FROM counts …")`) |
-| Ex. 4 | the same on the SQLite file | `dbConnect(RSQLite::SQLite(), …)` | `sqlite3.connect(…)` |
+| §5 | the language's own verbs turned into SQL | `tbl()`, `filter()`, `show_query()` (dbplyr) | SQL on a pandas DataFrame by its name (`duckdb.sql("… FROM counts_df …")`) |
+| Ex. 4 | connect, query, data frame, on the TxDb's SQLite file | `dbConnect(RSQLite::SQLite(), …)` | `sqlite3.connect(…)` |
 
 **Input state.**
 
@@ -220,7 +226,8 @@ Every required number comes from the one-run baseline and Chapter
   group's range and the pushed-down filter, not timings.
 - **Not taught:** database servers (PostgreSQL, MySQL) beyond one
   table row; writing data with `INSERT`/`UPDATE`/`DELETE` beyond §7's
-  toy inserts; transactions beyond one sentence; schema design and
+  toy inserts; transactions beyond `build_db.sql`'s two lines and one
+  sentence; schema design and
   normalization beyond "one fact in one place" (§3); window functions
   and CTEs (one line each in `tbl-sql-reference`, for recognition).
 
@@ -235,8 +242,9 @@ Every required number comes from the one-run baseline and Chapter
   database helps (many tables, many queries, joins, data larger than
   memory) and when a TSV or Parquet file is the better thing to share.
 - **Check (laptop, no cluster):** from the project folder, the
-  opening question's genes, names, and positions with one query (the
-  reads per sample need a second join: §4, exercise 1):
+  first half of the opening question, names and positions, with one
+  query (the second half, the counts, joins two more tables: §4, 20
+  rows, and exercise 1, 8 rows):
 
   ```{.bash filename="Terminal (laptop)"}
   # -c: run one SQL statement on the database file, print the result
@@ -278,8 +286,7 @@ Same form as Chapters 11–18 (`plans/book_folder_setup.md`; checklist in
   long tables (`@sec-tabular-data-tidy`) · types after reading and
   missing tokens (`@sec-tabular-data-types`,
   `@sec-tabular-data-missing`) · Parquet and row groups
-  (@sec-efficient-formats; section ids *to check* once Chapter 18 is
-  drafted) · running a command with `pixi run`
+  (`@sec-efficient-formats-parquet`) · running a command with `pixi run`
   (`@sec-book-setup-pixi`). "The R and Python block in
   @sec-databases-languages uses @sec-r-essentials or
   @sec-python-essentials; follow the tab you know."
@@ -301,29 +308,35 @@ Same form as Chapters 11–18 (`plans/book_folder_setup.md`; checklist in
   `build_db.sql` (supplied, embedded), `yeast.duckdb`,
   `genes_of_interest.tsv`, `de_genes.tsv`, `read_stats.tsv`,
   `read_stats.parquet`, `read_stats_sorted.parquet`, `toy.sqlite`,
-  `results.sqlite`, `yeast_txdb.sqlite`. So drafting includes:
+  `results.sqlite`, `yeast_txdb.sqlite`, `job_settings.sql` and
+  `db_job.sbatch` (§9), and from the exercises `counts_long.tsv`,
+  `counts.sqlite`, `stats/`. So drafting includes:
   - **No snapshot** (`setup/README.md` step 2: a chapter that adds
     nothing needs none).
   - **Environment:** nothing to do. The packages under *Environment*
     were published 2026-12-14 as one pair for Chapters 17–19 (row
     `2026-12-14-ch17-19`, *Decisions* 2); drafting adds no new row.
-  - **Script:** `LAST_KNOWN` raised to 20 (Chapter 18's drafting
-    raises it to 19 first). No `[ "$STATE" -ge 20 ]` step: the
+  - **Script:** `LAST_KNOWN` raised from 19 to 20. No `[ "$STATE" -ge 20 ]` step: the
     environment pair is replaced by the existing rule.
   - **Test:** `tests/catchup/ch20.sh`: the new commands and packages
     load (`pixi run duckdb --version` prints `v1.5.5`, `pixi run
-    sqlite3 --version`, `library(duckdb); library(dbplyr);
-    library(txdbmaker)`, `import duckdb` with `duckdb.__version__ ==
-    "1.5.5"`); then a **smoke run of this chapter's path** in a
-    temporary `ch19/`: `build_db.sql` builds `yeast.duckdb` (4 tables;
-    620 rows in `counts`; `WT_REP1` total 84,365; the check query
-    gives 4 rows with CDC19), R's duckdb opens the CLI's file
-    (the version-pinning promise, tested), and §6's Parquet check (from
-    `parquet_metadata()`: one of the sorted file's 10 row groups has a
-    minimum below 20; 1.5.5 does not print row groups scanned); then Chapter 20's first
-    command. Add 20 to CI's list in `.github/workflows/catchup.yml`.
-  - **`tests/catchup/ch19.sh`** (written with Chapter 18) ends with
-    "Chapter 19's first command": §1's `duckdb -c` line.
+    sqlite3 --version`, `library(duckdb); library(dbplyr)`, `import
+    duckdb` with `duckdb.__version__ == "1.5.5"`); then a **smoke run
+    of this chapter's path** in a temporary `ch19/`:
+    - `build_db.sql` **taken from the chapter's own block** (with
+      `awk`, as `ch19.sh` takes `make_h5ad.py` from Chapter 18) builds
+      `yeast.duckdb`: 4 tables with 4 primary keys, 620 rows in
+      `counts`, `WT_REP1` 84,365, the check query's 4 rows with CDC19;
+    - R's duckdb, through `pixi run`, opens the command line's file;
+    - §6's two Parquet files give the same 7,301 reads below 20, and
+      10 and 1 candidate row groups from `parquet_metadata()`;
+    - txdbmaker builds the TxDb, and `sqlite3` counts 123 transcripts.
+
+    Then Chapter 20's first command. Add 20 to CI's list in
+    `.github/workflows/catchup.yml`.
+  - **`tests/catchup/ch19.sh`** (exists, from Chapter 18) already ends
+    with a first SQL query on `deseq2_results.tsv`; match it to §1's
+    final line.
   - **Chapter 2:** `tbl-setup-by-chapter`'s **20** row: "| 20 | nothing
     more: @sec-databases adds only packages to the book environment
     (DuckDB and SQLite), which every starting chapter gets |".
@@ -399,11 +412,13 @@ too. §9 is about compute nodes.
 
 - `pixi run duckdb FILE -c "SQL"` for one statement, as in a script
   (most boxes; prints the result and returns to the shell);
-- `pixi run duckdb FILE` for the interactive prompt (`D `), ended with
-  `.quit` or Ctrl-D, for trying queries. Transcript boxes of the
-  prompt need `prompt="D"`: the theme's transcripts know only bash, R,
-  and Python prompts, and `prompt=` replaces the first-line one (*to
-  check* on a rendered page, with a statement over several lines).
+- `pixi run duckdb FILE` for the interactive prompt, ended with
+  `.quit` or Ctrl-D, for trying queries. 1.5.5's prompt names the
+  database: `memory D ` without a file, `yeast D ` for
+  `ch19/yeast.duckdb` (*checked*). The transcript box needs
+  `prompt="memory D"`, and its statement stays on **one line**: DuckDB
+  indents the next lines with spaces only (*checked*), which the
+  theme's transcripts would show as output.
 
 `duckdb` prints tables in boxes (`┌─…`) with each column's type under
 its name; the text says once that the second header row is the type.
@@ -416,33 +431,40 @@ aids*.
 
 1. **What this chapter does** (`sec-databases-intro`).
    Learning-goals callout. *Start with a question* that needs three
-   files: "Which genes changed (adjusted p below 0.05), what are their
-   names, where are they on chromosome I, and how many reads did each
-   sample give them?" The answer is in `deseq2_results.tsv` (padj),
-   the GTF (names and positions), and `gene_counts.tsv` (reads).
+   files: "Which genes have an adjusted p-value below 0.05 in the
+   RAP1_UNINDUCED-versus-WT comparison, what are their names, where are
+   they on chromosome I, and what are their counts in each sample?"
+   (One sentence: the results table compares those two groups, two
+   samples each; `RAP1_IAA_30M_REP1` has counts but is not in the
+   comparison. A table to query, not a result to interpret, as in
+   Chapter 12.) The answer is in `deseq2_results.tsv` (padj),
+   the GTF (names and positions), and `gene_counts.tsv` (counts).
    Chapter 14 joined two tables in R or Python; this chapter asks the
-   same kind of question in **SQL**, the language every database
-   speaks, and answers this one in §4 and exercise 1. *Start hands-on:*
+   same kind of question in **SQL**, the language relational
+   databases use, and answers this one in §4. *Start hands-on:*
 
    ```{.bash filename="Terminal (laptop)"}
    mkdir -p ch19
-   # duckdb -c: run one SQL statement; here on a TSV file, in place
-   pixi run duckdb -c "SELECT * FROM 'data/counts/deseq2_results.tsv' LIMIT 3;"
+   # duckdb -c: run the SQL given here; on a TSV file, in place
+   pixi run duckdb -c "
+     SELECT gene_id, log2FoldChange, padj
+     FROM 'data/counts/deseq2_results.tsv' LIMIT 3;"
    ```
 
-   Output: the first three genes in a box, with types under the names
-   (*checked*; `log2FoldChange`, `lfcSE`, `stat`, `pvalue`, `padj` all
-   `varchar`, which §2 explains). All seven columns make a box 130
-   characters wide; in an 80-column terminal DuckDB hides the middle
-   ones behind `…` and adds "7 columns (4 shown)" (*checked*). So
-   drafting selects three or four columns here, or shows the cut box
-   and explains the `…`. *Then name it:* **SQL** (Structured Query
+   Output: three genes in a box 52 characters wide, with types under
+   the names (*checked*: `YAL069W`, `YAL068W-A` with two `NA`s,
+   `YAL068C`; all three columns `varchar`, which §2 explains). `LIMIT`
+   without `ORDER BY` is a preview: any three rows, here the file's
+   first. (Not `SELECT *`: seven columns make a box 130 characters
+   wide, and an 80-column terminal hides the middle ones behind `…`,
+   *checked*; one sentence says so.) *Then name it:* **SQL** (Structured Query
    Language) describes **what** you want (these columns, rows that
    pass this test, in this order), and the engine works out how.
-   **DuckDB** is a database engine in one program with no server,
-   built for analysis; it reads TSV, CSV, and Parquet files directly.
-   Then one interactive turn: `pixi run duckdb` alone opens the `D `
-   prompt; the same query there; `.quit`. Key idea: "A database is
+   **DuckDB** is an embedded database engine: one program, no server,
+   built for analysis, and able to keep a whole database in one file; it reads TSV, CSV, and Parquet files directly.
+   Then one interactive turn: `pixi run duckdb` alone opens the
+   `memory D ` prompt (no file: the database is in memory); a one-line
+   query there; `.quit`. Key idea: "A database is
    tables with types and rules, and a language (SQL) for asking
    questions across them. You can ask the same questions of plain
    files; a database adds types that are checked, keys that stay
@@ -493,37 +515,42 @@ aids*.
    Output: four rows, `YAR010C` (−0.88, 1.47e-09), `YAR009C` (−0.72),
    `YAL038W` (−0.45, 0.00121), `YAL003W` (−0.44, 0.0156) (*checked*).
    `LIMIT 5` returns four because only four pass. *Then name it*
-   (`tbl-sql-reference` started here): `SELECT` columns (and computed
+   (in one sentence each; the table comes at the end of §4): `SELECT` columns (and computed
    ones, `AS` names them) · `FROM` a table or file · `WHERE` a
    condition on each row · `ORDER BY` · `LIMIT`. Clauses are written
    in that order; SQL keywords are not case-sensitive (the book writes
    them in capitals); text values go in single quotes, names with odd
    characters in double quotes; a statement ends with `;`. DuckDB
-   refused to compare text with a number; §7 shows an engine that does
-   not refuse.
+   refused to compare this text column with a number; §7 shows an
+   engine that does not refuse. (Keep the claim to this case: `=` on
+   the same column fails with a different message, "Could not convert
+   string "NA" to DECIMAL(3,2)", and `CAST('1' AS VARCHAR) = 1` is
+   true, *checked*.)
 
    *Then `NULL`* (transcript; predict the three counts first):
 
    ```{.bash .transcript filename="Terminal (laptop)"}
    $ # count(*): rows; count(padj): rows where padj is not missing
-   $ # FILTER (…): count only the rows that pass
+   $ # FILTER (WHERE …): count only the rows that pass
    $ pixi run duckdb -c "
-   >   SELECT count(*) AS genes, count(padj) AS tested,
-   >          count(*) FILTER (padj < 0.05) AS below,
-   >          count(*) FILTER (NOT (padj < 0.05)) AS not_below
+   >   SELECT count(*) AS genes, count(padj) AS with_padj,
+   >          count(*) FILTER (WHERE padj < 0.05) AS below,
+   >          count(*) FILTER (WHERE NOT (padj < 0.05)) AS not_below
    >   FROM read_csv('data/counts/deseq2_results.tsv', nullstr = 'NA');"
    ```
 
    Output: 124, 106, 4, 102 (*checked*: 4 + 102 = 106, and the other 18
-   are in neither). Then `WHERE padj = NULL` → 0 rows, `WHERE padj IS
+   are in neither; `with_padj`, not "tested": DESeq2 can leave `padj`
+   missing for a gene that has a p-value, though here both are missing
+   for the same 18). Then `WHERE padj = NULL` → 0 rows, `WHERE padj IS
    NULL` → 18 (*checked*). *Then name it:* `NULL` is SQL's missing
-   value (R's `NA`, pandas' `NaN`/`None`); any comparison with it is
-   neither true nor false but `NULL`, and `WHERE` keeps only true rows,
+   value (R's `NA`, pandas' `NaN`/`None`); an ordinary comparison
+   with it (`=`, `<`, `>=`) is neither true nor false but `NULL`, and `WHERE` keeps only true rows,
    so missing values fall out of **both** a test and its opposite.
    `IS NULL` / `IS NOT NULL` ask about missingness; `count(column)`
    skips `NULL`s, `count(*)` does not. Same lesson as Chapter 12's `NA`
    in `filter()`. Misconceptions `sql-equals-null`, revisit
-   `filter-drops-na`. [`tbl-sql-reference`; misconception callout;
+   `filter-drops-na`. [`tbl-null-logic`; misconception callout;
    self-check]
 
 3. **A database: tables, types, keys** (`sec-databases-tables`).
@@ -534,8 +561,11 @@ aids*.
    ```{.sql filename="ch19/build_db.sql"}
    -- Build ch19/yeast.duckdb from four files of the project.
    -- Run from the project folder:
-   --   pixi run duckdb ch19/yeast.duckdb < ch19/build_db.sql
+   --   pixi run duckdb -bail ch19/yeast.duckdb < ch19/build_db.sql
    -- CREATE OR REPLACE: running it again rebuilds each table.
+
+   -- A transaction: all of it happens, or none of it
+   BEGIN TRANSACTION;
 
    -- One row per sample (Chapter 12)
    CREATE OR REPLACE TABLE samples AS
@@ -545,15 +575,17 @@ aids*.
    CREATE OR REPLACE TABLE results AS
      SELECT * FROM read_csv('data/counts/deseq2_results.tsv', nullstr = 'NA');
 
-   -- The count matrix made long: one row per gene and sample
+   -- The count matrix made long: one row per gene and sample.
+   -- Counts are read pairs or reads: see layout in samples
    CREATE OR REPLACE TABLE counts AS
      UNPIVOT (SELECT * FROM read_csv('data/counts/gene_counts.tsv'))
      ON COLUMNS(* EXCLUDE (gene_id))
      INTO NAME sample VALUE count;
 
-   -- One row per gene from the GTF's transcript lines; three
-   -- attributes taken out with a pattern (a GTF parser is better
-   -- for real work: Chapter 17)
+   -- One row per gene from the GTF's transcript lines. This file only:
+   -- each gene here has one transcript. Three attributes taken out with
+   -- a pattern (for real work, use a GTF parser: Chapter 17).
+   -- Positions: the transcript's span, from 1, both ends included
    CREATE OR REPLACE TABLE genes AS
      SELECT regexp_extract(attributes, 'gene_id "([^"]+)"', 1)      AS gene_id,
             regexp_extract(attributes, 'gene_name "([^"]+)"', 1)    AS gene_name,
@@ -567,61 +599,83 @@ aids*.
                               'strand': 'VARCHAR', 'frame': 'VARCHAR',
                               'attributes': 'VARCHAR'})
      WHERE feature = 'transcript';
+
+   -- Primary keys: the column (or columns) that name each row once.
+   -- DuckDB now refuses a repeated or a missing key
+   ALTER TABLE samples ADD PRIMARY KEY (sample);
+   ALTER TABLE results ADD PRIMARY KEY (gene_id);
+   ALTER TABLE genes   ADD PRIMARY KEY (gene_id);
+   ALTER TABLE counts  ADD PRIMARY KEY (gene_id, sample);
+
+   COMMIT;
    ```
 
-   (*checked* as written, 2026-12-14: silent; `yeast.duckdb` 1,323,008
-   bytes. Lines wider than ~70 characters are rewrapped at drafting.
-   *To decide:* declare `gene_id` the primary key of `genes` and
-   `results` (`ALTER TABLE … ADD PRIMARY KEY`, or `CREATE TABLE` with
-   types first, then `INSERT … SELECT`). As written the script declares **no**
-   key, while §1's key idea says keys stay unique and
-   `fig-ch19-schema` marks them. *Recommended:* four `ALTER TABLE …
-   ADD PRIMARY KEY` lines at the end of the script. *Checked* with
-   1.5.5: they run silently, the script can still be run twice, and a
-   duplicate stops with "Constraint Error: Duplicate key "gene_id:
-   YAL069W" violates primary key constraint." The file grows to about
-   4.5 MB, so §3's size changes. See *Open questions*.)
+   (*checked* as written with 1.5.5: silent, also when run a second
+   time; `yeast.duckdb` 2,371,584 bytes, 4,468,736 after
+   a second run, so the text says "a few MB". Lines wider than ~70 characters are rewrapped
+   at drafting. Primary keys: *Decisions* 8.)
 
    ```{.bash filename="Terminal (laptop)"}
-   # <: feed the file to duckdb as its input
-   pixi run duckdb ch19/yeast.duckdb < ch19/build_db.sql
+   # <: feed the file to duckdb as its input; -bail: stop at the first error
+   pixi run duckdb -bail ch19/yeast.duckdb < ch19/build_db.sql
    ```
 
+   The transaction means a failed rebuild leaves the old database as it
+   was, and a failed first build leaves no half-filled one (*checked*
+   with a wrong GTF name: one error, exit status 1, and the old four
+   tables and keys still there; without `-bail` the same plus four
+   "Current transaction is aborted" lines).
+
    *Then look:* transcript of `SHOW TABLES` (counts, genes, results,
-   samples), `DESCRIBE counts` (`gene_id varchar`, `sample varchar`,
-   `count bigint`), `SELECT count(*) FROM counts` (620 = 124 × 5), and
+   samples), `DESCRIBE counts` (`gene_id varchar not null`, `sample
+   varchar not null`, `count bigint`: the `not null` comes from the
+   primary key, *checked*), `SELECT count(*) FROM counts` (620 = 124 × 5), and
    `SELECT * FROM genes LIMIT 3` (`YAL069W`, `YAL068W-A`, `YAL068C`
    `PAU8` at 1807–2169 −; *checked*). `count(DISTINCT gene_id)` is 124
-   = `count(*)`: one row per gene (*checked*). *Then summarize by
-   group:*
+   = `count(*)`: one row per gene (*checked*). *Then try to break it:* adding CDC19 a
+   second time (`INSERT INTO genes SELECT * FROM genes WHERE gene_id =
+   'YAL038W';`) stops with "Constraint Error: Duplicate key "gene_id:
+   YAL038W" violates primary key constraint." (*checked*); a TSV would
+   have taken the line. A missing key is refused too ("NOT NULL
+   constraint failed: genes.gene_id", *checked*). What a key does not
+   catch: `regexp_extract()` gives an empty string, not `NULL`, when the
+   pattern is absent, so one gene without an ID would pass; one line
+   checks it (`WHERE gene_id = ''` → 0 rows, *checked*). *Then
+   summarize by group:*
 
    ```{.bash filename="Terminal (laptop)"}
    # GROUP BY: one output row per sample; sum(): add the counts in each
    pixi run duckdb ch19/yeast.duckdb -c "
      SELECT sample, sum(count) AS total
-     FROM counts GROUP BY sample ORDER BY total DESC;"
+     FROM counts GROUP BY sample ORDER BY sample;"
    ```
 
-   Output: `RAP1_UNINDUCED_REP2` 86,827, `WT_REP1` 84,365,
-   `RAP1_UNINDUCED_REP1` 43,356, `RAP1_IAA_30M_REP1` 43,135, `WT_REP2`
-   42,347 (*checked*; the type row says `int128`, DuckDB's sum of
-   whole numbers, one clause in the text). `WT_REP1` is 84,365, as in
+   Output: `RAP1_IAA_30M_REP1` 43,135, `RAP1_UNINDUCED_REP1` 43,356,
+   `RAP1_UNINDUCED_REP2` 86,827, `WT_REP1` 84,365, `WT_REP2` 42,347
+   (*checked*; the type row says `int128`, DuckDB's sum of whole
+   numbers, one clause in the text). **Units:** the three paired labels
+   count read pairs, the two `RAP1_UNINDUCED` ones single reads
+   (Chapter 12, `data/README.md`), so the totals are not compared with
+   each other, only with Chapter 12's. `WT_REP1` is 84,365, as in
    Chapter 12 in R and `awk`: **same answer, third way**. One more:
    genes per biotype (116 protein_coding, 4 tRNA, 2 pseudogene, 1
    snoRNA, 1 ncRNA, *checked*). *Then name it* with
    `fig-ch19-schema`: a **relational database** keeps data in
    **tables** (relations): rows, and columns that each have a name and
    a **type**; a **primary key** is a column (or set) that names each
-   row once (`gene_id` in `genes`, `sample` in `samples`, `gene_id`
+   row once, never repeated and never missing (`gene_id` in `genes`, `sample` in `samples`, `gene_id`
    and `sample` together in `counts`); a **foreign key** is a column
-   that holds another table's key (`counts.sample` → `samples.sample`)
-   and is how tables are joined. The **schema** is the list of tables,
+   that holds another table's key (`counts.sample` → `samples.sample`),
+   and a database can be told to enforce it. **This script declares the
+   primary keys only**: a join needs matching values, not a declared
+   relationship, so whether they match is ours to check (§4: every
+   `counts` row finds its sample and its gene). The **schema** is the list of tables,
    columns, types, and keys. One fact is stored in one place (each
    gene's name once, in `genes`, not beside each of its five counts),
    which is why a question that crosses tables needs a join (§4).
    `counts` is long (Chapter 14's tidy data); `UNPIVOT` is
    `pivot_longer()` / `melt()` in SQL. [`fig-ch19-schema`,
-   `tbl-sql-reference` rows; self-check]
+   self-check]
 
 4. **Joins in SQL** (`sec-databases-joins`). *Start with the opening
    question:*
@@ -653,14 +707,32 @@ aids*.
    ```
 
    CDC19 at 71786–73288 is the transcript Chapter 17 found with
-   `tabix`. Then the reads part of the question: a second join to
-   `counts` for CDC19 (`WHERE g.gene_name = 'CDC19'`, five rows,
-   `WT_REP1` 11,347 … `RAP1_UNINDUCED_REP2` 14,229, *checked*), and a
-   join to `samples` with `GROUP BY layout` (paired 169,847, single
-   130,183, *checked*). Two lines on writing results out: `COPY (query)
-   TO 'ch19/de_genes.tsv' (DELIMITER '\t')` writes the answer as a TSV
-   for anyone (*checked*: header and four rows); a database is for
-   asking, a TSV for handing on (Chapter 18's `tbl-format-choice`).
+   `tabix`. *Then the second half of the question, the counts:* one more
+   `JOIN`, to a third table:
+
+   ```{.bash filename="Terminal (laptop)"}
+   # A second JOIN adds the counts: one output row per gene and sample
+   pixi run duckdb ch19/yeast.duckdb -c "
+     SELECT g.gene_name, g.gene_start, g.gene_end,
+            c.sample, s.layout, c.count
+     FROM results AS r
+     JOIN genes   AS g ON r.gene_id = g.gene_id
+     JOIN counts  AS c ON r.gene_id = c.gene_id
+     JOIN samples AS s ON c.sample = s.sample
+     WHERE r.padj < 0.05
+     ORDER BY r.padj, c.sample;"
+   ```
+
+   Output: 20 rows, 4 genes × 5 samples, a **long** table (*checked*).
+   The page shows CDC19's five as a labeled excerpt: 6,254 / 6,751 /
+   14,229 / 11,347 / 6,991 for `RAP1_IAA_30M_REP1`,
+   `RAP1_UNINDUCED_REP1`, `_REP2`, `WT_REP1`, `WT_REP2`. `layout` goes
+   with the counts because it gives their unit (paired: read pairs;
+   single: reads). That answers the opening question. Two lines on
+   writing results out: `COPY (query) TO 'ch19/de_genes.tsv'
+   (DELIMITER '\t')` writes the four-row answer as a TSV for anyone
+   (*checked*: header and four rows); a database is for asking, a TSV
+   for handing on (Chapter 18's `tbl-format-choice`).
 
    *Then coverage, Chapter 14's first check* (predict first): a gene
    list from a paper, written with `printf`:
@@ -682,25 +754,35 @@ aids*.
    reference (Chapter 15's names missing from the reference). *Then the
    SQL anti-join*: `LEFT JOIN … WHERE g.gene_id IS NULL` (or DuckDB's
    `ANTI JOIN`, one line: it prints `ACT1` alone, *checked*) lists the
-   unmatched keys, as `anti_join()` did in Chapter 14.
+   unmatched keys, as `anti_join()` did in Chapter 14. The same check on
+   our own tables, for the relationships that `fig-ch19-schema` draws
+   and nothing enforces: `counts ANTI JOIN samples` and `counts ANTI
+   JOIN genes` both give 0 rows (*checked*).
 
    *Then cardinality, Chapter 14's second check:* `count_samples.tsv`
    lists two runs for `WT_REP1` and `RAP1_UNINDUCED_REP2`; a table with
    one row per run (`unnest(string_split(runs, ','))`, 7 rows,
    *checked*) joined to `counts` on `sample` gives 868 rows, not 620,
    and `WT_REP1`'s total becomes 168,730, twice 84,365 (*checked*).
-   Nothing warns. The check, in SQL: count rows per key before joining
+   Nothing warns. (The same counts repeated, not counts per run: the
+   file does not say how many came from each run.) The check, in SQL: count rows per key before joining
    (`SELECT sample, count(*) FROM runs GROUP BY sample HAVING count(*)
    > 1`; `HAVING` filters groups as `WHERE` filters rows). *Then name
    it* with `fig-ch19-joins`: `JOIN` (inner) keeps matched pairs;
    `LEFT JOIN` keeps every left row, with `NULL` where there is no
    partner; a key repeated on either side repeats rows. The two checks
    are the same as Chapter 14's; only the spelling changed. Revisit
-   `join-keeps-rows`. [`fig-ch19-joins`; misconception (revisit);
-   self-check]
+   `join-keeps-rows`. The section closes with the chapter's one SQL
+   reference table. [`fig-ch19-joins`; `tbl-sql-reference`;
+   misconception (revisit); self-check]
 
 5. **SQL from R and Python** (`sec-databases-languages`). *Start from
-   §4's query*, run from the reader's language (R | Python tabset):
+   §4's first query*, without the positions, run from the reader's
+   language (R | Python tabset; the same SQL and the same three columns
+   in both). One line says how to open each console from the project
+   folder (`pixi run R`, `pixi run python`, or VS Code as in Chapters 12
+   and 13) and that the lines can be kept in `ch19/explore.R` or
+   `explore.py`, as in Chapter 18:
 
    ::: {.panel-tabset group="language"}
    ## R
@@ -714,13 +796,15 @@ aids*.
    > dbListTables(con)
    [1] "counts"  "genes"   "results" "samples"
    > # dbGetQuery(): run SQL, get a data frame back
-   > dbGetQuery(con, "SELECT gene_id, padj FROM results
-   +                  WHERE padj < 0.05 ORDER BY padj")
-     gene_id         padj
-   1 YAR010C 1.472825e-09
-   2 YAR009C 4.606194e-07
-   3 YAL038W 1.211114e-03
-   4 YAL003W 1.564570e-02
+   > dbGetQuery(con, "
+   +   SELECT r.gene_id, g.gene_name, r.padj
+   +   FROM results AS r JOIN genes AS g ON r.gene_id = g.gene_id
+   +   WHERE r.padj < 0.05 ORDER BY r.padj")
+     gene_id gene_name         padj
+   1 YAR010C   YAR010C 1.472825e-09
+   2 YAR009C   YAR009C 4.606194e-07
+   3 YAL038W     CDC19 1.211114e-03
+   4 YAL003W      EFB1 1.564570e-02
    > # params: the value goes in where the ? is, never pasted into the SQL
    > dbGetQuery(con, "SELECT gene_name FROM genes WHERE gene_id = ?",
    +            params = list("YAL038W"))
@@ -779,13 +863,14 @@ aids*.
    >>> con.close()
    ```
 
-   *Then SQL on a DataFrame* (split):
+   *Then SQL on a DataFrame* (split; optional, and not the database's
+   long `counts` table, hence the name `counts_df`):
 
    ```{.python .transcript filename="Python (laptop): ch19/explore.py"}
    >>> import pandas as pd
-   >>> counts = pd.read_csv("data/counts/gene_counts.tsv", sep="\t")
-   >>> # duckdb.sql() finds the DataFrame by its name, counts
-   >>> duckdb.sql("SELECT count(*) AS zero_genes FROM counts WHERE WT_REP1 = 0").df()
+   >>> counts_df = pd.read_csv("data/counts/gene_counts.tsv", sep="\t")
+   >>> # duckdb.sql() finds the DataFrame by its name, counts_df
+   >>> duckdb.sql("SELECT count(*) AS zero_genes FROM counts_df WHERE WT_REP1 = 0").df()
       zero_genes
    0          29
    ```
@@ -797,7 +882,8 @@ aids*.
    nine-line note on the first connection of **every** session while
    there is no `~/.duckdb` (extensions and secrets go to a temporary
    folder, *checked*); `duckdb::duckdb(shared_home = FALSE)` silences
-   it (*checked*), so the box either uses that or shows the note. The R tab's `dbGetQuery()` line
+   it (*checked*). Keep the plain call, as readers will type it, and say
+   in one sentence that a note about extensions may appear. The R tab's `dbGetQuery()` line
    breaks inside the SQL string: *to check* that the printed
    continuation looks right.) *Then name it:* every language talks to a
    database the same way: **connect**, **send SQL**, get a **data
@@ -817,18 +903,24 @@ aids*.
    …" (*checked* with Python holding it; even `-readonly` fails while a
    writer holds it); close the connection (`dbDisconnect()`,
    `con.close()`, or end the session in VS Code) or open read-only
-   everywhere. Several read-only programs at once work, but **every**
+   everywhere. (On a cluster, when the other program runs on another
+   node, the message says only "held in PID 0", *checked*: look in your
+   other jobs and sessions.) Several read-only programs at once work, but **every**
    one must say so: while R or Python holds the file read-only, a plain
    `pixi run duckdb ch19/yeast.duckdb` still stops with the lock error,
-   and `pixi run duckdb -readonly ch19/yeast.duckdb` works (*checked*). (b) **the file belongs to its
-   engine's version**: a `.duckdb` file written by DuckDB 2.0.1 does
-   not open in DuckDB 1.5.5 ("Trying to read a database file with
-   version number 999, but we can only read versions between 64 and
-   68. The database file was created with an newer version of DuckDB.",
-   *checked*, quoted as printed); the book pins the command line, R,
-   and Python to the same release so this does not happen; for
-   anything you share or keep, export Parquet or TSV (`COPY … TO`),
-   which every version reads. Misconception
+   and `pixi run duckdb -readonly ch19/yeast.duckdb` works (*checked*). (b) **the file has a
+   storage version**: a `.duckdb` file made by DuckDB 2.0.1 with its
+   default settings does not open in DuckDB 1.5.5 ("Trying to read a
+   database file with version number 999, but we can only read versions
+   between 64 and 68. The database file was created with an newer
+   version of DuckDB.", *checked*, quoted as printed). A newer DuckDB
+   can be told to write an older storage version (`ATTACH …
+   (STORAGE_VERSION 'v1.5.0')`: 1.5.5 opens that file, *checked*; one
+   clause). The book pins the command line, R, and Python to one
+   release, so it does not come up here. For a table that someone else
+   will use, export Parquet or TSV (`COPY … TO`) and say what the
+   columns, units, and missing marker are: an export carries the rows,
+   not the keys. Misconception
    `database-file-for-sharing`. [pitfall; misconception callout;
    self-check]
 
@@ -853,14 +945,16 @@ aids*.
    read_csv('ch19/read_stats.tsv', nullstr = 'NaN')) TO
    'ch19/read_stats.parquet' (ROW_GROUP_SIZE 10000)` and the same
    `ORDER BY avg_qual` to `read_stats_sorted.parquet` (*checked*:
-   1,183,940 and 990,537 bytes with DuckDB 1.5.5; both silent). *Then the check of
+   1,183,940 and 990,537 bytes on the Mac with DuckDB 1.5.5, 1,207,325 and 1,014,627
+   on Linux, same contents: the two builds compress slightly
+   differently, one clause; both silent). *Then the check of
    Chapter 18, in SQL:*
 
    ```{.bash filename="Terminal (laptop)"}
    # avg(): the mean; round(…, 2): two decimals
    pixi run duckdb -c "
      SELECT mate, round(avg(avg_qual), 2) AS mean_qual,
-            count(*) FILTER (avg_qual < 20) AS low
+            count(*) FILTER (WHERE avg_qual < 20) AS low
      FROM 'ch19/read_stats.parquet'
      GROUP BY mate ORDER BY mate;"
    ```
@@ -869,13 +963,29 @@ aids*.
    values from `awk`, arrow, and pandas, now from SQL. 87 rows have
    `gc IS NULL` (*checked*, as Chapter 18). *Then look inside the
    footer with SQL:* `parquet_metadata()` lists each row group's
-   minimum and maximum of `avg_qual`: 10 row groups of 10,240 rows
-   (7,840 in the last; DuckDB rounds the group size up, one clause);
+   minimum and maximum of every column, stored as text, so the query
+   casts them:
+
+   ```{.bash filename="Terminal (laptop)"}
+   # parquet_metadata(): the footer, one row per column and row group
+   # CAST(… AS DOUBLE): the statistics are text; make them numbers
+   pixi run duckdb -c "
+     SELECT row_group_id, row_group_num_rows AS n,
+            CAST(stats_min_value AS DOUBLE) AS min_qual,
+            CAST(stats_max_value AS DOUBLE) AS max_qual
+     FROM parquet_metadata('ch19/read_stats_sorted.parquet')
+     WHERE path_in_schema = 'avg_qual' ORDER BY row_group_id;"
+   ```
+
+   Nine row groups of 10,240 rows and one of 7,840 (DuckDB rounds the
+   group size up, one clause);
    in the unsorted file every group's minimum is far below 20 (8.19 to
    10.86 in groups 0–3, 2.0 in the rest) and its maximum 36.69, in the sorted
    file group 0 spans 2.0–21.46 and group 1 starts at 21.46
    (*checked*). Readers predict: which groups can hold a read with
-   `avg_qual < 20`? (Unsorted: all ten. Sorted: only group 0.) *Then
+   `avg_qual < 20`? (Unsorted: all ten are **candidates**. Sorted: only
+   group 0; the other nine can be skipped. *Checked* by counting groups
+   with a minimum below 20: 10 and 1.) *Then
    ask DuckDB what it did* (1.5.5's plan; *Decisions* 7):
 
    ```{.bash filename="Terminal (laptop)"}
@@ -886,7 +996,7 @@ aids*.
    ```
 
    Output: a plan of boxes; the part to read is the `TABLE_SCAN` box,
-   shown cut (*to decide*: the full plan or this box only, with "…"):
+   shown alone (the text says the rest of the plan is left out):
 
    ```{.console}
    │         TABLE_SCAN        │
@@ -900,23 +1010,26 @@ aids*.
 
    (*checked* with 1.5.5, blank lines and the file name left out;
    7,301 = 3,049 + 4,252; the timing line is left out, Chapter 35.)
-   `Filters:` inside the scan box is the pushdown. 1.5.5 does not say
-   how many row groups it read; DuckDB 2.0.1 adds "Row Groups Scanned:
+   `Filters:` inside the scan box is the pushdown; `Total Files Read`
+   counts files, and `7,301 rows` is what the scan passed on, not what
+   it read. 1.5.5 does not say how many row groups it read; DuckDB 2.0.1 adds "Row Groups Scanned:
    1 / 10" for the sorted file and "10 / 10" for the unsorted one
-   (*checked* with 2.0.1), which the chapter quotes once as a captured
+   (*checked* with 2.0.1 on these same two files), which the chapter quotes once as a captured
    aside, labeled with its version (*Decisions* 7).
-   The skipping itself is shown by the statistics above. *Then name it:* the **filter is pushed
+   So 1.5.5 shows which groups **can** be skipped (the statistics) and
+   that the filter reaches the scan; only the 2.0.1 line reports the
+   skipping itself, and the text keeps the three apart. *Then name it:* the **filter is pushed
    into the scan** (DuckDB tests `avg_qual < 20` while reading, not
    after), and **row groups whose minimum and maximum rule out the
-   filter are skipped** without being read. That works only when the
-   writer stored the statistics (DuckDB, arrow, and pandas do by
-   default) and the data are **arranged** so groups differ: sorted or
-   split by the column you filter on. Together with Chapter 18's
+   filter can be skipped** without being read. That needs a reader that
+   does it, a filter that can be compared with a range, statistics in
+   the file (DuckDB, arrow, and pandas store them by default), and
+   groups whose ranges differ. Sorting by the column you filter on is
+   the usual way to get that; unsorted data can have it by luck. Together with Chapter 18's
    projection (read only some columns), this is why a query on a large
    Parquet file can read a small part of it. *Many files as one
-   table:* a glob, `FROM 'results/stats/*.parquet'`, or folders split
-   by a column (`run=SRR6357070/`) with `hive_partitioning`, one
-   sentence each and exercise 5. [`fig-ch19-row-groups`; self-check]
+   table:* a glob, `FROM 'ch19/stats/*.parquet'`, one sentence and
+   exercise 5. [`fig-ch19-row-groups`; self-check]
 
 7. **SQLite: a database in one file, with rules you choose**
    (`sec-databases-sqlite`). *Start hands-on* with the `sqlite3`
@@ -924,7 +1037,9 @@ aids*.
    first `SELECT` prints):
 
    ```{.bash .transcript filename="Terminal (laptop)"}
-   $ # sqlite3 FILE: open (or create) a SQLite database; SQL on its input
+   $ # Start fresh, so the block can be run again
+   $ rm -f ch19/toy.sqlite
+   $ # sqlite3 FILE: open (or create) a SQLite database and run this SQL
    $ pixi run sqlite3 ch19/toy.sqlite "
    >   CREATE TABLE samples (sample_id INTEGER, name TEXT);
    >   INSERT INTO samples VALUES ('007', 'WT_REP1');
@@ -944,13 +1059,18 @@ aids*.
    argument: " in front when the SQL is an argument: the box shows the
    message as printed). `STRICT` alone does not save the zeros: `'007'`
    into a `STRICT` `INTEGER` column is still stored as 7 (*checked*);
-   declaring the ID `TEXT` does. `STRICT` needs SQLite 3.37 or
-   newer (3.54.1 here).
+   declaring the ID `TEXT` does. DuckDB is no different here: its
+   `INTEGER` column also turns `'007'` into 7, and refuses `'abc'`
+   (*checked*). So the lesson is two lessons: IDs are text in any
+   engine, and only plain SQLite lets `'abc'` into a number column.
+   `STRICT` needs SQLite 3.37 or newer (3.54.1 here).
 
    *Then the silent trap* (split, predict first): §2's file imported
    with SQLite's own `.import`:
 
    ```{.bash .transcript filename="Terminal (laptop)"}
+   $ # Start fresh: a second .import would add the rows again
+   $ rm -f ch19/results.sqlite
    $ # .mode tabs + .import: load a TSV into a new table, header as names
    $ pixi run sqlite3 ch19/results.sqlite \
    >   ".mode tabs" ".import data/counts/deseq2_results.tsv results"
@@ -959,20 +1079,27 @@ aids*.
    0
    ```
 
-   (*checked* as shown.) No error, and the answer is wrong: `.import` creates
-   columns with no type and stores every value as **text** (`typeof`
+   (*checked* as shown. Without the `rm`, a second run gives 249 rows:
+   `.import` adds to a table that exists, header line included,
+   *checked*.) No error, and the answer is wrong: `.import` creates
+   columns with no type (`.schema results` and `typeof(padj)` are shown
+   right here, so readers see it; in a column declared with a type the
+   comparison works differently) and stores every value as **text** (`typeof`
    says `text` for all 124, *checked*), and SQLite orders every number
    before every text value, so no text is "less than 0.05". The
    obvious repair is worse: `CAST(padj AS REAL) < 0.05` gives **22**,
    because `CAST('NA' AS REAL)` is 0.0 and the 18 missing values pass
    (*checked*). The right repair says what missing is:
    `CAST(NULLIF(padj, 'NA') AS REAL) < 0.05` gives 4 (*checked*).
-   Declaring `padj REAL` before the import is **not** enough: the 18
+   One sentence and a folded box for the rest, in a separate table
+   `results_typed`, so `results` keeps its 124 text rows: declaring
+   `padj REAL` before the import is **not** enough: the 18
    `NA`s stay text, so `padj < 0.05` gives 4 but `padj >= 0.05` gives
    120, not 102; a `STRICT` table refuses those 18 rows with an error
-   each and keeps 106 genes. Typed columns **and** `UPDATE results SET
-   padj = NULLIF(padj, 'NA')` after the import give 4 / 102 / 18 (all
-   *checked*).
+   each, so they are lost and no later repair brings them back. What
+   works: `REAL` columns **without** `STRICT`, then `UPDATE
+   results_typed SET padj = NULLIF(padj, 'NA')`, which gives 4 / 102 /
+   18 (all *checked*; the other columns with `NA` need the same).
    DuckDB stopped at the same mistake (§2); SQLite answered. *Then an
    index:*
 
@@ -998,13 +1125,15 @@ aids*.
    unlike those files). Why it is fast: @sec-thinking-algorithms.
    *Then the bytes* (Chapter 18's magic numbers): `head -c 16
    ch19/results.sqlite | od -c` shows `S Q L i t e   f o r m a t   3
-   \0`; a DuckDB file has `DUCK` at byte 8, and `file` calls it only
-   "data" (*checked*). *Then name it* (`tbl-sqlite-duckdb`): **SQLite**
+   \0`; a DuckDB file has `DUCK` after its first 8 bytes, and this
+   `file` (5.41, macOS; 5.39 on the clusters) calls it only "data",
+   while 5.46 (Ubuntu 26.04) knows it: "DuckDB database file, version
+   64" (*checked*). *Then name it* (`tbl-sqlite-duckdb`): **SQLite**
    is the most widely deployed database engine: one file, no server,
    built for many small reads and writes (an app's data, a tool's
    index); types are preferences unless `STRICT`; it is inside phones,
    browsers, Python, and many bioinformatics tools. **DuckDB** is the
-   same shape (one file, no server) built for **analysis**: scans,
+   same shape (embedded, no server, a database in one file) built for **analysis**: scans,
    aggregates, and joins over many rows, by column, strict types,
    reads files in place. Pick SQLite when a tool or package hands you
    one or you store many small records; DuckDB when you query tables
@@ -1034,7 +1163,12 @@ aids*.
    "Warning messages:" with two entries: `stop_codon` phases ignored
    (harmless, one clause), and "The following transcripts were dropped
    because they have CDSs that cannot be mapped to an exon: YAL069W".
-   `> /dev/null` hides only the printed object. *Then
+   `> /dev/null` hides only the printed object. (If it stops with
+   "there is no package called 'GenomeInfoDbData'", Chapter 15's
+   post-link step was skipped: link back, one clause, *checked*. The next
+   command then makes an **empty** file and says "no such table:
+   transcript", because `sqlite3` creates a file that does not exist,
+   *checked*: delete it after fixing the step.) *Then
    open it as what it is:*
 
    ```{.bash .transcript filename="Terminal (laptop)"}
@@ -1048,33 +1182,37 @@ aids*.
    ```
 
    (*checked*; `file`'s line cut with "…" in the chapter, said so.)
-   The R object was a database all along: Bioconductor's annotation
-   objects (`TxDb`, `OrgDb` packages such as `org.Sc.sgd.db`, `EnsDb`)
-   are SQLite files with R functions in front (`select()`,
-   `transcripts()`), and `.schema transcript` shows ordinary SQL with
+   The R object had a database behind it all along: Bioconductor's
+   annotation objects (`TxDb`, `OrgDb` packages such as
+   `org.Sc.sgd.db`, the `EnsDb` packages) are R objects backed by
+   SQLite, with R functions in front: `select()` for all of them,
+   `transcripts()` for `TxDb` and `EnsDb`, which know positions; and `.schema transcript` shows ordinary SQL with
    a `PRIMARY KEY` and a `FOREIGN KEY (tx_chrom) REFERENCES chrominfo
-   (chrom)` (*checked*). And it checked something: 124 transcripts in
+   (chrom)` (*checked*; here a foreign key **is** declared, though
+   SQLite enforces it only in a connection that turns that on, one
+   clause). And the builder checked something: 124 transcripts in
    the GTF, 123 in the database, because the fixture's
    `not_in_genome` CDS line (Chapter 17) leaves YAL069W's CDS without
-   an exon; the message said so, and counting rows on both sides finds
-   it (Chapter 17's "a check that leaves lines out must say so").
+   an exon, so txdbmaker left that transcript out. Counting rows on both
+   sides finds that one is missing; the warning says which (Chapter 17's "a check that leaves lines out must say so").
    *Then where else* (`tbl-ch19-where`; names and links, no installs):
 
-   | Where | Engine | You meet it as |
-   |:------|:-------|:---------------|
-   | Bioconductor annotation (`TxDb`, `org.*.db`, `EnsDb`) | SQLite | an R package; `select()`, `transcripts()` (@sec-reference-data) |
+   | Where | Engine behind it | You meet it as |
+   |:------|:-----------------|:---------------|
+   | Bioconductor annotation (`TxDb`, `org.*.db`, `EnsDb`) | SQLite | an R object or package (@sec-reference-data) |
    | gffutils (Python) | SQLite | a database built from a GTF/GFF, then queried |
-   | Ensembl | MySQL (public server), BioMart | web, biomaRt, REST (@sec-reference-data) |
-   | UCSC Genome Browser | MariaDB, a MySQL fork (public server), table browser | web tables, downloads |
+   | Ensembl | MySQL | web, BioMart (biomaRt), REST, a public MySQL server (@sec-reference-data) |
+   | UCSC Genome Browser | MariaDB, a MySQL fork | web, Table Browser, downloads, a public server |
    | NCBI, ENA, GEO | large databases behind web services | accessions and downloads (@sec-reference-data) |
    | Galaxy, LIMS, sample trackers | PostgreSQL, MySQL, SQLite | a server someone else runs |
    | Your own analysis | DuckDB (or SQLite) | a file you build from TSV/Parquet |
 
    (UCSC's engine *checked* on its MySQL access page 2026-12-14;
-   gffutils' *to check* in its documentation.) One paragraph on **servers**: PostgreSQL and MySQL
+   gffutils' in its documentation 2026-12-15.) One paragraph on **servers**: PostgreSQL and MySQL
    run as a server that many users connect to over a network, with
    accounts and permissions; readers use them through a web page or a
-   package, rarely directly, and the SQL is the same. The word
+   package, rarely directly. The ideas and the core SQL carry over;
+   details and functions differ between engines. The word
    "database" also means a **collection** (GenBank, UniProt, Pfam):
    one sentence separates the two meanings. [`tbl-ch19-where`;
    self-check]
@@ -1090,37 +1228,88 @@ aids*.
    ```
 
    (*checked*: 16 and 51.1 GiB on the 16-thread, 64 GiB Mac: every
-   thread and 80% of memory.) In a SLURM job DuckDB may see the whole
-   node, not the job's share (*to check* on Nova, Ceres, Atlas in an
-   `srun --cpus-per-task=2 --mem=4G` session: what `threads` and
-   `memory_limit` say). So a job sets them from the request (Chapter
-   10's `cpus-sets-threads`), as a few lines at the top of the SQL:
+   thread and 80% of the memory that this process could see.) *Then the
+   same two settings in a job:*
+
+   | Where | Threads | Memory limit |
+   |:------|--------:|-------------:|
+   | This Mac | 16 | 51.1 GiB |
+   | Nova job, `--cpus-per-task=2 --mem=4G` | 2 | 3.0 GiB |
+   | Nova job, `--cpus-per-task=2`, no `--mem` | 2 | 301.2 GiB |
+
+   (*Checked* on all three clusters, `chapter_19_checks.md`; Ceres and
+   Atlas give the same 3.0 GiB, and 603.6 and 301.1 without `--mem`.)
+   On Linux, DuckDB reads the job's request from SLURM's variables
+   (`SLURM_CPUS_ON_NODE`, `SLURM_MEM_PER_NODE`), so a job that asks for
+   both fits. Leave `--mem` out and it plans for the node's memory,
+   which the job does not have. Two reasons to write the settings down
+   anyway: the job no longer depends on that, and the **temporary
+   files**, which by default go beside the data (`.tmp` in the current
+   folder, or `yeast.duckdb.tmp`), move to the job's own disk
+   (Chapter 10's `cpus-sets-threads`: say what you use):
 
    ```{.sql filename="ch19/job_settings.sql"}
-   -- Use what the job asked for, not the whole node.
+   -- Say what this job may use, whatever DuckDB finds by itself.
    -- getenv(): an environment variable's value (duckdb command line only)
    SET threads = getenv('SLURM_CPUS_PER_TASK');
-   -- below --mem, to leave room for the rest of the job
+   -- For a job with --mem=4G: below the request, because DuckDB can
+   -- use more than this limit
    SET memory_limit = '3GB';
-   -- node-local space (Chapter 10); never a typed path
-   SET temp_directory = getenv('TMPDIR');
+   -- The job's own temporary folder, made by the job script
+   SET temp_directory = getenv('DUCKDB_WORK');
    ```
 
-   A job loads it with `-init`: `pixi run duckdb -init
-   ch19/job_settings.sql FILE -c "…"`. (*Checked* on the Mac with
-   1.5.5, the variables set by hand. Outside a job the first line stops
-   with "Could not convert string '' to INT64". Python's duckdb has no
-   `getenv()`, *checked*: there, and in R, the script reads the
-   variable in its own language. *To check* in a real job.) Three more lines, each with a link: keep the
-   database file on project or scratch storage, not `$HOME`; R's duckdb
-   keeps extensions and secrets in the session's temporary folder
-   unless `~/.duckdb` exists (its own start-up note says so, *checked*;
-   nothing is downloaded in this chapter); and
-   one writer at a time (§5), which on a cluster means one job writes
-   the database and the others read it, or each job writes its own
-   Parquet file and one step combines them (the pattern of Chapter
-   10's job arrays). [pitfall (threads and memory in a job);
-   self-check]
+   and in the job script Chapter 10's pattern (its staging example): a
+   private folder under `$TMPDIR`, which on some sites is the shared
+   `/tmp`, with both variables tested first:
+
+   ```{.bash filename="ch19/db_job.sbatch (the part after the #SBATCH lines)"}
+   set -euo pipefail
+   # ${NAME:?message}: stop with this message if the variable is not set
+   : "${SLURM_CPUS_PER_TASK:?set --cpus-per-task and start with sbatch}"
+   tmp_root=${TMPDIR:?TMPDIR is not set}
+   # This job's own folder for DuckDB's temporary files
+   DUCKDB_WORK=$(mktemp -d "$tmp_root/ch19_${SLURM_JOB_ID:-local}_XXXX")
+   export DUCKDB_WORK
+   # Delete the folder when the script ends, also after an error
+   trap 'rm -rf "$DUCKDB_WORK"' EXIT
+   # -init: run the settings first; -readonly: other jobs may read too
+   pixi run duckdb -init ch19/job_settings.sql -readonly ch19/yeast.duckdb \
+     -c "SELECT count(*) FROM counts;"
+   ```
+
+   (*Checked* on the Mac with 1.5.5, the variables set by hand: 2
+   threads, 2.7 GiB, the private folder; each missing variable stops the
+   script with its message. `trap`, as in Chapter 15's check script: with
+   `rm` as the last line, a query that failed left the folder behind,
+   *checked*. `3GB` shows as 2.7 GiB: GB counts in 1000s, GiB in 1024s,
+   one clause. The test matters: with `TMPDIR` unset,
+   `SET temp_directory = getenv('TMPDIR')` quietly sets an **empty**
+   folder, *checked*. Python's duckdb has no `getenv()`, *checked*:
+   there, and in R, the script reads the variable in its own language.
+   *Checked* as a real job on Nova, Ceres, and Atlas, with `rm` in place
+   of `trap`: 620 rows, folder removed; `-init` first prints `-- Loading resources from
+   ch19/job_settings.sql`.) Three more lines,
+   each with a link:
+   - **Who writes:** one process writes a database file and closes it;
+     only then do others open it, all read-only (§5). With many jobs,
+     the simple pattern is one Parquet file per job and a later query
+     over all of them with a glob (§6; Chapter 10's job arrays).
+   - **Where it lives:** project storage, not `$HOME`. Reading it
+     there is fine. On Nova, Ceres, and Atlas writing worked too, and
+     the locks held between two nodes (*checked*). Still, DuckDB's and
+     SQLite's own pages warn about writing to a database on network
+     storage, which is what project folders are, so for a large build
+     or many small writes: build it in the job's folder and copy it
+     back, as Chapter 10 does. The reason readers will feel is speed:
+     200 SQLite rows saved one at a time took 11.6 s on Ceres's project
+     storage and 0.04 s on the node's disk; one large DuckDB write
+     took the same time on both (*checked*).
+   - **R's duckdb** keeps extensions and secrets in the session's
+     temporary folder unless `~/.duckdb` exists (its start-up note says
+     so, *checked*; nothing is downloaded in this chapter).
+
+   [pitfall (memory and temporary files in a job); self-check]
 
 10. **Summary, check, exercises, further reading.** Summary bullets,
     the chapter check, self-checks, exercises, annotated further
@@ -1131,16 +1320,17 @@ aids*.
 ### Figures (SVG, §7)
 
 Color roles (STYLE-GUIDE §2): `given` for table contents; the accent
-for the part being named (a key, a matched pair, a row group read);
+for the part being named (a key, a matched pair, a candidate row
+group);
 `warn` only for what goes wrong (an unmatched row dropped, a doubled
 row, a skipped group is **not** warn: neutral); `good` only for "comes
 back right". Outcomes labeled in text, never color alone.
 
 | Label | Section | Kind | What it shows |
 |:------|:-------:|:-----|:--------------|
-| `fig-ch19-schema` | 3 | static | The four tables of `yeast.duckdb` as boxes with columns and types; primary keys marked "key"; lines from `counts.gene_id` to `genes.gene_id` and `results.gene_id`, and `counts.sample` to `samples.sample`; beside it, the wide `gene_counts.tsv` turned into long `counts` (one arrow, "UNPIVOT"). |
+| `fig-ch19-schema` | 3 | static | The four tables of `yeast.duckdb` as boxes with columns and types; primary keys marked "key"; lines labeled "joins on" (a legend says: matched by value, not enforced) from `counts.gene_id` to `genes.gene_id` and `results.gene_id`, and `counts.sample` to `samples.sample`; beside it, the wide `gene_counts.tsv` turned into long `counts` (one arrow, "UNPIVOT"). |
 | `fig-ch19-joins` | 4 | stepped (4 steps) | (1) `genes_of_interest` (CDC19, ACT1, PAU8) beside `genes`; (2) `JOIN`: two matched pairs, ACT1 gone (`warn`, "dropped, no message"); (3) `LEFT JOIN`: three rows, ACT1 with `NULL`s; (4) a repeated key: `WT_REP1` on two `runs` rows meets each of its counts twice (`warn`, "rows doubled"). One sentence per step; same visual language as Chapter 14's join figure (*to check* its label and drawing). |
-| `fig-ch19-row-groups` | 6 | static | Two files of ten row groups each, `avg_qual` min–max written on every group; unsorted: all ten groups overlap `< 20` and are read (accent); sorted: only group 0 is read, nine are skipped (neutral, "skipped"). The filter `avg_qual < 20` drawn as a line across the ranges. Numbers from §6. |
+| `fig-ch19-row-groups` | 6 | static | Two files of ten row groups each, `avg_qual` min–max written on every group; unsorted: all ten groups reach below 20, "candidate" (accent); sorted: only group 0 is a candidate, nine are "can skip" (neutral). The caption gives 2.0.1's measured 10 / 10 and 1 / 10 with its version. The filter `avg_qual < 20` drawn as a line across the ranges. Numbers from §6. |
 
 ### Interactive figure (Observable JS, optional)
 
@@ -1152,11 +1342,11 @@ back right". Outcomes labeled in text, never color alone.
 
 | Label | Section | Columns |
 |:------|:-------:|:--------|
-| `tbl-sql-reference` | 2 (built through §2–§4; the closing quick reference) | Clause · what it does · example from this chapter · same in dplyr · same in pandas (`SELECT`/`select()`/`[[…]]`, `WHERE`/`filter()`/`query()`, `ORDER BY`, `LIMIT`, `GROUP BY` + aggregate, `HAVING`, `JOIN`/`LEFT JOIN`, `IS NULL`, `COPY … TO`; window functions and `WITH` in one row each, "for recognition") |
+| `tbl-sql-reference` | 4 (at its end; the chapter's one quick reference) | Clause · what it does · example from this chapter · same in dplyr · same in pandas (`SELECT`/`select()`/`[[…]]`, `WHERE`/`filter()`/`query()`, `ORDER BY`, `LIMIT`, `GROUP BY` + aggregate, `HAVING`, `JOIN`/`LEFT JOIN`, `IS NULL`, `COPY … TO`; window functions and `WITH` in one row each, "for recognition") |
 | `tbl-null-logic` | 2 | Expression · when `padj` is 0.01 · 0.5 · `NULL` (`padj < 0.05`, `NOT (padj < 0.05)`, `padj = NULL`, `padj IS NULL`) |
 | `tbl-sqlite-duckdb` | 7 | Property · SQLite · DuckDB · a TSV/Parquet file (built for, storage, types, server, reads files in place, writers at once, where you meet it, share it as) |
 | `tbl-ch19-where` | 8 | Where · engine · you meet it as (above) |
-| `tbl-ch19-magic` | 7 | Two rows added to Chapter 18's magic-number table, or a short table here: SQLite `SQLite format 3\0` at byte 0; DuckDB `DUCK` at byte 8 (*to decide* with Chapter 18's draft) |
+| `tbl-ch19-magic` | 7 | Two rows: SQLite `SQLite format 3\0` at the start; DuckDB `DUCK` after the first 8 bytes. A short table here, linking `@tbl-ch18-magic`, which covers only Chapter 18's files |
 
 ### Code (§6)
 
@@ -1165,8 +1355,8 @@ back right". Outcomes labeled in text, never color alone.
   (laptop): ch19/explore.R"`, `filename="Python (laptop):
   ch19/explore.py"`; `filename="ch19/build_db.sql"` and
   `ch19/job_settings.sql` for the supplied SQL; interactive DuckDB, if
-  shown, `filename="DuckDB (laptop)"` with a `D ` prompt (*to check*
-  with the theme).
+  shown, `filename="DuckDB (laptop)"` with `prompt="memory D"`
+  (*Sections*, *How readers run SQL*).
 - **SQL inside shell strings:** double quotes around the SQL, single
   quotes for SQL text values (`'NA'`, `'CDC19'`), so no `'\''` games;
   no column is named with an SQL keyword (`gene_end`, not `end`,
@@ -1201,7 +1391,11 @@ back right". Outcomes labeled in text, never color alone.
   unsets any `AI_AGENT`/`CLAUDECODE` variables; DuckDB 2.x prints a
   different, machine-readable format when it detects an agent,
   *checked*; 1.5.5 does not, *checked* with `CLAUDECODE=1`). Under `set -euo pipefail`: no `… |
-  head` previews, as Chapter 15's capture script.
+  head` previews, as Chapter 15's capture script. The commands that are
+  meant to fail (§2's error, the duplicate key, `STRICT`, the locks) are
+  run so that their error is captured and the script goes on, and every
+  value is compared with the expected one, so a command that succeeds
+  with a wrong answer stops the capture.
 - **Supplied files:** `ch19/build_db.sql` (and `job_settings.sql`)
   embedded in the chapter; no download.
 
@@ -1223,10 +1417,10 @@ back right". Outcomes labeled in text, never color alone.
 | 1 | Key idea | A database is tables with types and rules, plus SQL to ask across them; plain files can be queried too. |
 | 2 | Misconception | `sql-equals-null` |
 | 4 | Misconception (revisit) | `join-keeps-rows`, in SQL |
-| 5 | Pitfall | One writer at a time; a database file belongs to its engine's version (the two messages, quoted) |
+| 5 | Pitfall | One writer at a time; a database file has a storage version (the two messages, quoted) |
 | 5 | Misconception | `database-file-for-sharing` |
 | 7 | Misconception | `sqlite-checks-types` |
-| 9 | Pitfall | DuckDB uses the whole node unless told: set `threads`, `memory_limit`, `temp_directory` from the job |
+| 9 | Pitfall | Without `--mem`, DuckDB plans for the whole node's memory, and its temporary files land beside the data: ask for memory, and set `threads`, `memory_limit`, `temp_directory` in the job |
 
 ### Self-checks and exercises (§4)
 
@@ -1241,56 +1435,66 @@ back right". Outcomes labeled in text, never color alone.
     drops them from both. `WHERE padj IS NULL` finds them.)
   - §3: Why does `counts` have 620 rows when `gene_counts.tsv` has 124?
     (It is long: one row per gene and sample, 124 × 5.)
-  - §4: You join a list of 200 gene names to `genes` and get 180 rows.
-    What happened, and how do you list the missing 20? (An inner join
-    dropped names with no partner; `LEFT JOIN … WHERE g.gene_id IS
-    NULL` lists them. Also check whether any name repeats, which would
-    hide more missing ones.)
-  - §5: A colleague asks for your results; you have `yeast.duckdb`. Send
-    it? (No: send `COPY (…) TO 'results.tsv'` or Parquet; their DuckDB
-    may be a different version, and they may not use DuckDB.)
+  - §4: You join a list of 200 different gene names to `genes` and get
+    180 rows. How many names found no gene, and how do you list them?
+    (20, if no name repeats in `genes`: then each name gives at most one
+    row. If a name does repeat, more than 20 are missing, because the
+    repeats hide some. `LEFT JOIN … WHERE g.gene_id IS NULL` lists them
+    either way. `gene_id` is the key here, `gene_name` is not, so
+    check; in this file the 124 names are all different, *checked*.)
+  - §5: A colleague wants your four genes in Excel or R, and you have
+    `yeast.duckdb`. What do you send? (The table, with `COPY (…) TO
+    'results.tsv'`, and a line on columns, units, and `NA`. They do not
+    need the database, and their DuckDB may not open it.)
   - §6: Your Parquet file has 50 row groups, and `parquet_metadata()`
-    shows that each group's `chrom` runs from `I` to `XVI`. Can a
-    filter `WHERE chrom = 'V'` skip any group? What would help? (No:
-    every group's range includes `V`. Sort or split the data by `chrom`
-    before writing, so each group holds few chromosomes and the
-    min–max statistics can rule groups out.)
+    shows that `start` runs from about 100 to 230,000 in every one. Can
+    a filter `WHERE start < 5000` skip any group? What would help? (No:
+    every group's range reaches below 5,000. Sort by `start` before
+    writing; then only the first groups do.)
   - §7: SQLite answers `0` to a count you know is 4, with no error.
     What do you check first? (The stored types: `typeof()` per column;
-    an `.import` or untyped table stores text, and text compares after
-    every number.)
-  - §8: Is a TxDb an R object or a database? (Both: a SQLite file with
-    R functions in front; `saveDb()` writes it, `sqlite3` opens it.)
-  - §9: Your job asked for 4 CPUs; DuckDB's `threads` says 64. What do
-    you do? (`SET threads = 4;` and a `memory_limit` below `--mem` at
-    the top of the job's SQL.)
+    a table made by `.import` has untyped columns that hold text, and
+    there text compares after every number.)
+  - §8: Is a TxDb an R object or a database? (An R object with a SQLite
+    database behind it; `saveDb()` writes that database to a file, and
+    `sqlite3` opens it.)
+  - §9: Your job script has `--cpus-per-task=4` and no `--mem`. DuckDB
+    says 4 threads and a memory limit of 301 GiB. Which number is wrong
+    for this job, and what do you change? (The memory: DuckDB plans for
+    the whole node, and the job gets only the site's default. Add
+    `--mem` to the request, and set `memory_limit` below it.)
 - **Exercises** (core: 1–3 required; run, inspect, adapt):
-  1. **The opening question, in full.** Adapt §4's query to give, for
-     each of the four genes, its name, position, and its count in
-     `WT_REP1` and `WT_REP2` (one join to `counts`, filtered by
-     sample). (*Checked*, `WT_REP1` / `WT_REP2`: YAR010C 17,585 /
-     8,031; YAR009C 39,591 / 18,656; CDC19 11,347 / 6,991; EFB1 1,557 /
-     968.)
+  1. **Two samples only.** Predict the number of rows, then adapt §4's
+     three-table query to `WT_REP1` and `WT_REP2` (`c.sample IN (…)`).
+     (8 rows, 4 genes × 2 samples, both in read pairs. *Checked*,
+     `WT_REP1` / `WT_REP2`: YAR010C 17,585 / 8,031; YAR009C 39,591 /
+     18,656; CDC19 11,347 / 6,991; EFB1 1,557 / 968.)
   2. **Same answer, two engines.** Per-sample totals from
      `yeast.duckdb` (§3) and from SQLite: create a typed `counts`
-     table in `ch19/results.sqlite` (`CREATE TABLE … STRICT`), load it
+     table in a new file, `ch19/counts.sqlite` (`rm -f` first, then
+     `CREATE TABLE … STRICT`), load it
      from DuckDB's export (`COPY counts TO 'ch19/counts_long.tsv'
      (DELIMITER '\t')`) with `.import --skip 1` (the table exists, so
      the header line would be data), and compare with Chapter 12
      (84,365 for `WT_REP1`; all five totals match, *checked*).
-  3. **Find the unmatched and the repeated.** For `runs` (one row per
-     run, §4) and `samples`, write one query that lists keys with no
-     partner and one that lists repeated keys; say what each finds
-     (none unmatched; `WT_REP1`, `RAP1_UNINDUCED_REP2` repeated in
-     `runs`; *checked*). `runs` was temporary in §4, so the exercise
-     makes it again.
+  3. **Find the unmatched and the repeated.** Make `runs` again (one
+     row per run, §4; it was temporary). Predict each answer, then
+     query: which `runs` rows have no sample, which samples have no
+     run, and which keys repeat in `runs`? (None, none, and `WT_REP1`
+     and `RAP1_UNINDUCED_REP2`; *checked*.)
   4. **From your language.** Run exercise 1's query from R (DBI) or
-     Python (duckdb), then open `ch19/yeast_txdb.sqlite` with RSQLite
-     or `sqlite3` and count transcripts per strand (63 on `+`, 60 on `-`, *checked*).
+     Python (duckdb), then, in the same language, open
+     `ch19/yeast_txdb.sqlite` (`RSQLite::SQLite()` or Python's
+     `sqlite3`) and count transcripts per strand (63 on `+`, 60 on `-`,
+     *checked* in both).
   5. **Many files as one table** (optional; four-run state): write one
      Parquet file per run from Chapter 10's eight FASTQs into
      `ch19/stats/`, then query `'ch19/stats/*.parquet'` with
-     `GROUP BY run` (*to check*: values).
+     `GROUP BY run ORDER BY run`. (*Checked*, reads / mean `avg_qual` /
+     reads below 20: SRR6357070 100,000 / 32.00 / 7,301; SRR6357071
+     100,000 / 32.20 / 6,924; SRR6357072 100,000 / 32.70 / 5,964;
+     SRR6357076 100,000 / 32.08 / 7,064. Raw reads, both mates: not
+     comparable with the count table's totals.)
 
 ## Examples and data
 
@@ -1301,55 +1505,57 @@ back right". Outcomes labeled in text, never color alone.
   *checked*.
 - **From the project, no download:** `yeast.duckdb` (4 tables:
   `samples` 5 rows, `results` 124, `counts` 620, `genes` 124;
-  1,323,008 bytes with DuckDB 1.5.5, *checked*; database files are not
+  2,371,584 bytes when first built with DuckDB 1.5.5, *checked*; database files are not
   byte-for-byte reproducible, so no MD5); `results.sqlite` (124 rows,
   all text; with the index after §7); `de_genes.tsv` (header + 4
   rows); `yeast_txdb.sqlite` (53,248 bytes, 123 transcripts, built
   with txdbmaker 1.2.0, RSQLite 3.54.1).
 - **Derived from the running dataset:** `ch19/read_stats.tsv` (MD5
   `1e032539741a28ae8315f14aca7694e6`, as Chapter 18; re-checked when
-  seqkit changes); `read_stats.parquet` (1,183,940 bytes, 10 row
+  seqkit changes); `read_stats.parquet` (1,183,940 bytes on the Mac, 1,207,325 on Linux, 10 row
   groups of 10,240 rows, 7,840 in the last) and
-  `read_stats_sorted.parquet` (990,537 bytes) written by DuckDB 1.5.5
+  `read_stats_sorted.parquet` (990,537 and 1,014,627 bytes) written by DuckDB 1.5.5
   with `ROW_GROUP_SIZE 10000` (*checked*).
 - **Key values** (*checked*): 4 genes with padj < 0.05 (YAR010C,
-  YAR009C, YAL038W/CDC19, YAL003W/EFB1); 106 tested, 18 `NULL`;
+  YAR009C, YAL038W/CDC19, YAL003W/EFB1); 106 with `padj`, 18 `NULL`;
   `WT_REP1` total 84,365; 868 rows and 168,730 after the doubling join;
   per-mate 32.05 / 3,049 and 31.94 / 4,252; sorted group 0 spans
   2.0–21.46; 7,301 reads below 20; SQLite 0 / 22 / 4.
 - **No new download**, so no `data/README.md` row and no manifest row.
 - **Where commands run:** laptop; same on a login node (small files);
-  §9 in an interactive job (*to check*).
+  §9's script as a batch job (*checked* on Nova, Ceres, and Atlas).
 
 ## Misconceptions
 
 New entries for `misconceptions.yml` (added when the plan is agreed):
 
 - `sql-equals-null`: "`WHERE padj = NULL` finds the rows with no
-  value." Reality: any comparison with `NULL` is neither true nor
-  false, so `= NULL` finds nothing, and missing values fall out of both
+  value." Reality: an ordinary comparison with `NULL` is neither true
+  nor false, so `= NULL` finds nothing, and missing values fall out of both
   `padj < 0.05` and `NOT (padj < 0.05)`. Use `IS NULL`. Probe: 124
   genes, 4 below 0.05, 102 not below; where are the rest? (`NULL`
   padj, 18 genes.) [§2 callout, `tbl-null-logic`, self-check]
-- `database-file-for-sharing`: "A database file is a good way to send
-  or archive a set of tables." Reality: a `.duckdb` file opens only in
-  DuckDB, and only in versions that read its storage format (a 2.0.1
-  file does not open in 1.5.5); share and archive TSV or Parquet,
-  exported with `COPY … TO`. (SQLite's file format is stable and
-  documented, and the Library of Congress lists it as a recommended
-  storage format, *checked* on SQLite's page; still one engine's
-  format.) Probe: a reviewer asks for your tables; you have
-  `yeast.duckdb`. What do you send? (TSV or Parquet exports, with
-  versions in the README.) [§5 callout, self-check]
+- `database-file-for-sharing`: "A `.duckdb` file is the best way to send
+  someone my tables." Reality: it opens only in DuckDB, and only in
+  versions that read its storage version (a 2.0.1 file with default
+  settings does not open in 1.5.5). Start from what the other person
+  needs: for a table, TSV or Parquet, exported with `COPY … TO`, with
+  columns, units, and the missing marker described. (If they need the
+  whole database with its keys, SQLite is the portable choice: the
+  format is documented and stable, and the Library of Congress lists it
+  among its preferred formats for datasets, *checked* 2026-12-15.)
+  Probe: a reviewer asks for your tables; you have `yeast.duckdb`. What
+  do you send? (TSV or Parquet exports with a README.) [§5 callout,
+  self-check]
 - `sqlite-checks-types`: "A column declared `INTEGER` holds only
   integers." Reality: in SQLite, declared types are preferences (type
   affinity): `'007'` becomes 7, and an untyped or `.import`ed table
   stores numbers as text, so comparisons silently go wrong; `STRICT`
   tables refuse what cannot be converted (`'abc'`), but still turn
-  `'007'` into 7. DuckDB enforces types and refuses to compare
-  text with a number. Probe: `SELECT count(*) … WHERE padj < 0.05`
-  gives 0 after `.import`; why? (Every value is text, and text sorts
-  after every number.) [§7 callout, self-check]
+  `'007'` into 7, as DuckDB does. DuckDB enforces types, and stopped at
+  the same query. Probe: `SELECT count(*) … WHERE padj < 0.05`
+  gives 0 after `.import`; why? (The columns have no type, every value
+  is text, and there text sorts after every number.) [§7 callout, self-check]
 
 Revisited (`chapters:` gains `19-databases`): `reader-keeps-text` (§2:
 DuckDB reads `NA` and makes the column text), `filter-drops-na` (§2:
@@ -1379,19 +1585,31 @@ it here would contradict it.
 
 All return HTTP 200 (*checked* 2026-12-14) unless marked.
 
-- DuckDB documentation: <https://duckdb.org/docs/stable/>;
-  concurrency <https://duckdb.org/docs/stable/connect/concurrency>;
-  Parquet <https://duckdb.org/docs/stable/data/parquet/overview>;
+- DuckDB documentation, the 1.5 pages, because the book runs 1.5.5 and
+  the `stable` addresses now lead to 2.0 (all ten return 200, *checked*
+  2026-12-15):
+  <https://duckdb.org/docs/1.5/>;
+  concurrency <https://duckdb.org/docs/1.5/connect/concurrency>;
+  Parquet <https://duckdb.org/docs/1.5/data/parquet/overview>;
   storage and versions
-  <https://duckdb.org/docs/stable/internals/storage>; tuning (threads,
-  memory) <https://duckdb.org/docs/stable/guides/performance/how_to_tune_workloads>;
-  `UNPIVOT` <https://duckdb.org/docs/stable/sql/statements/unpivot>.
+  <https://duckdb.org/docs/1.5/internals/storage>; tuning (threads,
+  memory) <https://duckdb.org/docs/1.5/guides/performance/how_to_tune_workloads>;
+  `UNPIVOT` <https://duckdb.org/docs/1.5/sql/statements/unpivot>;
+  constraints <https://duckdb.org/docs/1.5/sql/constraints>;
+  transactions <https://duckdb.org/docs/1.5/sql/statements/transactions>;
+  Parquet metadata <https://duckdb.org/docs/1.5/data/parquet/metadata>;
+  storage and memory on a server
+  <https://duckdb.org/docs/1.5/guides/performance/environment>.
 - DuckDB for R: <https://r.duckdb.org/>.
 - SQLite: SQL as SQLite understands it <https://sqlite.org/lang.html>;
   datatypes and affinity <https://sqlite.org/datatype3.html>; `STRICT`
   tables <https://sqlite.org/stricttables.html>; `EXPLAIN QUERY PLAN`
   <https://sqlite.org/eqp.html>; over a network
-  <https://sqlite.org/useovernet.html>.
+  <https://sqlite.org/useovernet.html>; the command line and `.import`
+  <https://sqlite.org/cli.html>; foreign keys
+  <https://sqlite.org/foreignkeys.html>.
+- Library of Congress, preferred formats for datasets:
+  <https://www.loc.gov/preservation/resources/rfs/data.html>.
 - Python `sqlite3` (parameters, "placeholders"):
   <https://docs.python.org/3/library/sqlite3.html>.
 - DBI <https://dbi.r-dbi.org/>; RSQLite <https://rsqlite.r-dbi.org/>;
@@ -1434,10 +1652,9 @@ the series rule). Two are already in `references.bib`.
   keys, for the curious; optional. (scite flags one citing paper
   arguing that fast-changing biological data fit fixed schemas poorly;
   a fair point to mention in the annotation.)
-- **Kinsella et al. 2011**, "Ensembl BioMarts: a hub for data
-  retrieval across taxonomic space", *Database*,
-  doi:10.1093/database/bar030. Probably better in Chapter 20; listed
-  here only if Chapter 20 does not take it.
+- Not here: **Kinsella et al. 2011**, the Ensembl BioMart paper
+  (doi:10.1093/database/bar030), belongs to Chapter 20, whose plan does
+  not list it yet.
 - Non-paper anchors: the DuckDB documentation and SQLite's "Datatypes
   in SQLite" page (official links above).
 
@@ -1449,8 +1666,8 @@ the series rule). Two are already in `references.bib`.
    variables).
 2. (done: 1.5.5's error has the same wording plus a `LINE 1:`
    pointer.)
-3. (done: it enforces it; message in §3.)
-4. Exercise 5's values (exercises 1–4 done).
+3. (done: it enforces it; message in §3, *Decisions* 8.)
+4. (done: exercises 1–5.)
 5. (done: works when every program opens it read-only, §5.)
 6. (done: the note prints once per session, and `~/.duckdb` is not
    created, §5.)
@@ -1458,18 +1675,20 @@ the series rule). Two are already in `references.bib`.
 8. txdbmaker's full output on standard error (§8) (done with the published pair: §8).
 9. **On Nova, Ceres, and Atlas**, in an interactive job
    (`--cpus-per-task=2 --mem=4G`): DuckDB's `threads` and
-   `memory_limit` defaults; `ch19/job_settings.sql` with `-init`; a `.duckdb` and a `.sqlite` file on
-   project storage (open, write, read; any lock errors).
-10. `file` and `od` on Linux/WSL (uutils) for the SQLite and DuckDB
-    files.
+   `memory_limit` defaults; §9's job as a real job; a `.duckdb` and a `.sqlite` file on
+   project storage (open, write, read; any lock errors). (done
+   2026-12-15: §9, `chapter_19_checks.md`.)
+10. (done 2026-12-15 on the clusters and WSL: `od` the same, GNU and
+    uutils; `file` differs by version, §7.)
 11. Box-drawing output in the theme's code font (alignment) and the
     widest boxes (§1's first box, 130; §3's `genes` preview, 88 characters: choose columns
     there; §4's join, 80).
 12. Fresh `pixi install --locked` with the combined Chapter 17 + 18 +
     19 pair: done on osx-64 and on linux-64 (Nova, Ceres, Atlas,
-    `chapter_18_checks.md`); osx-arm64 still to run. The upgrade from
+    `chapter_18_checks.md`), and on osx-arm64 (2026-12-15,
+    `chapter_19_checks.md`). Still to run: the upgrade from
     the pair before it. DuckDB for R, dbplyr, and txdbmaker **loading**
-    on linux-64 and osx-arm64 (*checked* only on osx-64).
+    *checked* on osx-64, linux-64, and osx-arm64.
 13. The `tests/catchup/ch20.sh` smoke run, on Linux in CI and on the
     Mac.
 14. Earlier chapters' captured R output with dbplyr and txdbmaker
@@ -1482,19 +1701,22 @@ the series rule). Two are already in `references.bib`.
    one combined pair and row for Chapters 17–19 (*Decisions* 2), in
    place 2026-12-14.
 2. Catch-up: `LAST_KNOWN` 20; `tests/catchup/ch20.sh` with the smoke
-   run; CI list; Chapter 19's first command at the end of
-   `tests/catchup/ch19.sh`.
+   run; CI list; `tests/catchup/ch19.sh`'s last command matched to
+   §1.
 3. Chapter 2's `tbl-setup-by-chapter`: the **20** row.
 4. `misconceptions.yml`: three new entries, four revisits.
 5. `PLAN_CHAPTERS.md` and `chapters/19-databases.qmd` stub: the topic
    list in the chapter's order, and a revision line (when the plan is
    agreed).
-6. `references.bib`: two to four new entries from their DOIs (Codd optional; Kinsella
-   only if Chapter 20 does not take it).
-7. Chapter 18 (when drafted): its forward links to `@sec-databases`
-   point at `@sec-databases-parquet` where they promise row-group
-   skipping.
+6. `references.bib`: two or three new entries from their DOIs (Codd optional).
+7. Chapter 18 (drafted): its sentence that promises skipping blocks of
+   rows (`18-efficient-formats.qmd`, line 825) points at
+   `@sec-databases-parquet` once that section exists.
 8. `index.qmd`: nothing changes (label stays core).
+9. `tests/apple-silicon/ch19/`: `boxes.sh` is copied from this plan;
+   replace it with `scripts/ch19_values.sh`, regenerate `expected.txt`
+   (`ch19.sh --expected`), push, and run the workflow again for 19.
+   Chapter 20 then needs its own run (`-f chapter=20` tests `ch20.sh`).
 
 ## Austin's notes
 
@@ -1502,8 +1724,9 @@ the series rule). Two are already in `references.bib`.
 
 ## Decisions (Austin, 2026-12-14)
 
-All seven open questions of the first draft, decided as recommended
-(in an interactive review); the text above follows them.
+The seven open questions of the first draft, decided as recommended
+(in an interactive review), and one from the plan's review (8); the
+text above follows them.
 
 1. **Nothing added to the project.** The database and every file of
    the chapter are practice files in `ch19/`; no snapshot, no
@@ -1533,11 +1756,67 @@ All seven open questions of the first draft, decided as recommended
    2.0.1's "Row Groups Scanned: 1 / 10" once as captured output,
    labeled with its version. Revisit the pin only if the book moves
    to an R release with a newer `r-duckdb`.
+8. **Primary keys declared in `build_db.sql`** (2026-12-15, found in
+   the review of the plan): four `ALTER TABLE … ADD PRIMARY KEY` lines,
+   so §1's "keys that stay unique" and `fig-ch19-schema`'s keys are
+   true of the reader's database, and §3 shows a duplicate refused.
+   Foreign keys are named, not declared.
+
+## Codex review (2026-12-15)
+
+`chapter_19_codex_review.md`, read point by point; every claim that
+could be run here was re-run in the scratch project first, and all of
+them reproduced.
+
+**Taken:**
+
+- The opening question is answered in §4 itself (20 rows, long, sorted,
+  with `layout`); exercise 1 adapts it to 8 rows.
+- The comparison is named, and counts carry their unit (read pairs or
+  reads). The totals per layout are gone: they added the two units up.
+- `with_padj` for `tested`; `FILTER (WHERE …)`.
+- Declared keys vs relationships that only match by value: text,
+  figure, and an anti-join check. Positions labeled; the empty-ID gap
+  of `regexp_extract()`.
+- `build_db.sql` in one transaction, run with `-bail`; SQLite files
+  start fresh (a second import gave 249 rows); the typed repair has its
+  own table.
+- §6 keeps "can be skipped", "filter in the scan", and "was skipped"
+  apart; the metadata query is shown, with casts; a self-check with
+  numbers, not Roman numerals.
+- §9: private temporary folder, variables tested first (an unset
+  `TMPDIR` silently gave an empty folder), writer closes before readers
+  open, one Parquet file per job.
+- The same SQL and columns in both language tabs; `counts_df`; exercise
+  4 in one language.
+- Storage version rather than engine version; sharing starts from what
+  the other person needs.
+- TxDb "backed by" SQLite; `transcripts()` not for `OrgDb`; services
+  apart from engines.
+- One SQL reference table, after the joins; folder partitioning
+  dropped; the BioMart paper left to Chapter 20; exercise 5's values;
+  a fuller `ch20.sh`.
+
+**Not taken, or only in part:**
+
+- *§5 and §9 as side paths:* they stay on the path. Running SQL from R
+  or Python is learning goal 4, and most readers work on a cluster.
+  Both are short, and §5 needs only one tab.
+- *dplyr and pandas equivalents only in the tabs:* they stay in
+  `tbl-sql-reference`; readers come from Chapter 14 and know those
+  verbs.
+- *Drop the `explore.R` / `explore.py` names:* kept, as in Chapter 18;
+  one line now says what they are.
+- *The chromosome self-check as wrong:* it was right (text order puts
+  `V` between `I` and `XVI`), but Roman numerals distract, so replaced.
+- *`FILTER` out of the beginner path:* kept in its standard spelling;
+  one query shows the 4, 102, and 18 side by side.
+- *DuckDB's mixed-type comparisons* stay a drafting note in §2, not
+  reader text.
 
 ## Open questions
 
-- **Primary keys in `build_db.sql`** (§3, found in the 2026-12-14
-  review): declare them, as recommended there, or leave them out and
-  reword §1's key idea ("keys that stay unique") and `fig-ch19-schema`?
-- Next: the *Checks to capture* (cluster ones on Nova,
-  Ceres, Atlas), then a Codex review of the plan if wanted.
+- None open.
+- Cluster checks done 2026-12-15 (`chapter_19_checks.md`).
+- Next: drafting. WSL and Apple silicon checked the same day. Left in
+  *Checks to capture*: the upgrade from the previous environment, and what the capture script and the browser show.

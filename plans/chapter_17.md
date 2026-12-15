@@ -313,7 +313,10 @@ Same form as Chapters 11–16 (`plans/book_folder_setup.md`; checklist in
     catch-up script's recovery branch (which runs `run_all.sh` when
     Chapter 8's results are missing) doing what it does now.
   - **Environment:** the new packages (*Environment* below) and a row
-    for the new pair at the end of `setup/env-versions.tsv`.
+    for the new pair at the end of `setup/env-versions.tsv`. **In
+    place 2026-12-14** as one pair shared with Chapters 18 and 19 (row
+    `2026-12-14-ch17-19`): their packages are added too, and no
+    package this chapter uses changed version.
   - **Downloads:** `genes.gff.gz` and `ngscheckmate.bed` are practice
     files, so no `manifest.tsv` rows unless a later chapter needs them;
     both get rows in `data/README.md` (series rule: every third-party

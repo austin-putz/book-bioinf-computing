@@ -756,7 +756,7 @@ div.csl-indent {
 <div class="callout-body-container callout-body">
 <p>By the end of this chapter you should be able to:</p>
 <ol type="1">
-<li>Tell a text file from a binary one by its first bytes, and name the tool that reads each binary format you meet.</li>
+<li>Use a file’s first bytes to work out what kind of file it probably is, and name the tool that reads each binary format you meet.</li>
 <li>Explain what a text table loses on the way to disk and back (types, digits, leading zeros), and what a binary format keeps.</li>
 <li>Save and reload an object in R’s <code>.rds</code> and Python’s pickle, and say why neither is for sharing or archiving.</li>
 <li>Write a Parquet file that R and Python both read with the same types, read only the columns you need, and explain why a file stored by column is fast to read.</li>
@@ -821,7 +821,7 @@ results/align/SRR6357070.sorted.bam.bai: SAMtools BAI (BAM indexing …</code></
 <div id="tbl-ch18-magic" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-magic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byte that is not a printable character shows as a three-digit octal number, such as <code>037</code>.
+Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files, as the commands here write them. Other settings can change them: an <code>.rds</code> saved without compression is not gzip, and older pickles start differently. A byte that is not a printable character shows as a three-digit octal number, such as <code>037</code>.
 </figcaption>
 <div aria-describedby="tbl-ch18-magic-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -841,10 +841,10 @@ Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byt
 <tr class="odd">
 <td style="text-align: left;">text (TSV, FASTA, GTF)</td>
 <td style="text-align: left;">its first characters</td>
-<td style="text-align: left;"><code>ASCII text</code></td>
+<td style="text-align: left;"><code>ASCII text</code>; <code>UTF-8</code> text if it has characters such as é</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">gzip (<code>.gz</code>, and R’s <code>.rds</code>, §4)</td>
+<td style="text-align: left;">gzip (<code>.gz</code>, and an <code>.rds</code> as <code>saveRDS()</code> writes it, §4)</td>
 <td style="text-align: left;"><code>037 213</code> (<code>1f 8b</code> with <code>-t x1</code>)</td>
 <td style="text-align: left;"><code>gzip compressed data</code></td>
 </tr>
@@ -875,7 +875,7 @@ Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byt
 </tr>
 <tr class="even">
 <td style="text-align: left;">HDF5 (<code>.h5ad</code>, §7)</td>
-<td style="text-align: left;"><code>211 H D F</code></td>
+<td style="text-align: left;"><code>211 H D F \r \n 032 \n</code></td>
 <td style="text-align: left;"><code>Hierarchical Data Format (version 5) data</code></td>
 </tr>
 </tbody>
@@ -898,9 +898,11 @@ Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byt
 </div>
 <p><strong>Where code runs.</strong> Everything runs on the laptop, from the project folder, in seconds; a login node would do too. The shell commands are for everyone, and they make every file the chapter looks at. Steps in R or Python are <strong>R | Python</strong> tabs: follow the language you know, and if you know neither yet, read the text between them. Keep their code in two practice files:</p>
 <ul>
-<li><strong>R:</strong> <code>ch18/explore.R</code>. Run its lines in the R console of <a href="12-r-essentials.html#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a>, started in the project folder.</li>
+<li><strong>R:</strong> <code>ch18/explore.R</code>. Run its lines in the R console of <a href="12-r-essentials.html#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a>, started in the project folder with <code>pixi run R</code>.</li>
 <li><strong>Python:</strong> <code>ch18/explore.py</code>. Run it from the project folder with <code>pixi run python ch18/explore.py</code>, or line by line in Python (<a href="13-python-essentials.html#sec-python-essentials-run" class="quarto-xref"><span>Section 13.2</span></a>).</li>
 </ul>
+<p>Each tab carries on from the tabs before it. If you skip ahead, first run the earlier <code>library()</code> or <code>import</code> lines. If one of them says <code>there is no package called 'arrow'</code> or <code>No module named 'pyarrow'</code>, your book environment is older than this chapter: see <em>Before you start</em>.</p>
+<p>Every output was captured on the book’s laptop; <code>scripts/ch18_values.sh</code> in the book’s repository reruns them and stops if a number the text relies on differs.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> A colleague sends <code>results.txt</code>. <code>file</code> says <code>gzip compressed data</code>. What do you know, what do you not know yet, and how would you find out?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -941,7 +943,7 @@ Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byt
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="ex">0000004</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Seven bytes as text, four as a number. Before you read on: how many bytes would <code>50000000</code> take each way?</p>
-<p>Nine as text (eight digits and the newline), and still four as an integer: a 4-byte integer takes four bytes whatever its value, up to about 2 billion. <code>cat ch18/n.bin</code> would show noise, because those four bytes are not characters. (Why they look backwards, the smallest part first, is in <a href="36-numbers-encodings.html" class="quarto-xref"><span>Chapter 36</span></a>.)</p>
+<p>Nine as text (eight digits and the newline), and still four as an integer: a 4-byte integer takes four bytes whatever its value, up to about 2 billion. <code>cat ch18/n.bin</code> would show noise, because those four bytes are not characters. Nor does the file say what they are: you had to tell <code>od</code> to read a 4-byte integer. (The bytes look backwards because laptops and clusters store the smallest part first, called <strong>little-endian</strong>: <a href="36-numbers-encodings.html" class="quarto-xref"><span>Chapter 36</span></a>.)</p>
 <p>R and Python can write the same four bytes. The tabs are optional:</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
@@ -1066,6 +1068,7 @@ Table&nbsp;18.1: Magic numbers: the first bytes of this chapter’s files. A byt
 <li><strong>The writer chose how many digits to keep.</strong> Base R’s <code>write.table()</code> writes 15 significant digits, so <code>0.1 + 0.2</code>, which the computer holds as <code>0.30000000000000004</code>, became <code>0.3</code>. readr’s <code>write_tsv()</code> and pandas’ <code>to_csv()</code> write enough digits to get the same number back.</li>
 <li><strong>The reader guessed the types.</strong> The file holds <code>007</code>, but <code>read.delim()</code> and pandas take it for a number and give <code>7</code>. readr guesses text. Giving the type yourself works with every reader.</li>
 </ul>
+<p>The reader matters for the digits too. These two numbers came back equal with readr, but of 1,000 random numbers written by <code>write_tsv()</code>, <code>read_tsv()</code> returned 131 that differed in about the last digit. <code>read.delim()</code> returned all 1,000 exactly from the same file, as pandas does from its own. The difference is far too small to matter for an analysis, but <code>==</code> sees it: compare computed numbers with a tolerance (<code>all.equal()</code>, <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>).</p>
 <p>You have a file of the first kind already: <code>data/counts/deseq2_results.tsv</code> was written by <code>write.table()</code>, and its first mean is <code>0.137526730807469</code>, 15 digits. For a results table that is plenty. It matters when you test whether two numbers are exactly equal, or when you expect to get your object back unchanged.</p>
 <div id="fig-text-vs-binary" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1158,7 +1161,7 @@ Figure&nbsp;18.1: Top: one number as text (seven characters) and as binary (a 4-
 </figcaption>
 </figure>
 </div>
-<p>Now the general rule. A <strong>text format</strong> stores characters: the writer decides how many digits to write, and each reader works out the types again. A <strong>binary format</strong> stores typed values: a 4-byte integer, an 8-byte decimal number, a piece of text with its length. The binary formats in this chapter, used as shown here, give back the values and types that went in. (That is a property of each format and its settings. A format can also store fewer digits on purpose, to save space.) <a href="#tbl-text-binary" class="quarto-xref">Table&nbsp;<span>18.2</span></a> compares the two.</p>
+<p>Now the general rule. A <strong>text format</strong> stores characters: the writer decides how many digits to write, and each reader works out the types again. A <strong>binary format</strong> stores values as the computer holds them: a 4-byte integer, a <code>double</code> (an 8-byte number that can have decimals), a piece of text with its length. Unlike the bare <code>n.bin</code>, the table formats in this chapter also store each column’s type, and used as shown here they give back the values and types that went in. (That is a property of each format and its settings. A format can also store fewer digits on purpose, to save space.) <a href="#tbl-text-binary" class="quarto-xref">Table&nbsp;<span>18.2</span></a> compares the two.</p>
 <div id="tbl-text-binary" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-text-binary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1197,17 +1200,17 @@ Table&nbsp;18.2: Text and binary files compared.
 <tr class="even">
 <td style="text-align: left;">Digits</td>
 <td style="text-align: left;">as many as the writer wrote</td>
-<td style="text-align: left;">all of them</td>
+<td style="text-align: left;">all of them, unless told to keep fewer</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Size</td>
 <td style="text-align: left;">larger; gzip helps a lot</td>
-<td style="text-align: left;">smaller, when it is encoded or compressed</td>
+<td style="text-align: left;">often smaller, when it is encoded or compressed</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Reading</td>
-<td style="text-align: left;">slower: every number is parsed</td>
-<td style="text-align: left;">faster; some can read only a part</td>
+<td style="text-align: left;">every number has to be parsed</td>
+<td style="text-align: left;">often faster; some can read only a part</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">In twenty years</td>
@@ -1229,11 +1232,11 @@ Table&nbsp;18.2: Text and binary files compared.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Reality.</strong> The writer decides how many digits to write: base R’s <code>write.table()</code> writes 15, so <code>0.1 + 0.2</code> does not come back equal. And every reader guesses the types again, which can drop leading zeros. Use a writer that keeps the digits, give the types when you read, or save the table in a format that stores both.</p>
+<p><strong>Reality.</strong> The writer decides how many digits to write: base R’s <code>write.table()</code> writes 15, so <code>0.1 + 0.2</code> does not come back equal. And every reader guesses the types again, which can drop leading zeros. Use a writer that keeps the digits and give the types when you read. If the numbers must come back exactly, save the table in a format that stores both, such as Parquet.</p>
 </div>
 </div>
 <div class="check">
-<p><strong>Check yourself.</strong> You compute <code>p &lt;- 1 / 3</code> in R and save it with <code>write.table()</code>; the file says <code>0.333333333333333</code>. Read back, is it equal to <code>1 / 3</code>? And with readr’s <code>write_tsv()</code>?</p>
+<p><strong>Check yourself.</strong> You compute <code>p &lt;- 1 / 3</code> in R and save it with <code>write.table()</code>; the file says <code>0.333333333333333</code>. Read back with <code>read.delim()</code>, is it equal to <code>1 / 3</code>? And if readr’s <code>write_tsv()</code> wrote the file?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1246,7 +1249,7 @@ Table&nbsp;18.2: Text and binary files compared.
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Not with <code>write.table()</code>: it kept 15 digits, and this number needs 16. With <code>write_tsv()</code> the file says <code>0.3333333333333333</code>, and it is equal. The writer decides, not the number.</p>
+<p>Not with <code>write.table()</code>: it kept 15 digits, and this number needs 16. With <code>write_tsv()</code> the file says <code>0.3333333333333333</code>, and it is equal. A reader cannot bring back digits that the writer left out.</p>
 </div>
 </div>
 </div>
@@ -1305,8 +1308,10 @@ Table&nbsp;18.2: Text and binary files compared.
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> wc <span class="at">-c</span> ch18/read_stats.tsv.gz</span>
 <span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="ex">888092</span> ch18/read_stats.tsv.gz</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>A header and 100,000 reads, 4.9 MB as text and 0.89 MB with gzip. (That is GNU gzip, as on Linux and from Homebrew in <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>. The <code>gzip</code> that comes with macOS gives 888,567 bytes: the same data, packed slightly differently.) This is a small table for a computer and already too long to read by eye; a full sequencing run has tens of millions of reads.</p>
-<p>Three facts about it will matter:</p>
+<p>A header and 100,000 reads, 50,000 from each mate. <strong>Check that count before you go on.</strong> If seqkit cannot read a file it prints an error, but the loop carries on and leaves a shorter table that looks fine. With any number other than 100,001, fix what the error names and run the whole block again, from the <code>printf</code> line.</p>
+<p>The table is 4.9 MB as text and 0.89 MB with gzip. (That is GNU gzip, as on Linux and from Homebrew in <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>. The <code>gzip</code> that comes with macOS gives 888,567 bytes: the same data, packed slightly differently.) This is a small table for a computer and already too long to read by eye; a full sequencing run has tens of millions of reads.</p>
+<p><code>length</code> is in bases and <code>gc</code> is a percentage. <code>avg_qual</code> is one score per read, averaged the way seqkit does it, through the error probabilities (<a href="15-fasta-fastq.html#sec-fasta-fastq-averages" class="quarto-xref"><span>Section 15.7</span></a>).</p>
+<p>Three facts about the table will matter:</p>
 <ul>
 <li><code>run</code> is <code>SRR6357070</code> on every row. Those 100,000 copies take 1.1 of the 4.9 million bytes.</li>
 <li><code>read_id</code> has 50,000 different values, each used twice, once per mate. So a row is named by <code>read_id</code> and <code>mate</code> together.</li>
@@ -1340,7 +1345,7 @@ Table&nbsp;18.2: Text and binary files compared.
 <pre><strong>Terminal (laptop)</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="Terminal (laptop)"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rscript -e: run R code; col_types: one letter per column (c =</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># text, i = whole number, d = decimal); na: what counts as missing;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># text, i = whole number, d = double); na: what counts as missing;</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># saveRDS(): save one R object to a file</span></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run Rscript <span class="at">-e</span> <span class="st">'</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="st">  reads &lt;- readr::read_tsv("ch18/read_stats.tsv", col_types = "cicidd",</span></span>
@@ -1372,7 +1377,7 @@ Table&nbsp;18.2: Text and binary files compared.
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> <span class="fu">identical</span>(<span class="fu">as.data.frame</span>(reads), <span class="fu">as.data.frame</span>(back))</span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span>] <span class="cn">TRUE</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>as.data.frame()</code> is there because <code>read_tsv()</code> attaches notes about how the file was read to its result, and the saved copy does not carry them in the same form. The columns are identical.</p>
+<p><code>as.data.frame()</code> drops the notes that <code>read_tsv()</code> attaches to its result, so that only the columns are compared. One of those notes is a link to something in this R session’s memory, which no file can save: without <code>as.data.frame()</code> the answer is <code>FALSE</code>. The columns are identical.</p>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
 <div class="code-with-filename">
@@ -1401,7 +1406,7 @@ Table&nbsp;18.2: Text and binary files compared.
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ch18/read_stats.pkl:</span> XENIX 8086 relocatable or 80286 small model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>An <code>.rds</code> is R’s own format inside gzip. The pickle is a wrong guess: its first bytes, <code>80 05</code>, happen to fit <code>file</code>’s rule for programs of XENIX, an operating system of the 1980s. A short signature is easy to match by accident.</p>
-<p>Turning an object in memory into bytes that can be read back is called <strong>serialization</strong>. It works for almost any object, not only tables: a fitted model, a DESeq2 result, a list of plots. That is the use of these formats: keeping an object between two steps of <strong>your own</strong> analysis, in <strong>one</strong> language. <a href="#tbl-native-formats" class="quarto-xref">Table&nbsp;<span>18.3</span></a> gives their limits.</p>
+<p>Turning an object in memory into bytes that can be read back is called <strong>serialization</strong>. It works for most objects, not only tables: a fitted model, a DESeq2 result, a list of plots. (The exceptions are objects tied to the running session, such as an open file or a database connection.) That is the use of these formats: keeping an object between two steps of <strong>your own</strong> analysis, in <strong>one</strong> language. <a href="#tbl-native-formats" class="quarto-xref">Table&nbsp;<span>18.3</span></a> gives their limits.</p>
 <div id="tbl-native-formats" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-native-formats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1432,7 +1437,7 @@ Table&nbsp;18.3: The languages’ own formats.
 </tr>
 <tr class="even">
 <td style="text-align: left;">Holds</td>
-<td style="text-align: left;">one object of any kind</td>
+<td style="text-align: left;">one object, almost any kind</td>
 <td style="text-align: left;">several objects and their names</td>
 <td style="text-align: left;">one object, almost any kind</td>
 </tr>
@@ -1444,13 +1449,13 @@ Table&nbsp;18.3: The languages’ own formats.
 </tr>
 <tr class="even">
 <td style="text-align: left;">Compressed</td>
-<td style="text-align: left;">yes, gzip</td>
-<td style="text-align: left;">yes, gzip</td>
+<td style="text-align: left;">gzip by default</td>
+<td style="text-align: left;">gzip by default</td>
 <td style="text-align: left;">not by default</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Depends on versions</td>
-<td style="text-align: left;">the object’s package must be installed</td>
+<td style="text-align: left;">an object from a package needs that package</td>
 <td style="text-align: left;">the same</td>
 <td style="text-align: left;">can fail with another version of pandas or Python</td>
 </tr>
@@ -1546,7 +1551,7 @@ Table&nbsp;18.3: The languages’ own formats.
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="R console (laptop): ch18/explore.R"><pre class="sourceCode r transcript code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> <span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(arrow))</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> <span class="co"># read_parquet() (arrow); as_data_frame = FALSE keeps it as an</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> <span class="co"># Arrow table, whose $schema is the types stored in the file</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> <span class="co"># Arrow table, whose $schema is the column names and types</span></span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> tab <span class="ot">&lt;-</span> <span class="fu">read_parquet</span>(<span class="st">"ch18/read_stats.parquet"</span>,</span>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="sc">+</span>                     <span class="at">as_data_frame =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> tab<span class="sc">$</span>schema</span>
@@ -1567,8 +1572,8 @@ Table&nbsp;18.3: The languages’ own formats.
 <pre><strong>Python (laptop): ch18/explore.py</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="Python (laptop): ch18/explore.py"><pre class="sourceCode python transcript code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="im">import</span> pyarrow.parquet <span class="im">as</span> pq</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="co"># read_schema(): the types stored in the file, without the</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="co"># extra notes R keeps there (remove_metadata)</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="co"># read_schema(): the column names and types, without the</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="co"># extra notes R keeps in the file (remove_metadata)</span></span>
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> schema <span class="op">=</span> pq.read_schema(<span class="st">"ch18/read_stats_r.parquet"</span>)</span>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">print</span>(schema.remove_metadata())</span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>run: string</span>
@@ -1581,7 +1586,7 @@ Table&nbsp;18.3: The languages’ own formats.
 </div>
 </div>
 </div>
-<p>The two schemas agree: <code>int32</code>, a 4-byte integer, for <code>mate</code> and <code>length</code>; <code>double</code>, an 8-byte decimal number, for <code>gc</code> and <code>avg_qual</code>. Both files mark the same 87 GC values as missing. The one difference is a name: R’s file says <code>string</code> and Python’s <code>large_string</code>, two kinds of text that both languages read. Nobody had to give the types again: <strong>they travel with the file</strong>.</p>
+<p>The two schemas agree: <code>int32</code>, a 4-byte integer, for <code>mate</code> and <code>length</code>; <code>double</code> for <code>gc</code> and <code>avg_qual</code>. Both files mark the same 87 GC values as missing. The one difference is a name, <code>string</code> or <code>large_string</code>: two ways to hold text in memory (§6). In the Parquet files themselves, both are the same type of text. Nobody had to give the types again: <strong>they travel with the file</strong>.</p>
 <p><strong>The trap: guesses travel too.</strong> Now write the table after letting readr guess the types, to a file of its own:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -1602,7 +1607,7 @@ read_id: string
 length: double
 gc: double
 avg_qual: double</code></pre>
-<p><code>mate</code> and <code>length</code> are now <code>double</code>: readr reads every number as a decimal unless told otherwise. Whoever opens this file gets that guess:</p>
+<p><code>mate</code> and <code>length</code> are now <code>double</code>: readr guesses <code>double</code> for every column of numbers, whole or not. Whoever opens this file gets that guess:</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Python</a></li></ul>
 <div class="tab-content" data-group="language">
@@ -1634,7 +1639,7 @@ avg_qual: double</code></pre>
 </div>
 </div>
 </div>
-<p>The missing values changed as well: without <code>na =</code>, readr keeps <code>NaN</code> as a number, so this file marks no GC value as missing. Set the types, and what counts as missing, when you read the text, before you write Parquet.</p>
+<p>The missing values changed as well: without <code>na =</code>, readr keeps <code>NaN</code> as a number, so this file marks no GC value as missing. That is easy to overlook: R’s <code>is.na()</code> and pandas’ <code>isna()</code> count 87 in either file. Other tools may keep the two apart. Set the types, and what counts as missing, when you read the text, before you write Parquet.</p>
 <p><strong>Read only what you need.</strong> For the average quality of each mate, two of the six columns are enough:</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset" data-group="language">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">R</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Python</a></li></ul>
@@ -1679,7 +1684,7 @@ avg_qual: double</code></pre>
 </div>
 </div>
 </div>
-<p>Mate 2 is a little worse than mate 1 on average, and more of its reads are below 20, as is common for the second read of a pair. The text file gives the same answer (<em>Check your understanding</em>, at the end), but a program has to go through all of it.</p>
+<p><code>mean_qual</code> is the mean of the reads’ scores, and <code>low</code> counts reads, not bases. Mate 2 is a little worse than mate 1 on average, and more of its reads are below 20, as is common for the second read of a pair. The text file gives the same answer (<em>Check your understanding</em>, at the end), but a program has to go through all of it.</p>
 <p><strong>Why that works.</strong> A text table is stored row after row. Parquet stores all the values of one column together, then the next column (<a href="#fig-row-vs-column" class="quarto-xref">Figure&nbsp;<span>18.2</span></a>). At the end of the file is a <strong>footer</strong>: the schema, the number of rows, and where each column starts and how many bytes it takes. <a href="#tbl-ch18-columns" class="quarto-xref">Table&nbsp;<span>18.4</span></a> sets those sizes beside the text file’s.</p>
 <div id="fig-row-vs-column" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -1869,14 +1874,14 @@ avg_qual: double</code></pre>
 
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-row-vs-column-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;18.2: The same table by row, as text, and by column, as Parquet. Reading one column of a text file means reading all of it. A Parquet reader starts at the footer and goes to the columns it needs.
+Figure&nbsp;18.2: The same table by row, as text, and by column, as Parquet. Reading one column of a text file means reading all of it. A Parquet reader starts at the footer and goes to the columns it needs. This file is one block of rows; a large file repeats this layout, one block after another.
 </figcaption>
 </figure>
 </div>
 <div id="tbl-ch18-columns" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;18.4: Size of each column of the per-read table, as text (with the tab or newline after each value) and in <code>ch18/read_stats.parquet</code>.
+Table&nbsp;18.4: Size of each column of the per-read table, as text (with the tab or newline after each value, without the header line) and in <code>ch18/read_stats.parquet</code> (encoded and compressed, without the footer).
 </figcaption>
 <div aria-describedby="tbl-ch18-columns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1954,7 +1959,7 @@ Table&nbsp;18.4: Size of each column of the per-read table, as text (with the ta
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="R console (laptop): ch18/explore.R"><pre class="sourceCode r transcript code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> <span class="co"># read_parquet_metadata() (nanoparquet): what the footer holds</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> f <span class="ot">&lt;-</span> <span class="st">"ch18/read_stats.parquet"</span></span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> meta <span class="ot">&lt;-</span> nanoparquet<span class="sc">::</span><span class="fu">read_parquet_metadata</span>(f)</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> <span class="co"># column_chunks: one row per column; keep its name and its size</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="sc">&gt;</span> <span class="co"># column_chunks: one row per column in each row group (here one)</span></span>
 <span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> <span class="fu">data.frame</span>(<span class="at">column =</span> <span class="fu">unlist</span>(meta<span class="sc">$</span>column_chunks<span class="sc">$</span>path_in_schema),</span>
 <span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="sc">+</span>            <span class="at">bytes =</span> meta<span class="sc">$</span>column_chunks<span class="sc">$</span>total_compressed_size)</span>
 <span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    column  bytes</span>
@@ -1994,7 +1999,7 @@ Table&nbsp;18.4: Size of each column of the per-read table, as text (with the ta
 <div id="tbl-ch18-sizes" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch18-sizes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in milliseconds, the mean of five reads after one warm-up read, on one laptop (an Intel Mac, 2026-12-14); yours will differ. Every read fills a whole table in memory. The text files are read with the column types given, as in §4.
+Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in milliseconds, the mean of five reads after one warm-up read, on one laptop (an Intel Mac, 2026-12-14; <code>scripts/ch18_values.R</code> and <code>scripts/ch18_values.py</code>); yours will differ. Every read fills a whole table in memory. The text files are read with the column types given, as in §4.
 </figcaption>
 <div aria-describedby="tbl-ch18-sizes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2058,7 +2063,7 @@ Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in millise
 <td style="text-align: left;">R, Python, DuckDB, and many more</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><code>read_stats_zstd.parquet</code> (compressed with zstd)</td>
+<td style="text-align: left;"><code>read_stats_zstd.parquet</code> (compressed with zstd; Python’s)</td>
 <td style="text-align: right;">735,003</td>
 <td style="text-align: right;">22</td>
 <td style="text-align: right;">6</td>
@@ -2079,7 +2084,7 @@ Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in millise
 </figure>
 </div>
 </div>
-<p>Gzipped text is <em>smaller</em> than Parquet with its default compression here. The default, snappy, is chosen for speed; zstd packs tighter and gives the smallest file of all. At this size no read time matters, but the order is worth knowing. Parquet and Feather are read at least twice as fast as the text table, in both languages. The pickle is fastest because nothing in it is compressed, and it is the largest file. In R the <code>.rds</code> is slowest: it has to be decompressed first. The case for Parquet is all of it together: types that are kept, columns read one at a time, speed, and one file for every language.</p>
+<p>Gzipped text is <em>smaller</em> than Parquet with its default compression here. The default, snappy, is chosen for speed; zstd packs tighter and gives the smallest of these files. At this size no read time matters, and another table could give another order. For this one, Parquet and Feather were read at least twice as fast as the text, in both languages. The pickle was fastest and is the largest file: nothing in it is compressed. The <code>.rds</code> was the slowest in R, and not mainly because of gzip: saved without compression, it was only a little faster. The case for Parquet is all of it together: types that are kept, columns read one at a time, speed, and one file for every language.</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2107,7 +2112,7 @@ Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in millise
 </div>
 </div>
 <div class="check">
-<p><strong>Check yourself.</strong> R wrote a Parquet file. In pandas, its <code>mate</code> column reads <code>1.0</code>, <code>2.0</code>. What happened, and where do you fix it?</p>
+<p><strong>Check yourself.</strong> R wrote a Parquet file. In pandas, its <code>mate</code> column reads <code>1.0</code>, <code>2.0</code>. What probably happened, how do you make sure, and where do you fix it?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2120,7 +2125,7 @@ Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in millise
 </div>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The table in R had <code>mate</code> as a double, because readr guessed it, and the file kept that type. Fix it in R: give <code>col_types</code> when reading the text, then write the file again.</p>
+<p>Probably the table in R had <code>mate</code> as a double, because readr guessed it, and the file kept that type. Look at the schema to make sure. If it says <code>double</code>, fix it in R: give <code>col_types</code> when reading the text, then write the file again. If it says <code>int32</code>, the file is fine, and the column has a missing value: pandas then shows whole numbers as <code>1.0</code>.</p>
 </div>
 </div>
 </div>
@@ -2208,7 +2213,7 @@ Table&nbsp;18.5: The same 100,000-row table in seven files. Times are in millise
 </div>
 </div>
 </div>
-<p>That is how people work with tables larger than their computer’s memory. Asking such questions in SQL is <a href="19-databases.html" class="quarto-xref"><span>Chapter 19</span></a>. Two other tools you will see named: <a href="https://pola.rs/">Polars</a>, a fast table library for Python built on Arrow, and <a href="https://rdatatable.gitlab.io/data.table/">data.table</a> in R, whose <code>fread()</code> reads large text files quickly.</p>
+<p>That is how people work with tables larger than their computer’s memory: read only the part you need. That part must still fit, because pandas loads every matching row, and so does <code>collect()</code> in R. Asking such questions in SQL is <a href="19-databases.html" class="quarto-xref"><span>Chapter 19</span></a>. Two other tools you will see named: <a href="https://pola.rs/">Polars</a>, a fast table library for Python built on Arrow, and <a href="https://rdatatable.gitlab.io/data.table/">data.table</a> in R, whose <code>fread()</code> reads large text files quickly.</p>
 </section>
 <section id="sec-efficient-formats-hdf5" class="level2 page-columns page-full" data-number="18.7">
 <h2 data-number="18.7" class="anchored" data-anchor-id="sec-efficient-formats-hdf5"><span class="header-section-number">18.7</span> HDF5 and <code>.h5ad</code>: a matrix with its tables</h2>
@@ -2474,7 +2479,7 @@ Figure&nbsp;18.3: Left: part of <code>ch18/counts.h5ad</code>. Right: its matrix
 <span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a><span class="er">&gt;</span> <span class="fu">dim</span>(<span class="fu">h5read</span>(<span class="st">"ch18/counts.h5ad"</span>, <span class="st">"/X"</span>, <span class="at">native =</span> <span class="cn">TRUE</span>))</span>
 <span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a>[<span class="dv">1</span>]   <span class="dv">5</span> <span class="dv">124</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The paths that end in <code>/values</code> are how this version of anndata stores text columns. Another version may store them differently, so list the file first. R also has readers for the whole <code>.h5ad</code>: <a href="https://bioconductor.org/packages/zellkonverter/">zellkonverter</a> and the newer <a href="https://bioconductor.org/packages/anndataR/">anndataR</a>, which needs R 4.5 or later, newer than this book’s environment.</p>
+<p>The paths that end in <code>/values</code> are how this version of anndata stores text columns; <code>mask</code>, beside each, marks the missing ones (none here). Another version may store them differently, so list the file first, and see the <a href="https://anndata.readthedocs.io/en/stable/fileformat-prose.html">format’s description</a> for the rest. R also has readers for the whole <code>.h5ad</code>: <a href="https://bioconductor.org/packages/zellkonverter/">zellkonverter</a> and the newer <a href="https://bioconductor.org/packages/anndataR/">anndataR</a>, which needs R 4.5 or later, newer than this book’s environment.</p>
 </div>
 <div id="tabset-9-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-9-2-tab">
 <div class="code-with-filename">
@@ -2499,7 +2504,7 @@ Figure&nbsp;18.3: Left: part of <code>ch18/counts.h5ad</code>. Right: its matrix
 </div>
 <p>YAL068C’s five counts, 4, 4, 3, 4, and 20, are the ones in <code>data/counts/gene_counts.tsv</code>. But Python says the matrix is 5 × 124 and R says 124 × 5. Two separate things are going on:</p>
 <ul>
-<li><strong>A rule about meaning.</strong> AnnData puts <strong>observations</strong> (samples, or cells) in rows and <strong>variables</strong> (genes) in columns. Bioconductor packages such as DESeq2 put genes in rows. <code>make_h5ad.py</code> used <code>.T</code> to turn <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>’s table around.</li>
+<li><strong>A rule about meaning.</strong> AnnData puts <strong>observations</strong> (samples, or cells) in rows and <strong>variables</strong> (genes) in columns. DESeq2, and the <code>SummarizedExperiment</code> object that many Bioconductor packages share, put genes in rows. <code>make_h5ad.py</code> used <code>.T</code> to turn <a href="12-r-essentials.html" class="quarto-xref"><span>Chapter 12</span></a>’s table around.</li>
 <li><strong>A rule about storage.</strong> HDF5 stores a matrix row by row, and R fills a matrix column by column. rhdf5 does not rearrange the numbers, so R shows the matrix turned; <code>native = TRUE</code> shows it as stored.</li>
 </ul>
 <p>So check the dimension names before you use a matrix from a file.</p>
@@ -2513,10 +2518,10 @@ Figure&nbsp;18.3: Left: part of <code>ch18/counts.h5ad</code>. Right: its matrix
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Reality.</strong> It does for DESeq2 and the rest of Bioconductor. AnnData and Scanpy put samples or cells in rows, and an HDF5 matrix read into R may appear turned. Look at the row and column names, not at the convention you are used to.</p>
+<p><strong>Reality.</strong> It does for DESeq2 and Bioconductor’s <code>SummarizedExperiment</code>. AnnData and Scanpy put samples or cells in rows, and an HDF5 matrix read into R may appear turned. Look at the row and column names, not at the convention you are used to.</p>
 </div>
 </div>
-<p><strong>Is it worth it?</strong> Not for this matrix: <code>counts.h5ad</code> is 39,632 bytes, and the two text tables it came from are 3,240 together. The structure costs more than the data. It pays off for tens of thousands of cells by tens of thousands of genes, where most counts are zero: such a matrix is stored <strong>sparse</strong> (only the values that are not zero, and where they are), and HDF5 can cut it into compressed blocks, so that a program reads one part without the rest. That is where you will meet these files (<a href="#tbl-ch18-single-cell" class="quarto-xref">Table&nbsp;<span>18.6</span></a>); the Transcriptomics book works with them.</p>
+<p><strong>Is it worth it?</strong> Not for this matrix: <code>counts.h5ad</code> is 39,632 bytes, and the two text tables it came from are 3,240 together. The structure takes more room than the data, though one file that keeps the matrix and its tables together can still be worth having. The room pays off for tens of thousands of cells by tens of thousands of genes, where most counts are zero: such a matrix is stored <strong>sparse</strong> (only the values that are not zero, and where they are), and HDF5 can cut it into compressed blocks, so that a program can read one part without the rest. <code>counts.h5ad</code> uses none of this: every count is stored, uncompressed, in one piece. And the reader has to ask for a part: <code>ad.read_h5ad()</code> loads the whole file unless you add <code>backed="r"</code>, which leaves the matrix on disk. That is where you will meet these files (<a href="#tbl-ch18-single-cell" class="quarto-xref">Table&nbsp;<span>18.6</span></a>); the Transcriptomics book works with them.</p>
 <div class="wide-table">
 <div id="tbl-ch18-single-cell" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2573,7 +2578,7 @@ Table&nbsp;18.6: Single-cell files you will see named.
 <tr class="even">
 <td style="text-align: left;"><code>.zarr</code></td>
 <td style="text-align: left;"><a href="https://zarr.dev/">Zarr</a>; anndata writes it too</td>
-<td style="text-align: left;">the same idea as HDF5, as many small files in a folder; made for cloud storage</td>
+<td style="text-align: left;">the same idea as HDF5, usually as a folder of many small files; made for cloud storage</td>
 <td style="text-align: left;"><code>ad.read_zarr()</code></td>
 <td style="text-align: left;">anndataR</td>
 </tr>
@@ -2583,7 +2588,7 @@ Table&nbsp;18.6: Single-cell files you will see named.
 </figure>
 </div>
 </div>
-<p>One message to recognize: HDF5 locks a file while a program has it open. <code>unable to lock file</code>, or only <code>unable to open file</code> from <code>h5ls</code>, often means that another program, such as your own R or Python session, still has it open. Close it there.</p>
+<p>One message to recognize: HDF5 locks a file while a program has it open. Several programs can read it at once, but nothing else can open it while one has it open for <strong>writing</strong>, and nothing can write to it while others read. <code>unable to lock file</code> means that: close the file in the other program, often your own R or Python session. <code>h5ls</code> says only <code>unable to open file</code>, and it says the same when the path is wrong or the file is not HDF5, so check those first.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> You read a colleague’s <code>.h5ad</code> in R and find genes in the columns. Is the file broken?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -2637,7 +2642,7 @@ Table&nbsp;18.7: A format for the job.
 <tr class="odd">
 <td style="text-align: left;">1. Small table for a person</td>
 <td style="text-align: left;">TSV or CSV</td>
-<td style="text-align: left;">anyone can open it; say which columns are text, since a spreadsheet guesses types too (<a href="14-tabular-data.html#sec-tabular-data-spreadsheets" class="quarto-xref"><span>Section 14.3</span></a>)</td>
+<td style="text-align: left;">anyone can open it; say which columns are text, since a spreadsheet guesses types too, and import it with those columns set to text (<a href="14-tabular-data.html#sec-tabular-data-spreadsheets" class="quarto-xref"><span>Section 14.3</span></a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">2. Large table, several languages</td>
@@ -2680,7 +2685,7 @@ Table&nbsp;18.7: A format for the job.
 <li>what each column is, and its <strong>unit</strong>;</li>
 <li>how <strong>missing values</strong> are written (<code>NA</code>, an empty cell, <code>NaN</code>). §5 showed one reader taking <code>NaN</code> for a number.</li>
 </ul>
-<p>Smaller is not always better, either. A CRAM is smaller than its BAM because it leaves the reference sequence out, and it cannot be read without it (<a href="16-sam-bam-cram.html#sec-sam-bam-cram-cram" class="quarto-xref"><span>Section 16.6</span></a>). Ask what a file needs beside it.</p>
+<p>Smaller is not always better, either. The usual kind of CRAM is smaller than its BAM largely because it leaves the reference sequence out, and it cannot be read in full without that same reference (<a href="16-sam-bam-cram.html#sec-sam-bam-cram-cram" class="quarto-xref"><span>Section 16.6</span></a>). Ask what a file needs beside it.</p>
 <div class="wide-table">
 <div id="tbl-ch18-formats" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2704,14 +2709,14 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <td style="text-align: left;">TSV, CSV</td>
 <td style="text-align: left;">text</td>
 <td style="text-align: left;"><code>head</code>, <code>less -S</code></td>
-<td style="text-align: left;"><code>read_tsv()</code> (readr); <code>fread()</code> (data.table) for large files</td>
-<td style="text-align: left;"><code>pd.read_csv()</code></td>
+<td style="text-align: left;"><code>read_tsv()</code>, <code>read_csv()</code> (readr); <code>fread()</code> (data.table) for large files</td>
+<td style="text-align: left;"><code>pd.read_csv()</code>, with <code>sep="\t"</code> for TSV</td>
 <td style="text-align: left;">small tables, people, sharing</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>.tsv.gz</code></td>
 <td style="text-align: left;">compressed text</td>
-<td style="text-align: left;"><code>gzip -dc f \| head</code></td>
+<td style="text-align: left;"><code>gzip -dc</code>, piped to <code>head</code></td>
 <td style="text-align: left;">the same readers</td>
 <td style="text-align: left;">the same reader</td>
 <td style="text-align: left;">larger text tables</td>
@@ -2768,7 +2773,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <td style="text-align: left;">BCF</td>
 <td style="text-align: left;">binary VCF, compressed</td>
 <td style="text-align: left;"><code>bcftools view</code></td>
-<td style="text-align: left;">—</td>
+<td style="text-align: left;">convert it to <code>.vcf.gz</code> first (see below)</td>
 <td style="text-align: left;">pysam</td>
 <td style="text-align: left;">variants, large files (<a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>)</td>
 </tr>
@@ -2786,10 +2791,23 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </figure>
 </div>
 </div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Pitfall: <code>readVcf()</code> does not read BCF
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Given a <code>.bcf</code>, VariantAnnotation’s <code>readVcf()</code> (version 1.52.0) does not stop with an error. It reads the binary bytes as if they were text and returns nonsense: for a test file of three variants, two rows with position 0 and no alleles. Convert the file first with <code>bcftools view -Oz -o calls.vcf.gz calls.bcf</code>, and compare the number of variants with what you expect.</p>
+</div>
+</div>
 <div class="check">
 <p><strong>Check yourself.</strong> Which format do you choose for a table deposited with a paper, and what goes beside it?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2798,7 +2816,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>One that the repository accepts and that several languages read: TSV for most tables, Parquet for a very large one. Not a pickle or an <code>.rds</code> alone. Beside it, a README with the format and package versions, each column’s meaning and unit, and how missing values are written.</p>
 </div>
@@ -2809,9 +2827,9 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <section id="sec-efficient-formats-summary" class="level2" data-number="18.9">
 <h2 data-number="18.9" class="anchored" data-anchor-id="sec-efficient-formats-summary"><span class="header-section-number">18.9</span> Summary</h2>
 <ul>
-<li><strong>Every file is bytes.</strong> The first few, the magic number, say what most files are. <code>file</code> reads them and guesses; <code>od</code> shows them.</li>
+<li><strong>Every file is bytes.</strong> The first few, the magic number, are a good clue to what a file is. <code>file</code> reads them and guesses; <code>od</code> shows them; opening the file with its own tool confirms it.</li>
 <li><strong>Text</strong> is readable everywhere, but the writer decides the digits and every reader guesses the types again. <strong>Binary</strong> formats store typed values and need their own library. Binary does not mean compressed.</li>
-<li><strong><code>.rds</code> and pickle</strong> save any object for your own next step, in one language. Do not share or archive them, and do not open a pickle from someone you do not trust.</li>
+<li><strong><code>.rds</code> and pickle</strong> save most objects for your own next step, in one language. Do not share or archive them, and do not open a pickle from someone you do not trust.</li>
 <li><strong>Parquet</strong> stores a table by column, with its types. R and Python read the same file and can read only some columns. Set the types before you write: guesses are kept too.</li>
 <li><strong>Arrow</strong> is the same idea in memory; <strong>Feather</strong> is Arrow in a file.</li>
 <li><strong>HDF5</strong> is a tree of arrays in one file, and <strong><code>.h5ad</code></strong> is the arrangement single-cell tools use. Check which way round a matrix is.</li>
@@ -2834,7 +2852,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </div>
 <p>Then compare with the same summary from <code>ch18/read_stats.parquet</code> in §5’s tab, in R or in Python. How many of the file’s columns did each way have to read?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2843,7 +2861,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <pre class="console"><code>1   32.05   3049
 2   31.94   4252</code></pre>
@@ -2858,7 +2876,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <div class="check">
 <p><strong>Exercise 1: which column costs most?</strong> Write the table again with zstd compression, to its own file: in Python, <code>reads.to_parquet("ch18/read_stats_zstd.parquet", compression="zstd")</code>; in R, <code>write_parquet(reads, "ch18/read_stats_zstd.parquet", compression = "zstd")</code>. (<code>reads</code> is the table from §4.) Compare its size and its columns’ sizes with <a href="#tbl-ch18-columns" class="quarto-xref">Table&nbsp;<span>18.4</span></a>. Which column does zstd help most, and which not at all?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2867,7 +2885,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-20" class="callout-20-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>735,003 bytes from Python, 735,461 from R, instead of about 1,202,000. From Python’s file:</p>
 <table class="caption-top table">
@@ -2919,25 +2937,6 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <div class="check">
 <p><strong>Exercise 2: do the zeros survive?</strong> Make a table with the IDs <code>007</code>, <code>010</code>, and <code>100</code>. Write it to TSV and to Parquet, and read both back with your language’s defaults. What do you get each time?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>From the TSV, pandas and R’s <code>read.delim()</code> give the numbers 7, 10, 100; readr keeps the text. From Parquet, every reader gives the text <code>007</code>, <code>010</code>, <code>100</code>: the file says that the column is text.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 3: four runs.</strong> This one needs the three extra runs of <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>. Change §3’s loop to go over every run in <code>data/meta/reads.tsv</code>, writing <code>ch18/four_runs.tsv</code>, then make its <code>.gz</code> and its Parquet file. Are the sizes four times those of one run?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -2948,6 +2947,25 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>From the TSV, pandas and R’s <code>read.delim()</code> give the numbers 7, 10, 100; readr keeps the text. From Parquet, every reader gives the text <code>007</code>, <code>010</code>, <code>100</code>: the file says that the column is text.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 3: four runs.</strong> This one needs the three extra runs of <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>. Change §3’s loop to go over every run in <code>data/meta/reads.tsv</code>, writing <code>ch18/four_runs.tsv</code>, then make its <code>.gz</code> and its Parquet file. (First check that <code>reads.tsv</code> has five lines, a header and four runs, and that <code>data/raw/</code> has eight <code>.fastq.gz</code> files; if not, the catch-up script adds what is missing.) Are the sizes four times those of one run?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -2961,7 +2979,16 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">awk</span> <span class="at">-v</span> run=<span class="st">"</span><span class="va">$run</span><span class="st">"</span> <span class="at">-v</span> m=<span class="st">"</span><span class="va">$m</span><span class="st">"</span> <span class="st">'BEGIN { OFS = "\t" } { print run, m, $0 }'</span> <span class="dt">\</span></span>
 <span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">&gt;&gt;</span> ch18/four_runs.tsv</span>
 <span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span></span>
-<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Must be 400001: a header and 4 x 100,000 reads</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="fu">wc</span> <span class="at">-l</span> ch18/four_runs.tsv</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-c</span> ch18/four_runs.tsv <span class="op">&gt;</span> ch18/four_runs.tsv.gz</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a><span class="co"># As in §4 and §5: read with the types given, then write Parquet</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a><span class="ex">pixi</span> run python <span class="at">-c</span> <span class="st">'</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a><span class="st">import pandas as pd</span></span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a><span class="st">reads = pd.read_csv("ch18/four_runs.tsv", sep="\t",</span></span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a><span class="st">                    dtype={"mate": "int32", "length": "int32"})</span></span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a><span class="st">reads.to_parquet("ch18/four_runs.parquet")'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>400,001 lines. The text is 19,518,281 bytes, the <code>.gz</code> about 3.5 million, and the Parquet file (types set as in §4, default compression) about 4.6 million: each close to four times one run’s. The read IDs fill most of the file, and every run brings 50,000 new ones.</p>
 </div>
@@ -2971,7 +2998,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 <div class="check">
 <p><strong>Exercise 4: same counts, two orientations.</strong> Read <code>ch18/counts.h5ad</code> in your language and show that YAL068C’s five counts equal its row in <code>data/counts/gene_counts.tsv</code>. Which dimension did you pick the gene from?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2980,7 +3007,7 @@ Table&nbsp;18.8: Quick reference: how to look inside each format. The first byte
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-23" class="callout-23-contents callout-collapse collapse">
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Both give 4, 4, 3, 4, 20. With rhdf5’s default the gene is a row, <code>x["YAL068C", ]</code>; in anndata it is a column, <code>adata[:, "YAL068C"]</code>. <code>grep YAL068C data/counts/gene_counts.tsv</code> prints the row to compare with.</p>
 </div>

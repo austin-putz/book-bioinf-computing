@@ -1,0 +1,40 @@
+# Tests one chapter on an Apple silicon Mac (osx-arm64), by hand only.
+# GitHub's macos-latest machines are Apple silicon and free for public
+# repositories. The log is public: no account names or private paths.
+#   gh workflow run apple-silicon.yml -f chapter=19
+#   gh run watch
+# What it runs: tests/apple-silicon/run.sh
+name: Apple silicon check
+
+on:
+  workflow_dispatch:
+    inputs:
+      chapter:
+        description: "Chapter number (3 or later)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  chapter:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      CHAPTER: ${{ inputs.chapter }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: this must be Apple silicon
+        run: |
+          sw_vers; sysctl -n machdep.cpu.brand_string
+          test "$(uname -m)" = arm64
+      - name: Chapter 1's tools, GNU first on PATH
+        run: |
+          brew install --quiet bash coreutils findutils gnu-sed gnu-tar grep gawk gzip
+          for tool in coreutils findutils gnu-sed gnu-tar grep gawk; do
+            echo "$(brew --prefix)/opt/$tool/libexec/gnubin" >> "$GITHUB_PATH"
+          done
+          echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+      - name: the chapter
+        run: bash tests/apple-silicon/run.sh "$CHAPTER"

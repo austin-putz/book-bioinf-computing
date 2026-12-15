@@ -144,6 +144,18 @@ missing (another clone), carry on without it.
   `_variables.yml` (used in chapters as `{{< var setup-url >}}`); point
   it at a release tag, not `main`, once the environment is tagged.
   Tests: `make check-setup`, `tests/catchup/` (CI: `catchup.yml`).
+- **Testing on Apple silicon (osx-arm64)** (2026-12-15): Austin's Mac is
+  Intel, so use GitHub Actions, free for this public repo. No rented
+  Mac needed. Run by hand, for any chapter from 3 on, when its
+  environment is published or its draft is done:
+  `gh workflow run apple-silicon.yml -f chapter=NN`, then
+  `gh run watch`. It tests what is pushed, not local changes. A fresh
+  M-series Mac gets Chapter 1's tools and runs
+  `tests/apple-silicon/run.sh NN`: the catch-up test, then
+  `tests/apple-silicon/chNN.sh` if there is one (the chapter's own
+  commands, compared with values from the Intel Mac; copy `ch19.sh`).
+  The log is public: nothing private in it. Not for hands-on checks
+  (VS Code, screenshots).
 - `scripts/`: code that produces numbers or files shown in the book, named
   by chapter (e.g., `ch01_file_sizes.R` measures Chapter 1's file sizes).
   Code, so MIT. The chapter names the script beside the result.

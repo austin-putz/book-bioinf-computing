@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="bedtools-ops-title"
+     data-step-labels="intersect -u|merge|complement|getfasta -s">
+  <title id="bedtools-ops-title">Four bedtools operations on intervals of one chromosome, I, of length 100, with ticks every 10. File A has three intervals in BED numbers (0-based, half-open): a1 10–30, a2 50–60, a3 70–90. File B has two: b1 25–45 and b2 85–95. Step 1, intersect -u: a1 and a3 overlap a B interval and are kept, once each; a2 overlaps nothing and is dropped. Step 2, merge: A and B together, sorted and merged, give 10–45, 50–60, and 70–95. Step 3, complement: with the genome file's length of 100, the gaps the merged intervals leave are 0–10, 45–50, 60–70, and 95–100. Step 4, getfasta -s: the minus-strand interval I 2166 2169 PAU8_start 0 - reads C A T on the plus strand; with -s, bedtools returns its reverse complement, A T G.</title>
+  <desc data-caption="1">intersect -u keeps each A interval that overlaps a B interval, once: a1 and a3.</desc>
+  <desc data-caption="2">merge joins intervals that overlap or touch: five become three.</desc>
+  <desc data-caption="3">complement gives what the merged intervals leave out; it needs the genome file for the chromosome's length.</desc>
+  <desc data-caption="4">getfasta -s reads a minus-strand interval as its reverse complement: CAT becomes ATG.</desc>
+  <defs><marker id="bedtools-ops-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-muted"/></marker></defs>
+  <g>
+    <line x1="130" y1="18" x2="130" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="185" y1="18" x2="185" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="240" y1="18" x2="240" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="295" y1="18" x2="295" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="350" y1="18" x2="350" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="405" y1="18" x2="405" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="460" y1="18" x2="460" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="515" y1="18" x2="515" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="570" y1="18" x2="570" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="625" y1="18" x2="625" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+    <line x1="680" y1="18" x2="680" y2="192" class="stroke-line" stroke-width="1" stroke-dasharray="2 4"/>
+  </g>
+  <g>
+    <text x="20" y="40" font-size="13" font-weight="700" class="fill-given">A</text>
+    <text x="36" y="40" font-size="12" class="mono">a.bed</text>
+    <rect x="185" y="24" width="110" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="240" y="39" font-size="12" text-anchor="middle">a1 10–30</text>
+    <rect x="405" y="24" width="55" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="432.5" y="39" font-size="12" text-anchor="middle">a2 50–60</text>
+    <rect x="515" y="24" width="110" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="570" y="39" font-size="12" text-anchor="middle">a3 70–90</text>
+    <text x="20" y="72" font-size="13" font-weight="700" class="fill-given">B</text>
+    <text x="36" y="72" font-size="12" class="mono">b.bed</text>
+    <rect x="267.5" y="56" width="110" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="322.5" y="71" font-size="12" text-anchor="middle">b1 25–45</text>
+    <rect x="597.5" y="56" width="55" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="625" y="71" font-size="12" text-anchor="middle">b2 85–95</text>
+  </g>
+  <g data-show="1" data-hide="2">
+    <text x="20" y="112" font-size="13" font-weight="700" class="mono">intersect -u</text>
+    <rect x="185" y="96" width="110" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="240" y="111" font-size="12" text-anchor="middle">a1 10–30</text>
+    <rect x="405" y="96" width="55" height="22" rx="3" class="stroke-muted" fill="none" stroke-dasharray="4 3"/>
+    <text x="432.5" y="111" font-size="12" text-anchor="middle" class="fill-muted">a2 ✗</text>
+    <rect x="515" y="96" width="110" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="570" y="111" font-size="12" text-anchor="middle">a3 70–90</text>
+    <text x="432.5" y="134" font-size="12" text-anchor="middle" class="fill-muted">no overlap: dropped</text>
+  </g>
+  <g data-show="2">
+    <text x="20" y="112" font-size="13" font-weight="700" class="mono">merge</text>
+    <rect x="185" y="96" width="192.5" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="281.25" y="111" font-size="12" text-anchor="middle">10–45</text>
+    <rect x="405" y="96" width="55" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="432.5" y="111" font-size="12" text-anchor="middle">50–60</text>
+    <rect x="515" y="96" width="137.5" height="22" rx="3" class="fill-given-soft stroke-given"/>
+    <text x="583.75" y="111" font-size="12" text-anchor="middle">70–95</text>
+  </g>
+  <g data-show="3">
+    <text x="20" y="152" font-size="13" font-weight="700" class="mono">complement</text>
+    <rect x="130" y="136" width="55" height="22" rx="3" class="fill-muted-soft stroke-muted" stroke-dasharray="4 3"/>
+    <text x="157.5" y="174" font-size="12" text-anchor="middle" class="fill-muted">0–10</text>
+    <rect x="377.5" y="136" width="27.5" height="22" rx="3" class="fill-muted-soft stroke-muted" stroke-dasharray="4 3"/>
+    <text x="391.25" y="174" font-size="12" text-anchor="middle" class="fill-muted">45–50</text>
+    <rect x="460" y="136" width="55" height="22" rx="3" class="fill-muted-soft stroke-muted" stroke-dasharray="4 3"/>
+    <text x="487.5" y="174" font-size="12" text-anchor="middle" class="fill-muted">60–70</text>
+    <rect x="652.5" y="136" width="27.5" height="22" rx="3" class="fill-muted-soft stroke-muted" stroke-dasharray="4 3"/>
+    <text x="666.25" y="174" font-size="12" text-anchor="middle" class="fill-muted">95–100</text>
+  </g>
+  <g>
+    <line x1="130" y1="192" x2="680" y2="192" class="stroke-ref" stroke-width="3"/>
+    <line x1="130" y1="192" x2="130" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="130" y="214" font-size="12" text-anchor="middle" class="mono">0</text>
+    <line x1="185" y1="192" x2="185" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="185" y="214" font-size="12" text-anchor="middle" class="mono">10</text>
+    <line x1="240" y1="192" x2="240" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="240" y="214" font-size="12" text-anchor="middle" class="mono">20</text>
+    <line x1="295" y1="192" x2="295" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="295" y="214" font-size="12" text-anchor="middle" class="mono">30</text>
+    <line x1="350" y1="192" x2="350" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="350" y="214" font-size="12" text-anchor="middle" class="mono">40</text>
+    <line x1="405" y1="192" x2="405" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="405" y="214" font-size="12" text-anchor="middle" class="mono">50</text>
+    <line x1="460" y1="192" x2="460" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="460" y="214" font-size="12" text-anchor="middle" class="mono">60</text>
+    <line x1="515" y1="192" x2="515" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="515" y="214" font-size="12" text-anchor="middle" class="mono">70</text>
+    <line x1="570" y1="192" x2="570" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="570" y="214" font-size="12" text-anchor="middle" class="mono">80</text>
+    <line x1="625" y1="192" x2="625" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="625" y="214" font-size="12" text-anchor="middle" class="mono">90</text>
+    <line x1="680" y1="192" x2="680" y2="199" class="stroke-ref" stroke-width="1.5"/>
+    <text x="680" y="214" font-size="12" text-anchor="middle" class="mono">100</text>
+    <text x="20" y="197" font-size="13" font-weight="700" class="fill-ref">chrom I</text>
+    <text x="20" y="214" font-size="12" class="fill-ref">genome file:</text>
+    <text x="20" y="231" font-size="12" class="mono fill-ref">I  100</text>
+  </g>
+  <g data-show="4">
+    <rect x="20" y="248" width="680" height="118" rx="8" class="fill-surface stroke-line"/>
+    <text x="40" y="272" font-size="13" font-weight="700" class="mono">getfasta -s</text>
+    <text x="140" y="272" font-size="13">on a minus-strand interval:</text>
+    <text x="318" y="272" font-size="13" class="mono fill-given">I  2166  2169  PAU8_start  0  -</text>
+    <text x="40" y="310" font-size="13">plus strand, as stored</text>
+    <rect x="196" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="209" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">C</text>
+    <rect x="226" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="239" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">A</text>
+    <rect x="256" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="269" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">T</text>
+    <text x="190" y="336" font-size="12" text-anchor="middle" class="fill-muted">5′</text>
+    <text x="288" y="336" font-size="12" text-anchor="middle" class="fill-muted">3′</text>
+    <line x1="300" y1="304" x2="420" y2="304" class="stroke-muted" stroke-width="1.5" marker-end="url(#bedtools-ops-arrow)"/>
+    <text x="360" y="296" font-size="12" text-anchor="middle" class="mono">-s</text>
+    <text x="360" y="324" font-size="12" text-anchor="middle" class="fill-muted">reverse: TAC</text>
+    <text x="360" y="340" font-size="12" text-anchor="middle" class="fill-muted">complement: ATG</text>
+    <rect x="440" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="453" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">A</text>
+    <rect x="470" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="483" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">T</text>
+    <rect x="500" y="290" width="26" height="28" rx="3" class="fill-ref-soft stroke-ref"/>
+    <text x="513" y="309" font-size="14" text-anchor="middle" font-weight="700" class="mono">G</text>
+    <text x="434" y="336" font-size="12" text-anchor="middle" class="fill-muted">5′</text>
+    <text x="532" y="336" font-size="12" text-anchor="middle" class="fill-muted">3′</text>
+    <text x="550" y="302" font-size="13">minus strand,</text>
+    <text x="550" y="319" font-size="13">read 5′ to 3′:</text>
+    <text x="550" y="336" font-size="13">a start codon</text>
+    <text x="40" y="356" font-size="12" class="fill-muted">without -s, getfasta returns the plus strand: CAT</text>
+  </g>
+</svg>

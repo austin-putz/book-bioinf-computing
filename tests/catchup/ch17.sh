@@ -42,4 +42,10 @@ import pysam
 with pysam.AlignmentFile("results/align/SRR6357070.sorted.bam", "rb") as bam:
     print(bam.count("I", 163999, 165000))')
 [[ $py == 13267 ]]
-# Chapter 17's first commands go here once it is drafted.
+
+step "Chapter 17's first commands: one gene in three files"
+[[ $(gzip -dc data/ref/genes.gtf.gz | grep 'gene_name "CDC19"' | cut -f 1-5,7 | wc -l) -eq 5 ]]
+[[ $(pixi run samtools faidx data/ref/genome.fa I:71786-71788 | tail -n 1) == ATG ]]
+[[ $(pixi run samtools view -c results/align/SRR6357070.sorted.bam I:71786-73288) -eq 11093 ]]
+[[ $(pixi run bedtools --version) == "bedtools v2.31.1" ]]
+[[ $(pixi run bcftools --version | head -n 1) == "bcftools 1.24" ]]

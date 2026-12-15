@@ -30,7 +30,7 @@ row even when the paper names the package (BWA, Subread, BLAST+).
 
 The [tool cards](#sec-software-cards) then show eight of these tools at
 work on small test data, one command each: six on the book's yeast
-reads, minimap2 on chloroplast reads, and bcftools on a tiny
+reads, minimap2 on chloroplast reads, and bcftools on a small
 hand-written VCF.
 
 ::: {.callout-note}
@@ -245,27 +245,26 @@ gzip -dc genes.gtf.gz > genes.gtf
 `transcriptome.fa` holds exactly the 124 transcripts in `genes.gtf`
 (the folder's other transcript file adds a GFP transgene).
 
-**3. A tiny VCF for the bcftools card.** Five made-up records on yeast
-chromosome I, written for the book: a stand-in, not real variants.
-`printf` repeats its pattern for each group of six values, and `\t`
-writes the tabs a VCF needs.
+**3. A small VCF for the bcftools card.** @sec-intervals-variants's
+toy VCF: four records for two samples on yeast chromosome I, checked
+against the genome (they are written for the book, not real calls).
+`\t` writes the tabs a VCF needs.
 
 ```{.bash filename="Terminal (laptop)"}
-# The four header lines (%s: one value, then a new line); > starts the file
-printf '%s\n' \
-  '##fileformat=VCFv4.2' \
-  '##contig=<ID=I,length=230218>' \
-  '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">' \
-  '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">' > tiny.vcf
-# The column names; >> adds to the end of the file
-printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n' >> tiny.vcf
-# The five records, six values each
-printf 'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n' \
-  1200 A G 50 31 0/1 \
-  5400 C T 12 6 0/1 \
-  20150 G GA 45 28 1/1 \
-  88001 T C 60 40 0/1 \
-  150300 AT A 8 4 0/1 >> tiny.vcf
+# Five definition lines (##), the header line (#CHROM), then four
+# records for samples A and B; { } sends every printf to one file
+{
+  printf '##fileformat=VCFv4.2\n'
+  printf '##contig=<ID=I,length=230218>\n'
+  printf '##FILTER=<ID=LowQual,Description="Quality below 30">\n'
+  printf '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">\n'
+  printf '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+  printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB\n'
+  printf 'I\t335\t.\tA\tG\t50\tPASS\tDP=31\tGT\t0/1\t1/1\n'
+  printf 'I\t1309\t.\tCA\tC\t40\tPASS\tDP=20\tGT\t0/1\t0/0\n'
+  printf 'I\t71841\t.\tG\tGT\t35\tPASS\tDP=25\tGT\t1/1\t./.\n'
+  printf 'I\t71842\t.\tA\tT,G\t20\tLowQual\tDP=9\tGT\t1/2\t0/1\n'
+} > toy.vcf
 # Back to practice/appB, where the cards run
 cd ..
 ```
@@ -952,18 +951,18 @@ minimap2: long reads aligned to a reference.
 What it does
 :   Works on VCF and BCF files: views, filters, merges, normalizes,
     and (with `mpileup` and `call`) calls variants. Here it keeps the
-    records of the tiny VCF that pass a quality and a depth filter.
+    records of a small VCF that pass a quality and a depth filter.
 
 Use it when / not when
 :   Any VCF or BCF task on the command line. Overlaps of variants with
     genes: bedtools. Variants in your own Python code: pysam.
 
 Inputs
-:   `inputs/tiny.vcf` from the setup: five made-up records on yeast
-    chromosome I (@sec-intervals-variants).
+:   `inputs/toy.vcf` from the setup: @sec-intervals-variants's four
+    records for two samples on yeast chromosome I.
 
 Outputs
-:   `bcftools/tiny.filtered.vcf` (559 bytes).
+:   `bcftools/toy.filtered.vcf` (617 bytes).
 
 Typical command
 :   ::: {.compute-note}
@@ -976,8 +975,8 @@ Typical command
     # -o: the output file
     pixi run -e tools bcftools view \
       -i 'QUAL>=20 && INFO/DP>=10' \
-      -o bcftools/tiny.filtered.vcf \
-      inputs/tiny.vcf
+      -o bcftools/toy.filtered.vcf \
+      inputs/toy.vcf
     ```
 
     The expression asks for quality at least 20 and read depth (the
@@ -988,7 +987,7 @@ Sanity check
 
     ```{.bash filename="Terminal (laptop)"}
     # -v: lines NOT matching; -c: count them; ^#: starts with #
-    grep -vc '^#' bcftools/tiny.filtered.vcf
+    grep -vc '^#' bcftools/toy.filtered.vcf
     ```
 
     ```{.console}
@@ -1003,17 +1002,17 @@ What to look at
 
     ```{.bash filename="Terminal (laptop)"}
     # -v: lines NOT matching; ^##: starts with ##
-    grep -v '^##' bcftools/tiny.filtered.vcf
+    grep -v '^##' bcftools/toy.filtered.vcf
     ```
 
     ```{.console}
-    #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	sampleA
-    I	1200	.	A	G	50	PASS	DP=31	GT	0/1
-    I	20150	.	G	GA	45	PASS	DP=28	GT	1/1
-    I	88001	.	T	C	60	PASS	DP=40	GT	0/1
+    #CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	A	B
+    I	335	.	A	G	50	PASS	DP=31	GT	0/1	1/1
+    I	1309	.	CA	C	40	PASS	DP=20	GT	0/1	0/0
+    I	71841	.	G	GT	35	PASS	DP=25	GT	1/1	./.
     ```
 
-    Positions 5400 (QUAL 12, DP 6) and 150300 (QUAL 8, DP 4) are gone.
+    Position 71842 (QUAL 20, DP 9) is gone: its depth is below 10.
     bcftools also adds `##bcftools_viewCommand` to the header: the file
     records how it was made.
 

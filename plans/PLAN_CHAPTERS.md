@@ -49,6 +49,12 @@ names, lengths, and digests can prove, the two average qualities,
 format-aware mate checks, and a supplied FASTQ check script; R | Python
 tabsets read records (Biostrings joins the book environment, with
 pixi's post-link setting). Topics in the chapter's order.
+Revised 2026-12-13 (Chapter 17 plan; chapter drafted 2026-12-14): coordinates
+move first and GTF before BED; adds GFF3 beside GTF, a real BED and a
+real VCF from the running dataset, indel normalization, every index
+file in one table, a supplied annotation check script, and R | Python
+tabsets (bedtools, bcftools, rtracklayer, VariantAnnotation, and
+pyranges1 join the book environment). Topics in the chapter's order.
 
 **Guiding idea:** most readers will work on a Linux HPC cluster (SCINet
 Ceres/Atlas, ISU Nova, and similar), with a laptop for editing, small
@@ -432,11 +438,27 @@ linking to the Proteomics & Metabolomics book.
 
 ### 17. Intervals, annotation, and variants [core]
 
-- BED, GFF3, GTF
-- 0-based vs 1-based coordinates, shown on a tiny interval
-- VCF structure
-- `bgzip` and `tabix`
-- `bedtools` basics
+- 0-based vs 1-based coordinates, shown on a tiny interval (a 10-base
+  toy) and a real start codon; who counts which way (formats, region
+  strings, R, Python)
+- GTF and GFF3: the nine columns, attributes read by a parser, the
+  feature hierarchy, a two-exon transcript (span vs spliced length);
+  the fixture's gffread-made GFF3 beside the GTF
+- BED: columns, a real BED from the fixture, GTF to BED without an
+  off-by-one, sorting intervals; checked against a region string
+- `bedtools` basics: `intersect`, `merge`, `complement`, `getfasta`;
+  mismatched chromosome names give zero overlaps and exit 0
+- VCF structure: header, fixed columns, genotypes, indels and their
+  padding base, normalization (`bcftools norm`); a toy VCF and a real
+  one called from Chapter 16's BAM (caller as a black box); bcftools
+  `view`/`query`
+- `bgzip` and `tabix`: plain gzip vs BGZF, sorting rules, a stale
+  index; every index file in one table
+- A supplied script (`src/09_check_annotation.sh`) checks the GTF
+  against the genome and writes an indexed transcript BED
+- R | Python tabsets: rtracklayer, GenomicRanges, VariantAnnotation |
+  pyranges1, pysam (the same interval prints 1-based in R, 0-based in
+  Python)
 
 ### 18. Efficient data formats [overview]
 

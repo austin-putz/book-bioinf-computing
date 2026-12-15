@@ -102,22 +102,20 @@ fetch "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=$
 gzip -dc genome.fa.gz > genome.fa
 gzip -dc genes.gtf.gz > genes.gtf
 
-# Tiny VCF: a stand-in made for the book (not real variants), on yeast
-# chromosome I. To be replaced by Chapter 17's fixture once it exists.
-# Written with printf (the same commands as the appendix's setup block):
-# pasted tabs are less reliable than \t.
-printf '%s\n' \
-  '##fileformat=VCFv4.2' \
-  '##contig=<ID=I,length=230218>' \
-  '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">' \
-  '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">' > tiny.vcf
-printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tsampleA\n' >> tiny.vcf
-printf 'I\t%s\t.\t%s\t%s\t%s\tPASS\tDP=%s\tGT\t%s\n' \
-  1200 A G 50 31 0/1 \
-  5400 C T 12 6 0/1 \
-  20150 G GA 45 28 1/1 \
-  88001 T C 60 40 0/1 \
-  150300 AT A 8 4 0/1 >> tiny.vcf
+# Chapter 17's toy VCF (four records, two samples, checked against the
+# genome), written with the same printf lines as the appendix's setup block.
+{
+  printf '##fileformat=VCFv4.2\n'
+  printf '##contig=<ID=I,length=230218>\n'
+  printf '##FILTER=<ID=LowQual,Description="Quality below 30">\n'
+  printf '##INFO=<ID=DP,Number=1,Type=Integer,Description="Read depth">\n'
+  printf '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+  printf '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tA\tB\n'
+  printf 'I\t335\t.\tA\tG\t50\tPASS\tDP=31\tGT\t0/1\t1/1\n'
+  printf 'I\t1309\t.\tCA\tC\t40\tPASS\tDP=20\tGT\t0/1\t0/0\n'
+  printf 'I\t71841\t.\tG\tGT\t35\tPASS\tDP=25\tGT\t1/1\t./.\n'
+  printf 'I\t71842\t.\tA\tT,G\t20\tLowQual\tDP=9\tGT\t1/2\t0/1\n'
+} > toy.vcf
 cd "$out"
 
 head1 "input checksums (md5)"
@@ -182,7 +180,7 @@ measure minimap2 minimap2 -ax map-hifi -t "$threads" \
 # The card's sanity check: flagstat on the SAM itself, as the card shows it
 run samtools flagstat minimap2/chloroplast.sam > minimap2/chloroplast.flagstat.txt
 measure bcftools bcftools view -i 'QUAL>=20 && INFO/DP>=10' \
-  -o bcftools/tiny.filtered.vcf inputs/tiny.vcf
+  -o bcftools/toy.filtered.vcf inputs/toy.vcf
 measure multiqc multiqc --force --outdir multiqc fastqc fastp star salmon \
   > logs/multiqc.out 2>&1
 
@@ -202,7 +200,7 @@ say "salmon mapping rate:   $(grep -h -o '"percent_mapped": *[0-9.]*' salmon/SRR
 say "salmon library type:   $(grep -h -o '"expected_format": *"[A-Z]*"' salmon/SRR6357070/lib_format_counts.json || echo 'see salmon/SRR6357070/lib_format_counts.json')"
 say "minimap2 reads:        $(grep -c '>' inputs/chloroplast_hifi_reads.fa)"
 say "flagstat (minimap2):   $(grep -m1 'primary mapped' minimap2/chloroplast.flagstat.txt)"
-say "bcftools kept:         $(grep -vc '^#' bcftools/tiny.filtered.vcf) of $(grep -vc '^#' inputs/tiny.vcf) (expect 3 of 5)"
+say "bcftools kept:         $(grep -vc '^#' bcftools/toy.filtered.vcf) of $(grep -vc '^#' inputs/toy.vcf) (expect 3 of 4)"
 say "multiqc report:        $(find multiqc -maxdepth 1 -name '*.html' | tr '\n' ' ')"
 
 # --- Output files and sizes ----------------------------------------------

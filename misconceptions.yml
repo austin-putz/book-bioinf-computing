@@ -215,7 +215,7 @@
   probe: >
     `as.integer(c("12","7","n/a"))` finished without an error. Is the
     result fine? (Correct: only if `n/a` means missing in that column.)
-  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 14-tabular-data, 15-fasta-fastq, 16-sam-bam-cram]
+  chapters: [04-getting-help, 08-shell-scripts, 10-hpc-slurm, 12-r-essentials, 13-python-essentials, 14-tabular-data, 15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
 
 - id: last-line-is-the-error
   claim: "The last line of the output is the error that matters."
@@ -464,7 +464,7 @@
   probe: >
     The practice table's read counts sort as `105 12 30 30 8 9`. What
     went wrong? (Correct: text order; use `sort -t$'\t' -k4,4n`.)
-  chapters: [06-text-tools, 08-shell-scripts, 14-tabular-data]
+  chapters: [06-text-tools, 08-shell-scripts, 14-tabular-data, 17-intervals-variants]
 
 - id: grep-at-counts-reads
   claim: "`grep -c '^@'` counts the reads in a FASTQ file."
@@ -1053,7 +1053,7 @@
   probe: >
     Why can't you count reads by counting lines that start with @?
     (Correct: a quality line can also start with @.)
-  chapters: [13-python-essentials, 15-fasta-fastq, 16-sam-bam-cram]
+  chapters: [13-python-essentials, 15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
 
 # Chapter 14 ----------------------------------------------------------------
 
@@ -1125,7 +1125,7 @@
     You edit a FASTA header; a region query still runs without an error.
     Is the answer right? (Correct: not necessarily; the offsets in the
     old index point at the wrong bytes. Rebuild it.)
-  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+  chapters: [15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
 
 - id: chr-names-interchangeable
   claim: "`chr1` and `1` are the same chromosome, so tools will match them."
@@ -1138,7 +1138,7 @@
     Your BED uses `chrI` and the genome `I`; the tool reports 0 overlaps
     and no error. Why? (Correct: the names never matched; no feature was
     on a sequence the tool knew.)
-  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+  chapters: [15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
 
 - id: same-name-same-build
   claim: "If the chromosome names match, the files belong together."
@@ -1154,7 +1154,7 @@
     some mismatches; the recorded assembly accession and release say
     which build each was made for; a digest of each named sequence
     checks the genome's bases.)
-  chapters: [15-fasta-fastq, 16-sam-bam-cram]
+  chapters: [15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
 
 - id: phred-is-percent
   claim: "Phred 30 means a 30% chance that the base is wrong."
@@ -1284,7 +1284,7 @@
     You re-sorted a BAM, kept the old .bai, and touched it so it looks
     newer. What happens? (Correct: no warning, and the query fails or
     returns wrong records; re-index.)
-  chapters: [16-sam-bam-cram]
+  chapters: [16-sam-bam-cram, 17-intervals-variants]
 
 - id: quickcheck-means-intact
   claim: "samtools quickcheck passed, so the BAM is intact."
@@ -1296,3 +1296,74 @@
     quickcheck passes after a copy. Is the file intact? (Correct: not
     proven; compare a checksum or read the whole file.)
   chapters: [16-sam-bam-cram]
+
+# Chapter 17 ----------------------------------------------------------------
+
+- id: positions-mean-the-same
+  claim: "Position 100 means the same base in every file."
+  reality: >
+    BED counts from 0 and leaves the end out; GTF, GFF3, SAM, VCF, and
+    region strings count from 1 and include the end. R's range packages
+    follow the 1-based rule, Python's the 0-based one. To convert an
+    interval, change the start and never the end.
+  probe: >
+    A BED line `I 334 337` and a GTF line `335 337`: the same bases?
+    (Correct: yes, bases 335-337.)
+  chapters: [17-intervals-variants]
+
+- id: off-by-one-shows-up
+  claim: "If my coordinates were off by one, my results would look wrong."
+  reality: >
+    Read counts barely move: CDC19 has 11,093 records with the right BED
+    and with the GTF start copied unchanged. Sequence shows it at once:
+    the copied start turns YAL069W's ATG into TG. Check coordinates
+    against the sequence, not against counts.
+  probe: >
+    Your BED of exons gives the same read counts as the GTF. Is the
+    conversion right? (Correct: not proven; compare the first bases.)
+  chapters: [17-intervals-variants]
+
+- id: gtf-gff-same
+  claim: "GTF and GFF3 are the same format with different extensions."
+  reality: >
+    They share the first eight columns. Their attribute syntax and their
+    way of linking lines differ, and so can what a feature includes (the
+    CDS and its stop codon). Tools ask which one they get.
+  probe: >
+    Your tool wants gene_id and finds none in a GFF3. Why? (Correct:
+    GFF3 links lines with ID and Parent; gene_id is GTF's.)
+  chapters: [17-intervals-variants]
+
+- id: pos-is-the-changed-base
+  claim: "A VCF indel's POS is the first changed base."
+  reality: >
+    For a simple indel, POS is the padding base before the change (after
+    it, at a chromosome's first base); the inserted or deleted bases
+    follow it, and the record's REF span includes the unchanged padding
+    base.
+  probe: >
+    `I 1309 . CA C`: which base is deleted? (Correct: the A at 1310; the
+    C at 1309 is the padding base.)
+  chapters: [17-intervals-variants]
+
+- id: one-way-to-write-a-variant
+  claim: "Two files with the same variant will have the same line."
+  reality: >
+    An indel in a repeat can be written at several positions. Normalize
+    both files against the same reference (bcftools norm -f) before
+    comparing.
+  probe: >
+    `228855 CAAAAA CAAAA` and `228859 AA A`: different variants?
+    (Correct: no; both normalize to `228855 CA C`.)
+  chapters: [17-intervals-variants]
+
+- id: gz-is-gz
+  claim: "A .gz file is a .gz file; any gzip will do for an index."
+  reality: >
+    Indexing needs BGZF (bgzip): valid gzip, but made of blocks a reader
+    can enter one by one. Plain gzip can only be read from the start.
+  probe: >
+    tabix says "the compression of 'x.bed.gz' is not BGZF". What do you
+    do? (Correct: decompress, sort if needed, recompress with bgzip,
+    then index.)
+  chapters: [17-intervals-variants]

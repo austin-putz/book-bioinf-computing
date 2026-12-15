@@ -63,6 +63,22 @@ R64-1-1 (`GCA_000146045.2`), UCSC `sacCer3`; chromosome I is `I` here,
 | `genome.fa.fai` | `seqkit faidx genome.fa` (seqkit 2.14.0; Samtools 1.24 writes the same file) | 17 | `2cd76d936cbfa386b14154506c2041b2` |
 | `star_index/` | STAR 2.7.11b `--runMode genomeGenerate --genomeSAindexNbases 7` from `genome.fa` and `genes.gtf.gz` (Chapter 16); its `BUILD.txt` lists the STAR version and the two inputs' MD5s | 2.3 MB | not fixed: STAR records the build folder in `genomeParameters.txt` |
 
+Files added in Chapter 17 (same source, commit, and license; practice
+files that readers download into `ch17/`, from `testdata-url` +
+`/reference/`; checked 2026-12-14). The GFF3 was made by gffread from an
+older version of the GTF (its first line records the command), so the
+two differ in a few CDS lines (Chapter 17, §3).
+
+| File | Path at the commit | Last changed | Size (bytes) | MD5 | SHA-256 |
+|:-----|:-------------------|:-------------|-------------:|:----|:--------|
+| `genes.gff.gz` | `reference/` | `bb09894` (2019-09-03) | 8,572 | `d673b6276a02a6c425def5555e5f271a` | `7e5598ea60f6f610733072407116a4a8307f5a56da112026a8ff10ad64d4c0e7` |
+| `ngscheckmate.bed` | `reference/` | `25f7e7b` (2023-03-31) | 100 | `36446763bb683a429771a297cf0c1a59` | `3b1223cc7c1f9c1c94ce0ca319e56241f2b190b4a40c3dee36ff5728b94182ab` |
+
+Derived in Chapter 17 (practice, not third-party files): `calls.vcf.gz`
+(239 records called with bcftools 1.24 from the reader's
+`results/align/SRR6357070.sorted.bam`), the toy files, and
+`results/annotation/transcripts.bed.gz` from `src/09_check_annotation.sh`.
+
 ENA records for the seven runs (Chapter 3, §7 and exercise 3), checked
 2026-11-17 with ENA's file-report API: SRR6357070–75 are GSM2879618–23,
 wild type biological replicates 1–3 and "Rap1-AID degron no induction"

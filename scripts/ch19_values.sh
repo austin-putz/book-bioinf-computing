@@ -225,8 +225,10 @@ duckdb $DB -c "
     (SELECT count(*) FROM counts ANTI JOIN samples USING (sample))
       AS no_sample,
     (SELECT count(*) FROM counts ANTI JOIN genes USING (gene_id))
-      AS no_gene;"
-expect "counts without a sample, a gene" 0,0 "$(val $DB -c "SELECT (SELECT count(*) FROM counts ANTI JOIN samples USING (sample)), (SELECT count(*) FROM counts ANTI JOIN genes USING (gene_id));")"
+      AS no_gene,
+    (SELECT count(*) FROM counts ANTI JOIN results USING (gene_id))
+      AS no_result;"
+expect "counts without a sample, a gene, a result" 0,0,0 "$(val $DB -c "SELECT (SELECT count(*) FROM counts ANTI JOIN samples USING (sample)), (SELECT count(*) FROM counts ANTI JOIN genes USING (gene_id)), (SELECT count(*) FROM counts ANTI JOIN results USING (gene_id));")"
 h "4. cardinality"
 duckdb $DB -c "
   COPY (
@@ -252,6 +254,7 @@ for m in 1 2; do
     awk -v m="$m" 'BEGIN { OFS = "\t" } { print "SRR6357070", m, $0 }' \
       >> ch19/read_stats.tsv
 done
+cut -f 2 ch19/read_stats.tsv | sort | uniq -c
 expect "lines" 100001 "$(wc -l < ch19/read_stats.tsv | tr -d ' ')"
 expect "MD5 (as Chapter 18's)" 1e032539741a28ae8315f14aca7694e6 "$(md5sum < ch19/read_stats.tsv | cut -c1-32)"
 duckdb -c "
@@ -359,13 +362,13 @@ Rscript -e '
 cat ch19/txdb.txt
 grep -q "mapped to an exon: YAL069W" <(tr '\n' ' ' < ch19/txdb.txt | tr -s ' ')
 /usr/bin/file ch19/yeast_txdb.sqlite >&2
-sqlite3 ch19/yeast_txdb.sqlite ".tables"
-box ch19/yeast_txdb.sqlite "SELECT count(*) AS n FROM transcript;"
-sqlite3 ch19/yeast_txdb.sqlite ".schema transcript"
-expect "transcripts" 123 "$(sval ch19/yeast_txdb.sqlite "SELECT count(*) FROM transcript;")"
+sqlite3 -readonly ch19/yeast_txdb.sqlite ".tables"
+box -readonly ch19/yeast_txdb.sqlite "SELECT count(*) AS n FROM transcript;"
+sqlite3 -readonly ch19/yeast_txdb.sqlite ".schema transcript"
+expect "transcripts" 123 "$(sval -readonly ch19/yeast_txdb.sqlite "SELECT count(*) FROM transcript;")"
 expect "the gene of our table it left out" YAL069W "$(LC_ALL=C comm -23 \
   <(val $DB -c "SELECT gene_id FROM genes;" | LC_ALL=C sort) \
-  <(sval ch19/yeast_txdb.sqlite "SELECT tx_name FROM transcript;" | LC_ALL=C sort))"
+  <(sval -readonly ch19/yeast_txdb.sqlite "SELECT tx_name FROM transcript;" | LC_ALL=C sort))"
 
 # --- Section 9 ------------------------------------------------------------------------
 h "9. what DuckDB uses (differs between computers)"
@@ -435,6 +438,7 @@ for run in SRR6357070 SRR6357071 SRR6357072 SRR6357076; do
       awk -v run="$run" -v m="$m" 'BEGIN { OFS = "\t" } { print run, m, $0 }' \
         >> ch19/one_run.tsv
   done
+  expect "$run: lines" 100001 "$(wc -l < ch19/one_run.tsv | tr -d ' ')"
   duckdb -c "
     COPY (
       SELECT * FROM read_csv('ch19/one_run.tsv', nullstr = 'NaN')

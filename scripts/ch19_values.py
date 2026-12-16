@@ -34,7 +34,8 @@ two = con.sql("""
 print(two)
 assert two["count"].tolist() == [17585, 8031, 39591, 18656, 11347, 6991, 1557, 968]
 con.close()
-tx = sqlite3.connect("ch19/yeast_txdb.sqlite")
+tx = sqlite3.connect("file:ch19/yeast_txdb.sqlite?mode=ro",
+                     uri=True)
 strands = tx.execute("""
     SELECT tx_strand, count(*) AS n
     FROM transcript GROUP BY tx_strand ORDER BY tx_strand""").fetchall()

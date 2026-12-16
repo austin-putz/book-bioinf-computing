@@ -1836,9 +1836,18 @@ them reproduced.
   come in the printed order.
 - The Python tab uses `print()`, as Chapter 18 does.
 - `tests/apple-silicon/ch19.sh` now runs `scripts/ch19_values.sh --here`;
-  its copies of the plan's commands are gone. Not yet run on GitHub with
-  the drafted chapter (it tests what is pushed).
+  its copies of the plan's commands are gone. Passed on GitHub with the
+  drafted chapter (`1516036`), no differences from the Intel Mac.
 
 Checked on the Intel Mac: every `Terminal (laptop)` box was run in order
 from the chapter's text and compared with the output printed under it;
 `ch19_values.sh`, `make check`, and the catch-up test for 20 pass.
+
+**After the chapter's Codex review** (`reviews/chapter_19_codex_review.md`,
+2026-12-15): transfer command for the job; reads per mate checked before
+Parquet; the three links of the schema checked; what 620 and 20 prove;
+Exercise 1's answer; when a row group can be skipped; read-only opens of
+the TxDb; the smaller wording points. Not taken: a separate completeness
+query before the worked join (with unique keys, the 20 rows prove it), new
+terms in the schema figure, and the transcript class for the `file` box
+(it has it).

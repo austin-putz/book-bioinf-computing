@@ -214,13 +214,13 @@ ok  lines: 5
 │ ACT1      │
 └───────────┘
 ok  ANTI JOIN: ACT1
-┌───────────┬─────────┐
-│ no_sample │ no_gene │
-│   int64   │  int64  │
-├───────────┼─────────┤
-│         0 │       0 │
-└───────────┴─────────┘
-ok  counts without a sample, a gene: 0,0
+┌───────────┬─────────┬───────────┐
+│ no_sample │ no_gene │ no_result │
+│   int64   │  int64  │   int64   │
+├───────────┼─────────┼───────────┤
+│         0 │       0 │         0 │
+└───────────┴─────────┴───────────┘
+ok  counts without a sample, a gene, a result: 0,0,0
 
 === 4. cardinality
 sample	run
@@ -247,6 +247,9 @@ ok  rows, WT_REP1 doubled: 868,168730
 └─────────────────────┴───────┘
 
 === 6. the per-read table, and Parquet from DuckDB
+  50000 1
+  50000 2
+      1 mate
 ok  lines: 100001
 ok  MD5 (as Chapter 18's): 1e032539741a28ae8315f14aca7694e6
 ┌───────┬───────────┬───────┐
@@ -487,6 +490,10 @@ ok  folder removed:
   0 rows 
 
 === exercise 5: many files as one table
+ok  SRR6357070: lines: 100001
+ok  SRR6357071: lines: 100001
+ok  SRR6357072: lines: 100001
+ok  SRR6357076: lines: 100001
 ┌────────────┬────────┬───────────┬───────┐
 │    run     │ reads  │ mean_qual │  low  │
 │  varchar   │ int64  │  double   │ int64 │
@@ -564,7 +571,8 @@ ORDER BY padj
 8      EFB1 WT_REP2   968
 > stopifnot(two$count == c(17585, 8031, 39591, 18656, 11347, 6991, 1557, 968))
 > dbDisconnect(con)
-> tx <- dbConnect(RSQLite::SQLite(), "ch19/yeast_txdb.sqlite")
+> tx <- dbConnect(RSQLite::SQLite(), "ch19/yeast_txdb.sqlite",
++                 flags = RSQLite::SQLITE_RO)
 > strands <- dbGetQuery(tx, "
 +   SELECT tx_strand, count(*) AS n
 +   FROM transcript GROUP BY tx_strand ORDER BY tx_strand")

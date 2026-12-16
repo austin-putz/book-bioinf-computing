@@ -35,7 +35,8 @@ two <- dbGetQuery(con, "
 two
 stopifnot(two$count == c(17585, 8031, 39591, 18656, 11347, 6991, 1557, 968))
 dbDisconnect(con)
-tx <- dbConnect(RSQLite::SQLite(), "ch19/yeast_txdb.sqlite")
+tx <- dbConnect(RSQLite::SQLite(), "ch19/yeast_txdb.sqlite",
+                flags = RSQLite::SQLITE_RO)
 strands <- dbGetQuery(tx, "
   SELECT tx_strand, count(*) AS n
   FROM transcript GROUP BY tx_strand ORDER BY tx_strand")

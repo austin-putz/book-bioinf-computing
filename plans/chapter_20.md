@@ -1419,7 +1419,7 @@ Apple silicon test.
 
 ## As built (2026-12-15)
 
-All *Drafting tasks* done; the WSL run below is still open. Where the chapter differs from the plan above:
+All *Drafting tasks* done. Where the chapter differs from the plan above:
 
 - **biomaRt is named and linked, with no R box** (the fallback in *Codex
   review*): `getBM()` failed with HTTP 405 on Ensembl's new site and on
@@ -1440,7 +1440,8 @@ as SLURM arrays on Nova, Ceres, and Atlas, 4 of 4 tasks each (on Ceres
 and Atlas the ENA version ran before its retry count went from 5 to 8);
 a finished task submitted again and exercise 4's two runs, on Nova and
 Atlas; the toolkit route's MD5s are the same on all three clusters;
-Apple silicon (GitHub Actions: 105 outputs, 0 differ); Chapter 15's `prefetch` and
+Apple silicon (GitHub Actions: 105 outputs, 0 differ); WSL, Ubuntu
+26.04 with uutils coreutils (2026-12-16: catch-up test 20, then 105
+outputs, 0 differ; `tree` lists files in another order there, which the
+chapter says and the script allows); Chapter 15's `prefetch` and
 `fasterq-dump` listings with the book's `sra` environment.
-
-**Not checked yet:** WSL.

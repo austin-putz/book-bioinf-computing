@@ -19,7 +19,8 @@ release number means the chapter needs an update, not that this failed.
 The cluster's part is run here as ordinary bash: the sheet, the dry run,
 and each task, with SLURM_ARRAY_TASK_ID set by hand. sbatch and the job
 logs are skipped. Differences it allows: dates and times, tool progress,
-curl's retry messages, and the reader's home folder.
+curl's retry messages, the reader's home folder, and the order in which
+tree lists files.
 
 Run 2026-12-15 on osx-64 (Intel Mac). The job itself was run on Ceres
 and Atlas the same day. Code: MIT (LICENSE-CODE).
@@ -53,7 +54,10 @@ text = re.sub(r"\{\{< var ([\w-]+) >\}\}", lambda m: variables[m[1]],
 boxes = [(m[1], m[2].splitlines()) for m in
          re.finditer(r"^```\{(.*?)\}\n(.*?)^```$", text, re.M | re.S)]
 
-env = dict(os.environ, LC_ALL="en_US.UTF-8")
+# English messages. Ubuntu on WSL has only C.UTF-8, so take what is there
+have = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout
+english = re.search(r"^en_US\.utf-?8$", have, re.M | re.I)
+env = dict(os.environ, LC_ALL="en_US.UTF-8" if english else "C.UTF-8")
 shell = subprocess.Popen(["bash", "--noprofile", "--norc"], cwd=BOOK, env=env,
                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -169,7 +173,12 @@ for i, (attrs, lines) in enumerate(boxes):
         for command, printed in transcript(lines, "$ ", "> "):
             if command.startswith("#") or re.search(r"sbatch --array|^grep -v -E 'prefetch", command):
                 continue
-            compare(command, printed, run(command))
+            got = run(command)
+            if command.startswith("pixi run tree"):
+                # Same files in any order: WSL's C.UTF-8 puts capitals first
+                printed, got = (sorted(re.sub(r"^[\s\xa0│├└─]+", "", x)
+                                       for x in y) for y in (printed, got))
+            compare(command, printed, got)
     elif name.startswith("Terminal") and "compute node" not in name:
         print(f"== {name}: {lines[0][:60]}", flush=True)
         got = run(body)

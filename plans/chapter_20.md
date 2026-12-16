@@ -5,7 +5,8 @@ date: 2026-12-14
 ---
 
 **Part:** IV — Data, formats, and references · **Label:** core ·
-**Status:** draft, 2026-12-14; first seven questions decided by Austin
+**Status:** chapter drafted 2026-12-15 (*As built* at the end);
+plan 2026-12-14; first seven questions decided by Austin
 2026-12-14 (*Decisions* near the end); Codex review 2026-12-15
 (`chapter_20_codex_review.md`), each point re-checked the same day:
 what was taken and what was not is under *Codex review* near the end.
@@ -1414,5 +1415,31 @@ Apple silicon test.
 
 ## Open questions
 
-- None open. Next: drafting, starting with *Drafting tasks* 1, the
-  environment pair.
+- None open.
+
+## As built (2026-12-15)
+
+All *Drafting tasks* done except the Nova, WSL, and Apple silicon runs
+below. Where the chapter differs from the plan above:
+
+- **biomaRt is named and linked, with no R box** (the fallback in *Codex
+  review*): `getBM()` failed with HTTP 405 on Ensembl's new site and on
+  its June 2026 archive.
+- **The job writes `done.tsv` inside `<run>.tmp`, then renames**, so a
+  folder with a run's name is always complete. The merged record is
+  `ch20/provenance.tsv`.
+- **The ENA route retries every curl error**, up to 8 times: ENA's
+  server refused or dropped connections on the laptop and on Ceres.
+- **Chromosome I of the test GTF has 117 CDS lines**, not 118: one is on
+  `not_in_genome` (Chapter 17).
+- **One check script, `scripts/ch20_values.py`**: it runs the chapter's
+  own boxes and compares the output with what the chapter prints.
+
+**Checked:** that script from a fresh install on the Intel Mac (105
+outputs, 0 differ); catch-up tests 20 and 21; both versions of the job
+as SLURM arrays on Ceres and Atlas, 4 of 4 tasks each (the ENA version
+before its retry count went from 5 to 8); Chapter 15's `prefetch` and
+`fasterq-dump` listings with the book's `sra` environment.
+
+**Not checked yet:** Nova (needs the VPN); WSL; Apple silicon
+(`gh workflow run apple-silicon.yml -f chapter=20`, after a push).

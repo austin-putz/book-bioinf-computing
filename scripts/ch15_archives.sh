@@ -9,8 +9,8 @@
 #
 #   bash scripts/ch15_archives.sh [workdir]      (from the book repo)
 #
-# Needs the internet. The book has no SRA Toolkit (pixi run -e sra) until
-# Chapter 20, so this builds its own small pixi environment in [workdir]
+# Needs the internet. The book's own SRA Toolkit (pixi run -e sra) comes
+# only in Chapter 20, so this builds its own small pixi environment in [workdir]
 # (sra-tools 3.4.1, seqkit 2.14.0) and runs the toolkit with HOME set to a
 # folder in [workdir]: its vdb-config settings never touch your own home.
 # Output differs from the chapter only in timestamps, and in curl's

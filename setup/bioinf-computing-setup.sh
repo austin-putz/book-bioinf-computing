@@ -35,13 +35,15 @@ set -u
 
 SETUP_VERSION="2026-12-15"
 SETUP_URL="https://raw.githubusercontent.com/austin-putz/book-bioinf-computing/main/setup"
+ENSEMBL_URL="https://ftp.ensembl.org/pub/release-116"
 TESTDATA_URL="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 PIXI_VERSION="0.84.2"
 FIRST_CHAPTER=3
-LAST_KNOWN=20              # the last chapter whose start this version knows
+LAST_KNOWN=21              # the last chapter whose start this version knows
 BOOK="$HOME/bioinf-computing"
 SHARED_SUB="bioinf-computing-shared/references/yeast_R64-1-1_test"
-PERSONAL_FILES="README.md NOTEBOOK.md data/README.md"   # yours once they exist
+ENSEMBL_SUB="bioinf-computing-shared/references/yeast_R64-1-1_ensembl116"   # Chapter 20
+PERSONAL_FILES="README.md NOTEBOOK.md data/README.md @ensembl116/README.md"   # yours once they exist
 BLOCK_START="# >>> bioinf-computing >>>"
 FA_MD5=e050100d0a9a7d06a8accf8424ad0d98    # genome.fa, decompressed (Chapter 15)
 FAI_MD5=2cd76d936cbfa386b14154506c2041b2   # its genome.fa.fai, from seqkit faidx
@@ -155,16 +157,19 @@ relock() {
   LOCKED_DIRS=""
 }
 
-# Path of a target in the report and on disk: @shared/ is the shared folder.
+# Path of a target in the report and on disk: @shared/ is the shared folder,
+# @ensembl116/ the second one (Chapter 20).
 on_disk() {
   case "$1" in
     @shared/*) printf '%s/%s' "$SHARED" "${1#@shared/}" ;;
+    @ensembl116/*) printf '%s/%s' "$ENSEMBL" "${1#@ensembl116/}" ;;
     *) printf '%s/%s' "$BOOK" "$1" ;;
   esac
 }
 shown() {
   case "$1" in
     @shared/*) printf '%s/%s' "$SHARED_SHOWN" "${1#@shared/}" ;;
+    @ensembl116/*) printf '%s/%s' "$ENSEMBL_SHOWN" "${1#@ensembl116/}" ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -298,7 +303,9 @@ fi
 # small there), and in your home folder on a laptop.
 if [ "$IS_CLUSTER" = 1 ]; then SHARED_ROOT=$PARENT; else SHARED_ROOT=$HOME; fi
 SHARED="$SHARED_ROOT/$SHARED_SUB"
+ENSEMBL="$SHARED_ROOT/$ENSEMBL_SUB"
 if [ "$SHARED_ROOT" = "$HOME" ]; then SHARED_SHOWN="~/$SHARED_SUB"; else SHARED_SHOWN=$SHARED; fi
+if [ "$SHARED_ROOT" = "$HOME" ]; then ENSEMBL_SHOWN="~/$ENSEMBL_SUB"; else ENSEMBL_SHOWN=$ENSEMBL; fi
 
 # --- pixi --------------------------------------------------------------------
 
@@ -444,6 +451,17 @@ else
   hint "If pixi.toml and pixi.lock do not match, download both again (Chapter 2)."
   finish
 fi
+# Chapter 20: the SRA Toolkit, in an environment of its own.
+if [ "$STATE" -ge 21 ]; then
+  had_sra=0; [ -d .pixi/envs/sra ] && had_sra=1
+  if "$PIXI" install --locked -e sra >"$WORK/pixi.log" 2>&1; then
+    if [ "$had_sra" = 1 ]; then ok "sra environment (pixi install --locked -e sra)"; else added "sra environment (pixi install --locked -e sra)"; fi
+  else
+    bad "pixi install --locked -e sra failed:"
+    tail -n 6 "$WORK/pixi.log" | sed 's/^/    /'
+    hint "If your pixi.toml has no sra environment, get the book's (Chapter 2)."
+  fi
+fi
 
 # --- Folders -------------------------------------------------------------------
 
@@ -462,12 +480,15 @@ fi
 if [ "$STATE" -ge 4 ] && [ ! -d "$SHARED" ]; then
   mkdir -p "$SHARED" && added "$(shown @shared/)"
 fi
+if [ "$STATE" -ge 21 ] && [ ! -d "$ENSEMBL" ]; then
+  mkdir -p "$ENSEMBL" && added "$(shown @ensembl116/)"
+fi
 
 # --- Downloads -----------------------------------------------------------------
 
-# For each file (by URL), the row with the highest from_ch <= STATE.
+# For each file (source and URL), the row with the highest from_ch <= STATE.
 grep -v '^#' "$WORK/manifest.tsv" | tail -n +2 |
-  awk -F '\t' -v n="$STATE" '$5 <= n { if (!($3 in best) || $5 > from[$3]) { best[$3] = $0; from[$3] = $5 } }
+  awk -F '\t' -v n="$STATE" '$5 <= n { k = $2 FS $3; if (!(k in best) || $5 > from[k]) { best[k] = $0; from[k] = $5 } }
                              END { for (u in best) print best[u] }' | sort > "$WORK/downloads.tsv"
 grep -v '^#' "$WORK/manifest.tsv" | tail -n +2 > "$WORK/all-downloads.tsv"
 
@@ -483,7 +504,7 @@ while IFS="$(printf '\t')" read -r path source url_path md5 from_ch; do
     continue
   fi
   # Already moved on by a later chapter (e.g. Chapter 3 moves the reads to data/raw)?
-  later=$(awk -F '\t' -v u="$url_path" -v f="$from_ch" '$3 == u && $5 > f { print $1 }' "$WORK/all-downloads.tsv")
+  later=$(awk -F '\t' -v s="$source" -v u="$url_path" -v f="$from_ch" '$2 == s && $3 == u && $5 > f { print $1 }' "$WORK/all-downloads.tsv")
   moved=""
   for p in $later; do
     if [ -f "$(on_disk "$p")" ] && [ "$(md5of "$(on_disk "$p")")" = "$md5" ]; then moved=$p; fi
@@ -492,6 +513,7 @@ while IFS="$(printf '\t')" read -r path source url_path md5 from_ch; do
   unlock "$(dirname "$dest")"
   case "$source" in
     testdata) base=$TESTDATA_URL ;;
+    ensembl) base=$ENSEMBL_URL ;;
     *) bad "$label: unknown source '$source' in manifest.tsv"; continue ;;
   esac
   fetch_verified "$base/$url_path" "$dest" "$md5"
@@ -626,6 +648,18 @@ if [ "$STATE" -ge 4 ]; then
   fi
 fi
 relock
+# Chapter 20's Ensembl reference: check all four files, then read-only.
+if [ "$STATE" -ge 21 ] && [ "$n_bad" -eq 0 ]; then
+  if (cd "$ENSEMBL" && md5sum -c --quiet checksums.md5 >/dev/null 2>&1); then
+    if [ -w "$ENSEMBL" ]; then
+      chmod a-w "$ENSEMBL"/* "$ENSEMBL" && added "$(shown @ensembl116/) checked and made read-only (Chapter 20)"
+    else
+      ok "$(shown @ensembl116/) read-only, checksums OK"
+    fi
+  else
+    bad "$(shown @ensembl116/checksums.md5): md5sum -c fails"
+  fi
+fi
 
 # --- The indexed reference (Chapter 15) -----------------------------------------
 # genome.fa, genome.fa.fai, and checksums.md5 in the shared folder are one

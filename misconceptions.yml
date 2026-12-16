@@ -1138,7 +1138,7 @@
     Your BED uses `chrI` and the genome `I`; the tool reports 0 overlaps
     and no error. Why? (Correct: the names never matched; no feature was
     on a sequence the tool knew.)
-  chapters: [15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants]
+  chapters: [15-fasta-fastq, 16-sam-bam-cram, 17-intervals-variants, 20-reference-data]
 
 - id: same-name-same-build
   claim: "If the chromosome names match, the files belong together."
@@ -1469,3 +1469,52 @@
     4. Why? (Correct: every value is text, and there text sorts after
     every number.)
   chapters: [19-databases]
+
+# Chapter 20 ----------------------------------------------------------------
+
+- id: provider-checksum-is-md5
+  claim: "The number next to a download is its MD5."
+  reality: >
+    Providers publish different checksums. Ensembl's CHECKSUMS files hold
+    values from sum (a small checksum and a block count); UCSC, NCBI
+    Datasets, and ENA give MD5s. Run the command that matches, then
+    record your own MD5.
+  probe: >
+    Ensembl's CHECKSUMS says "33268 70" and md5sum prints a48ac5b4... Is
+    the file damaged? (Correct: not shown by this; compare with sum -r.)
+  chapters: [20-reference-data]
+
+- id: different-checksum-different-genome
+  claim: "Different checksums mean different genomes."
+  reality: >
+    A file's MD5 covers headers, line breaks, and compression. Four
+    downloads of yeast chromosome I have four MD5s and one sequence.
+    Compare a digest of each sequence.
+  probe: >
+    Ensembl's and UCSC's chromosome I have different MD5s. Are the bases
+    different? (Correct: no; seqkit fx2tab -s -I gives the same digest.)
+  chapters: [20-reference-data]
+
+- id: same-assembly-same-annotation
+  claim: "Same assembly, so the genes are the same."
+  reality: >
+    One assembly carries many annotations. Genes appear and disappear,
+    boundaries move, and IDs change: 3 of 124 transcript IDs on yeast
+    chromosome I still match Ensembl 116 (YAL068C became YAL068C_mRNA).
+  probe: >
+    Counts from one GTF, gene names from another release, joined on
+    transcript_id: three rows and no error. What happened? (Correct: most
+    IDs changed; count the matches and look at the unmatched ones.)
+  chapters: [20-reference-data]
+
+- id: public-data-no-credit
+  claim: "It is public, so I can use it without saying so."
+  reality: >
+    Most reference and archive data may be used freely, but you cite the
+    provider, the release, the accessions, and the original study. Some
+    data carry terms (a few UCSC files, controlled-access human data).
+  probe: >
+    What goes in the methods section for an Ensembl genome? (Correct:
+    assembly and accession, release, annotation version, download date,
+    and the citation.)
+  chapters: [20-reference-data]

@@ -10,7 +10,7 @@
 # Checks:
 #   1. setup/manifest.tsv: fields well formed; every source is a URL
 #      variable in _variables.yml; every MD5 matches the row for that file
-#      in data/README.md; every data/raw/ and @shared/ file is listed, with
+#      in data/README.md; every data/raw/, @shared/, and @ensembl116/ file is listed, with
 #      the same MD5, in the checksums.md5 snapshot in place at its chapter.
 #   2. setup/snapshots/index.tsv: every row's check passes (block, md5,
 #      append, printf, blockwith; see the header of index.tsv). Chapter
@@ -106,7 +106,7 @@ for (k in seq_len(nrow(man))) {
   where <- sprintf("manifest.tsv, %s: ", r$path)
   if (!grepl("^[0-9a-f]{32}$", r$md5)) fail(where, "md5 is not 32 hex digits")
   if (!grepl("^[0-9]+$", r$from_ch)) fail(where, "from_ch is not a chapter number")
-  if (!grepl("^(@shared/)?[A-Za-z0-9_./-]+$", r$path) || grepl("\\.\\.", r$path)) {
+  if (!grepl("^(@shared/|@ensembl116/)?[A-Za-z0-9_./-]+$", r$path) || grepl("\\.\\.", r$path)) {
     fail(where, "path must be relative, without ..")
   }
   url <- vars[[paste0(r$source, "-url")]]
@@ -122,7 +122,8 @@ snap_dirs <- sort(list.files("setup/snapshots", pattern = "^ch[0-9]{2}$"))
 for (k in seq_len(nrow(man))) {
   r <- man[k, ]
   sub_path <- if (startsWith(r$path, "data/raw/")) "data/raw/checksums.md5" else
-    if (startsWith(r$path, "@shared/")) "_shared/checksums.md5" else next
+    if (startsWith(r$path, "@shared/")) "_shared/checksums.md5" else
+    if (startsWith(r$path, "@ensembl116/")) "_ensembl116/checksums.md5" else next
   before <- snap_dirs[as.integer(sub("ch", "", snap_dirs)) < as.integer(r$from_ch)]
   have <- before[file.exists(file.path("setup/snapshots", before, sub_path))]
   if (!length(have)) {
@@ -186,6 +187,7 @@ script_value <- function(name) {
   sub('^[A-Z_]+="([^"]*)"$', "\\1", line)
 }
 for (pair in list(c("SETUP_URL", "setup-url"), c("TESTDATA_URL", "testdata-url"),
+                  c("ENSEMBL_URL", "ensembl-url"),
                   c("PIXI_VERSION", "pixi-version"))) {
   got <- script_value(pair[1])
   if (is.na(got) || got != vars[[pair[2]]]) {

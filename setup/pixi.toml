@@ -53,6 +53,7 @@ r-arrow = "*"                 # Parquet and Arrow in R (Chapter 18)
 r-nanoparquet = "*"           # look inside a Parquet file (Chapter 18)
 bioconductor-rhdf5 = "*"      # HDF5 files in R (Chapter 18)
 r-duckdb = "1.5.5.*"          # DuckDB from R; same release as the CLI (Chapter 19)
+r-jsonlite = "*"              # JSON in R: fromJSON() (Chapter 20)
 r-dbi = "*"                   # dbConnect(), dbGetQuery() (Chapter 19)
 r-rsqlite = "*"               # SQLite from R (Chapter 19)
 r-dbplyr = "*"                # dplyr verbs as SQL, show_query() (Chapter 19)
@@ -87,10 +88,19 @@ bcftools = "1.24.*"        # VCF: view, query, norm, index, call
 # file written by a newer DuckDB does not open in an older one.
 duckdb-cli = "1.5.5.*"     # duckdb: SQL on files and databases
 sqlite = "3.*"             # sqlite3: SQLite's command line
+# Downloading public data (Chapter 20), pinned the same way.
+ncbi-datasets-cli = "18.*" # datasets, dataformat: NCBI genomes and genes
+jq = "1.*"                 # picks fields out of JSON
+
+# The SRA Toolkit (Chapter 20): pixi run -e sra ... On its own because it
+# needs an older Perl, which would change many of the book's packages.
+[feature.sra.dependencies]
+sra-tools = "3.4.*"        # prefetch, vdb-validate, fasterq-dump
 
 [environments]
 default = ["formats", "r", "python"]
 tools = ["tools"]
+sra = { features = ["sra"], no-default-feature = true }
 
 # Ignore any R user library (e.g. ~/Library/R/x86_64/4.4/library left by
 # an old CRAN R): it would come first in .libPaths() and its packages

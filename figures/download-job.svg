@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 344" role="img" aria-labelledby="download-job-title"
+     data-step-labels="Sheet|Fetch|Check|Copy|Rename">
+  <title id="download-job-title">What one task of the download job does. Step 1: it checks the sheet ch20/runs.tsv and takes one row, SRR3198504 with 11,664 pairs, and makes a private folder under $TMPDIR on the compute node. Step 2: prefetch downloads SRR3198504.sra, vdb-validate checks it, and fasterq-dump writes SRR3198504_1.fastq and _2.fastq, with its scratch files in the folder tmp. Step 3: each file holds 11,664 reads, and 0 pairs are out of step. Step 4: the two gzipped files are copied to ch20/runs/SRR3198504.tmp on the project disk and done.tsv is written last. Step 5: the folder is renamed to ch20/runs/SRR3198504.</title>
+  <desc data-caption="1">Sheet: the task checks the whole sheet, takes its own row, and makes a private folder on the node.</desc>
+  <desc data-caption="2">Fetch: prefetch downloads the .sra file and vdb-validate checks it; fasterq-dump writes the two FASTQ files.</desc>
+  <desc data-caption="3">Check: each file must hold the sheet&#8217;s number of reads, and the mates must be in the same order.</desc>
+  <desc data-caption="4">Copy: both files go to a folder named .tmp on the project disk, and the record done.tsv is written last.</desc>
+  <desc data-caption="5">Rename: one mv gives the folder its final name, so a folder named after a run is always complete.</desc>
+  <defs>
+    <marker id="download-job-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-ink"/>
+    </marker>
+  </defs>
+  <text x="20" y="24" font-size="13" class="mono" font-weight="700">ch20/runs.tsv</text>
+  <rect x="20" y="34" width="180" height="102" rx="6" class="fill-surface stroke-line"/>
+  <text x="32" y="54" font-size="13" class="mono" xml:space="preserve">SRR3198407   6060</text>
+  <text x="32" y="77" font-size="13" class="mono" xml:space="preserve">SRR3198421  22762</text>
+  <rect x="24" y="84" width="172" height="22" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="32" y="100" font-size="13" class="mono" xml:space="preserve">SRR3198504  11664</text>
+  <text x="32" y="123" font-size="13" class="mono" xml:space="preserve">SRR3198511  10859</text>
+  <text x="20" y="156" font-size="12">task 3 takes row 3</text>
+  <rect x="240" y="10" width="460" height="176" rx="6" class="fill-surface stroke-ink"/>
+  <text x="254" y="30" font-size="12" class="fill-muted" font-weight="700">COMPUTE NODE: a private folder in $TMPDIR</text>
+  <path d="M200 93 L236 93" class="stroke-ink" stroke-width="1.5" marker-end="url(#download-job-arrow)"/>
+  <g data-show="2">
+  <rect x="254" y="44" width="170" height="44" rx="6" class="fill-given-soft stroke-given"/>
+  <text x="264" y="62" font-size="12" class="mono">SRR3198504.sra</text>
+  <text x="264" y="79" font-size="12" class="fill-good">validated: consistent</text>
+  <rect x="254" y="100" width="170" height="40" rx="6" class="fill-muted-soft stroke-line"/>
+  <text x="264" y="117" font-size="12" class="mono">tmp/</text>
+  <text x="264" y="132" font-size="12" class="fill-muted">fasterq-dump&#8217;s scratch</text>
+  <path d="M424 66 L462 66" class="stroke-ink" stroke-width="1.5" marker-end="url(#download-job-arrow)"/>
+  <rect x="466" y="44" width="222" height="44" rx="6" class="fill-given-soft stroke-given"/>
+  <text x="476" y="62" font-size="12" class="mono">SRR3198504_1.fastq.gz</text>
+  <text x="476" y="79" font-size="12" class="mono">SRR3198504_2.fastq.gz</text>
+  </g>
+  <g data-show="3">
+  <text x="466" y="108" font-size="13" class="fill-good">✓ 11,664 reads in each file</text>
+  <text x="466" y="127" font-size="13" class="fill-good">✓ 0 pairs out of step</text>
+  <text x="466" y="146" font-size="12">noted: Normalized, not Lite</text>
+  </g>
+  <text x="254" y="174" font-size="12" class="fill-muted">removed when the task ends</text>
+  <rect x="20" y="206" width="680" height="126" rx="6" class="fill-surface stroke-ink"/>
+  <text x="34" y="226" font-size="12" class="fill-muted" font-weight="700">PROJECT DISK: ch20/runs/</text>
+  <g data-show="4">
+  <path d="M577 152 C577 190 380 180 380 232" fill="none" class="stroke-ink" stroke-width="1.5" marker-end="url(#download-job-arrow)"/>
+  </g>
+  <g data-show="4">
+  <rect x="230" y="236" width="300" height="84" rx="6" class="fill-given-soft stroke-given"/>
+  <text x="244" y="276" font-size="12" class="mono">SRR3198504_1.fastq.gz</text>
+  <text x="244" y="293" font-size="12" class="mono">SRR3198504_2.fastq.gz</text>
+  <text x="244" y="310" font-size="12" class="mono" font-weight="700">done.tsv  (written last)</text>
+  </g>
+  <g data-show="4" data-hide="5">
+  <text x="244" y="256" font-size="13" class="mono" font-weight="700">SRR3198504.tmp/</text>
+  </g>
+  <g data-show="5">
+  <text x="244" y="256" font-size="13" class="mono" font-weight="700">SRR3198504/</text>
+  <text x="548" y="262" font-size="13" class="fill-good" font-weight="700">complete:</text>
+  <text x="548" y="280" font-size="12">a task run again</text>
+  <text x="548" y="296" font-size="12">stops here</text>
+  </g>
+</svg>

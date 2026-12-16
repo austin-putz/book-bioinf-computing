@@ -1,26 +1,1806 @@
 # Reference data and public repositories {#sec-reference-data}
 
-::: {.callout-important icon=false}
-## Under construction
+**Core.** Work through it, with the exercises. It fits in two sittings
+of about an hour: §1--§4 (references), then §5--§8 (reads, services,
+and licenses).
 
-This chapter is a placeholder. The topics below are the current plan and
-will change as the chapter is written.
+::: {.callout-note .goals icon=false}
+## Learning goals
+
+By the end of this chapter you should be able to:
+
+1. Tell an assembly, an annotation, and a provider's release apart, and
+   find each for a file from Ensembl, NCBI, or UCSC.
+2. Download a reference from a pinned URL and check it against the
+   provider's checksums, whether they are MD5s or `sum` values.
+3. Show that two downloads hold the same sequences, and record a
+   download's source, release, date, and checksums in a README.
+4. Download every run in a sample sheet with the SRA Toolkit or from
+   ENA, in a job on the cluster, and say what each route's checks prove.
+5. Query Ensembl and NCBI from the shell, and Ensembl from R or Python,
+   and say how to cite public data and what its terms allow.
 :::
 
-**Core.** Work through it, with the exercises.
+::: {.callout-note .before-start icon=false}
+## Before you start
 
-## Planned topics
+**Know:** checksums and provenance (@sec-organizing-projects-raw,
+@sec-organizing-projects-provenance) · pipes, `cut`, and `awk`
+(@sec-text-tools-pipes, @sec-text-tools-sed-awk) · job arrays
+(@sec-hpc-slurm-arrays) · sequence names and digests
+(@sec-fasta-fastq-reference) · reads from the archives
+(@sec-fasta-fastq-archives).
 
-- Ensembl, NCBI, UCSC: where references come from; assembly,
-  annotation, and release
-- Downloads with `curl` from a pinned release; verify the file
-  (checksums are not always MD5s) and record its source
-- Four downloads of one chromosome: three names, one sequence
-- Annotation releases: IDs and file names that change; a second shared
-  reference beside the test one
-- Downloading reads: SRA, ENA, `fasterq-dump` (first look in
-  @sec-fasta-fastq-archives); the SRA Toolkit, in its own
-  environment; every run of a study, in a job array on the cluster
-- NCBI Datasets, GEO
-- Programmatic access (Entrez, REST APIs, biomaRt)
-- Licenses and citation for public data
+**Have:** on the laptop, the book folder with the book environment (this
+chapter's version adds NCBI's `datasets` and a second, small
+environment, `sra`, with the SRA Toolkit), and the `data/ref` link to
+the shared reference with `genome.fa` and `genes.gtf.gz`. If `pixi run
+datasets --version` prints an error, or `pixi run -e sra prefetch
+--version` says `unknown environment 'sra'`, download `pixi.toml` and
+`pixi.lock` again as in @sec-book-setup-pixi, or run the catch-up script
+below. For §6, a cluster account and the book folder there; without one,
+read the captured output and use the laptop version of the job. This
+chapter adds a second shared reference folder. Everything else it makes
+is practice, in `ch20/`.
+
+Skipped ahead? On the laptop: `bash ~/bioinf-computing-setup.sh 20`
+(@sec-book-setup-skipping).
+:::
+
+## Where references come from {#sec-reference-data-sources}
+
+You have used one genome since @sec-organizing-projects. Look at what is
+in it:
+
+```{.bash filename="Terminal (laptop)"}
+cd ~/bioinf-computing
+# fx2tab: a row per sequence; -n -i: the ID only; -l: its length
+pixi run seqkit fx2tab -n -i -l data/ref/genome.fa
+```
+
+```{.console}
+I	230218
+```
+
+One sequence, yeast chromosome I, 230,218 bases. The file calls it `I`.
+UCSC calls the same chromosome `chrI`, and NCBI calls it `NC_001133.9`
+(@sec-fasta-fastq-reference). Who decides, and what exactly is "the
+yeast genome"?
+
+Ask Ensembl. Its web service answers in **JSON**, a text format of named
+fields. The tool `jq` picks fields out by name:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ch20
+$ # What Ensembl knows about yeast's assembly, saved as JSON.
+$ # curl -f: fail on an HTTP error; -sS: no progress bar, show errors
+$ curl -fsS 'https://rest.ensembl.org/info/assembly/saccharomyces_cerevisiae?content-type=application/json' > ch20/assembly.json
+$ # jq: pick fields by name; -r: plain text, without quotes
+$ pixi run jq -r '.assembly_name, .assembly_accession, .assembly_date' ch20/assembly.json
+R64-1-1
+GCA_000146045.2
+2011-09
+```
+
+Now ask NCBI about the same genome, with its own tool, `datasets`:
+
+```{.bash filename="Terminal (laptop)"}
+# summary: facts, no download; --as-json-lines: one genome per line.
+# dataformat turns that JSON into a table of the fields you name
+pixi run datasets summary genome accession GCF_000146045.2 --as-json-lines |
+  pixi run dataformat tsv genome \
+    --fields accession,assminfo-name,assminfo-paired-assm-accession,annotinfo-name,annotinfo-release-date
+```
+
+```{.console}
+Assembly Accession	Assembly Name	Assembly Paired Assembly Accession	Annotation Name	Annotation Release Date
+GCF_000146045.2	R64	GCA_000146045.2	SGD R64-5-1	2026-07-10
+```
+
+(Captured 2026-12-15, like every reply from a live service in this
+chapter. `datasets` may also say that a newer version of itself exists.
+Ignore that: the environment pins the book's.)
+
+Both name the accession `GCA_000146045.2`, so they mean the same
+sequence, finished in 2011. But NCBI's genes were released in 2026. A
+genome and its genes are two things, with two histories:
+
+- An **assembly** is the sequence: every chromosome, base by base. Its
+  accession and version (`GCA_000146045.2`) name it exactly.
+- An **annotation** is the genes placed on an assembly. One assembly
+  gets many annotations over the years, each with its own version.
+- A **release** is one provider's dated package of both, with that
+  provider's names.
+
+@fig-reference-sources shows who does what for yeast.
+
+::: {#fig-reference-sources}
+{{< svg ../figures/reference-sources.svg >}}
+
+Where yeast references come from. One submitted assembly and one
+curated annotation, repackaged by three providers under different names.
+Each provider takes a different version of the genes.
+:::
+
+The assembly was submitted to one of the three archives that share
+everything (GenBank in the US, ENA in Europe, DDBJ in Japan). The genes
+are the work of the
+[Saccharomyces Genome Database](https://www.yeastgenome.org/) (SGD).
+Many model organisms have such a database. The three providers most
+people download from take both and repackage them:
+
+::: {.wide-table}
+| | Ensembl | NCBI RefSeq | UCSC |
+|:--|:--------|:-------------|:-----|
+| Name of the assembly | `R64-1-1` | `R64`, `GCF_000146045.2` | `sacCer3` |
+| Chromosome I | `I` | `NC_001133.9` | `chrI` |
+| Its label fixes | a release folder (`release-116`): the genome **and** the genes | the accession: the genome only | the name: the genome only |
+| Also write down | the file name | the annotation's name and date | each track's source and date |
+| Downloads | [ftp.ensembl.org](https://ftp.ensembl.org/pub/) | [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | [hgdownload](https://hgdownload.soe.ucsc.edu/downloads.html) |
+
+: One yeast genome at three providers: what they call it, and what
+their label does and does not tell you. {#tbl-ch20-providers}
+:::
+
+The third row matters most. `GCF_000146045.2` fixes every base, but NCBI
+can annotate that accession again tomorrow, as it did in July 2026.
+Writing "I used GCF_000146045.2" says which genome and not which genes.
+
+The book's own reference is the fourth copy. It is nf-core's test
+version of an Ensembl R64-1-1 genome, cut down to chromosome I, which
+nf-core took from a collection called iGenomes. Nobody wrote down which
+Ensembl release the genes came from. In §4 that turns out to matter.
+
+::: {.callout-important}
+## Key idea
+A reference is not one file. It is an assembly, an annotation, and a set
+of names, from one release of one provider. Record all of them, and keep
+the files with their checksums: that is the only full guarantee that you
+can run the analysis again.
+:::
+
+::: {.check}
+**Check yourself.** Two labs both say they used "yeast R64-1-1". Can
+they still report a different number of genes?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Yes. R64-1-1 is the assembly. Their annotations can be from different
+releases, with genes added, removed, and renamed.
+:::
+:::
+
+## Download from a pinned URL, then check it {#sec-reference-data-download}
+
+Ensembl's download site has one folder per release. Take chromosome I
+from release 116, and the list of checksums beside it:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch20/ensembl
+cd ch20/ensembl
+# The folder of one release, kept in a variable
+base={{< var ensembl-url >}}/fasta/saccharomyces_cerevisiae/dna
+# -L: follow redirects; -O: keep the server's file name;
+# --retry 3: on a temporary error, try up to three more times
+curl -fsSL --retry 3 -O "$base/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz"
+curl -fsSL --retry 3 -O "$base/CHECKSUMS"
+cd ../..
+```
+
+Predict first: `CHECKSUMS` has a line for this file. Will it match what
+`md5sum` says?
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ grep 'dna.chromosome.I.fa.gz' ch20/ensembl/CHECKSUMS
+33268 70 Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+$ md5sum ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+a48ac5b4cde93f4ffcbabb7ac98671f2  ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+```
+
+They do not even look alike. Nothing is wrong with the file. Ensembl's
+two numbers come from an older command, `sum`:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # sum -r: a small checksum, then the size in blocks of 1,024 bytes
+$ sum -r ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+33268    70 ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+```
+
+33268 and 70: a match (the spacing does not count). `sum` has only
+65,536 possible values, so it catches a broken download well enough but
+is too weak to identify a file. Use it to check against Ensembl, then
+record your own MD5.
+
+UCSC publishes MD5s, so there `md5sum -c` does the work:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ch20/ucsc
+$ cd ch20/ucsc
+$ base=https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/chromosomes
+$ curl -fsSL --retry 3 -O "$base/chrI.fa.gz"
+$ # UCSC's list covers every chromosome: keep the line for chrI ($: end)
+$ curl -fsSL --retry 3 "$base/md5sum.txt" | grep ' chrI.fa.gz$' > chrI.md5
+$ # -c: check the files named in the list
+$ md5sum -c chrI.md5
+chrI.fa.gz: OK
+$ cd ../..
+```
+
+| Provider | Look for | It holds | Check with |
+|:---------|:---------|:---------|:-----------|
+| Ensembl | `CHECKSUMS`, one per folder | `sum` values | `sum -r file`, and compare both numbers |
+| UCSC | `md5sum.txt` | MD5s | `md5sum -c` |
+| NCBI Datasets | `md5sum.txt` inside the download (§5) | MD5s | `md5sum -c` |
+| ENA | the `fastq_md5` field (§6) | MD5s | `md5sum -c`, once you have made the list |
+
+: What each provider publishes, and the command that checks it.
+{#tbl-ch20-checksums}
+
+::: {.callout-caution .misconception}
+## Misconception: "The number next to a download is its MD5"
+**Reality.** An MD5 has 32 characters, all 0--9 or a--f. Anything else
+is another kind of checksum. Find out which, run the matching command,
+and then record your own MD5 too.
+:::
+
+Three habits cover most downloads.
+
+**Pin what the provider lets you pin.** Put the release in the URL:
+`release-116`, `sacCer3`, `GCF_000146045.2`. Avoid addresses with
+`current` or `latest` in them. They point to something else after the
+next release, and they break: on the day this was written,
+`pub/current_fasta/` worked and `pub/current_gtf/` did not exist.
+
+**Fail loudly.** Ask for a file that is not there, `chromosome.1` in
+place of `chromosome.I`, without `-f`:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ wrong=Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.1.fa.gz
+$ base={{< var ensembl-url >}}/fasta/saccharomyces_cerevisiae/dna
+$ # -o: save under this name; $? is the exit status, 0 = success
+$ curl -sS -o ch20/wrong.fa.gz "$base/$wrong"; echo "exit status $?"
+exit status 0
+$ cat ch20/wrong.fa.gz
+<!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
+<html><head>
+<title>404 Not Found</title>
+</head><body>
+<h1>Not Found</h1>
+<p>The requested URL was not found on this server.</p>
+</body></html>
+$ rm ch20/wrong.fa.gz
+$ curl -fsS -o ch20/wrong.fa.gz "$base/$wrong"; echo "exit status $?"
+curl: (22) The requested URL returned error: 404
+exit status 22
+```
+
+::: {.callout-warning}
+## Pitfall: an error page saved as your genome
+Without `-f`, curl saves the server's error page under the name you
+asked for and reports success. A script carries on, and the first
+complaint comes much later, from a tool that cannot read HTML. Always
+use `curl -f`.
+:::
+
+**Check, then record.** First compare with the provider's checksum. Then
+write down your own MD5, the URL, the release, and the date (§4). A
+match says that your file is the one the provider listed. It does not
+say that you picked the right release.
+
+Many guides use `wget` in place of `curl`. Most Linux clusters have
+both; a Mac has only `curl` unless you install the other.
+
+| To | `curl` | `wget` |
+|:---|:-------|:-------|
+| keep the server's file name | `-O` | the default |
+| choose the name | `-o name` | `-O name` |
+| fail on an HTTP error | `-f` | the default |
+| follow redirects | `-L` | the default |
+| try again | `--retry 3` | `--tries=3` |
+| continue a download cut short | `-C - -O` | `-c` |
+| no progress bar, but show errors | `-sS` | `-nv` (one line per file) |
+
+: The same download options in `curl` and `wget`. Note that `-O` means
+different things. {#tbl-ch20-curl-wget}
+
+::: {.check}
+**Check yourself.** Your script downloads its genome from Ensembl's
+`current_fasta/` folder. It works today. What can go wrong in a year?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+The folder may hold a later release, so the same script gets different
+files without any error. Or the address may be gone. Use the release's
+own folder, `release-116`.
+:::
+:::
+
+## Four downloads, one chromosome {#sec-reference-data-same}
+
+You now have chromosome I from Ensembl, from UCSC, and from nf-core (the
+book's `genome.fa`). Add a fourth, from NCBI:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch20/ncbi
+# efetch: one record from NCBI's nucleotide database, as FASTA (§7)
+curl -fsS 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001133.9&rettype=fasta&retmode=text' > ch20/ncbi/NC_001133.9.fa
+```
+
+Are the four files the same? Compare their names for the sequence, then
+their MD5s:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ens=ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1
+$ # seq -n: the header lines only, without >
+$ pixi run seqkit seq -n $ens.dna.chromosome.I.fa.gz ch20/ucsc/chrI.fa.gz ch20/ncbi/NC_001133.9.fa data/ref/genome.fa
+I dna:chromosome chromosome:R64-1-1:I:1:230218:1 REF
+chrI
+NC_001133.9 Saccharomyces cerevisiae S288C chromosome I, complete sequence
+I
+$ md5sum $ens.dna.chromosome.I.fa.gz ch20/ucsc/chrI.fa.gz ch20/ncbi/NC_001133.9.fa data/ref/genome.fa
+a48ac5b4cde93f4ffcbabb7ac98671f2  ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz
+a203f2c750a38eb78f8a9496179bf5f2  ch20/ucsc/chrI.fa.gz
+e42e8b1bfcd49f9bc54ac8302767e957  ch20/ncbi/NC_001133.9.fa
+e050100d0a9a7d06a8accf8424ad0d98  data/ref/genome.fa
+```
+
+Four headers and four MD5s, all different. Now compare the **sequences**,
+with the digest from @sec-fasta-fastq-reference. Predict how many
+different values you will see:
+
+```{.bash filename="Terminal (laptop)"}
+# -s: an MD5 of the sequence alone, without header or line breaks;
+# -I: upper and lower case count as different
+pixi run seqkit fx2tab -n -i -l -s -I $ens.dna.chromosome.I.fa.gz ch20/ucsc/chrI.fa.gz ch20/ncbi/NC_001133.9.fa data/ref/genome.fa
+```
+
+```{.console}
+I	230218	6681ac2f62509cfc220d78751b8dc524
+chrI	230218	6681ac2f62509cfc220d78751b8dc524
+NC_001133.9	230218	6681ac2f62509cfc220d78751b8dc524
+I	230218	6681ac2f62509cfc220d78751b8dc524
+```
+
+One value. The four files hold the same 230,218 bases
+(@fig-four-downloads).
+
+::: {#fig-four-downloads}
+{{< svg ../figures/four-downloads.svg >}}
+
+Two checksums that answer two questions. The file's MD5 says whether you
+have the file the provider listed. The sequence digest says whether two
+files hold the same bases, whatever the header, line width, or
+compression.
+:::
+
+::: {.callout-caution .misconception}
+## Misconception: "Different checksums mean different genomes"
+**Reality.** A file's MD5 covers every byte: header, line breaks, and
+compression. Change any of them and it changes, with the same bases
+inside. To compare genomes, compare a digest of each sequence.
+:::
+
+### Three Ensembl versions of one chromosome
+
+Ensembl offers each chromosome as `dna`, `dna_sm`, and `dna_rm`
+(@sec-fasta-fastq-fasta). The difference is how they show repeats.
+Download the second one and compare it with the first:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base={{< var ensembl-url >}}/fasta/saccharomyces_cerevisiae/dna
+$ curl -fsSL --retry 3 -o $ens.dna_sm.chromosome.I.fa.gz "$base/Saccharomyces_cerevisiae.R64-1-1.dna_sm.chromosome.I.fa.gz"
+$ # Bases only (seq -s), one long line (tr -d), then keep (-cd) and
+$ # count (wc -c) the lowercase letters
+$ pixi run seqkit seq -s $ens.dna_sm.chromosome.I.fa.gz | tr -d '\n' | tr -cd 'a-z' | wc -c
+18841
+$ # With -I, case counts
+$ pixi run seqkit fx2tab -n -i -s -I $ens.dna.chromosome.I.fa.gz $ens.dna_sm.chromosome.I.fa.gz
+I	6681ac2f62509cfc220d78751b8dc524
+I	f2411bf81d931a7a00881722af4d67ae
+$ # Without -I, seqkit ignores case
+$ pixi run seqkit fx2tab -n -i -s $ens.dna.chromosome.I.fa.gz $ens.dna_sm.chromosome.I.fa.gz
+I	da18da0ff05479c18d112f9b56a5b18f
+I	da18da0ff05479c18d112f9b56a5b18f
+```
+
+The same bases, 18,841 of them in lowercase. With `-I` the digests
+differ; without it they agree. So one file has two possible digests:
+when you record one, say which option you used.
+
+| Ensembl file | Repeats shown as | Size, chromosome I | Use |
+|:----------------|:---------------|-----------:|:------------------------|
+| `dna` | ordinary uppercase letters | 71,530 bytes | aligners; the simple default |
+| `dna_sm` (soft-masked) | lowercase letters | 73,528 bytes | aligners too, as most ignore case; tools that use the repeat marks |
+| `dna_rm` (repeat-masked) | `N` | 68,130 bytes | rarely: the bases are lost (exercise 1) |
+
+: Ensembl's three versions of a chromosome. {#tbl-ch20-masking}
+
+Providers differ here too. NCBI's whole-genome file (§5) is
+soft-masked, while the single record you fetched above is all uppercase.
+Compared with Ensembl's `dna` file, 1 of the 17 sequences in NCBI's
+whole-genome file has the same digest with `-I`, and all 17 have the
+same without it.
+
+The end of an Ensembl file name says how much of the genome it holds.
+`toplevel` is everything. `primary_assembly` leaves out the alternative
+versions of some regions that large genomes such as human and mouse
+have. Yeast has only `toplevel`: chromosomes I to XVI and the
+mitochondrion, `Mito`. Which one to align to is a question for the
+Genomics book.
+
+::: {.check}
+**Check yourself.** A colleague sends you a genome. Its MD5 differs from
+your copy's. What do you run next, and what would convince you that the
+genomes are the same?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`seqkit fx2tab -n -i -l -s` on both files. If both have the same number
+of sequences and the same digest for each chromosome, the bases are the
+same. Add `-I` to see whether the repeat marks are the same too.
+:::
+:::
+
+## Annotation: same genome, different genes {#sec-reference-data-annotation}
+
+The four genomes were one genome. Are the genes the same too? Download
+Ensembl's GTF from release 116, check it, and read its header:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base={{< var ensembl-url >}}/gtf/saccharomyces_cerevisiae
+$ # Saved under a shorter name; §4's README records the real one
+$ curl -fsSL --retry 3 -o ch20/ensembl/genes_116.gtf.gz "$base/Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz"
+$ curl -fsSL --retry 3 -o ch20/ensembl/CHECKSUMS.gtf "$base/CHECKSUMS"
+$ grep 'gtf.gz' ch20/ensembl/CHECKSUMS.gtf
+20171 582 Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+$ sum -r ch20/ensembl/genes_116.gtf.gz
+20171   582 ch20/ensembl/genes_116.gtf.gz
+$ # Header lines start with #!
+$ gzip -dc ch20/ensembl/genes_116.gtf.gz | awk '/^#!/'
+#!genome-build R64-1-1
+#!genome-version R64-1-1
+#!genome-date 2011-09
+#!genome-build-accession GCA_000146045.2
+#!genebuild-last-updated 2018-10
+```
+
+The header gives both histories: the assembly (2011) and the gene build
+(2018). The file's name has a surprise. The folder is `release-116`, but
+the file says `63`. Ensembl numbers its fungi and plants separately, as
+**Ensembl Genomes**, and release 63 came out together with Ensembl 116.
+Two numbers, one file: record the folder **and** the file name.
+
+Now compare it with the book's GTF. Count the features on chromosome I
+(GTF column 3, @sec-intervals-variants-annotation):
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # awk: lines of chromosome I ($1), their type ($3); then count each
+$ gzip -dc data/ref/genes.gtf.gz | awk -F'\t' '$1 == "I" { print $3 }' | sort | uniq -c
+    117 CDS
+    129 exon
+    115 start_codon
+    114 stop_codon
+    124 transcript
+$ gzip -dc ch20/ensembl/genes_116.gtf.gz | awk -F'\t' '$1 == "I" { print $3 }' | sort | uniq -c
+    120 CDS
+    131 exon
+    126 gene
+    117 start_codon
+    117 stop_codon
+    126 transcript
+```
+
+Ensembl's full GTF has the `gene` lines that the test file lacks, and
+two more transcripts. (@sec-intervals-variants counted 118 CDS lines in
+the test file: one of them is on `not_in_genome`, so it is not counted
+here.) Now look at one gene, PAU8, in each file:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # grep -o: print only the part that matches
+$ gzip -dc data/ref/genes.gtf.gz | awk -F'\t' '$3 == "transcript"' | grep -o 'transcript_id "YAL068C[^"]*"'
+transcript_id "YAL068C"
+$ gzip -dc ch20/ensembl/genes_116.gtf.gz | awk -F'\t' '$3 == "transcript"' | grep -o 'transcript_id "YAL068C[^"]*"'
+transcript_id "YAL068C_mRNA"
+```
+
+The same transcript has a new ID. Ensembl added `_mRNA` in release 94,
+in 2018. NCBI uses yet another system:
+
+| Source | Chromosome | Gene ID | Transcript ID |
+|:-------|:-----------|:--------|:--------------|
+| the book's test GTF | `I` | `YAL068C` | `YAL068C` |
+| Ensembl release 116 | `I` | `YAL068C` | `YAL068C_mRNA` |
+| NCBI RefSeq (§5) | `NC_001133.9` | `YAL068C` | `NM_001180043.1` |
+
+: One gene, PAU8, in three annotations of the same assembly: start
+1,807 and end 2,169 in each. Only the gene ID agrees.
+{#tbl-ch20-ids}
+
+### How many IDs still match?
+
+PAU8 is one gene. Compare every ID on the chromosome. A small function
+saves typing the pipeline four times:
+
+```{.bash filename="Terminal (laptop)"}
+# ids FILE FIELD: the distinct values of one field on chromosome I.
+# cut -d '"' -f 2: the text between the quotes; LC_ALL=C: the byte
+# order that comm needs
+ids() {
+  gzip -dc "$1" | awk -F'\t' '$1 == "I"' |
+    grep -o "$2 \"[^\"]*\"" | cut -d '"' -f 2 | LC_ALL=C sort -u
+}
+for field in gene_id transcript_id; do
+  ids data/ref/genes.gtf.gz $field > ch20/test_$field.txt
+  ids ch20/ensembl/genes_116.gtf.gz $field > ch20/e116_$field.txt
+done
+```
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # wc -l: lines, so IDs, in each list
+$ wc -l ch20/test_*.txt ch20/e116_*.txt
+ 124 ch20/test_gene_id.txt
+ 124 ch20/test_transcript_id.txt
+ 126 ch20/e116_gene_id.txt
+ 126 ch20/e116_transcript_id.txt
+ 500 total
+$ # comm -12: only the lines that are in both lists
+$ LC_ALL=C comm -12 ch20/test_gene_id.txt ch20/e116_gene_id.txt | wc -l
+123
+$ LC_ALL=C comm -12 ch20/test_transcript_id.txt ch20/e116_transcript_id.txt
+YAR009C
+YAR010C
+YAR061W
+```
+
+123 of 124 gene IDs match, but only 3 of 124 transcript IDs. Those three
+are two transposable elements and a pseudogene, which Ensembl left
+without a suffix.
+
+Three matches are worse than none. Join your counts to this annotation
+by `transcript_id` and you get a table of three rows and **no error**.
+Even a match can mislead: the pseudogene `YAR061W` is 204 bases long in
+the test GTF and 1,006 in Ensembl 116. So after every join, count the
+matches and look at what did not match (@sec-tabular-data-joins). Better
+still, use the annotation that the counts were made with.
+
+::: {.callout-caution .misconception}
+## Misconception: "Same assembly, so the genes are the same"
+**Reality.** One assembly carries many annotations. Between two of them
+genes appear and disappear, boundaries move, and IDs change. "R64-1-1"
+tells you the coordinates will agree, not the genes.
+:::
+
+### Install a second shared reference {#sec-reference-data-install}
+
+The test reference holds one chromosome and does not say which release
+its genes came from. Build a proper one beside it: the whole genome and
+its genes, from one release, checked and described. The steps are those
+of @sec-fasta-fastq-index: download to a staging folder, check, record,
+and only then install.
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ rm -rf ch20/stage
+$ mkdir -p ch20/stage
+$ cd ch20/stage
+$ base={{< var ensembl-url >}}
+$ fa=Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz
+$ gtf=Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+$ # Each folder has its own CHECKSUMS: save them under two names
+$ curl -fsSL --retry 3 -O "$base/fasta/saccharomyces_cerevisiae/dna/$fa"
+$ curl -fsSL --retry 3 -o CHECKSUMS.fasta "$base/fasta/saccharomyces_cerevisiae/dna/CHECKSUMS"
+$ curl -fsSL --retry 3 -O "$base/gtf/saccharomyces_cerevisiae/$gtf"
+$ curl -fsSL --retry 3 -o CHECKSUMS.gtf "$base/gtf/saccharomyces_cerevisiae/CHECKSUMS"
+$ # Ensembl's line and ours, in pairs: both numbers must agree
+$ grep " $fa" CHECKSUMS.fasta; sum -r "$fa"
+43929 3696 Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz
+43929  3696 Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz
+$ grep " $gtf" CHECKSUMS.gtf; sum -r "$gtf"
+20171 582 Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+20171   582 Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+```
+
+Both pairs agree. Now do the two files use the same sequence names?
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Names in the GTF (! skips # lines), and names in the FASTA
+$ gzip -dc "$gtf" | awk -F'\t' '!/^#/ { print $1 }' | LC_ALL=C sort -u > ../gtf_names.txt
+$ pixi run seqkit seq -n -i "$fa" | LC_ALL=C sort > ../fa_names.txt
+$ # comm -23: names only in the GTF; wc -l counts them
+$ LC_ALL=C comm -23 ../gtf_names.txt ../fa_names.txt | wc -l
+0
+```
+
+Every name in the GTF is in the genome. Next, your own MD5s, which are
+stronger than `sum` and cover Ensembl's lists too:
+
+```{.bash filename="Terminal (laptop)"}
+md5sum CHECKSUMS.fasta CHECKSUMS.gtf "$fa" "$gtf" > checksums.md5
+cat checksums.md5
+cd ../..
+```
+
+```{.console}
+86ae8dafb623042cfc3b2fb03f12f8a6  CHECKSUMS.fasta
+df8926c220ce9b82c057ac51505b0547  CHECKSUMS.gtf
+5ae49d2d22cd977abdd6b054b94c544d  Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz
+7e8392ec227f81b9c0dfb3be0015c085  Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+```
+
+Last, the README, the part most people skip. Open
+`ch20/stage/README.md` in VS Code, paste this, and change the date:
+
+```{.markdown filename="ch20/stage/README.md"}
+# Yeast reference, Ensembl release 116
+
+- Organism: Saccharomyces cerevisiae S288C
+- Provider and release: Ensembl 116 (file name: Ensembl Genomes 63)
+- Assembly: R64-1-1, GCA_000146045.2; all 17 sequences, not masked
+- Annotation: gene build last updated 2018-10 (from the GTF header)
+- Sequence names: I, II, ..., XVI, Mito (no "chr")
+- Source: {{< var ensembl-url >}}/
+  - fasta/saccharomyces_cerevisiae/dna/
+    Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz
+  - gtf/saccharomyces_cerevisiae/
+    Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
+- Downloaded: 2026-12-15 (write your date), with curl -fsSL
+- Checked: against Ensembl's CHECKSUMS with sum -r (saved here as
+  CHECKSUMS.fasta and CHECKSUMS.gtf); our own MD5s in checksums.md5
+- Terms: no restrictions from Ensembl; genes from SGD (CC BY 4.0).
+  Cite the Ensembl release and SGD
+```
+
+@tbl-ch20-readme says what each line is for. Then install the folder and
+make it read-only:
+
+```{.bash .transcript filename="Terminal (laptop, writes the shared references)"}
+$ new=~/bioinf-computing-shared/references/yeast_R64-1-1_ensembl116
+$ # mkdir without -p fails if the folder exists, and && then skips the
+$ # rest, so an installed reference is never overwritten
+$ mkdir "$new" && cp ch20/stage/* "$new"/ && chmod a-w "$new"/* "$new"
+$ # ( ): the cd applies only inside the parentheses
+$ (cd "$new" && md5sum -c checksums.md5)
+CHECKSUMS.fasta: OK
+CHECKSUMS.gtf: OK
+Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz: OK
+Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz: OK
+```
+
+| Field | Answers |
+|:------|:--------|
+| Organism, assembly, accession | Which genome? Do my coordinates fit? |
+| Provider, release, file names | Where do I find the same files again? |
+| Annotation version | Which genes, and which IDs? |
+| Sequence names | Will it work with my BED and GTF files? |
+| Source, date, command | How did it get here? |
+| Checksums | Is this copy still intact? |
+| Terms and citation | May I use it, and whom do I credit? |
+
+: What a reference's README is for. {#tbl-ch20-readme}
+
+Your project still uses the test reference: `data/ref` has not changed,
+and neither will the numbers in later chapters. The new folder is there
+for real work. (On a cluster, shared references live in group storage
+beside the book folder; use that path for `new`. Many sites already
+have them: @sec-cluster-sites-reference.)
+
+::: {.callout-warning}
+## Pitfall: a genome from one place, genes from another
+Take both from the same release of the same provider unless you have a
+reason not to. If you must mix, compare the assembly's **version** and
+every sequence name, not only the first. @sec-intervals-variants-script
+checks the names.
+:::
+
+**Will it still be there?** Probably, for a while: Ensembl's release 90,
+from 2017, still downloads. But nobody promises forever. Release 116 is
+the last one in Ensembl's numbered series; its new site counts
+differently. The README lets you look for the file again. Your own copy
+with its checksum lets you run the analysis again.
+
+::: {.check}
+**Check yourself.** You join transcript counts made with the test GTF to
+a gene table from Ensembl 116, using `transcript_id`. The result has
+three rows for chromosome I and there was no error. What happened, and
+how would you notice in a real project with thousands of rows?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Most transcript IDs gained a suffix between the two releases, so only
+three match. You notice by counting: how many rows went in, how many
+matched, and what the unmatched IDs look like. `gene_id` would match 123
+of 124. The best fix is the annotation the counts were made with.
+:::
+:::
+
+## NCBI Datasets and GEO {#sec-reference-data-ncbi}
+
+### A whole genome in one command
+
+Ensembl gives you folders to pick files from. NCBI's `datasets` packs
+what you ask for into one zip file, with its own checksums:
+
+```{.bash filename="Terminal (laptop)"}
+cd ch20/ncbi
+# download genome: by accession; --include: which files to pack
+pixi run datasets download genome accession GCF_000146045.2 \
+  --include genome,gtf --filename yeast_R64.zip
+# Start from an empty folder, so old and new files never mix
+rm -rf yeast_R64
+# Python's own unzip, the same everywhere; -e: extract into a folder
+pixi run python -m zipfile -e yeast_R64.zip yeast_R64
+```
+
+`datasets` draws a progress bar and ends with `valid data package`.
+Check the files against the list inside:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ cd yeast_R64
+$ md5sum -c md5sum.txt
+ncbi_dataset/data/assembly_data_report.jsonl: OK
+ncbi_dataset/data/GCF_000146045.2/GCF_000146045.2_R64_genomic.fna: OK
+ncbi_dataset/data/GCF_000146045.2/genomic.gtf: OK
+ncbi_dataset/data/dataset_catalog.json: OK
+$ cd ../../..
+$ pixi run tree ch20/ncbi/yeast_R64
+ch20/ncbi/yeast_R64
+├── md5sum.txt
+├── ncbi_dataset
+│   └── data
+│       ├── assembly_data_report.jsonl
+│       ├── dataset_catalog.json
+│       └── GCF_000146045.2
+│           ├── GCF_000146045.2_R64_genomic.fna
+│           └── genomic.gtf
+└── README.md
+
+4 directories, 6 files
+```
+
+The genome is the `.fna` file, about 12 MB, uncompressed. Read the GTF's
+header and its first transcript:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gtf=ch20/ncbi/yeast_R64/ncbi_dataset/data/GCF_000146045.2/genomic.gtf
+$ awk '/^#/' $gtf
+#gtf-version 2.2
+#!genome-build R64
+#!genome-build-accession NCBI_Assembly:GCF_000146045.2
+#!annotation-source SGD R64-5-1
+$ # Columns 1 to 9 of the first transcript line, then stop (exit);
+$ # substr(): only the first 50 characters of the last column
+$ awk -F'\t' '$3 == "transcript" { print $1, $3, $4, $5, $7, substr($9, 1, 50); exit }' $gtf
+NC_001133.9 transcript 1807 2169 - gene_id "YAL068C"; transcript_id "NM_001180043.1";
+```
+
+This is PAU8 again, with NCBI's names for the chromosome and the
+transcript (@tbl-ch20-ids). Remember what the accession fixes: the
+genome. Run the same command next year and the genes may be newer. So
+keep the zip, and write `SGD R64-5-1` and the date in its README
+(exercise 3).
+
+`datasets` also fetches genes and proteins, and every genome of a whole
+group of species (`datasets download genome taxon …`). For very large
+requests, `--dehydrated` downloads only a list, and `datasets rehydrate`
+fetches the files later.
+
+### GEO: the study behind the reads
+
+[GEO](https://www.ncbi.nlm.nih.gov/geo/) holds expression studies: their
+descriptions, samples, and the authors' **processed** files. The reads
+themselves are in the read archives.
+
+| Archive | Holds | Accessions | Download with |
+|:--------|:------|:-----------|:--------------|
+| GEO | the study's description, its samples, processed files | `GSE…` (series), `GSM…` (sample) | `curl`, from the series' `suppl/` folder |
+| SRA (NCBI) and ENA | the reads | `SRP…`, `SRX…`, `SRR…` (`ERR…`, `DRR…`) | SRA Toolkit, or `curl` from ENA (§6) |
+| BioProject | a project, linking all of these | `PRJNA…` (`PRJEB…`, `PRJDB…`) | use it to search ENA and SRA |
+
+: Who holds what for a sequencing study. {#tbl-ch20-geo}
+
+A paper usually gives you only one accession. The paper behind the
+book's reads gives `GSE110004`. From there to a file takes five steps:
+
+| Level | Accession | Where |
+|:------|:----------|:------|
+| the whole paper (a SuperSeries) | `GSE110004` | GEO |
+| one set of experiments (a SubSeries) | `GSE107813` | GEO |
+| the study | `PRJNA421472` = `SRP126328` | BioProject = SRA and ENA |
+| one sample | `GSM2879618` = `SAMN08143838` | GEO = BioSample |
+| one library (an experiment) | `SRX3453465` | SRA and ENA |
+| the reads (a run) | `SRR6357070` | SRA and ENA |
+
+: From a paper's accession to a file of reads: the book's own run.
+{#tbl-ch20-accessions}
+
+`GSE110004` is a **SuperSeries**: an umbrella over three series with
+different kinds of experiment. The RNA-seq reads you have been using are
+in one of them, `GSE107813`. Open the SuperSeries' page and pick the
+series you need.
+
+What did the authors deposit? GEO lists it in a small text file. Read
+that list before you download anything else:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE110nnn/GSE110004/suppl
+$ curl -fsS -o ch20/GSE110004_filelist.txt "$base/filelist.txt"
+$ head -n 4 ch20/GSE110004_filelist.txt
+#Archive/File	Name	Time	Size	Type
+Archive	GSE110004_RAW.tar	12/21/2018 11:53:35	2524753920	TAR
+File	GSM2879618_WT_TOTAL_R1.antisense.bigWig	12/06/2017 12:46:34	27981157	BIGWIG
+File	GSM2879618_WT_TOTAL_R1.sense.bigWig	12/06/2017 12:51:43	28472513	BIGWIG
+$ # How many files of each type (column 5), from line 3 on
+$ tail -n +3 ch20/GSE110004_filelist.txt | cut -f 5 | sort | uniq -c
+     98 BIGWIG
+```
+
+One archive of 2.5 GB, holding 98 bigWig files: coverage tracks for a
+genome browser (@sec-efficient-formats). There is no table of counts, so
+this download would not save you an alignment. Other studies do deposit
+a count matrix, and then GEO is the fastest route to reusing them. (In
+R, the [GEOquery](https://bioconductor.org/packages/GEOquery/) package
+reads GEO records; the book does not install it.)
+
+::: {.check}
+**Check yourself.** A paper says "data are available under GSE110004".
+You want its RNA-seq reads. Where are they?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Not in GEO, which has the bigWig files. Open the GEO page, choose the
+RNA-seq SubSeries (`GSE107813`), take its BioProject (`PRJNA421472`),
+and ask ENA or SRA for that project's runs.
+:::
+:::
+
+## Reads at scale: the SRA Toolkit and a download job {#sec-reference-data-reads}
+
+@sec-fasta-fastq-archives showed two routes to a run's reads: gzipped
+FASTQ from ENA, or a `.sra` file from NCBI that the SRA Toolkit turns
+into FASTQ. It could only show the toolkit's output. Now you have the
+toolkit, in an environment of its own:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # -e sra: run this in the sra environment, which pixi installs the
+$ # first time you use it (about 320 MB)
+$ pixi run -e sra prefetch --version
+/home/you/bioinf-computing/.pixi/envs/sra/bin/prefetch : 3.4.1
+```
+
+Why a second environment? The toolkit needs an older version of Perl
+than the book's other tools do, and one environment holds one version of
+each package. Two environments keep both happy (@sec-environments).
+`seqkit`, `jq`, and `datasets` stay in the book environment, so they
+need no `-e`.
+
+Fetch the same small run as in Chapter 15, `SRR3198504`, in four steps:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch20/sra ch20/tmp
+# 1. Prefer full qualities (-Q no), not SRA Lite; a saved setting
+pixi run -e sra vdb-config -Q no
+# 2. Download the .sra file; -O: the folder to make the run's folder in
+pixi run -e sra prefetch -O ch20/sra SRR3198504
+# 3. Check the .sra file against the checksums stored inside it
+pixi run -e sra vdb-validate ch20/sra/SRR3198504
+# 4. Convert it; --temp: scratch files; -O: where the FASTQ files go
+pixi run -e sra fasterq-dump --threads 2 --temp ch20/tmp -O ch20/sra ch20/sra/SRR3198504
+```
+
+The lines to look for (the times will differ):
+
+```{.console}
+Preference setting is: Prefer SRA Normalized Format files with full base quality scores if available.
+...
+2026-12-16T01:18:46 prefetch.3.4.1:  SRA Normalized Format file is being retrieved
+...
+2026-12-16T01:18:47 vdb-validate.3.4.1 info: Database 'SRR3198504.sra' is consistent
+spots read      : 11,664
+reads read      : 23,328
+reads written   : 23,328
+```
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ pixi run tree ch20/sra
+ch20/sra
+├── SRR3198504
+│   └── SRR3198504.sra
+├── SRR3198504_1.fastq
+└── SRR3198504_2.fastq
+
+2 directories, 3 files
+```
+
+Four details to know before you do this many times:
+
+- **`prefetch -O` takes the parent folder.** It makes `SRR3198504/`
+  inside it. If you put the accession in the path yourself, you get
+  `SRR3198504/SRR3198504/`.
+- **`fasterq-dump` needs scratch space** while it works, and puts it
+  where `--temp` says. In a job, that is the node's own disk.
+- **Settings are saved, per computer.** `vdb-config` writes
+  `~/.ncbi/user-settings.mkfg`. Set it once on the laptop and once on
+  the cluster.
+- **Your home folder stays small.** With `-O` and `--temp` given, that
+  settings file was all the toolkit left there.
+
+::: {.callout-warning}
+## Pitfall: `fasterq-dump` without `--temp`
+Its scratch files then go in the folder you happen to be in, and for a
+large run they are many gigabytes. Two conversions at once can fill a
+project's quota. Always give `--temp`.
+:::
+
+### What can each route prove?
+
+ENA gives you a checksum for the file you download. The toolkit makes
+the FASTQ files on your computer, so nobody can give you a checksum for
+them. Each route needs its own checks:
+
+::: {.wide-table}
+| Question | SRA Toolkit | ENA |
+|:----------|:----------------|:------------|
+| Is the download intact? | `vdb-validate` on the `.sra` file | ENA's MD5 for that file |
+| Are these the full qualities? | `prefetch` says *Normalized* or *Lite*; the file ends in `.sra` or `.sralite` | yes for the runs the book compared (@sec-fasta-fastq-archives) |
+| Is every read there? | reads in **each** file = the archive's `read_count` | the same |
+| Are the mates in step? | compare the IDs, in order | the same |
+| Has my copy changed since? | your own MD5, recorded today | ENA's MD5 |
+
+: What to check after each route. {#tbl-ch20-read-routes}
+:::
+
+The last check in the toolkit column says nothing about the archive: it
+only protects your copy from now on.
+
+Equal counts do not prove that the mates are in step
+(@sec-fasta-fastq). So compare the IDs side by side:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # <( ): use a command's output like a file; paste: side by side.
+$ # awk counts the lines where the two IDs differ
+$ paste <(pixi run seqkit seq -n -i ch20/sra/SRR3198504_1.fastq) <(pixi run seqkit seq -n -i ch20/sra/SRR3198504_2.fastq) |
+>   awk -F'\t' '$1 != $2 { n++ } END { print NR " pairs, " n + 0 " out of step" }'
+11664 pairs, 0 out of step
+```
+
+### The sample sheet
+
+Now many runs. The book's own study is 108 GB of reads, so practice on
+the study of `SRR3198504`: BioProject `PRJNA307609`, 161 yeast runs and
+31 GB. You will download the four smallest. The whole study would be the
+same job with 161 rows, after checking that you have the space.
+
+This part runs **on the cluster**. (No cluster? Run the same commands on
+the laptop and skip to *Without a cluster* below.) The `rsync` line of
+@sec-working-remotely-move-project leaves out `ch20/`, so make the sheet
+there. One small request is fine on a login node:
+
+```{.bash filename="Terminal (login node)"}
+cd ~/bioinf-computing
+mkdir -p ch20/jobs logs
+# Every run of the project, from ENA: one row per run, these columns
+fields=run_accession,library_layout,read_count,fastq_ftp,fastq_md5,fastq_bytes
+curl -fsS "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA307609&result=read_run&fields=$fields" -o ch20/PRJNA307609.tsv
+# The sheet: the header, then four runs. grep -E: ( | ) means "or";
+# sort: ENA promises no order, and task 1 must always be the same run
+head -n 1 ch20/PRJNA307609.tsv > ch20/runs.tsv
+grep -E '^SRR3198(407|421|504|511)' ch20/PRJNA307609.tsv | sort >> ch20/runs.tsv
+# Runs, layouts, and pairs
+cut -f 1-3 ch20/runs.tsv
+```
+
+```{.console}
+run_accession	library_layout	read_count
+SRR3198407	PAIRED	6060
+SRR3198421	PAIRED	22762
+SRR3198504	PAIRED	11664
+SRR3198511	PAIRED	10859
+```
+
+The other columns hold each run's two addresses, MD5s, and sizes,
+separated by `;`.
+
+### The environment first, then the job
+
+The cluster's environment is older than this chapter. Update it **before**
+you submit, as in @sec-r-essentials-later: send the project with
+`rsync`, which carries the new `pixi.toml` and `pixi.lock`, then in an
+interactive job:
+
+```{.bash filename="Terminal (compute node)"}
+cd ~/bioinf-computing
+pixi install --locked
+# The second environment has to be named
+pixi install --locked -e sra
+# Full qualities, on this computer too
+pixi run -e sra vdb-config -Q no
+```
+
+If you leave this to the job, four tasks start the same installation at
+the same moment.
+
+Now the job: one task per row of the sheet, as in @sec-hpc-slurm-arrays.
+@fig-download-job shows what a task does.
+
+::: {#fig-download-job}
+{{< svg ../figures/download-job.svg >}}
+
+One task of the download job, for row 3 of the sheet. Nothing reaches
+the project's `ch20/runs/` folder until every check has passed.
+:::
+
+Save the script as `ch20/jobs/fetch_runs.sbatch`. The ENA tab changes
+only step 3.
+
+::: {.panel-tabset}
+
+## SRA Toolkit
+
+```{.bash filename="ch20/jobs/fetch_runs.sbatch"}
+#!/usr/bin/env bash
+#SBATCH --job-name=fetch_runs
+#SBATCH --account=<project>       # SCINet; Nova: delete this line
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=4G
+#SBATCH --time=00:30:00
+#SBATCH --output=logs/%x_%A_%a.out   # %A array job ID, %a task number
+# One task per run in ch20/runs.tsv (line 1 is the header). Each run
+# ends in ch20/runs/<run>/ with its own record, done.tsv.
+# Check the whole sheet, download nothing, no SLURM needed:
+#   bash ch20/jobs/fetch_runs.sbatch --dry-run
+# Strict mode: stop at an error, an unset variable, a failed pipe
+set -euo pipefail
+sheet=ch20/runs.tsv
+out=ch20/runs
+
+# 1. Check the sheet. awk's split() returns the number of parts, here
+# cut at ";"; seen[$1]++ is 0 (false) the first time a run appears
+awk -F '\t' '
+  function bad(why) { print "line " NR ": " why; n++ }
+  NR == 1 {
+    if ($0 != "run_accession\tlibrary_layout\tread_count\tfastq_ftp\tfastq_md5\tfastq_bytes") bad("unexpected header")
+    next
+  }
+  $1 !~ /^[SED]RR[0-9]+$/                { bad("not a run: " $1) }
+  seen[$1]++                             { bad("run listed twice: " $1) }
+  $2 != "PAIRED"                         { bad($1 " is not PAIRED") }
+  $3 !~ /^[0-9]+$/                       { bad($1 " has no read count") }
+  split($4, a, ";") != 2 || split($5, b, ";") != 2 || split($6, c, ";") != 2 {
+    bad($1 " does not have two files, MD5s, and sizes")
+  }
+  END {
+    if (NR < 2) bad("no runs")
+    if (n) exit 1
+    print "sheet OK: " NR - 1 " runs"
+  }' "$sheet"
+if [ "${1:-}" = "--dry-run" ]; then exit 0; fi
+
+# 2. This task's row: line n + 1. Stop if its run is already finished
+task=${SLURM_ARRAY_TASK_ID:?run with sbatch --array, or set it to test}
+row=$(awk -v n="$task" 'NR == n + 1' "$sheet")
+[ -n "$row" ] || { echo "no row $task in $sheet" >&2; exit 1; }
+run=$(cut -f 1 <<< "$row")
+pairs=$(cut -f 3 <<< "$row")
+echo "task $task: run $run, $pairs pairs, on $(hostname)"
+if [ -f "$out/$run/done.tsv" ]; then echo "$run is already done"; exit 0; fi
+# Leftovers of an interrupted attempt
+rm -rf "${out:?}/$run" "$out/$run.tmp"
+# A private folder on the node's own disk; trap: remove it at the end
+work=$(mktemp -d "${TMPDIR:?TMPDIR is not set}/${run}_XXXXXX")
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/fastq"
+
+# 3. Fetch, from NCBI with the SRA Toolkit
+route="SRA Toolkit"
+pixi run -e sra prefetch -O "$work" "$run"
+# Which form did we get? The file's ending says so
+if   [ -f "$work/$run/$run.sra" ];     then format=Normalized
+elif [ -f "$work/$run/$run.sralite" ]; then format=Lite
+else echo "$run: no .sra or .sralite file" >&2; exit 1
+fi
+pixi run -e sra vdb-validate "$work/$run"
+pixi run -e sra fasterq-dump --threads "${SLURM_CPUS_PER_TASK:-1}" \
+  --temp "$work/tmp" -O "$work/fastq" "$work/$run"
+# -n: store no name or time, so the same reads give the same file
+gzip -n "$work/fastq/${run}_1.fastq" "$work/fastq/${run}_2.fastq"
+tool=$(pixi run -e sra prefetch --version | awk 'NF { print "sra-tools " $NF }')
+
+# 4. Check: each file has the sheet's number of reads, and read n of
+# file 1 has the same ID as read n of file 2
+r1=$work/fastq/${run}_1.fastq.gz
+r2=$work/fastq/${run}_2.fastq.gz
+for fq in "$r1" "$r2"; do
+  n=$(pixi run seqkit stats -T "$fq" | awk -F '\t' 'NR == 2 { print $4 }')
+  [ "$n" = "$pairs" ] || { echo "$fq: $n reads, expected $pairs" >&2; exit 1; }
+done
+# <( ): the output of a command, used like a file
+differ=$(paste <(pixi run seqkit seq -n -i "$r1") <(pixi run seqkit seq -n -i "$r2") |
+  awk -F '\t' '$1 != $2 { n++ } END { print n + 0 }')
+[ "$differ" = 0 ] || { echo "$run: $differ pairs out of step" >&2; exit 1; }
+
+# 5. Install: copy to <run>.tmp on the final disk, write the record
+# last, then rename. A folder named <run> is therefore complete
+mkdir -p "$out/$run.tmp"
+cp "$r1" "$r2" "$out/$run.tmp/"
+md5_1=$(md5sum < "$r1" | cut -d ' ' -f 1)
+md5_2=$(md5sum < "$r2" | cut -d ' ' -f 1)
+{
+  printf 'run\troute\tformat\tpairs\tmd5_1\tmd5_2\ttool\tdate\n'
+  printf '%s\t' "$run" "$route" "$format" "$pairs" "$md5_1" "$md5_2" "$tool"
+  date +%F
+} > "$out/$run.tmp/done.tsv"
+mv "$out/$run.tmp" "$out/$run"
+echo "$run: done, checks passed ($format)"
+```
+
+## ENA
+
+To fetch from ENA, copy the script to `ch20/jobs/fetch_runs_ena.sbatch`
+and replace step 3, from its comment down to the line before `# 4.`,
+with this. Everything else stays the same, so both routes leave the same
+folders and the same kind of record. It needs no SRA Toolkit.
+
+```{.bash filename="ch20/jobs/fetch_runs_ena.sbatch (step 3)"}
+# 3. Fetch, from ENA with curl, checking ENA's own MD5s
+route=ENA
+format="FASTQ from ENA"
+for m in 1 2; do
+  # Column 4: the addresses, column 5: the MD5s, in the same order
+  url=$(cut -f 4 <<< "$row" | cut -d ';' -f "$m")
+  md5=$(cut -f 5 <<< "$row" | cut -d ';' -f "$m")
+  [[ $url == *_$m.fastq.gz ]] || { echo "$run: file $m is $url" >&2; exit 1; }
+  # --retry-all-errors: also when the server refuses or hangs up
+  curl -fsSL --retry 8 --retry-all-errors \
+    -o "$work/fastq/${run}_$m.fastq.gz" "https://$url"
+  # <<< hands md5sum its list: "MD5, two spaces, file name"
+  (cd "$work/fastq" && md5sum -c <<< "$md5  ${run}_$m.fastq.gz")
+done
+tool=$(curl --version | awk 'NR == 1 { print $1, $2 }')
+```
+
+In the book's tests ENA's server refused the connection again and again,
+on the laptop and on the cluster. One file needed four tries. That is
+why curl may retry eight times here, and why the MD5 check follows
+every file. (ENA's MD5s are the sheet's, so `done.tsv` then repeats
+them.)
+
+:::
+
+Three choices in the script are worth copying:
+
+- **It checks all of the sheet before any download**, even rows that
+  belong to other tasks. A sheet with a single-end run, a repeated run,
+  or a missing MD5 stops every task at once.
+- **A finished run has its final name, and nothing else does.** The
+  files go to `SRR3198504.tmp/`, the record is written last, and one
+  `mv` renames the folder. A task that was killed leaves at most a
+  `.tmp` folder, which the next attempt removes.
+- **Each run has its own record.** Tasks run at the same time. If they
+  all added lines to one shared file, lines could be lost or mixed.
+
+Test, then submit:
+
+```{.bash .transcript filename="Terminal (login node)"}
+$ # Check the sheet only
+$ bash ch20/jobs/fetch_runs.sbatch --dry-run
+sheet OK: 4 runs
+$ # Four tasks, at most two at a time (%2)
+$ sbatch --array=1-4%2 ch20/jobs/fetch_runs.sbatch
+Submitted batch job 21521648
+```
+
+On Atlas each task took 11 to 14 seconds; on Ceres, about 10. Compute
+nodes reach the internet on both, and on Nova; on Atlas `prefetch` goes
+through the site's web proxy without any setting. When `sacct` says
+`COMPLETED` for all four, look at one log without its `prefetch` and
+`vdb-validate` lines:
+
+```{.bash .transcript filename="Terminal (login node)"}
+$ # grep -v: leave out matching lines; your job number will differ
+$ grep -v -E 'prefetch|vdb-validate' logs/fetch_runs_21521648_1.out
+sheet OK: 4 runs
+task 1: run SRR3198407, 6060 pairs, on atlas-0002
+spots read      : 6,060
+reads read      : 12,120
+reads written   : 12,120
+SRR3198407: done, checks passed (Normalized)
+```
+
+Then put the four records together. Four rows mean four finished runs:
+
+```{.bash .transcript filename="Terminal (login node)"}
+$ # The header of the first file (NR == 1), and from every file the
+$ # lines after its header (FNR > 1: the line number within a file)
+$ awk 'NR == 1 || FNR > 1' ch20/runs/*/done.tsv > ch20/provenance.tsv
+$ cut -f 1-4,7,8 ch20/provenance.tsv
+run	route	format	pairs	tool	date
+SRR3198407	SRA Toolkit	Normalized	6060	sra-tools 3.4.1	2026-12-15
+SRR3198421	SRA Toolkit	Normalized	22762	sra-tools 3.4.1	2026-12-15
+SRR3198504	SRA Toolkit	Normalized	11664	sra-tools 3.4.1	2026-12-15
+SRR3198511	SRA Toolkit	Normalized	10859	sra-tools 3.4.1	2026-12-15
+```
+
+Columns 5 and 6 hold your own MD5s. Ceres and Atlas wrote identical
+files, because `gzip -n` leaves the time out. The Mac's differ, since it
+has another version of gzip; the reads inside are the same.
+
+Submit a finished task again and it stops at once:
+
+```{.console}
+sheet OK: 4 runs
+task 1: run SRR3198407, 6060 pairs, on atlas-0002
+SRR3198407 is already done
+```
+
+So after a failure, submit the whole array again. Only the runs that are
+missing get downloaded.
+
+**Without a cluster.** The script is an ordinary bash script. Give it a
+task number and a scratch folder yourself:
+
+```{.bash filename="Terminal (laptop)"}
+mkdir -p ch20/tmp
+bash ch20/jobs/fetch_runs.sbatch --dry-run
+# NAME=value before a command: set it for this one command
+TMPDIR=$PWD/ch20/tmp SLURM_ARRAY_TASK_ID=1 bash ch20/jobs/fetch_runs.sbatch
+```
+
+### How much space?
+
+Plan three amounts. The first two count for every task running at the
+same time, and `%2` in `--array=1-4%2` is how you limit that:
+
+| What | Where | `SRR3198504` |
+|:-----|:------|-------------:|
+| the `.sra` file | the node's disk | 1.0 MB |
+| FASTQ, before `gzip` | the node's disk | 5.1 MB, plus about 2 MB of scratch |
+| gzipped FASTQ, kept | project storage | 1.4 MB |
+
+: Disk space for one run. {#tbl-ch20-space}
+
+NCBI's [own advice](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
+is 17 times the size of the `.sra` file in all. For a large run, ask
+first: `pixi run -e sra fasterq-dump --size-check only <run folder>`
+stops with an error if there is not enough room, and prints nothing if
+there is. `prefetch` refuses runs over 20 GB until you raise
+`--max-size`. Raise the job's `--time` too.
+
+For a very large study there are two other roads: nf-core's
+[fetchngs](https://nf-co.re/fetchngs) pipeline does this whole section
+for you (@sec-nf-core), and the same SRA files are in Amazon's and
+Google's clouds (@sec-cloud).
+
+::: {.check}
+**Check yourself.** Your files have 11,664 reads each, as expected, and
+every quality is `?`. Are you done?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+No. That is what SRA Lite looks like. The `format` column of `done.tsv`
+settles it: `Normalized` or `Lite`. If it is Lite, set `vdb-config -Q
+no` on that computer, remove the run's folder, and submit the task
+again, or use ENA.
+:::
+:::
+
+::: {.check}
+**Check yourself.** You made FASTQ files with `fasterq-dump`, and you
+have ENA's MD5s for the same run. Can you use them to check your files?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+No. ENA's MD5s are for ENA's own gzipped files. Yours have the same
+reads but other headers and another compression. Use the number of reads
+and the order of the mates.
+:::
+:::
+
+## Asking the services directly {#sec-reference-data-services}
+
+Downloading a file is right when you need everything. For one gene, or
+one table, ask. Here is PAU8 from Ensembl:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # lookup/id: one gene by its ID; expand=1: with its transcripts
+$ curl -fsS 'https://rest.ensembl.org/lookup/id/YAL068C?content-type=application/json;expand=1' > ch20/YAL068C.json
+$ # Several fields as one row: [ … ] | @tsv.
+$ # .Transcript[0].id: the ID of the first transcript
+$ pixi run jq -r '[.display_name, .seq_region_name, .start, .end, .strand, .Transcript[0].id] | @tsv' ch20/YAL068C.json
+PAU8	I	1807	2169	-1	YAL068C_mRNA
+```
+
+The same answer as the line in the GTF (§4), without the GTF. Try `pixi
+run jq . ch20/YAL068C.json` to see every field.
+
+And a question for NCBI: what does SRA have for the book's project?
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # esearch: search one NCBI database (db=sra) for a term
+$ curl -fsS 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=sra&term=PRJNA421472&retmode=json' > ch20/esearch.json
+$ pixi run jq -r '.esearchresult.count' ch20/esearch.json
+18
+```
+
+Eighteen **experiments**: that is what a record in this database is. ENA
+listed 18 **runs** for the same project. The numbers agree only because
+each library here was sequenced in one run (@tbl-ch20-accessions).
+
+A web address that answers with data instead of a page is called a
+**REST API**. You have used three:
+
+::: {.wide-table}
+| Service | What to ask it | Limit | From R or Python |
+|:--------|:---------------|:------|:-----------------|
+| [Ensembl REST](https://rest.ensembl.org/) | one gene, transcript, or region | 55,000 requests an hour | any JSON reader |
+| NCBI [E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) (`esearch`, `esummary`, `efetch`) | search any NCBI database, fetch records | 3 a second; 10 with an API key | `rentrez` in R, `Bio.Entrez` in Biopython |
+| [ENA Portal](https://www.ebi.ac.uk/ena/portal/api/) (`filereport`) | the runs and files of a study | see its page | any TSV reader |
+| Ensembl [BioMart](https://www.ensembl.org/biomart/martview) | tables: many genes, the columns you choose | not stated | `biomaRt` in R |
+
+: Services that answer questions over the web. {#tbl-ch20-apis}
+:::
+
+Four rules keep you, and everyone else, out of trouble:
+
+- **Do not ask for 6,000 genes one by one.** Download the GTF, or ask
+  for a table.
+- **Slow down when told to.** Too many requests get HTTP status 429.
+  Ensembl's reply then has a `Retry-After` header with the seconds to
+  wait.
+- **Say who you are when a service asks.** NCBI wants a `tool=` name and
+  an `email=` in the addresses that scripts use.
+- **Save the reply, and the release.** A live service changes, even when
+  all your files are pinned. Ensembl tells you which release answered:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ curl -fsS 'https://rest.ensembl.org/info/data?content-type=application/json'; echo
+{"releases":[116]}
+```
+
+### A table of genes in R or Python
+
+R and Python read a service's JSON straight into a data frame. Both tabs
+ask Ensembl the same question: every gene on chromosome I, with its
+name.
+
+::: {.panel-tabset group="language"}
+
+## R
+
+```{.r .transcript filename="R console (laptop): ch20/genes.R"}
+> library(jsonlite)
+> # paste0(): one long address from two parts
+> url <- paste0("https://rest.ensembl.org/overlap/region/saccharomyces_cerevisiae/",
++               "I:1-230218?feature=gene;content-type=application/json")
+> # fromJSON() (jsonlite): fetch the address, make a data frame
+> genes <- fromJSON(url)
+> # The service promises no order: sort by start, then ID
+> genes <- genes[order(genes$start, genes$id),
++                c("id", "external_name", "start", "end", "strand")]
+> nrow(genes)
+[1] 126
+> # How many have no name?
+> sum(is.na(genes$external_name))
+[1] 44
+> print(head(genes, 4), row.names = FALSE)
+        id external_name start  end strand
+   YAL069W          <NA>   335  649      1
+ YAL068W-A          <NA>   538  792      1
+   YAL068C          PAU8  1807 2169     -1
+ YAL067W-A          <NA>  2480 2707      1
+```
+
+## Python
+
+```{.python .transcript filename="Python (laptop): ch20/genes.py"}
+>>> import pandas as pd
+>>> # Two strings in a row become one
+>>> url = ("https://rest.ensembl.org/overlap/region/saccharomyces_cerevisiae/"
+...        "I:1-230218?feature=gene;content-type=application/json")
+>>> # read_json(): fetch the address, make a data frame
+>>> genes = pd.read_json(url)
+>>> # The service promises no order: sort by start, then ID
+>>> genes = genes.sort_values(["start", "id"])[
+...     ["id", "external_name", "start", "end", "strand"]]
+>>> len(genes)
+126
+>>> # How many have no name?
+>>> int(genes["external_name"].isna().sum())
+44
+>>> print(genes.head(4).to_string(index=False))
+       id external_name  start  end  strand
+  YAL069W           NaN    335  649       1
+YAL068W-A           NaN    538  792       1
+  YAL068C          PAU8   1807 2169      -1
+YAL067W-A           NaN   2480 2707       1
+```
+
+:::
+
+126 genes, as in the GTF. But 44 of them have no name, only an ID. That
+is one more reason to join tables on the ID and to keep the name for
+labels.
+
+For larger questions, R users reach for Bioconductor's
+[biomaRt](https://bioconductor.org/packages/biomaRt/) package. The book
+does not install it: Ensembl was moving to its new site as this was
+written, and biomaRt's query was refused with HTTP 405. If you use it,
+read the package's page first for the current address.
+
+::: {.callout-warning}
+## Pitfall: an API key in your script
+A key is a password. Once a script with a key is committed, the key is
+in the history for good (@sec-git). Keep it in an environment variable,
+for example `NCBI_API_KEY`, set outside the project, and do not print or
+save addresses that contain it. Nothing in this chapter needs a key.
+:::
+
+::: {.check}
+**Check yourself.** Your script asks Ensembl REST for gene names, and
+all your downloads are pinned to release 116. Is the analysis fully
+pinned?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+No. The service answers with whatever release it has that day. Save its
+reply as a file, with the release number and the date, and let the
+analysis read the file.
+:::
+:::
+
+## Licenses and citation {#sec-reference-data-licenses}
+
+Your thesis chapter uses Ensembl's genome, reads from ENA, and a GEO
+series. What may you do with them, and whom do you credit?
+
+Most public sequence data can be used freely, including commercially. The
+providers say so in their own words:
+
+::: {.wide-table}
+| Provider | Its terms | Cite |
+|:---------|:----------|:-----|
+| [Ensembl](https://www.ensembl.org/info/about/legal/disclaimer.html) | "imposes no restrictions on access to, or use of, the data provided" | the release, and the Ensembl paper |
+| [NCBI](https://www.ncbi.nlm.nih.gov/home/about/policies/) (GenBank, RefSeq, SRA, GEO) | "places no restrictions on the use or distribution of the data", but some submitters "may claim patent, copyright, or other intellectual property rights" | accessions, and the resource's paper |
+| [ENA and INSDC](https://www.insdc.org/policy/) | "free and unrestricted access" | the study's accession |
+| [UCSC](https://genome.ucsc.edu/conditions.html) | most files "freely available for both public and commercial use", with named exceptions | the assembly, and the track's source |
+| [SGD](https://sites.google.com/view/yeastgenome-help/about) (the yeast genes) | CC BY 4.0: use freely, with credit | the genome release, and the SGD paper |
+| nf-core test data | MIT, for nf-core's repository | nf-core, and the original study |
+
+: Terms of the sources in this chapter, read 2026-12-15. Check the page
+again before you publish. {#tbl-ch20-terms}
+:::
+
+Two lines of the table need care. UCSC's exceptions are real: its
+liftOver chain files, for example, are free for non-commercial use only.
+And data can pass through several hands. The book's reads came from a
+lab, through GEO, SRA, and nf-core. nf-core's license covers nf-core's
+work. The lab still deserves the credit.
+
+::: {.callout-caution .misconception}
+## Misconception: "It is public, so I can use it without saying so"
+**Reality.** Free to use is not free of credit. Cite the provider, the
+release, the accessions, and the paper of the people who made the data.
+Without them, no one can repeat your work either.
+:::
+
+**What to write.** A methods paragraph that lets someone else fetch the
+same files:
+
+> Reads were aligned to the *Saccharomyces cerevisiae* genome assembly
+> R64-1-1 (GCA_000146045.2) with gene annotation from Ensembl release
+> 116 (gene build 2018-10; downloaded 2026-12-15) [@dyer2024ensembl].
+> Public RNA-seq reads were obtained from GEO series GSE107813
+> (BioProject PRJNA421472) with the SRA Toolkit 3.4.1; run accessions
+> are in Table S1. The data were first described by …
+
+It names the assembly, the annotation, the release, the date, the study,
+and the tool, and it says what kind of accession each one is. The runs
+go in a supplementary table, which your `provenance.tsv` already is. The
+book does the same for its own files in
+[`data/README.md`](https://github.com/austin-putz/book-bioinf-computing/blob/main/data/README.md).
+
+**Human data are different.** Reads from people can identify them, so
+most are behind an application and a signed agreement, in
+[dbGaP](https://dbgap.ncbi.nlm.nih.gov/) or the
+[EGA](https://ega-archive.org/). The agreement says where the files may
+be stored, who may open them, and when they must be deleted. Talk to
+your institution before you request any. This book uses none.
+
+::: {.callout-important}
+## Key idea
+Record what you used on the day you download it: provider, release,
+accessions, date, checksums. The methods section then writes itself.
+:::
+
+::: {.check}
+**Check yourself.** A company wants to use Ensembl's yeast genome and
+genes in a product. Is it allowed, and what does it owe?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+Ensembl sets no restrictions. The genes come from SGD, whose CC BY 4.0
+license allows commercial use with credit. So yes, if it credits both
+and says which release it used.
+:::
+:::
+
+## Summary {#sec-reference-data-summary}
+
+- A **reference** is an assembly, an annotation, and a set of names,
+  from one release of one provider. An NCBI accession or `sacCer3` fixes
+  the genome only; an Ensembl release folder fixes both.
+- **Pin the URL**, use `curl -f`, then check with the provider's kind of
+  checksum: `sum` at Ensembl, MD5 elsewhere.
+- A **file's MD5** says whether you have the file that was listed. A
+  **sequence digest** says whether two files hold the same bases.
+- **IDs change between annotations.** A join can return a few rows and
+  no error: count the matches.
+- **Write the README** when you download. Keep the files and their
+  checksums.
+- **NCBI Datasets** packs a genome and its genes with their MD5s. **GEO**
+  holds descriptions and processed files; the reads are in SRA and ENA.
+- **Many runs** need a sample sheet, one task per run, checks before the
+  final rename, and one record per run.
+- **Services** answer small questions. Save the reply with its release.
+- **Public data are free to use and not free of credit.**
+
+::: {.wide-table}
+| Task | Command |
+|:-----|:--------|
+| download, failing on an error | `curl -fsSL --retry 3 -O URL` |
+| check against Ensembl's `CHECKSUMS` | `sum -r file` |
+| check against a list of MD5s | `md5sum -c list` |
+| names, lengths, sequence digests | `seqkit fx2tab -n -i -l -s -I file` |
+| facts about a genome at NCBI | `datasets summary genome accession GCF_…` |
+| a genome and its genes from NCBI | `datasets download genome accession GCF_… --include genome,gtf` |
+| unzip, anywhere | `python -m zipfile -e file.zip folder` |
+| every run of a study | `curl` on ENA's `filereport` |
+| a run's `.sra` file, checked | `prefetch -O folder RUN`, then `vdb-validate folder/RUN` |
+| `.sra` to FASTQ | `fasterq-dump --temp scratch -O folder folder/RUN` |
+| pick fields out of JSON | `jq -r '.field' file` |
+
+: The commands of this chapter. The SRA Toolkit's run with `pixi run -e
+sra`, the rest of the book's tools with `pixi run`. {#tbl-ch20-commands}
+:::
+
+## Check your understanding {#sec-reference-data-check}
+
+Show that the chromosome you downloaded from Ensembl is the book's
+genome:
+
+```{.bash filename="Terminal (laptop)"}
+pixi run seqkit fx2tab -n -i -l -s -I \
+  ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz \
+  ch20/ucsc/chrI.fa.gz data/ref/genome.fa
+```
+
+1. Which columns prove it, and which one would stop you from using a
+   UCSC BED file with this genome?
+2. `md5sum` gives three different values for these files. Why is that
+   not a problem?
+3. What does this check **not** tell you about the genes?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.console}
+I	230218	6681ac2f62509cfc220d78751b8dc524
+chrI	230218	6681ac2f62509cfc220d78751b8dc524
+I	230218	6681ac2f62509cfc220d78751b8dc524
+```
+
+1. The length and above all the digest are the same. The name differs:
+   UCSC says `chrI`, so its BED files need renaming first.
+2. An MD5 of a file covers its header, line breaks, and compression. The
+   digest covers only the bases.
+3. Nothing. The same genome can carry different annotations, with
+   different genes and IDs.
+:::
+
+## Exercises {#sec-reference-data-exercises}
+
+Do 1 to 4. Exercises 5 and 6 are optional.
+
+::: {.check}
+**Exercise 1: the third version.** Download the `dna_rm` file of
+chromosome I into `ch20/ensembl/` and check it against `CHECKSUMS`.
+Count its `N`s. Then explain why its digest differs from `dna`'s with
+**and** without `-I`.
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base={{< var ensembl-url >}}/fasta/saccharomyces_cerevisiae/dna
+$ rm_file=Saccharomyces_cerevisiae.R64-1-1.dna_rm.chromosome.I.fa.gz
+$ curl -fsSL --retry 3 -o ch20/ensembl/$rm_file "$base/$rm_file"
+$ grep "$rm_file" ch20/ensembl/CHECKSUMS; sum -r ch20/ensembl/$rm_file
+44048 67 Saccharomyces_cerevisiae.R64-1-1.dna_rm.chromosome.I.fa.gz
+44048    67 ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1.dna_rm.chromosome.I.fa.gz
+$ pixi run seqkit seq -s ch20/ensembl/$rm_file | tr -cd 'N' | wc -c
+18841
+```
+
+18,841 `N`s, as many as `dna_sm` has lowercase letters: the same
+repeats. Ignoring case cannot bring them back, because the letters
+themselves are gone.
+:::
+:::
+
+::: {.check}
+**Exercise 2: which release changed the IDs?** Download the yeast GTFs
+of Ensembl releases 93 and 94 (in `https://ftp.ensembl.org/pub/release-93/gtf/saccharomyces_cerevisiae/`
+the file ends in `.93.gtf.gz`). In which one does PAU8's transcript
+become `YAL068C_mRNA`?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # The release number appears twice in the address
+$ for r in 93 94; do
+>   curl -fsSL --retry 3 -o ch20/ensembl/genes_$r.gtf.gz "https://ftp.ensembl.org/pub/release-$r/gtf/saccharomyces_cerevisiae/Saccharomyces_cerevisiae.R64-1-1.$r.gtf.gz"
+>   echo "release $r"
+>   gzip -dc ch20/ensembl/genes_$r.gtf.gz | awk -F'\t' '$3 == "transcript"' | grep -o 'transcript_id "YAL068C[^"]*"'
+> done
+release 93
+transcript_id "YAL068C"
+release 94
+transcript_id "YAL068C_mRNA"
+```
+
+Release 94. The assembly is R64-1-1 in both. In these releases the file
+still had the same number as its folder.
+:::
+:::
+
+::: {.check}
+**Exercise 3: a README for NCBI's download.** Write one for
+`ch20/ncbi/yeast_R64.zip`, with the fields of @tbl-ch20-readme. Where
+do you find the annotation's version, and which line matters more here
+than it did for Ensembl?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+A good one has at least these lines:
+
+```{.markdown filename="ch20/ncbi/README.md"}
+# Yeast reference, NCBI RefSeq
+
+- Organism: Saccharomyces cerevisiae S288C
+- Assembly: R64, GCF_000146045.2 (pairs with GCA_000146045.2)
+- Annotation: SGD R64-5-1, released 2026-07-10
+- Sequence names: NC_001133.9, ... (RefSeq accessions)
+- Source: NCBI Datasets, datasets 18.43.0:
+  datasets download genome accession GCF_000146045.2
+  --include genome,gtf --filename yeast_R64.zip
+- Downloaded: 2026-12-15 (write your date)
+- Checked: md5sum -c md5sum.txt, 4 files OK;
+  MD5 of the zip: (your md5sum yeast_R64.zip)
+- Terms: no restrictions from NCBI; genes from SGD (CC BY 4.0)
+```
+
+The version is in the GTF's header (`#!annotation-source`) and in
+`datasets summary`. It matters more here, with the date, because the
+accession does not fix it: the same command can bring newer genes next
+year.
+:::
+:::
+
+::: {.check}
+**Exercise 4: more runs, on the cluster.** Run the job for the four runs.
+Then add two more runs to the **end** of the sheet:
+
+```{.bash filename="Terminal (login node)"}
+# >> adds to the end, so rows 1 to 4 keep their task numbers
+grep -E '^SRR3198(256|257)' ch20/PRJNA307609.tsv | sort >> ch20/runs.tsv
+```
+
+Submit only the new tasks. Merge the records again: are there six runs?
+Then submit task 1 once more. What does it do, and why? (Without a
+cluster: make the sheet, do the dry run for all six rows, and run one
+task on the laptop.)
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+`sbatch --array=5-6 ch20/jobs/fetch_runs.sbatch`. Afterwards:
+
+```{.bash .transcript filename="Terminal (login node)"}
+$ awk 'NR == 1 || FNR > 1' ch20/runs/*/done.tsv > ch20/provenance.tsv
+$ cut -f 1-4 ch20/provenance.tsv
+run	route	format	pairs
+SRR3198256	SRA Toolkit	Normalized	117115
+SRR3198257	SRA Toolkit	Normalized	25698
+SRR3198407	SRA Toolkit	Normalized	6060
+SRR3198421	SRA Toolkit	Normalized	22762
+SRR3198504	SRA Toolkit	Normalized	11664
+SRR3198511	SRA Toolkit	Normalized	10859
+```
+
+Six runs. Task 1 prints `SRR3198407 is already done` and ends with
+status 0, because `ch20/runs/SRR3198407/done.tsv` exists. Had you sorted
+the whole sheet again, the new runs would have moved to rows 1 and 2,
+and `--array=5-6` would have found two runs that were already done.
+:::
+:::
+
+::: {.check}
+**Exercise 5: two services, two counts** (optional). Ensembl has 126
+genes on chromosome I. How many `gene` lines does NCBI's GTF (§5) have
+on `NC_001133.9`? Look at which `gene_id`s are only in Ensembl, and look
+two of them up at [SGD](https://www.yeastgenome.org/): what explains the
+difference?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.bash .transcript filename="Terminal (laptop)"}
+$ gtf=ch20/ncbi/yeast_R64/ncbi_dataset/data/GCF_000146045.2/genomic.gtf
+$ awk -F'\t' '$1 == "NC_001133.9" && $3 == "gene"' $gtf | wc -l
+101
+$ awk -F'\t' '$1 == "NC_001133.9" && $3 == "gene"' $gtf |
+>   cut -f 9 | cut -d '"' -f 2 | LC_ALL=C sort -u > ch20/ncbi_gene_id.txt
+$ # comm -13: only in the second list; head: the first five
+$ LC_ALL=C comm -13 ch20/ncbi_gene_id.txt ch20/e116_gene_id.txt | head -n 5
+HRA1
+YAL004W
+YAL016C-A
+YAL016C-B
+YAL019W-A
+```
+
+101, which is 25 fewer. 31 IDs are only in Ensembl. SGD calls 25 of them
+**dubious**: stretches that could code for a protein but probably do
+not, and NCBI leaves those out. The other six are RNA genes that both
+have under different IDs: Ensembl's `HRA1` is `YNCA0001W` at NCBI.
+Neither count is wrong. They answer different questions, so say whose
+you used.
+:::
+:::
+
+::: {.check}
+**Exercise 6: estimate before you fetch** (optional). Ask ENA for
+`fastq_bytes` of every run in the book's project, `PRJNA421472`. How
+large is the download from ENA? If you used the SRA Toolkit instead, how
+much space would one task need on the node? (The book's run,
+`SRR6357070`, is 3.5 GB as a `.sra` file.) Where would you keep the
+result?
+
+::: {.callout-tip collapse="true" appearance="minimal"}
+## Answer
+```{.bash .transcript filename="Terminal (laptop)"}
+$ curl -fsS 'https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA421472&result=read_run&fields=fastq_bytes' -o ch20/PRJNA421472.tsv
+$ # Two sizes per run, split at ";": one per line, then their sum
+$ tail -n +2 ch20/PRJNA421472.tsv | cut -f 2 | tr ';' '\n' |
+>   awk '{ s += $1 } END { printf "%.1f GB\n", s / 1e9 }'
+108.3 GB
+```
+
+About 108 GB gzipped, to keep. With the toolkit, one run of 3.5 GB needs
+about 17 × 3.5 = 60 GB on the node's disk while it runs, so four tasks
+on one node would need 240 GB: limit them with `%`. Keep the files in
+project storage, not in home or scratch (@sec-hpc-slurm-storage).
+Reads that are public can be downloaded again, so they are the last
+thing that needs a backup; the sheet and `provenance.tsv` are the first.
+:::
+:::
+
+## Further reading {#sec-reference-data-reading}
+
+- @dyer2024ensembl, "Ensembl 2025" --- what Ensembl holds, and the move
+  to its new site and release system.
+- @oleary2024exploring, "Exploring and retrieving sequence and metadata
+  for species across the tree of life with NCBI Datasets" --- the design
+  of the `datasets` tool and its packages.
+- @katz2021sequence, "The Sequence Read Archive: a decade more of
+  explosive growth" --- how large SRA has become, and why it offers
+  simplified qualities and cloud copies.
+- @clough2023ncbi, "NCBI GEO: archive for gene expression and
+  epigenomics data sets: 23-year update" --- what authors deposit in
+  GEO, and what you can reuse.
+- @engel2024saccharomyces, "Saccharomyces Genome Database: advances in
+  genome annotation, expanded biochemical pathways, and other key
+  enhancements" --- how the yeast annotation is made and revised.
+- NCBI's [E-utilities guide](https://www.ncbi.nlm.nih.gov/books/NBK25501/),
+  Ensembl's [REST documentation](https://github.com/Ensembl/ensembl-rest/wiki),
+  and the [`jq` manual](https://jqlang.org/manual/) --- for when one
+  example is not enough.
+- ENA's [file download page](https://ena-docs.readthedocs.io/en/latest/retrieval/file-download.html)
+  and the SRA Toolkit's [wiki](https://github.com/ncbi/sra-tools/wiki)
+  --- the two routes of §6, from their makers.

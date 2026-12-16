@@ -12,7 +12,7 @@ CC BY-NC-SA or MIT licenses.
 | What | *Saccharomyces cerevisiae* RNA-seq test data of nf-core/rnaseq: 5 sample labels (`WT_REP1`, `WT_REP2`, `RAP1_UNINDUCED_REP1`, `RAP1_UNINDUCED_REP2`, `RAP1_IAA_30M_REP1`) over 7 runs in `samplesheet/v3.10/samplesheet_test.csv`, each run sub-sampled to 50,000 reads (pairs, for paired runs; 4 runs used paired-end, 3 single-end). The labels group runs for pipeline testing: ENA lists the 7 runs as 7 biological samples (GSM2879618–24), all paired-end. The book's own files so far: run SRR6357070 (GSM2879618, wild type, biological replicate 1), paired; from Chapter 10, also runs SRR6357071, SRR6357072, and SRR6357076, paired (below). Counts and ENA records checked 2026-11-17 |
 | Source | [nf-core/test-datasets](https://github.com/nf-core/test-datasets), branch `rnaseq`, folder `testdata/GSE110004/` |
 | Version | Last commit touching `SRR6357070_1.fastq.gz`: `58ec9dc30549f0f28a01fae5971bdb2f1386f185` (2021-04-12); checked 2026-11-13 |
-| Accession | GEO [GSE110004](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE110004) (reads in SRA, e.g. SRR6357070) |
+| Accession | GEO [GSE107813](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE107813), a SubSeries of the paper's [GSE110004](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE110004) (reads in SRA, e.g. SRR6357070) |
 | License | Sub-sampled files: MIT (license of nf-core/test-datasets). Original reads: public GEO/SRA data under NCBI's data-use policy, which places no restrictions on use; credit the study below |
 | Citation | Wu, A. C. K., Patel, H., Chia, M., Moretto, F., Frith, D., Snijders, A. P., & van Werven, F. J. (2018). Repression of divergent noncoding transcription by a sequence-specific transcription factor. *Molecular Cell*, 72(6), 942–954.e7. <https://doi.org/10.1016/j.molcel.2018.10.018> (verified with scite 2026-11-13; no editorial notices) |
 
@@ -173,6 +173,45 @@ this repository); the catch-up script copies the identical files from
 The NCBI FASTA is fetched, not pinned to a commit: if NCBI changes the
 record's formatting, the checksum changes. The sequence version (`.1`)
 fixes the sequence itself.
+
+## Yeast reference files from Ensembl, UCSC, and NCBI (Chapter 20)
+
+| Field | Value |
+|:------|:------|
+| What | *Saccharomyces cerevisiae* S288C, assembly R64-1-1 (`GCA_000146045.2`): chromosome I from each provider, and the whole genome with its genes from Ensembl release 116, which readers install as a second shared reference, `yeast_R64-1-1_ensembl116/` |
+| Source (Ensembl) | `ensembl-url` in `_variables.yml` (`https://ftp.ensembl.org/pub/release-116`), folders `fasta/saccharomyces_cerevisiae/dna/` and `gtf/saccharomyces_cerevisiae/`; GTFs of releases 93 and 94 for exercise 2 |
+| Source (UCSC) | `https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/chromosomes/` |
+| Source (NCBI) | RefSeq [NC_001133.9](https://www.ncbi.nlm.nih.gov/nuccore/NC_001133.9) with E-utilities (`efetch`); GCF_000146045.2 with NCBI Datasets 18.43.0 (annotation SGD R64-5-1, 2026-07-10) |
+| License | Ensembl "imposes no restrictions on access to, or use of, the data provided"; NCBI places none; UCSC's sacCer3 tables are "freely available for public use"; the annotation is SGD's, CC BY 4.0 (all read 2026-12-15) |
+| Citation | Dyer et al. 2024 (Ensembl), O'Leary et al. 2024 (NCBI Datasets), Engel et al. 2024 (SGD): `references.bib` |
+
+Downloaded and checked 2026-12-15. The first four are in the catch-up
+script's manifest. Ensembl publishes `sum` values, which all match.
+
+| File | Source | Size (bytes) | MD5 | SHA-256 |
+|:-----|:-------|-------------:|:----|:--------|
+| `Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz` | Ensembl 116 | 3,784,201 | `5ae49d2d22cd977abdd6b054b94c544d` | `a9953096d6a041a01a4cb5352b0232ee9373bf4c050fb23cb7ae673b2e1bb528` |
+| `Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz` | Ensembl 116 (Ensembl Genomes 63) | 595,453 | `7e8392ec227f81b9c0dfb3be0015c085` | `253bd4013785b3c85a6a488bd541c12d8264aa4989046c3530d0d9ea2ecc931e` |
+| `CHECKSUMS` (saved as `CHECKSUMS.fasta`) | Ensembl 116, `fasta/…/dna/` | 3,741 | `86ae8dafb623042cfc3b2fb03f12f8a6` | `a27723e9100f0be27325a16efd543173d54b20e85d499205c9ea96a84c1a88a9` |
+| `CHECKSUMS` (saved as `CHECKSUMS.gtf`) | Ensembl 116, `gtf/…/` | 69 | `df8926c220ce9b82c057ac51505b0547` | `b0761d1791a7b166ec763699df7df2c5c01802fd5c3489a585650ba2b13293b6` |
+| `Saccharomyces_cerevisiae.R64-1-1.dna.chromosome.I.fa.gz` | Ensembl 116 | 71,530 | `a48ac5b4cde93f4ffcbabb7ac98671f2` | `d69319964b0c3c5da2ee29a061640b88d421555dfcf278055b30b1130633540a` |
+| `Saccharomyces_cerevisiae.R64-1-1.dna_sm.chromosome.I.fa.gz` | Ensembl 116 | 73,528 | `60538926ca4986e9e29e6427912e74e0` | `87e1287e0141fcebdb8e964064669d5f73f96d0bb91ef6ed4eebfe220d4f3fb1` |
+| `Saccharomyces_cerevisiae.R64-1-1.dna_rm.chromosome.I.fa.gz` | Ensembl 116 | 68,130 | `3fbf3d408a7ba5bdac4ab84550165b15` | `8b6c3ceeff839f526decf105a41778bb485d8c2a18b7b57e059323bb8c48c1c3` |
+| `Saccharomyces_cerevisiae.R64-1-1.93.gtf.gz` | Ensembl 93 | 532,376 | `53febeeffba68fd1bce84b2c1c7a3dcd` | `759e4de04df5223927039300ae983dafbd4c1779f871cafecafa5bced74adf6b` |
+| `Saccharomyces_cerevisiae.R64-1-1.94.gtf.gz` | Ensembl 94 | 442,240 | `5af377afb8c41d5be84e7f17b905cb06` | `74ed3b80cab3479e5cace513e974617e4633e9f32dd2fcd2d961c767e7539fbd` |
+| `chrI.fa.gz` | UCSC sacCer3 | 72,227 | `a203f2c750a38eb78f8a9496179bf5f2` | `8447febbc0a304c9a79cee0c91cb9c430b914ac97509ffb20d7a6afd4de6ecf2` |
+| `NC_001133.9.fa` | NCBI `efetch` | 233,584 | `e42e8b1bfcd49f9bc54ac8302767e957` | `da6c79984b9dc7110e49cbb57065eca8284d28c08473333fa3242ab2d35aafea` |
+
+NCBI's zip is not listed: its annotation can change under the same
+accession, and the package carries its own `md5sum.txt`. Sequence digest
+of chromosome I in all uppercase files (`seqkit fx2tab -s -I`):
+`6681ac2f62509cfc220d78751b8dc524`.
+
+Chapter 20 also reads GEO's file list for GSE110004 (names and sizes
+only) and downloads runs of BioProject PRJNA307609 (below): SRR3198407,
+SRR3198421, SRR3198504, and SRR3198511, plus SRR3198256 and SRR3198257
+in exercise 4, from ENA or NCBI. ENA's MD5s are in the reader's sample
+sheet (`fastq_md5`), so they are not repeated here.
 
 ## Yeast genome-sequencing run SRR3198504 (Chapter 15, §10)
 

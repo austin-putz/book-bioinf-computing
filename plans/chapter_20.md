@@ -1419,8 +1419,7 @@ Apple silicon test.
 
 ## As built (2026-12-15)
 
-All *Drafting tasks* done except the Nova, WSL, and Apple silicon runs
-below. Where the chapter differs from the plan above:
+All *Drafting tasks* done; the WSL run below is still open. Where the chapter differs from the plan above:
 
 - **biomaRt is named and linked, with no R box** (the fallback in *Codex
   review*): `getBM()` failed with HTTP 405 on Ensembl's new site and on
@@ -1437,9 +1436,11 @@ below. Where the chapter differs from the plan above:
 
 **Checked:** that script from a fresh install on the Intel Mac (105
 outputs, 0 differ); catch-up tests 20 and 21; both versions of the job
-as SLURM arrays on Ceres and Atlas, 4 of 4 tasks each (the ENA version
-before its retry count went from 5 to 8); Chapter 15's `prefetch` and
+as SLURM arrays on Nova, Ceres, and Atlas, 4 of 4 tasks each (on Ceres
+and Atlas the ENA version ran before its retry count went from 5 to 8);
+a finished task submitted again and exercise 4's two runs, on Nova and
+Atlas; the toolkit route's MD5s are the same on all three clusters;
+Apple silicon (GitHub Actions: 105 outputs, 0 differ); Chapter 15's `prefetch` and
 `fasterq-dump` listings with the book's `sra` environment.
 
-**Not checked yet:** Nova (needs the VPN); WSL; Apple silicon
-(`gh workflow run apple-silicon.yml -f chapter=20`, after a push).
+**Not checked yet:** WSL.

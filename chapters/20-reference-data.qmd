@@ -1190,9 +1190,9 @@ $ sbatch --array=1-4%2 ch20/jobs/fetch_runs.sbatch
 Submitted batch job 21521648
 ```
 
-On Atlas each task took 11 to 14 seconds; on Ceres, about 10. Compute
-nodes reach the internet on both, and on Nova; on Atlas `prefetch` goes
-through the site's web proxy without any setting. When `sacct` says
+Each task took 7 to 14 seconds on Nova, Ceres, and Atlas. Compute nodes
+reach the internet on all three; on Atlas `prefetch` goes through the
+site's web proxy without any setting. When `sacct` says
 `COMPLETED` for all four, look at one log without its `prefetch` and
 `vdb-validate` lines:
 
@@ -1221,8 +1221,8 @@ SRR3198504	SRA Toolkit	Normalized	11664	sra-tools 3.4.1	2026-12-15
 SRR3198511	SRA Toolkit	Normalized	10859	sra-tools 3.4.1	2026-12-15
 ```
 
-Columns 5 and 6 hold your own MD5s. Ceres and Atlas wrote identical
-files, because `gzip -n` leaves the time out. The Mac's differ, since it
+Columns 5 and 6 hold your own MD5s. Nova, Ceres, and Atlas wrote
+identical files, because `gzip -n` leaves the time out. The Mac's differ, since it
 has another version of gzip; the reads inside are the same.
 
 Submit a finished task again and it stops at once:

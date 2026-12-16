@@ -2079,7 +2079,7 @@ so you start at the top and work down.
 
 | Level | Accession(s) for the book's run | What it is |
 |:------|:--------------------------------|:-----------|
-| Study | `GSE110004` (GEO), `PRJNA421472` (BioProject), `SRP126328` (SRA) | the whole study; GEO also holds the authors' processed results |
+| Study | `GSE107813` (GEO), `PRJNA421472` (BioProject), `SRP126328` (SRA) | the whole study; GEO also holds the authors' processed results |
 | Sample | `GSM2879618` (GEO), `SAMN08143838` (BioSample), `SRS2742168` (SRA) | one biological sample |
 | Experiment | `SRX3453465` | one library from that sample, and how it was sequenced |
 | Run | `SRR6357070` | the reads: what you download |
@@ -2087,7 +2087,16 @@ so you start at the top and work down.
 : The accessions of one run, from the study down. ENA lists them in
 its `filereport` fields (`study_accession`,
 `secondary_study_accession`, `sample_accession`,
-`secondary_sample_accession`, `experiment_accession`). {#tbl-archive-accessions}
+`secondary_sample_accession`, `experiment_accession`); the `GSE` number
+is on GEO's page for the sample. {#tbl-archive-accessions}
+
+The folder the book's files come from is named after a different
+number, `GSE110004`. That is the series for the whole paper, which GEO
+calls a **SuperSeries**: it groups three smaller series (SubSeries), one
+per set of experiments. `GSE107813` is the one that holds the book's
+runs. The SuperSeries has its own BioProject, which covers all three
+sets. So when a paper gives you a SuperSeries, open its GEO page first
+and pick the SubSeries you need.
 
 ### From ENA: gzipped FASTQ, with MD5s
 
@@ -2171,14 +2180,15 @@ files, without nf-core's tag.
 ### From NCBI: `.sra` files
 
 NCBI's SRA hands you its own format instead. Its SRA Toolkit fetches a
-run with `prefetch` and turns it into FASTQ with `fasterq-dump`. The
-book environment does not have the toolkit yet: @sec-reference-data
-adds it. For now, read the output below (captured with sra-tools 3.4.1
-on the same run).
+run with `prefetch` and turns it into FASTQ with `fasterq-dump`. You
+do not have the toolkit yet: @sec-reference-data adds it, in a small
+pixi environment of its own named `sra`, so `-e sra` in the commands
+below means "run this in the `sra` environment". For now, read the
+output (captured with sra-tools 3.4.1 on the same run).
 
 ```{.bash filename="Terminal (laptop, after Chapter 20)"}
 # Download the run's .sra file from NCBI; -O: into this folder
-pixi run prefetch -O ch15/sra SRR3198504
+pixi run -e sra prefetch -O ch15/sra SRR3198504
 ```
 
 ```{.console}
@@ -2214,7 +2224,7 @@ seqkit cannot read it; only the toolkit can. Convert it:
 
 ```{.bash .transcript filename="Terminal (laptop, after Chapter 20)"}
 $ # Turn the .sra file into FASTQ files; -O: into ch15/sra
-$ pixi run fasterq-dump -O ch15/sra ch15/sra/SRR3198504
+$ pixi run -e sra fasterq-dump -O ch15/sra ch15/sra/SRR3198504
 spots read      : 11,664
 reads read      : 23,328
 reads written   : 23,328
@@ -2261,17 +2271,17 @@ fetches the run from NCBI itself. What you get:
 forms (@tbl-sra-formats), as its
 [data formats page](https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/)
 explains. The same run, fetched after setting the toolkit to prefer
-the smaller form with `pixi run vdb-config -Q yes` (`prefetch`'s
+the smaller form with `pixi run -e sra vdb-config -Q yes` (`prefetch`'s
 output trimmed to the lines that changed):
 
 ```{.bash .transcript filename="Terminal (laptop, after Chapter 20)"}
 $ # The same run again, into another folder
-$ pixi run prefetch -O ch15/lite SRR3198504
+$ pixi run -e sra prefetch -O ch15/lite SRR3198504
 2026-12-11T03:43:07 prefetch.3.4.1: Current preference is set to retrieve SRA Lite files with simplified base quality scores
 2026-12-11T03:43:07 prefetch.3.4.1: 1) Downloading 'SRR3198504.sralite'...
 2026-12-11T03:43:07 prefetch.3.4.1:  SRA Lite file is being retrieved
 2026-12-11T03:43:08 prefetch.3.4.1:  'SRR3198504.sralite' is valid: 534571 bytes were streamed from 531853
-$ pixi run fasterq-dump -O ch15/lite ch15/lite/SRR3198504
+$ pixi run -e sra fasterq-dump -O ch15/lite ch15/lite/SRR3198504
 spots read      : 11,664
 reads read      : 23,328
 reads written   : 23,328
@@ -2292,7 +2302,7 @@ gone. NCBI gives every base of a read 30 if the read passed the
 filter, and 3 (`$`) if it was rejected. Nothing in the FASTQ file says
 it came from SRA Lite. Only the quality characters show it: §9's
 script would report `?` as both `qual_min` and `qual_max`. Set the
-preference back with `pixi run vdb-config -Q no`.
+preference back with `pixi run -e sra vdb-config -Q no`.
 
 | Form | Extension | Qualities | Size (this run) |
 |:-----|:----------|:----------|----------------:|
@@ -2334,7 +2344,7 @@ run's reads.
 For a few runs, ENA's files are the shortest route: they are already
 gzipped, ENA gives their MD5s, and they carry the full qualities. The
 SRA Toolkit pays off for many runs and in scripts.
-@sec-reference-data installs it in the book environment and covers
+@sec-reference-data installs it in its own environment and covers
 the rest: downloading every run of a study from a sample sheet, in a
 job on the cluster, and recording where each file came from.
 
@@ -2568,11 +2578,12 @@ very little.
 
 ::: {.check}
 **Exercise 7: every run of the study.** The book's runs belong to GEO
-series GSE110004, BioProject `PRJNA421472`. Ask ENA's `filereport`
+series `GSE107813` (part of the paper's `GSE110004`), BioProject
+`PRJNA421472`. Ask ENA's `filereport`
 for all runs of the study, with the fields `sample_alias`,
 `library_layout`, and `read_count`, and save the table in `ch15/ena/`.
 How many runs are there, are they all paired, and which are the
-book's seven? Then try `GSE110004` as the accession, without `-f`.
+book's seven? Then try `GSE107813` as the accession, without `-f`.
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
@@ -2591,9 +2602,12 @@ $ tail -n +2 ch15/ena/PRJNA421472.tsv | cut -f3 | sort | uniq -c
 FASTQ files total about 108 GB). The book's seven are `SRR6357070` to
 `SRR6357076` (samples `GSM2879618` to `GSM2879624`); `sort` the table
 to see them together. ENA rows come in no fixed order. Given
-`GSE110004`, ENA answers with an error message that lists the
+`GSE107813`, ENA answers with an error message that lists the
 accession types it accepts: GEO's are not among them. Find the
-BioProject on the GEO series page and use that.
+BioProject on the GEO series page and use that. Use the SubSeries'
+page: the one for `GSE110004` gives the whole paper's BioProject,
+`PRJNA432544`, which returns 49 runs: these 18 and 31 from the paper's
+two other sets.
 :::
 :::
 

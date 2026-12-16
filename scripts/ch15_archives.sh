@@ -9,7 +9,7 @@
 #
 #   bash scripts/ch15_archives.sh [workdir]      (from the book repo)
 #
-# Needs the internet. The book environment has no SRA Toolkit until
+# Needs the internet. The book has no SRA Toolkit (pixi run -e sra) until
 # Chapter 20, so this builds its own small pixi environment in [workdir]
 # (sra-tools 3.4.1, seqkit 2.14.0) and runs the toolkit with HOME set to a
 # folder in [workdir]: its vdb-config settings never touch your own home.
@@ -99,4 +99,6 @@ sort ch15/ena/PRJNA421472.tsv
 curl -fsS --retry 3 "$ENA?accession=PRJNA421472&result=read_run&fields=fastq_bytes" |
   tail -n +2 | cut -f2 | tr ';' '\n' | awk '{ s += $1 } END { printf "%.1f GB in all\n", s / 1e9 }'
 echo "-- GEO accession (an error message, not a table):"
-curl -sS "$ENA?accession=GSE110004&result=read_run&fields=sample_alias"; echo
+curl -sS "$ENA?accession=GSE107813&result=read_run&fields=sample_alias"; echo
+echo "-- the whole paper's BioProject (GSE110004, the SuperSeries), number of runs:"
+curl -fsS --retry 3 "$ENA?accession=PRJNA432544&result=read_run&fields=study_accession" | tail -n +2 | wc -l

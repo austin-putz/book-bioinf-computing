@@ -495,24 +495,26 @@ linking to the Proteomics & Metabolomics book.
   annotation vs release (one assembly, R64-1-1, carries several
   annotations)
 - Basic downloads with `curl` from a pinned release (Ensembl release
-  116, never `current_…`); `wget` compared in a table, not installed;
+  116, the last numbered one; never `current_…`); `wget` compared in a table, not installed;
   verify the file (a provider's checksum is not always an MD5:
   Ensembl's `CHECKSUMS` hold `sum` output) and record its source
 - Four downloads of one chromosome (Ensembl, UCSC, NCBI, the book's
   `genome.fa`): three names, different file checksums, the same
   per-sequence digest; `dna` / `dna_sm` / `dna_rm`
-- Annotation releases: IDs that change between releases, a file name
-  whose number is not the release, reading the README; a second
+- Annotation releases: IDs that change between releases (a join that
+  silently matches 3 of 124), two numbering schemes (Ensembl 116 =
+  Ensembl Genomes 63), recording the source; a second
   shared reference (Ensembl 116 genome and GTF) installed beside the
   test one, not linked into the project
 - Downloading reads: SRA, ENA, `fasterq-dump`, building on Chapter
-  15 §10's first look; adds the SRA Toolkit (sra-tools) to the book
-  environment, so readers run Chapter 15's `prefetch`/`fasterq-dump`
-  listings; every run of a study from a sample sheet, in a cluster job
-  array (small runs of PRJNA307609, in `ch20/jobs/`); recording each
-  file's source
-- NCBI Datasets (adds ncbi-datasets-cli), GEO (supplementary files are
-  processed data; read `filelist.txt` before the tar)
+  15 §10's first look; adds the SRA Toolkit (sra-tools) in its own
+  pixi environment, `sra`, so readers run Chapter 15's `prefetch`/`fasterq-dump`
+  listings; every run in a sample sheet, in a cluster job array (four
+  small runs of PRJNA307609, in `ch20/jobs/`); what each route's
+  checks prove; one source record per run
+- NCBI Datasets (adds ncbi-datasets-cli), GEO (SuperSeries and
+  SubSeries, from a paper's GSE to its runs; supplementary files are
+  processed data)
 - Programmatic access: Entrez (E-utilities), REST APIs (R | Python
   tabsets on Ensembl REST), biomaRt named with one optional R box
 - Licenses and citation for public data

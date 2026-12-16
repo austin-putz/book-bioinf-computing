@@ -29,7 +29,7 @@
 # Inputs and checksums: data/README.md. Code: MIT (LICENSE-CODE).
 set -euo pipefail
 BOOK=$(cd "$(dirname "$0")/.." && pwd)
-CHAPTER=${CHAPTER:-$BOOK/chapters/19-databases.qmd}
+QMD=$BOOK/chapters/19-databases.qmd
 TESTDATA="https://raw.githubusercontent.com/nf-core/test-datasets/9dd6d014f560e182047992834a8d267214fbccd1"
 # Plain output; DuckDB 2 prints another format when it finds an AI agent
 export NO_COLOR=1
@@ -56,7 +56,7 @@ fetch() {   # url dest md5
 }
 bytes() { wc -c < "$1" | tr -d ' '; }
 block() {   # filename: the chapter's code block with this filename=
-  awk -v f="filename=\"$1\"" '/^```\{/ && index($0, f) { on = 1; next } /^```/ { on = 0 } on' "$CHAPTER" > "$1"
+  awk -v f="filename=\"$1\"" '/^```\{/ && index($0, f) { on = 1; next } /^```/ { on = 0 } on' "$QMD" > "$1"
   [[ -s $1 ]] || { echo "$1 is not in the chapter" >&2; exit 1; }
 }
 val() { duckdb -csv -noheader "$@"; }   # one bare answer

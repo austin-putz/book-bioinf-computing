@@ -1,11 +1,12 @@
 ---
 title: "Chapter 19 — Databases (basics)"
-subtitle: "Chapter plan · core · draft"
+subtitle: "Chapter plan · core · chapter drafted 2026-12-15"
 date: 2026-12-14
 ---
 
 **Part:** IV — Data, formats, and references · **Label:** core ·
-**Status:** draft 2026-12-14; open questions decided by Austin
+**Status:** chapter drafted 2026-12-15 (*Drafting notes* at the end);
+plan draft 2026-12-14; open questions decided by Austin
 2026-12-14, all as recommended (*Decisions* near the end; the text
 below follows them). Numbers marked *checked*
 were run on the Intel Mac on 2026-12-14 in a **scratch project** built
@@ -1820,3 +1821,24 @@ them reproduced.
 - Cluster checks done 2026-12-15 (`chapter_19_checks.md`).
 - Next: drafting. WSL and Apple silicon checked the same day. Left in
   *Checks to capture*: the upgrade from the previous environment, and what the capture script and the browser show.
+
+## Drafting notes (2026-12-15)
+
+`chapters/19-databases.qmd` is drafted from this plan. Where it differs:
+
+- **SQLite output is shown as boxes.** The plan's `7|integer` lines were
+  captured through a pipe; sqlite3 3.54.1 in a terminal prints boxes. The
+  text says what a pipe and older versions print.
+- **`runs` is a file**, `ch19/runs.tsv`, not a temporary table, so each
+  box stands alone and the database keeps its four tables.
+- **§9 shows the whole job script** with its `#SBATCH` header.
+- **`ORDER BY`** added to the coverage joins, so that everybody's rows
+  come in the printed order.
+- The Python tab uses `print()`, as Chapter 18 does.
+- `tests/apple-silicon/ch19.sh` now runs `scripts/ch19_values.sh --here`;
+  its copies of the plan's commands are gone. Not yet run on GitHub with
+  the drafted chapter (it tests what is pushed).
+
+Checked on the Intel Mac: every `Terminal (laptop)` box was run in order
+from the chapter's text and compared with the output printed under it;
+`ch19_values.sh`, `make check`, and the catch-up test for 20 pass.

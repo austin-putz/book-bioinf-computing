@@ -1,4 +1,5 @@
-##### box 1
+
+=== 1. SQL on a TSV file
 ┌───────────┬───────────────────┬──────────────────┐
 │  gene_id  │  log2FoldChange   │       padj       │
 │  varchar  │      varchar      │     varchar      │
@@ -7,20 +8,35 @@
 │ YAL068W-A │ NA                │ NA               │
 │ YAL068C   │ 0.733253585341339 │ 0.97188111816094 │
 └───────────┴───────────────────┴──────────────────┘
-##### box 2
-##### box 3
-[90m┌────────────────────────────────┐[00m[90m
-[00m[90m│ [00m[1mdata/counts/deseq2_results.tsv[00m[90m │[00m[90m
-[00m[90m│                                │[00m[90m
-[00m[90m│ [00mgene_id[90m                [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m│ [00mbaseMean[90m               [00m[90mdouble[00m[90m  [00m[90m│[00m[90m
-[00m[90m│ [00mlog2FoldChange[90m         [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m│ [00mlfcSE[90m                  [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m│ [00mstat[90m                   [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m│ [00mpvalue[90m                 [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m│ [00mpadj[90m                   [00m[90mvarchar[00m[90m [00m[90m│[00m[90m
-[00m[90m└────────────────────────────────┘[00m[90m
-[00m##### box 4
+
+=== 1. the query of the interactive prompt
+┌───────┐
+│ genes │
+│ int64 │
+├───────┤
+│   124 │
+└───────┘
+
+=== 2. a text column refuses the comparison
+Binder Error: Cannot compare values of type VARCHAR and type DECIMAL(3,2) - an explicit cast is required
+
+LINE 3:   WHERE padj < 0.05;
+                     ^
+
+=== 2. DESCRIBE
+┌────────────────────────────────┐
+│ data/counts/deseq2_results.tsv │
+│                                │
+│ gene_id                varchar │
+│ baseMean               double  │
+│ log2FoldChange         varchar │
+│ lfcSE                  varchar │
+│ stat                   varchar │
+│ pvalue                 varchar │
+│ padj                   varchar │
+└────────────────────────────────┘
+
+=== 2. nullstr, ORDER BY, LIMIT
 ┌─────────┬────────┬─────────────────────┐
 │ gene_id │  lfc   │        padj         │
 │ varchar │ double │       double        │
@@ -30,15 +46,82 @@
 │ YAL038W │  -0.45 │ 0.00121111388538564 │
 │ YAL003W │  -0.44 │  0.0156457034301614 │
 └─────────┴────────┴─────────────────────┘
-##### box 5
+
+=== 2. NULL
 ┌───────┬───────────┬───────┬───────────┐
 │ genes │ with_padj │ below │ not_below │
 │ int64 │   int64   │ int64 │   int64   │
 ├───────┼───────────┼───────┼───────────┤
 │   124 │       106 │     4 │       102 │
 └───────┴───────────┴───────┴───────────┘
-##### box 6
-##### box 7
+ok  genes, with padj, below, not below, >= 0.05: 124,106,4,102,102
+┌─────────────┐
+│ equals_null │
+│    int64    │
+├─────────────┤
+│           0 │
+└─────────────┘
+┌─────────┐
+│ is_null │
+│  int64  │
+├─────────┤
+│      18 │
+└─────────┘
+ok  = NULL, IS NULL: 0,18
+
+=== 3. build_db.sql, as the chapter prints it
+ok  silent the second time too: 
+
+=== 3. what is inside
+┌─────────┐
+│  name   │
+│ varchar │
+├─────────┤
+│ counts  │
+│ genes   │
+│ results │
+│ samples │
+└─────────┘
+┌──────────────────────────┐
+│          counts          │
+│                          │
+│ gene_id varchar not null │
+│ sample  varchar not null │
+│ count   bigint           │
+└──────────────────────────┘
+┌───────┐
+│   n   │
+│ int64 │
+├───────┤
+│   620 │
+└───────┘
+┌───────────┬───────────┬────────────────┬────────────┬──────────┬─────────┐
+│  gene_id  │ gene_name │    biotype     │ gene_start │ gene_end │ strand  │
+│  varchar  │  varchar  │    varchar     │   int32    │  int32   │ varchar │
+├───────────┼───────────┼────────────────┼────────────┼──────────┼─────────┤
+│ YAL069W   │ YAL069W   │ protein_coding │        335 │      649 │ +       │
+│ YAL068W-A │ YAL068W-A │ protein_coding │        538 │      792 │ +       │
+│ YAL068C   │ PAU8      │ protein_coding │       1807 │     2169 │ -       │
+└───────────┴───────────┴────────────────┴────────────┴──────────┴─────────┘
+ok  rows: 5,124,620,124,124
+┌───────────┐
+│ empty_ids │
+│   int64   │
+├───────────┤
+│         0 │
+└───────────┘
+ok  genes with an empty ID; different names: 0,124
+ok  keys: 4
+
+=== 3. the keys at work
+Constraint Error: Duplicate key "gene_id: YAL038W" violates primary key constraint.
+Constraint Error: NOT NULL constraint failed: genes.gene_id
+
+=== 3. a failed rebuild leaves the old tables
+ok  exit status, errors: 1 1
+ok  rows afterward: 620,124
+
+=== 3. GROUP BY
 ┌─────────────────────┬────────┐
 │       sample        │ total  │
 │       varchar       │ int128 │
@@ -49,7 +132,19 @@
 │ WT_REP1             │  84365 │
 │ WT_REP2             │  42347 │
 └─────────────────────┴────────┘
-##### box 8
+ok  WT_REP1: 84365
+┌────────────────┬───────┐
+│    biotype     │ genes │
+│    varchar     │ int64 │
+├────────────────┼───────┤
+│ protein_coding │   116 │
+│ tRNA           │     4 │
+│ pseudogene     │     2 │
+│ ncRNA          │     1 │
+│ snoRNA         │     1 │
+└────────────────┴───────┘
+
+=== 4. the opening question, first half
 ┌─────────┬───────────┬────────────┬──────────┬────────┬─────────────────────┐
 │ gene_id │ gene_name │ gene_start │ gene_end │  lfc   │        padj         │
 │ varchar │  varchar  │   int32    │  int32   │ double │       double        │
@@ -59,7 +154,8 @@
 │ YAL038W │ CDC19     │      71786 │    73288 │  -0.45 │ 0.00121111388538564 │
 │ YAL003W │ EFB1      │     142174 │   143160 │  -0.44 │  0.0156457034301614 │
 └─────────┴───────────┴────────────┴──────────┴────────┴─────────────────────┘
-##### box 9
+
+=== 4. the second half: with the counts
 ┌───────────┬────────────┬──────────┬─────────────────────┬─────────┬───────┐
 │ gene_name │ gene_start │ gene_end │       sample        │ layout  │ count │
 │  varchar  │   int32    │  int32   │       varchar       │ varchar │ int64 │
@@ -86,7 +182,23 @@
 │ EFB1      │     142174 │   143160 │ WT_REP2             │ paired  │   968 │
 └───────────┴────────────┴──────────┴─────────────────────┴─────────┴───────┘
   20 rows                                                         6 columns
-##### box 10
+
+=== 4. COPY ... TO
+gene_id	gene_name	gene_start	gene_end	padj
+YAR010C	YAR010C	164544	165866	1.4728248074511e-09
+YAR009C	YAR009C	160597	164187	4.6061940131694e-07
+YAL038W	CDC19	71786	73288	0.00121111388538564
+YAL003W	EFB1	142174	143160	0.0156457034301614
+ok  lines: 5
+
+=== 4. coverage
+┌───────────┬─────────┬────────────┐
+│ gene_name │ gene_id │ gene_start │
+│  varchar  │ varchar │   int32    │
+├───────────┼─────────┼────────────┤
+│ PAU8      │ YAL068C │       1807 │
+│ CDC19     │ YAL038W │      71786 │
+└───────────┴─────────┴────────────┘
 ┌───────────┬─────────┬────────────┐
 │ gene_name │ gene_id │ gene_start │
 │  varchar  │ varchar │   int32    │
@@ -95,9 +207,48 @@
 │ CDC19     │ YAL038W │      71786 │
 │ ACT1      │ NULL    │       NULL │
 └───────────┴─────────┴────────────┘
-##### box 11
-##### box COPY to Parquet (section 6)
-##### box 12
+┌───────────┐
+│ gene_name │
+│  varchar  │
+├───────────┤
+│ ACT1      │
+└───────────┘
+ok  ANTI JOIN: ACT1
+┌───────────┬─────────┐
+│ no_sample │ no_gene │
+│   int64   │  int64  │
+├───────────┼─────────┤
+│         0 │       0 │
+└───────────┴─────────┘
+ok  counts without a sample, a gene: 0,0
+
+=== 4. cardinality
+sample	run
+WT_REP1	SRR6357070
+WT_REP1	SRR6357071
+WT_REP2	SRR6357072
+RAP1_UNINDUCED_REP1	SRR6357073
+RAP1_UNINDUCED_REP2	SRR6357074
+RAP1_UNINDUCED_REP2	SRR6357075
+RAP1_IAA_30M_REP1	SRR6357076
+┌───────┬─────────┐
+│   n   │ wt_rep1 │
+│ int64 │ int128  │
+├───────┼─────────┤
+│   868 │  168730 │
+└───────┴─────────┘
+ok  rows, WT_REP1 doubled: 868,168730
+┌─────────────────────┬───────┐
+│       sample        │   n   │
+│       varchar       │ int64 │
+├─────────────────────┼───────┤
+│ RAP1_UNINDUCED_REP2 │     2 │
+│ WT_REP1             │     2 │
+└─────────────────────┴───────┘
+
+=== 6. the per-read table, and Parquet from DuckDB
+ok  lines: 100001
+ok  MD5 (as Chapter 18's): 1e032539741a28ae8315f14aca7694e6
 ┌───────┬───────────┬───────┐
 │ mate  │ mean_qual │  low  │
 │ int64 │  double   │ int64 │
@@ -105,7 +256,25 @@
 │     1 │     32.05 │  3049 │
 │     2 │     31.94 │  4252 │
 └───────┴───────────┴───────┘
-##### box 13
+ok  gc missing: 87
+
+=== 6. the row groups' ranges
+┌──────────────┬───────┬──────────┬──────────┐
+│ row_group_id │   n   │ min_qual │ max_qual │
+│    int64     │ int64 │  double  │  double  │
+├──────────────┼───────┼──────────┼──────────┤
+│            0 │ 10240 │    10.86 │    36.69 │
+│            1 │ 10240 │     8.19 │    36.69 │
+│            2 │ 10240 │     8.24 │    36.69 │
+│            3 │ 10240 │     8.95 │    36.69 │
+│            4 │ 10240 │      2.0 │    36.69 │
+│            5 │ 10240 │      2.0 │    36.69 │
+│            6 │ 10240 │      2.0 │    36.69 │
+│            7 │ 10240 │      2.0 │    36.69 │
+│            8 │ 10240 │      2.0 │    36.69 │
+│            9 │  7840 │      2.0 │    36.69 │
+└──────────────┴───────┴──────────┴──────────┘
+  10 rows                          4 columns
 ┌──────────────┬───────┬──────────┬──────────┐
 │ row_group_id │   n   │ min_qual │ max_qual │
 │    int64     │ int64 │  double  │  double  │
@@ -122,13 +291,15 @@
 │            9 │  7840 │    36.69 │    36.69 │
 └──────────────┴───────┴──────────┴──────────┘
   10 rows                          4 columns
-##### box 14
+ok  groups that can hold a read below 20: 10 1
+
+=== 6. the filter in the scan (the plan without its times)
 ┌─────────────────────────────────────┐
 │┌───────────────────────────────────┐│
 ││    Query Profiling Information    ││
 │└───────────────────────────────────┘│
 └─────────────────────────────────────┘
-   EXPLAIN ANALYZE   SELECT count(*) FROM 'ch19/read_stats_sorted.parquet' WHERE avg_qual < 20;
+   EXPLAIN ANALYZE   SELECT count(*) FROM 'ch19/read_stats_sorted.parquet'   WHERE avg_qual < 20;
 ┌────────────────────────────────────────────────┐
 │┌──────────────────────────────────────────────┐│
 │└──────────────────────────────────────────────┘│
@@ -141,7 +312,6 @@
 │    ────────────────────   │
 │                           │
 │           0 rows          │
-│           0.00s           │
 └─────────────┬─────────────┘
 ┌─────────────┴─────────────┐
 │    UNGROUPED_AGGREGATE    │
@@ -152,7 +322,6 @@
 │                           │
 │                           │
 │           1 row           │
-│           0.00s           │
 └─────────────┬─────────────┘
 ┌─────────────┴─────────────┐
 │         TABLE_SCAN        │
@@ -172,24 +341,103 @@
 │                           │
 │                           │
 │         7,301 rows        │
-│           0.00s           │
 └───────────────────────────┘
-##### box 15
-7|integer
-##### box 16
-0
-##### box 17
+ok  reads below 20: 7301
+
+=== 7. SQLite: types
+╭───────────┬─────────┬─────────╮
+│ sample_id │  type   │  name   │
+╞═══════════╪═════════╪═════════╡
+│         7 │ integer │ WT_REP1 │
+│ abc       │ text    │ WT_REP2 │
+╰───────────┴─────────┴─────────╯
+╭───────────┬──────┬─────────╮
+│ sample_id │ type │  name   │
+╞═══════════╪══════╪═════════╡
+│ 007       │ text │ WT_REP1 │
+╰───────────┴──────┴─────────╯
+Error in 2nd command line argument: UNIQUE constraint failed: samples_strict.sample_id
+Error in 2nd command line argument: cannot store TEXT value in INTEGER column n.x
+ok  STRICT INTEGER turns 007 into: 7|integer
+ok  so does DuckDB's INTEGER: 7
+Conversion Error: Could not convert string 'abc' to INT32
+
+=== 7. .import: every value is text
+CREATE TABLE "results"(
+"gene_id", "baseMean", "log2FoldChange", "lfcSE",
+ "stat", "pvalue", "padj");
+╭──────┬─────╮
+│ type │  n  │
+╞══════╪═════╡
+│ text │ 124 │
+╰──────┴─────╯
+ok  compared as text: 0
+ok  CAST: NA becomes 0.0: 22
+ok  CAST(NULLIF()): 4
+
+=== 7. the folded box: a typed table
+ok  REAL column before the repair: <, >=: 4|120
+╭───────┬───────────┬─────────╮
+│ below │ not_below │ missing │
+╞═══════╪═══════════╪═════════╡
+│     4 │       102 │      18 │
+╰───────┴───────────┴─────────╯
+ok  after it: <, >=, NULL: 4|102|18
+
+=== 7. an index
 QUERY PLAN
 `--SCAN results
 QUERY PLAN
 `--SEARCH results USING INDEX idx_results_gene (gene_id=?)
-##### box 18
-##### box 19
-ch19/yeast_txdb.sqlite: SQLite 3.x database, last written using SQLite version 3054001, file counter 1, database pages 13, cookie 0x1, schema 4, UTF-8, version-valid-for 1
+
+=== 7. first bytes
+0000000   S   Q   L   i   t   e       f   o   r   m   a   t       3  \0
+0000020
+0000010   D   U   C   K
+0000014
+
+=== 8. a TxDb is a SQLite file
+Import genomic features from the file as a GRanges object ... OK
+Prepare the 'metadata' data frame ... OK
+Make the TxDb object ... OK
+Warning messages:
+1: In .get_cds_IDX(mcols0$type, mcols0$phase) :
+  The "phase" metadata column contains non-NA values for features of type
+  stop_codon. This information was ignored.
+2: In .reject_transcripts(bad_tx, because) :
+  The following transcripts were dropped because they have CDSs that
+  cannot be mapped to an exon: YAL069W
 cds     chrominfo     exon     gene     metadata     splicing     transcript
-123
-##### box 20
-##### box 21
+╭─────╮
+│  n  │
+╞═════╡
+│ 123 │
+╰─────╯
+CREATE TABLE transcript (
+   _tx_id INTEGER PRIMARY KEY,
+   tx_name TEXT NULL,
+   tx_type TEXT NULL,
+   tx_chrom TEXT NOT NULL,
+   tx_strand TEXT NOT NULL,
+   tx_start INTEGER NOT NULL,
+   tx_end INTEGER NOT NULL,
+   FOREIGN KEY (tx_chrom) REFERENCES chrominfo (chrom)
+);
+ok  transcripts: 123
+ok  the gene of our table it left out: YAL069W
+
+=== 9. what DuckDB uses (differs between computers)
+
+=== 9. the job script, run by hand
+┌───────┐
+│   n   │
+│ int64 │
+├───────┤
+│   620 │
+└───────┘
+ok  folder removed: 
+
+=== the chapter's check
 ┌─────────┬───────────┬────────────┬──────────┬─────────────────────┐
 │ gene_id │ gene_name │ gene_start │ gene_end │        padj         │
 │ varchar │  varchar  │   int32    │  int32   │       double        │
@@ -199,20 +447,93 @@ cds     chrominfo     exon     gene     metadata     splicing     transcript
 │ YAL038W │ CDC19     │      71786 │    73288 │ 0.00121111388538564 │
 │ YAL003W │ EFB1      │     142174 │   143160 │  0.0156457034301614 │
 └─────────┴───────────┴────────────┴──────────┴─────────────────────┘
-##### explore.R
+
+=== exercise 1: two samples
+┌───────────┬─────────┬─────────┬───────┐
+│ gene_name │ sample  │ layout  │ count │
+│  varchar  │ varchar │ varchar │ int64 │
+├───────────┼─────────┼─────────┼───────┤
+│ YAR010C   │ WT_REP1 │ paired  │ 17585 │
+│ YAR010C   │ WT_REP2 │ paired  │  8031 │
+│ YAR009C   │ WT_REP1 │ paired  │ 39591 │
+│ YAR009C   │ WT_REP2 │ paired  │ 18656 │
+│ CDC19     │ WT_REP1 │ paired  │ 11347 │
+│ CDC19     │ WT_REP2 │ paired  │  6991 │
+│ EFB1      │ WT_REP1 │ paired  │  1557 │
+│ EFB1      │ WT_REP2 │ paired  │   968 │
+└───────────┴─────────┴─────────┴───────┘
+
+=== exercise 2: the totals from SQLite
+╭─────────────────────┬───────╮
+│       sample        │ total │
+╞═════════════════════╪═══════╡
+│ RAP1_IAA_30M_REP1   │ 43135 │
+│ RAP1_UNINDUCED_REP1 │ 43356 │
+│ RAP1_UNINDUCED_REP2 │ 86827 │
+│ WT_REP1             │ 84365 │
+│ WT_REP2             │ 42347 │
+╰─────────────────────┴───────╯
+
+=== exercise 3: runs
+┌─────────┐
+│   run   │
+│ varchar │
+└─────────┘
+  0 rows 
+┌─────────┐
+│ sample  │
+│ varchar │
+└─────────┘
+  0 rows 
+
+=== exercise 5: many files as one table
+┌────────────┬────────┬───────────┬───────┐
+│    run     │ reads  │ mean_qual │  low  │
+│  varchar   │ int64  │  double   │ int64 │
+├────────────┼────────┼───────────┼───────┤
+│ SRR6357070 │ 100000 │      32.0 │  7301 │
+│ SRR6357071 │ 100000 │      32.2 │  6924 │
+│ SRR6357072 │ 100000 │      32.7 │  5964 │
+│ SRR6357076 │ 100000 │     32.08 │  7064 │
+└────────────┴────────┴───────────┴───────┘
+
+=== tabs: R
+> # ch19_values.R: the R tab of Chapter 19 (DBI, duckdb, dplyr with dbplyr),
+> # as the reader's ch19/explore.R, then exercise 4 (RSQLite). Run by
+> # scripts/ch19_values.sh from the project folder. Code: MIT (LICENSE-CODE).
+> options(width = 62)   # the width of a box inside a tabset
+> 
+> # Section 5
+> library(DBI)
+> con <- dbConnect(duckdb::duckdb(), "ch19/yeast.duckdb",
++                  read_only = TRUE)
+> dbListTables(con)
 [1] "counts"  "genes"   "results" "samples"
+> dbGetQuery(con, "
++   SELECT r.gene_id, g.gene_name, r.padj
++   FROM results AS r JOIN genes AS g ON r.gene_id = g.gene_id
++   WHERE r.padj < 0.05 ORDER BY r.padj")
   gene_id gene_name         padj
 1 YAR010C   YAR010C 1.472825e-09
 2 YAR009C   YAR009C 4.606194e-07
 3 YAL038W     CDC19 1.211114e-03
 4 YAL003W      EFB1 1.564570e-02
+> dbGetQuery(con, "SELECT gene_name FROM genes WHERE gene_id = ?",
++            params = list("YAL038W"))
   gene_name
 1     CDC19
+> suppressPackageStartupMessages(library(dplyr))
+> q <- tbl(con, "results") |>
++   filter(padj < 0.05) |>
++   select(gene_id, padj) |>
++   arrange(padj)
+> show_query(q)
 <SQL>
 SELECT gene_id, padj
 FROM results
 WHERE (padj < 0.05)
 ORDER BY padj
+> collect(q)
 # A tibble: 4 × 2
   gene_id          padj
   <chr>           <dbl>
@@ -220,7 +541,42 @@ ORDER BY padj
 2 YAR009C 0.000000461  
 3 YAL038W 0.00121      
 4 YAL003W 0.0156       
-##### explore.py
+> stopifnot(identical(collect(q)$gene_id,
++                     c("YAR010C", "YAR009C", "YAL038W", "YAL003W")))
+> 
+> # Exercise 4: exercise 1's query, then the TxDb's SQLite file
+> two <- dbGetQuery(con, "
++   SELECT g.gene_name, c.sample, c.count
++   FROM results AS r
++   JOIN genes  AS g ON r.gene_id = g.gene_id
++   JOIN counts AS c ON r.gene_id = c.gene_id
++   WHERE r.padj < 0.05 AND c.sample IN ('WT_REP1', 'WT_REP2')
++   ORDER BY r.padj, c.sample")
+> two
+  gene_name  sample count
+1   YAR010C WT_REP1 17585
+2   YAR010C WT_REP2  8031
+3   YAR009C WT_REP1 39591
+4   YAR009C WT_REP2 18656
+5     CDC19 WT_REP1 11347
+6     CDC19 WT_REP2  6991
+7      EFB1 WT_REP1  1557
+8      EFB1 WT_REP2   968
+> stopifnot(two$count == c(17585, 8031, 39591, 18656, 11347, 6991, 1557, 968))
+> dbDisconnect(con)
+> tx <- dbConnect(RSQLite::SQLite(), "ch19/yeast_txdb.sqlite")
+> strands <- dbGetQuery(tx, "
++   SELECT tx_strand, count(*) AS n
++   FROM transcript GROUP BY tx_strand ORDER BY tx_strand")
+> strands
+  tx_strand  n
+1         + 63
+2         - 60
+> stopifnot(strands$n == c(63, 60))
+> dbDisconnect(tx)
+> 
+
+=== tabs: Python
    gene_id gene_name          padj
 0  YAR010C   YAR010C  1.472825e-09
 1  YAR009C   YAR009C  4.606194e-07
@@ -229,8 +585,19 @@ ORDER BY padj
 [('CDC19',)]
    zero_genes
 0          29
-##### bytes
-1e032539741a28ae8315f14aca7694e6  ch19/read_stats.tsv
-0000000   S   Q   L   i   t   e       f   o   r   m   a   t       3  \0
-0000020
-   D   U   C   K
+  gene_name   sample  count
+0   YAR010C  WT_REP1  17585
+1   YAR010C  WT_REP2   8031
+2   YAR009C  WT_REP1  39591
+3   YAR009C  WT_REP2  18656
+4     CDC19  WT_REP1  11347
+5     CDC19  WT_REP2   6991
+6      EFB1  WT_REP1   1557
+7      EFB1  WT_REP2    968
+[('+', 63), ('-', 60)]
+read_only = False here; duckdb elsewhere: lock error
+read_only = False here; duckdb -readonly elsewhere: lock error
+read_only = True here; duckdb elsewhere: lock error
+read_only = True here; duckdb -readonly elsewhere: works
+
+=== done

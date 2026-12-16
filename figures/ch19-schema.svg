@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 516" role="img" aria-labelledby="ch19-schema-title">
+  <title id="ch19-schema-title">Top: the wide table gene_counts.tsv, with one column per sample, is turned by UNPIVOT into the long table counts, with one row per gene and sample: YAL038W, WT_REP1, 11347, then YAL038W, WT_REP2, 6991, and so on. Bottom: the four tables of yeast.duckdb. genes has the primary key gene_id and the columns gene_name, biotype, chrom, gene_start, gene_end, strand. results has the primary key gene_id and the columns log2FoldChange, padj, and five more. counts has a primary key made of gene_id and sample together, and the column count. samples has the primary key sample and the columns runs, geo_samples, layout, source. Dashed lines show which columns hold matching values: counts.gene_id with genes.gene_id and with results.gene_id, and counts.sample with samples.sample. They are matched by value, not enforced.</title>
+  <defs>
+    <marker id="ch19-schema-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" class="fill-ink"/>
+    </marker>
+  </defs>
+  <text x="20" y="24" font-size="13" font-weight="700">The count matrix made long</text>
+  <text x="20" y="46" font-size="12" class="fill-muted">gene_counts.tsv: 124 rows</text>
+  <text x="430" y="46" font-size="12" class="fill-muted">counts: 620 rows</text>
+  <rect x="20" y="56" width="262" height="22" rx="0" class="fill-muted-soft"/>
+  <rect x="20" y="56" width="262" height="66" fill="none" class="stroke-line"/>
+  <line x1="20" y1="78" x2="282" y2="78" class="stroke-line"/>
+  <line x1="20" y1="100" x2="282" y2="100" class="stroke-line"/>
+  <line x1="96" y1="56" x2="96" y2="122" class="stroke-line"/>
+  <line x1="172" y1="56" x2="172" y2="122" class="stroke-line"/>
+  <line x1="248" y1="56" x2="248" y2="122" class="stroke-line"/>
+  <text x="26" y="71" font-size="12" class="mono" font-weight="700">gene_id</text>
+  <text x="102" y="71" font-size="12" class="mono" font-weight="700">WT_REP1</text>
+  <text x="178" y="71" font-size="12" class="mono" font-weight="700">WT_REP2</text>
+  <text x="254" y="71" font-size="12" class="mono" font-weight="700">…</text>
+  <text x="26" y="93" font-size="12" class="mono fill-given">YAL038W</text>
+  <text x="102" y="93" font-size="12" class="mono fill-given">11347</text>
+  <text x="178" y="93" font-size="12" class="mono fill-given">6991</text>
+  <text x="254" y="93" font-size="12" class="mono fill-given">…</text>
+  <text x="26" y="115" font-size="12" class="mono fill-given">…</text>
+  <text x="102" y="115" font-size="12" class="mono fill-given">…</text>
+  <text x="178" y="115" font-size="12" class="mono fill-given">…</text>
+  <text x="254" y="115" font-size="12" class="mono fill-given">…</text>
+  <line x1="296" y1="89" x2="418" y2="89" class="stroke-ink" stroke-width="1.5" marker-end="url(#ch19-schema-arrow)"/>
+  <text x="357" y="80" font-size="12" class="mono" font-weight="700" text-anchor="middle">UNPIVOT</text>
+  <rect x="430" y="56" width="212" height="22" rx="0" class="fill-muted-soft"/>
+  <rect x="430" y="56" width="212" height="88" fill="none" class="stroke-line"/>
+  <line x1="430" y1="78" x2="642" y2="78" class="stroke-line"/>
+  <line x1="430" y1="100" x2="642" y2="100" class="stroke-line"/>
+  <line x1="430" y1="122" x2="642" y2="122" class="stroke-line"/>
+  <line x1="506" y1="56" x2="506" y2="144" class="stroke-line"/>
+  <line x1="582" y1="56" x2="582" y2="144" class="stroke-line"/>
+  <text x="436" y="71" font-size="12" class="mono" font-weight="700">gene_id</text>
+  <text x="512" y="71" font-size="12" class="mono" font-weight="700">sample</text>
+  <text x="588" y="71" font-size="12" class="mono" font-weight="700">count</text>
+  <text x="436" y="93" font-size="12" class="mono fill-given">YAL038W</text>
+  <text x="512" y="93" font-size="12" class="mono fill-given">WT_REP1</text>
+  <text x="588" y="93" font-size="12" class="mono fill-given">11347</text>
+  <text x="436" y="115" font-size="12" class="mono fill-given">YAL038W</text>
+  <text x="512" y="115" font-size="12" class="mono fill-given">WT_REP2</text>
+  <text x="588" y="115" font-size="12" class="mono fill-given">6991</text>
+  <text x="436" y="137" font-size="12" class="mono fill-given">…</text>
+  <text x="512" y="137" font-size="12" class="mono fill-given">…</text>
+  <text x="588" y="137" font-size="12" class="mono fill-given">…</text>
+  <line x1="12" y1="162" x2="708" y2="162" class="stroke-line"/>
+  <text x="20" y="188" font-size="13" font-weight="700">The four tables of yeast.duckdb</text>
+  <rect x="20" y="204" width="216" height="176" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="28" y="220" font-size="13" class="mono" font-weight="700">genes</text>
+  <line x1="20" y1="226" x2="236" y2="226" class="stroke-given"/>
+  <rect x="198" y="230" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="214" y="241.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="28" y="241" font-size="12" class="mono" font-weight="700">gene_id</text>
+  <text x="142" y="241" font-size="12" class="fill-muted">text</text>
+  <text x="28" y="263" font-size="12" class="mono">gene_name</text>
+  <text x="142" y="263" font-size="12" class="fill-muted">text</text>
+  <text x="28" y="285" font-size="12" class="mono">biotype</text>
+  <text x="142" y="285" font-size="12" class="fill-muted">text</text>
+  <text x="28" y="307" font-size="12" class="mono">chrom</text>
+  <text x="142" y="307" font-size="12" class="fill-muted">text</text>
+  <text x="28" y="329" font-size="12" class="mono">gene_start</text>
+  <text x="142" y="329" font-size="12" class="fill-muted">integer</text>
+  <text x="28" y="351" font-size="12" class="mono">gene_end</text>
+  <text x="142" y="351" font-size="12" class="fill-muted">integer</text>
+  <text x="28" y="373" font-size="12" class="mono">strand</text>
+  <text x="142" y="373" font-size="12" class="fill-muted">text</text>
+  <rect x="20" y="398" width="216" height="110" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="28" y="414" font-size="13" class="mono" font-weight="700">results</text>
+  <line x1="20" y1="420" x2="236" y2="420" class="stroke-given"/>
+  <rect x="198" y="424" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="214" y="435.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="28" y="435" font-size="12" class="mono" font-weight="700">gene_id</text>
+  <text x="142" y="435" font-size="12" class="fill-muted">text</text>
+  <text x="28" y="457" font-size="12" class="mono">log2FoldChange</text>
+  <text x="142" y="457" font-size="12" class="fill-muted">double</text>
+  <text x="28" y="479" font-size="12" class="mono">padj</text>
+  <text x="142" y="479" font-size="12" class="fill-muted">double</text>
+  <text x="28" y="501" font-size="12" class="fill-muted">and four more</text>
+  <rect x="300" y="290" width="180" height="88" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="308" y="306" font-size="13" class="mono" font-weight="700">counts</text>
+  <line x1="300" y1="312" x2="480" y2="312" class="stroke-given"/>
+  <rect x="442" y="316" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="458" y="327.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="308" y="327" font-size="12" class="mono" font-weight="700">gene_id</text>
+  <rect x="442" y="338" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="458" y="349.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="308" y="349" font-size="12" class="mono" font-weight="700">sample</text>
+  <text x="308" y="371" font-size="12" class="mono">count</text>
+  <text x="422" y="371" font-size="12" class="fill-muted">integer</text>
+  <rect x="540" y="290" width="164" height="132" rx="3" class="fill-given-soft stroke-given"/>
+  <text x="548" y="306" font-size="13" class="mono" font-weight="700">samples</text>
+  <line x1="540" y1="312" x2="704" y2="312" class="stroke-given"/>
+  <rect x="666" y="316" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="682" y="327.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="548" y="327" font-size="12" class="mono" font-weight="700">sample</text>
+  <text x="548" y="349" font-size="12" class="mono">runs</text>
+  <text x="548" y="371" font-size="12" class="mono">geo_samples</text>
+  <text x="548" y="393" font-size="12" class="mono">layout</text>
+  <text x="548" y="415" font-size="12" class="mono">source</text>
+  <path d="M300 323 C268 323 268 237 236 237" fill="none" class="stroke-ink" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <path d="M300 323 C268 323 268 431 236 431" fill="none" class="stroke-ink" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <path d="M480 345 C510 345 510 323 540 323" fill="none" class="stroke-ink" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <rect x="300" y="452" width="32" height="15" rx="4" class="fill-surface stroke-ink"/>
+  <text x="316" y="463.5" font-size="12" font-weight="700" text-anchor="middle">key</text>
+  <text x="340" y="464" font-size="12">primary key: never repeated, never missing</text>
+  <text x="340" y="480" font-size="12" class="fill-muted">(in counts, the two columns together)</text>
+  <line x1="300" y1="498" x2="332" y2="498" class="stroke-ink" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="340" y="502" font-size="12">joins on: matched by value, not enforced</text>
+</svg>

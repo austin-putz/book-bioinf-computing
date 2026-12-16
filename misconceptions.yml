@@ -741,7 +741,7 @@
     You ask for --cpus-per-task=8 and run seqkit stats with no -j. How
     many threads does seqkit use? (Correct: 4, its default; the other 4
     CPUs sit idle.)
-  chapters: [10-hpc-slurm, 12-r-essentials, 13-python-essentials, 16-sam-bam-cram, 35-performance]
+  chapters: [10-hpc-slurm, 12-r-essentials, 13-python-essentials, 16-sam-bam-cram, 19-databases, 35-performance]
 
 - id: ask-big-to-be-safe
   claim: "Asking for lots of memory and time is the safe choice."
@@ -937,7 +937,7 @@
     base-R line 22. How many genes pass, and what did each form do with
     the 18? (Correct: 4 pass; filter() dropped the 18 silently, base R
     added an all-NA row for each.)
-  chapters: [12-r-essentials, 13-python-essentials, 14-tabular-data]
+  chapters: [12-r-essentials, 13-python-essentials, 14-tabular-data, 19-databases]
 
 - id: membership-means-matched
   claim: "If every count column is in the sample table, the two tables match."
@@ -1083,7 +1083,7 @@
     readr and pandas read the same CSV; a join works in R and fails in
     Python. One likely cause? (Correct: readr trimmed a trailing space from
     an ID; pandas kept it.)
-  chapters: [14-tabular-data, 18-efficient-formats]
+  chapters: [14-tabular-data, 18-efficient-formats, 19-databases]
 
 - id: join-keeps-rows
   claim: "A join gives back as many rows as my table had."
@@ -1098,7 +1098,7 @@
     (Correct: repeated keys on both sides, then join by the unique key or
     state the relationship; and separately, anti-joins for keys with no
     partner.)
-  chapters: [14-tabular-data]
+  chapters: [14-tabular-data, 19-databases]
 
 - id: blank-means-zero
   claim: "An empty cell, NA, or NaN in a count column is a zero."
@@ -1429,3 +1429,43 @@
     (Correct: both hold the same numbers; the names say which dimension
     is genes.)
   chapters: [18-efficient-formats]
+
+# Chapter 19 ----------------------------------------------------------------
+
+- id: sql-equals-null
+  claim: "WHERE padj = NULL finds the rows with no value."
+  reality: >
+    An ordinary comparison with NULL is neither true nor false, so
+    = NULL finds nothing, and missing values fall out of both
+    padj < 0.05 and NOT (padj < 0.05). Use IS NULL or IS NOT NULL.
+  probe: >
+    124 genes: 4 have padj below 0.05 and 102 do not. Where are the
+    rest? (Correct: padj is NULL for 18 genes.)
+  chapters: [19-databases]
+
+- id: database-file-for-sharing
+  claim: "A .duckdb file is the best way to send someone my tables."
+  reality: >
+    It opens only in DuckDB, and only in versions that read its storage
+    version: a file from 2.0.1 does not open in 1.5.5. For a table, send
+    TSV or Parquet (COPY ... TO) with its columns, units, and missing
+    marker described. If the whole database with its keys is needed,
+    SQLite is the portable choice.
+  probe: >
+    A reviewer asks for your tables; you have yeast.duckdb. What do you
+    send? (Correct: TSV or Parquet exports with a README.)
+  chapters: [19-databases]
+
+- id: sqlite-checks-types
+  claim: "A column declared INTEGER holds only integers."
+  reality: >
+    In SQLite a declared type is a preference: '007' becomes 7, 'abc' is
+    stored as text, and .import makes columns with no type that hold
+    text, so comparisons go wrong without an error. STRICT tables refuse
+    what cannot be converted, as DuckDB does, but both still turn '007'
+    into 7. Declare IDs as TEXT.
+  probe: >
+    After .import, count(*) WHERE padj < 0.05 gives 0, and you know it is
+    4. Why? (Correct: every value is text, and there text sorts after
+    every number.)
+  chapters: [19-databases]

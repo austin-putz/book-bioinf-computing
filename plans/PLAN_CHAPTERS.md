@@ -473,11 +473,21 @@ linking to the Proteomics & Metabolomics book.
 
 ### 19. Databases (basics) [core]
 
-- What a relational database is
-- Core SQL: `SELECT`, `WHERE`, `JOIN`
-- SQLite and DuckDB
-- Querying Parquet files with DuckDB
-- Where databases sit in bioinformatics (annotation packages, Ensembl)
+- SQL on a file, before any database: DuckDB on the project's TSVs
+- Core SQL: `SELECT`, `WHERE`, `ORDER BY`, `GROUP BY`; `NULL`
+- What a relational database is: tables, types, keys (a small DuckDB
+  database built from four project files)
+- `JOIN` and `LEFT JOIN`, with Chapter 14's two checks (coverage,
+  cardinality)
+- SQL from R (DBI, dbplyr) and Python (duckdb); parameters; one writer;
+  why a database file is not for sharing
+- Querying Parquet files with DuckDB: filters pushed into the scan,
+  row groups that can be skipped
+- SQLite: loose types, `STRICT`, a silent wrong answer, indexes
+- Where databases sit in bioinformatics (a `TxDb` is an SQLite file;
+  annotation packages, Ensembl, UCSC)
+- Databases on a cluster: threads, memory, temporary files, shared
+  storage
 
 ### 20. Reference data and public repositories [core]
 

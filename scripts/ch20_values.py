@@ -15,6 +15,10 @@ Make a throwaway folder with
 and keep that HOME while this runs. Needs the internet (Ensembl, UCSC,
 NCBI, ENA). Live services change: a difference in an annotation date or a
 release number means the chapter needs an update, not that this failed.
+A command that fails counts as a difference too, even if it prints
+nothing, except in the one box that shows a failed download on purpose.
+The job's failure cases, with fake tools and no internet, are in
+tests/ch20-job.sh.
 
 The cluster's part is run here as ordinary bash: the sheet, the dry run,
 and each task, with SLURM_ARRAY_TASK_ID set by hand. sbatch and the job
@@ -37,6 +41,7 @@ QMD = REPO / "chapters" / "20-reference-data.qmd"
 BOOK = Path.cwd()
 HOME = os.environ["HOME"]
 MARK = "@@ch20-end@@"
+FAILED = "@@ch20-failed@@"
 NOISE = re.compile(r"^curl: \((7|52|56)\)|New version of client|^Downloading|"
                    r"^Validating|Collecting genome")
 
@@ -63,6 +68,12 @@ shell = subprocess.Popen(["bash", "--noprofile", "--norc"], cwd=BOOK, env=env,
                          stderr=subprocess.STDOUT, text=True, bufsize=1)
 
 
+checked = failed = 0
+
+# Print a line for every command that fails, also inside a longer box
+shell.stdin.write(f"trap 'echo \"{FAILED} $? $BASH_COMMAND\"' ERR\n")
+
+
 def run(command):
     """Run one command in the one bash, and return its output lines."""
     shell.stdin.write(f"{command}\necho; echo '{MARK}'\n")
@@ -77,7 +88,17 @@ def run(command):
         sys.exit(f"bash ended during: {command}")
     if out and out[-1] == "":
         out.pop()          # the newline echo added
+    for x in [x for x in out if x.startswith(FAILED)]:
+        out.remove(x)
+        if "exit status" not in command:      # the box that fails on purpose
+            problem(f"exit status{x[len(FAILED):]}, in: {command}")
     return [x for x in out if not NOISE.search(x)]
+
+
+def problem(what):
+    global failed
+    failed += 1
+    print(f"FAILED: {what}", flush=True)
 
 
 def same(lines):
@@ -92,9 +113,6 @@ def same(lines):
         if x:
             out.append(x)
     return out
-
-
-checked = failed = 0
 
 
 def compare(what, printed, got):
@@ -146,7 +164,7 @@ for i, (attrs, lines) in enumerate(boxes):
     if name.startswith("ch20/"):                     # a file the reader saves
         path = BOOK / name.split(" ")[0]
         if "(step 3)" in name:                       # the ENA version
-            job = (BOOK / "ch20/jobs/fetch_runs.sbatch").read_text()
+            job = path.read_text()               # the copy made with sed
             start, end = job.index("# 3. "), job.index("# 4. ")
             body = job[:start] + body + "\n\n" + job[end:].rstrip("\n")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -185,7 +203,10 @@ for i, (attrs, lines) in enumerate(boxes):
         if last_block(i) is not None:
             compare(body, last_block(i), got)
 
-# The ENA version, for one run; its MD5s are ENA's
+# The other route: it must refuse the toolkit's folder. Then, for one run,
+# with that folder moved away; its MD5s are ENA's
+out = run("TMPDIR=$PWD/ch20/tmp SLURM_ARRAY_TASK_ID=1 bash ch20/jobs/fetch_runs_ena.sbatch; echo exit status $?")
+compare("ENA over the toolkit's run", ["ch20/runs/SRR3198407 has another route or count, or changed files: move it away first", "exit status 1"], out[-2:])
 run("mv ch20/runs ch20/runs_sra")
 out = run("TMPDIR=$PWD/ch20/tmp SLURM_ARRAY_TASK_ID=1 bash ch20/jobs/fetch_runs_ena.sbatch")
 compare("the ENA version", ["SRR3198407: done, checks passed (FASTQ from ENA)"], out[-1:])

@@ -1445,3 +1445,24 @@ Apple silicon (GitHub Actions: 105 outputs, 0 differ); WSL, Ubuntu
 outputs, 0 differ; `tree` lists files in another order there, which the
 chapter says and the script allows); Chapter 15's `prefetch` and
 `fasterq-dump` listings with the book's `sra` environment.
+
+## After the Codex review of the draft (2026-12-16)
+
+`reviews/chapter_20_codex_review.md`, each point re-checked first.
+
+- **The job:** read IDs go to files, so a failed `seqkit` stops it; the
+  dry run checks file names, MD5s, and sizes; reads without a mate stop
+  it; each attempt has its own stage folder (`<run>.tmp.<job>`), renamed
+  with `mv -T`; "already done" needs the same route and count and
+  unchanged files. `ch20/provenance.tsv` is built from the sheet.
+- **The shared reference** is copied under a temporary name, checked,
+  then renamed.
+- **GEO:** two of GSE110004's three series are RNA-seq, and GSE107813
+  has a TPM table in its own folder (the draft said there was none).
+- **Tests:** `tests/ch20-job.sh` (in `make check`, no internet) runs the
+  job and the install with fake tools that fail; `ch20_values.py` also
+  reports failing commands and tries ENA over the toolkit's folder.
+- **Not taken:** an automatic comparison of Ensembl's `sum` values
+  (reading the pairs is the lesson), a new folder for each NCBI
+  download, separate output folders per route.
+

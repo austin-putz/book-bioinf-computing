@@ -101,8 +101,8 @@ GCF_000146045.2	R64	GCA_000146045.2	SGD R64-5-1	2026-07-10
 chapter. `datasets` may also say that a newer version of itself exists.
 Ignore that: the environment pins the book's.)
 
-Both name the accession `GCA_000146045.2`, so they mean the same
-sequence, finished in 2011. But NCBI's genes were released in 2026. A
+Both name the accession `GCA_000146045.2`, so both start from the same
+submitted sequence, finished in 2011. But NCBI's genes were released in 2026. A
 genome and its genes are two things, with two histories:
 
 - An **assembly** is the sequence: every chromosome, base by base. Its
@@ -155,8 +155,8 @@ Ensembl release the genes came from. In §4 that turns out to matter.
 ## Key idea
 A reference is not one file. It is an assembly, an annotation, and a set
 of names, from one release of one provider. Record all of them, and keep
-the files with their checksums: that is the only full guarantee that you
-can run the analysis again.
+the files with their checksums. The providers may move on. Your copy does
+not.
 :::
 
 ::: {.check}
@@ -599,7 +599,8 @@ $ grep " $gtf" CHECKSUMS.gtf; sum -r "$gtf"
 20171   582 Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz
 ```
 
-Both pairs agree. Now do the two files use the same sequence names?
+Both pairs agree. If `curl` printed an error, or a pair differs, stop:
+fix that download before you go on. Now do the two files use the same sequence names?
 
 ```{.bash .transcript filename="Terminal (laptop)"}
 $ # Names in the GTF (! skips # lines), and names in the FASTA
@@ -610,7 +611,8 @@ $ LC_ALL=C comm -23 ../gtf_names.txt ../fa_names.txt | wc -l
 0
 ```
 
-Every name in the GTF is in the genome. Next, your own MD5s, which are
+Every name in the GTF is in the genome. (Any other number means: do not
+install this pair.) Next, your own MD5s, which are
 stronger than `sum` and cover Ensembl's lists too:
 
 ```{.bash filename="Terminal (laptop)"}
@@ -649,21 +651,32 @@ Last, the README, the part most people skip. Open
   Cite the Ensembl release and SGD
 ```
 
-@tbl-ch20-readme says what each line is for. Then install the folder and
-make it read-only:
+@tbl-ch20-readme says what each line is for.
+
+Then install the folder and make it read-only. The copy is made under a
+temporary name and gets its real name only after its checksums pass, so
+a folder with the real name is always complete:
 
 ```{.bash .transcript filename="Terminal (laptop, writes the shared references)"}
 $ new=~/bioinf-computing-shared/references/yeast_R64-1-1_ensembl116
-$ # mkdir without -p fails if the folder exists, and && then skips the
-$ # rest, so an installed reference is never overwritten
-$ mkdir "$new" && cp ch20/stage/* "$new"/ && chmod a-w "$new"/* "$new"
-$ # ( ): the cd applies only inside the parentheses
-$ (cd "$new" && md5sum -c checksums.md5)
+$ # Remove what a failed attempt may have left
+$ rm -rf "$new.tmp"
+$ # Go on only if $new does not exist (! -e). Every && needs the step
+$ # before it to succeed; cp fails if one of the six files is missing.
+$ # ( ): the cd applies only inside. mv -T: rename, never move into
+$ [ ! -e "$new" ] && mkdir "$new.tmp" &&
+>   (cd ch20/stage && cp README.md checksums.md5 CHECKSUMS.fasta CHECKSUMS.gtf "$fa" "$gtf" "$new.tmp"/) &&
+>   (cd "$new.tmp" && md5sum -c checksums.md5) &&
+>   chmod a-w "$new.tmp"/* && mv -T "$new.tmp" "$new" && chmod a-w "$new"
 CHECKSUMS.fasta: OK
 CHECKSUMS.gtf: OK
 Saccharomyces_cerevisiae.R64-1-1.dna.toplevel.fa.gz: OK
 Saccharomyces_cerevisiae.R64-1-1.63.gtf.gz: OK
 ```
+
+You should see four times `OK`. No output at all means that the folder
+was there already (the catch-up script makes it too). Keep it, and check
+it with `(cd "$new" && md5sum -c checksums.md5)`.
 
 | Field | Answers |
 |:------|:--------|
@@ -686,16 +699,17 @@ have them: @sec-cluster-sites-reference.)
 ::: {.callout-warning}
 ## Pitfall: a genome from one place, genes from another
 Take both from the same release of the same provider unless you have a
-reason not to. If you must mix, compare the assembly's **version** and
-every sequence name, not only the first. @sec-intervals-variants-script
-checks the names.
+reason not to. If you must mix, compare the assembly's **version**, the
+digest of every sequence (§3), and every name, not only the first.
+@sec-intervals-variants-script checks the names.
 :::
 
 **Will it still be there?** Probably, for a while: Ensembl's release 90,
 from 2017, still downloads. But nobody promises forever. Release 116 is
 the last one in Ensembl's numbered series; its new site counts
 differently. The README lets you look for the file again. Your own copy
-with its checksum lets you run the analysis again.
+with its checksum keeps this part of the analysis safe. (The code and the
+environment are the other parts: @sec-git, @sec-environments.)
 
 ::: {.check}
 **Check yourself.** You join transcript counts made with the test GTF to
@@ -721,13 +735,13 @@ what you ask for into one zip file, with its own checksums:
 
 ```{.bash filename="Terminal (laptop)"}
 cd ch20/ncbi
-# download genome: by accession; --include: which files to pack
+# download genome: by accession; --include: which files to pack.
+# Only if that worked (&&): remove the old folder, so old and new files
+# never mix, and extract (-e) with Python's unzip, the same everywhere
 pixi run datasets download genome accession GCF_000146045.2 \
-  --include genome,gtf --filename yeast_R64.zip
-# Start from an empty folder, so old and new files never mix
-rm -rf yeast_R64
-# Python's own unzip, the same everywhere; -e: extract into a folder
-pixi run python -m zipfile -e yeast_R64.zip yeast_R64
+  --include genome,gtf --filename yeast_R64.zip &&
+  rm -rf yeast_R64 &&
+  pixi run python -m zipfile -e yeast_R64.zip yeast_R64
 ```
 
 `datasets` draws a progress bar and ends with `valid data package`.
@@ -813,10 +827,11 @@ book's reads gives `GSE110004`. From there to a file takes five steps:
 : From a paper's accession to a file of reads: the book's own run.
 {#tbl-ch20-accessions}
 
-`GSE110004` is a **SuperSeries**: an umbrella over three series with
-different kinds of experiment. The RNA-seq reads you have been using are
-in one of them, `GSE107813`. Open the SuperSeries' page and pick the
-series you need.
+`GSE110004` is a **SuperSeries**: an umbrella over three series. Two of
+them are RNA-seq, with different yeast strains. The reads you have been
+using are in `GSE107813`; `GSE110003` is the other. So "the RNA-seq data
+of GSE110004" is not enough: open the SuperSeries' page, read what each
+series holds, and write down the one you used.
 
 What did the authors deposit? GEO lists it in a small text file. Read
 that list before you download anything else:
@@ -835,21 +850,43 @@ $ tail -n +3 ch20/GSE110004_filelist.txt | cut -f 5 | sort | uniq -c
 ```
 
 One archive of 2.5 GB, holding 98 bigWig files: coverage tracks for a
-genome browser (@sec-efficient-formats). There is no table of counts, so
-this download would not save you an alignment. Other studies do deposit
-a count matrix, and then GEO is the fastest route to reusing them. (In
-R, the [GEOquery](https://bioconductor.org/packages/GEOquery/) package
-reads GEO records; the book does not install it.)
+genome browser (@sec-efficient-formats). No table of expression. But
+this list covers one archive of the SuperSeries. Look in the SubSeries'
+own folder too:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE107nnn/GSE107813/suppl
+$ # A folder's web page lists its files as links: pick those out
+$ curl -fsS "$base/" | grep -o 'href="GSE[^"]*"'
+href="GSE107813_RAW.tar"
+href="GSE107813_allSamples_EXP1_RNASeq_RSEM_TPM.tsv.gz"
+$ curl -fsS -o ch20/GSE107813_TPM.tsv.gz "$base/GSE107813_allSamples_EXP1_RNASeq_RSEM_TPM.tsv.gz"
+$ gzip -dc ch20/GSE107813_TPM.tsv.gz | head -n 3 | cut -f 1-4
+gene_id	WT_TOTAL_R1	WT_TOTAL_R2	WT_TOTAL_R3
+15S_rRNA	22.83	31.53	44.99
+21S_rRNA	32.84	46.75	56.79
+```
+
+A table of all 18 samples, in 300 KB: the fastest way to see how strongly
+a gene was expressed. It holds TPM, values already scaled for gene length
+and sequencing depth, made with the authors' choice of genome and genes.
+Tests for differential expression need the counts, and those are not
+here, so for that you would start from the reads. Other studies do
+deposit counts. (In R, the
+[GEOquery](https://bioconductor.org/packages/GEOquery/) package reads GEO
+records; the book does not install it.)
 
 ::: {.check}
 **Check yourself.** A paper says "data are available under GSE110004".
-You want its RNA-seq reads. Where are they?
+You want the reads this book uses, run `SRR6357070` and the other 17 of
+its study. Where are they?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-Not in GEO, which has the bigWig files. Open the GEO page, choose the
-RNA-seq SubSeries (`GSE107813`), take its BioProject (`PRJNA421472`),
-and ask ENA or SRA for that project's runs.
+Not in GEO, which has the processed files. Open the GEO page and find the
+right SubSeries: two of the three are RNA-seq, and the book's runs are in
+`GSE107813`. Take its BioProject (`PRJNA421472`), and ask ENA or SRA for
+that project's runs.
 :::
 :::
 
@@ -875,30 +912,28 @@ need no `-e`.
 
 Fetch the same small run as in Chapter 15, `SRR3198504`, in four steps:
 
-```{.bash filename="Terminal (laptop)"}
-mkdir -p ch20/sra ch20/tmp
-# 1. Prefer full qualities (-Q no), not SRA Lite; a saved setting
-pixi run -e sra vdb-config -Q no
-# 2. Download the .sra file; -O: the folder to make the run's folder in
-pixi run -e sra prefetch -O ch20/sra SRR3198504
-# 3. Check the .sra file against the checksums stored inside it
-pixi run -e sra vdb-validate ch20/sra/SRR3198504
-# 4. Convert it; --temp: scratch files; -O: where the FASTQ files go
-pixi run -e sra fasterq-dump --threads 2 --temp ch20/tmp -O ch20/sra ch20/sra/SRR3198504
-```
-
-The lines to look for (the times will differ):
-
-```{.console}
+```{.bash .transcript filename="Terminal (laptop)"}
+$ mkdir -p ch20/sra ch20/tmp
+$ # 1. Prefer full qualities (-Q no), not SRA Lite; a saved setting
+$ pixi run -e sra vdb-config -Q no
 Preference setting is: Prefer SRA Normalized Format files with full base quality scores if available.
+$ # 2. Download the .sra file; -O: the folder to make the run's folder in
+$ pixi run -e sra prefetch -O ch20/sra SRR3198504
 ...
 2026-12-16T01:18:46 prefetch.3.4.1:  SRA Normalized Format file is being retrieved
 ...
+$ # 3. Check the .sra file against the checksums stored inside it
+$ pixi run -e sra vdb-validate ch20/sra/SRR3198504
+...
 2026-12-16T01:18:47 vdb-validate.3.4.1 info: Database 'SRR3198504.sra' is consistent
+$ # 4. Convert it; --temp: scratch files; -O: where the FASTQ files go
+$ pixi run -e sra fasterq-dump --threads 2 --temp ch20/tmp -O ch20/sra ch20/sra/SRR3198504
 spots read      : 11,664
 reads read      : 23,328
 reads written   : 23,328
 ```
+
+(`...` stands for lines left out. Your times will differ.)
 
 ```{.bash .transcript filename="Terminal (laptop)"}
 $ pixi run tree ch20/sra
@@ -911,13 +946,16 @@ ch20/sra
 2 directories, 3 files
 ```
 
-Four details to know before you do this many times:
+Five details to know before you do this many times:
 
 - **`prefetch -O` takes the parent folder.** It makes `SRR3198504/`
   inside it. If you put the accession in the path yourself, you get
   `SRR3198504/SRR3198504/`.
 - **`fasterq-dump` needs scratch space** while it works, and puts it
   where `--temp` says. In a job, that is the node's own disk.
+- **A third file can appear.** Two files hold the complete pairs. Reads
+  whose mate is missing go to a file without a number,
+  `SRR3198504.fastq`. This run has none.
 - **Settings are saved, per computer.** `vdb-config` writes
   `~/.ncbi/user-settings.mkfg`. Set it once on the laptop and once on
   the cluster.
@@ -942,7 +980,7 @@ them. Each route needs its own checks:
 |:----------|:----------------|:------------|
 | Is the download intact? | `vdb-validate` on the `.sra` file | ENA's MD5 for that file |
 | Are these the full qualities? | `prefetch` says *Normalized* or *Lite*; the file ends in `.sra` or `.sralite` | yes for the runs the book compared (@sec-fasta-fastq-archives) |
-| Is every read there? | reads in **each** file = the archive's `read_count` | the same |
+| Is every pair there? | reads in **each** file = the archive's `read_count`, if every read has its mate | the same |
 | Are the mates in step? | compare the IDs, in order | the same |
 | Has my copy changed since? | your own MD5, recorded today | ENA's MD5 |
 
@@ -956,19 +994,26 @@ Equal counts do not prove that the mates are in step
 (@sec-fasta-fastq). So compare the IDs side by side:
 
 ```{.bash .transcript filename="Terminal (laptop)"}
-$ # <( ): use a command's output like a file; paste: side by side.
-$ # awk counts the lines where the two IDs differ
-$ paste <(pixi run seqkit seq -n -i ch20/sra/SRR3198504_1.fastq) <(pixi run seqkit seq -n -i ch20/sra/SRR3198504_2.fastq) |
+$ # The read IDs of each file, one per line
+$ pixi run seqkit seq -n -i ch20/sra/SRR3198504_1.fastq > ch20/tmp/ids_1.txt
+$ pixi run seqkit seq -n -i ch20/sra/SRR3198504_2.fastq > ch20/tmp/ids_2.txt
+$ # paste: side by side; awk counts the lines where the two IDs differ
+$ paste ch20/tmp/ids_1.txt ch20/tmp/ids_2.txt |
 >   awk -F'\t' '$1 != $2 { n++ } END { print NR " pairs, " n + 0 " out of step" }'
 11664 pairs, 0 out of step
 ```
+
+Read both numbers. Two empty lists are also "0 out of step", so the zero
+counts only together with the 11,664.
 
 ### The sample sheet
 
 Now many runs. The book's own study is 108 GB of reads, so practice on
 the study of `SRR3198504`: BioProject `PRJNA307609`, 161 yeast runs and
-31 GB. You will download the four smallest. The whole study would be the
-same job with 161 rows, after checking that you have the space.
+31 GB. You will download the four smallest. The job is for runs with two
+files in which every read has its mate, and it stops at anything else.
+All 161 rows of this study pass its check of the sheet, so the whole study
+would be the same job, after checking that you have the space.
 
 This part runs **on the cluster**. (No cluster? Run the same commands on
 the laptop and skip to *Without a cluster* below.) The `rsync` line of
@@ -1010,9 +1055,9 @@ interactive job:
 ```{.bash filename="Terminal (compute node)"}
 cd ~/bioinf-computing
 pixi install --locked
-# The second environment has to be named
+# Only for the SRA Toolkit, not for ENA: the second environment, which
+# has to be named, and full qualities on this computer too
 pixi install --locked -e sra
-# Full qualities, on this computer too
 pixi run -e sra vdb-config -Q no
 ```
 
@@ -1025,12 +1070,12 @@ Now the job: one task per row of the sheet, as in @sec-hpc-slurm-arrays.
 ::: {#fig-download-job}
 {{< svg ../figures/download-job.svg >}}
 
-One task of the download job, for row 3 of the sheet. Nothing reaches
-the project's `ch20/runs/` folder until every check has passed.
+One task of the download job, for row 3 of the sheet. No folder in
+`ch20/runs/` gets a run's name until every check has passed.
 :::
 
-Save the script as `ch20/jobs/fetch_runs.sbatch`. The ENA tab changes
-only step 3.
+Save the script as `ch20/jobs/fetch_runs.sbatch`. The ENA tab makes a
+second script from it, with another step 3.
 
 ::: {.panel-tabset}
 
@@ -1054,6 +1099,7 @@ only step 3.
 set -euo pipefail
 sheet=ch20/runs.tsv
 out=ch20/runs
+route="SRA Toolkit"
 
 # 1. Check the sheet. awk's split() returns the number of parts, here
 # cut at ";"; seen[$1]++ is 0 (false) the first time a run appears
@@ -1063,12 +1109,20 @@ awk -F '\t' '
     if ($0 != "run_accession\tlibrary_layout\tread_count\tfastq_ftp\tfastq_md5\tfastq_bytes") bad("unexpected header")
     next
   }
-  $1 !~ /^[SED]RR[0-9]+$/                { bad("not a run: " $1) }
-  seen[$1]++                             { bad("run listed twice: " $1) }
-  $2 != "PAIRED"                         { bad($1 " is not PAIRED") }
-  $3 !~ /^[0-9]+$/                       { bad($1 " has no read count") }
-  split($4, a, ";") != 2 || split($5, b, ";") != 2 || split($6, c, ";") != 2 {
-    bad($1 " does not have two files, MD5s, and sizes")
+  NF != 6                  { bad(NF " columns, not 6"); next }
+  $1 !~ /^[SED]RR[0-9]+$/  { bad("not a run: " $1); next }
+  seen[$1]++               { bad("run listed twice: " $1) }
+  $2 != "PAIRED"           { bad($1 " is not PAIRED") }
+  $3 !~ /^[1-9][0-9]*$/    { bad($1 " has no read count") }
+  split($4, url, ";") != 2 || split($5, md5, ";") != 2 || split($6, size, ";") != 2 {
+    bad($1 " does not have two files, MD5s, and sizes"); next
+  }
+  {
+    for (m = 1; m <= 2; m++) {
+      if (url[m] !~ "/" $1 "_" m "[.]fastq[.]gz$") bad($1 ": file " m " is " url[m])
+      if (length(md5[m]) != 32 || md5[m] ~ /[^0-9a-f]/) bad($1 ": no MD5 for file " m)
+      if (size[m] !~ /^[1-9][0-9]*$/) bad($1 ": no size for file " m)
+    }
   }
   END {
     if (NR < 2) bad("no runs")
@@ -1077,23 +1131,35 @@ awk -F '\t' '
   }' "$sheet"
 if [ "${1:-}" = "--dry-run" ]; then exit 0; fi
 
-# 2. This task's row: line n + 1. Stop if its run is already finished
+# 2. This task's row: line n + 1
 task=${SLURM_ARRAY_TASK_ID:?run with sbatch --array, or set it to test}
 row=$(awk -v n="$task" 'NR == n + 1' "$sheet")
 [ -n "$row" ] || { echo "no row $task in $sheet" >&2; exit 1; }
 run=$(cut -f 1 <<< "$row")
 pairs=$(cut -f 3 <<< "$row")
 echo "task $task: run $run, $pairs pairs, on $(hostname)"
-if [ -f "$out/$run/done.tsv" ]; then echo "$run is already done"; exit 0; fi
-# Leftovers of an interrupted attempt
-rm -rf "${out:?}/$run" "$out/$run.tmp"
-# A private folder on the node's own disk; trap: remove it at the end
+# The MD5s of the two files in a folder, with a tab between them
+md5s() {
+  md5sum "$1/${run}_1.fastq.gz" "$1/${run}_2.fastq.gz" | cut -d ' ' -f 1 | paste -s -
+}
+# Finished before? Then the record must fit this row and this route, and
+# the files must still have the MD5s in it
+if [ -e "$out/$run" ]; then
+  now=$(printf '%s\t%s\t%s\t%s' "$run" "$route" "$pairs" "$(md5s "$out/$run")")
+  if [ "$(tail -n 1 "$out/$run/done.tsv" | cut -f 1,2,4-6)" = "$now" ]; then
+    echo "$run is already done"; exit 0
+  fi
+  echo "$out/$run has another route or count, or changed files: move it away first" >&2
+  exit 1
+fi
+# Two private folders: work, on the node's own disk, and stage, on the
+# final disk, named after this job. trap: remove both at the end
+stage=$out/$run.tmp.${SLURM_JOB_ID:-$$}
 work=$(mktemp -d "${TMPDIR:?TMPDIR is not set}/${run}_XXXXXX")
-trap 'rm -rf "$work"' EXIT
+trap 'rm -rf "$work" "$stage"' EXIT
 mkdir "$work/fastq"
 
 # 3. Fetch, from NCBI with the SRA Toolkit
-route="SRA Toolkit"
 pixi run -e sra prefetch -O "$work" "$run"
 # Which form did we get? The file's ending says so
 if   [ -f "$work/$run/$run.sra" ];     then format=Normalized
@@ -1103,7 +1169,11 @@ fi
 pixi run -e sra vdb-validate "$work/$run"
 pixi run -e sra fasterq-dump --threads "${SLURM_CPUS_PER_TASK:-1}" \
   --temp "$work/tmp" -O "$work/fastq" "$work/$run"
-# -n: store no name or time, so the same reads give the same file
+# Reads without a mate go to a third file, which this job does not keep
+if [ -s "$work/fastq/$run.fastq" ]; then
+  echo "$run: some reads have no mate" >&2; exit 1
+fi
+# -n: store no file name or time, which would change the MD5
 gzip -n "$work/fastq/${run}_1.fastq" "$work/fastq/${run}_2.fastq"
 tool=$(pixi run -e sra prefetch --version | awk 'NF { print "sra-tools " $NF }')
 
@@ -1115,42 +1185,51 @@ for fq in "$r1" "$r2"; do
   n=$(pixi run seqkit stats -T "$fq" | awk -F '\t' 'NR == 2 { print $4 }')
   [ "$n" = "$pairs" ] || { echo "$fq: $n reads, expected $pairs" >&2; exit 1; }
 done
-# <( ): the output of a command, used like a file
-differ=$(paste <(pixi run seqkit seq -n -i "$r1") <(pixi run seqkit seq -n -i "$r2") |
-  awk -F '\t' '$1 != $2 { n++ } END { print n + 0 }')
-[ "$differ" = 0 ] || { echo "$run: $differ pairs out of step" >&2; exit 1; }
+# The IDs go to files first, so that a failed seqkit stops the script
+pixi run seqkit seq -n -i "$r1" > "$work/ids_1.txt"
+pixi run seqkit seq -n -i "$r2" > "$work/ids_2.txt"
+mates=$(paste "$work/ids_1.txt" "$work/ids_2.txt" |
+  awk -F '\t' '$1 != $2 { n++ } END { print NR " pairs, " n + 0 " out of step" }')
+[ "$mates" = "$pairs pairs, 0 out of step" ] || { echo "$run: $mates" >&2; exit 1; }
 
-# 5. Install: copy to <run>.tmp on the final disk, write the record
-# last, then rename. A folder named <run> is therefore complete
-mkdir -p "$out/$run.tmp"
-cp "$r1" "$r2" "$out/$run.tmp/"
-md5_1=$(md5sum < "$r1" | cut -d ' ' -f 1)
-md5_2=$(md5sum < "$r2" | cut -d ' ' -f 1)
+# 5. Install: copy to the stage folder, check the copy, write the record
+# last, then rename. A folder named <run> is therefore complete.
+# mv -T: rename, and fail if <run> is there, never move into it
+mkdir -p "$out"
+mkdir "$stage"
+cp "$r1" "$r2" "$stage/"
+md5=$(md5s "$work/fastq")
+[ "$(md5s "$stage")" = "$md5" ] || { echo "$run: the copy differs" >&2; exit 1; }
 {
   printf 'run\troute\tformat\tpairs\tmd5_1\tmd5_2\ttool\tdate\n'
-  printf '%s\t' "$run" "$route" "$format" "$pairs" "$md5_1" "$md5_2" "$tool"
+  printf '%s\t' "$run" "$route" "$format" "$pairs" "$md5" "$tool"
   date +%F
-} > "$out/$run.tmp/done.tsv"
-mv "$out/$run.tmp" "$out/$run"
+} > "$stage/done.tsv"
+mv -T "$stage" "$out/$run"
 echo "$run: done, checks passed ($format)"
 ```
 
 ## ENA
 
-To fetch from ENA, copy the script to `ch20/jobs/fetch_runs_ena.sbatch`
-and replace step 3, from its comment down to the line before `# 4.`,
-with this. Everything else stays the same, so both routes leave the same
-folders and the same kind of record. It needs no SRA Toolkit.
+To fetch from ENA, copy the script and change its `route`:
+
+```{.bash filename="Terminal (login node)"}
+# s/old/new/: replace the whole line that starts with route=
+sed 's/^route=.*/route=ENA/' ch20/jobs/fetch_runs.sbatch > ch20/jobs/fetch_runs_ena.sbatch
+```
+
+Then open the copy and replace step 3, from its comment down to the line
+before `# 4.`, with this. Everything else stays the same, so both routes
+leave the same folders and the same kind of record. It needs no SRA
+Toolkit.
 
 ```{.bash filename="ch20/jobs/fetch_runs_ena.sbatch (step 3)"}
 # 3. Fetch, from ENA with curl, checking ENA's own MD5s
-route=ENA
 format="FASTQ from ENA"
 for m in 1 2; do
   # Column 4: the addresses, column 5: the MD5s, in the same order
   url=$(cut -f 4 <<< "$row" | cut -d ';' -f "$m")
   md5=$(cut -f 5 <<< "$row" | cut -d ';' -f "$m")
-  [[ $url == *_$m.fastq.gz ]] || { echo "$run: file $m is $url" >&2; exit 1; }
   # --retry-all-errors: also when the server refuses or hangs up
   curl -fsSL --retry 8 --retry-all-errors \
     -o "$work/fastq/${run}_$m.fastq.gz" "https://$url"
@@ -1172,13 +1251,20 @@ Three choices in the script are worth copying:
 
 - **It checks all of the sheet before any download**, even rows that
   belong to other tasks. A sheet with a single-end run, a repeated run,
-  or a missing MD5 stops every task at once.
+  or a missing MD5 stops every task at once. That check is for ENA's
+  list; only the download shows whether every read has its mate.
 - **A finished run has its final name, and nothing else does.** The
-  files go to `SRR3198504.tmp/`, the record is written last, and one
-  `mv` renames the folder. A task that was killed leaves at most a
-  `.tmp` folder, which the next attempt removes.
+  files go to a folder with `.tmp.` and the job's number in its name, the
+  record is written last, and one `mv` renames the folder. A task that
+  was killed may leave that folder behind. Delete it when no job is
+  running.
 - **Each run has its own record.** Tasks run at the same time. If they
   all added lines to one shared file, lines could be lost or mixed.
+
+Two edits before you submit. On SCINet (Ceres, Atlas), write your own
+project in the `--account` line; on Nova, delete that line. And if you
+chose ENA, use `fetch_runs_ena.sbatch` in every command below (its
+`--account` line needs the same edit).
 
 Test, then submit:
 
@@ -1208,12 +1294,17 @@ reads written   : 12,120
 SRR3198407: done, checks passed (Normalized)
 ```
 
-Then put the four records together. Four rows mean four finished runs:
+Then put the four records together. If a run is not finished, `awk`
+complains that it cannot open that run's file:
 
 ```{.bash .transcript filename="Terminal (login node)"}
+$ # The records of the runs in the sheet, in its order. sed puts each
+$ # run name (&) into the path of its record
+$ records=$(tail -n +2 ch20/runs.tsv | cut -f 1 | sed 's|.*|ch20/runs/&/done.tsv|')
 $ # The header of the first file (NR == 1), and from every file the
-$ # lines after its header (FNR > 1: the line number within a file)
-$ awk 'NR == 1 || FNR > 1' ch20/runs/*/done.tsv > ch20/provenance.tsv
+$ # lines after its header (FNR > 1: the line number within a file).
+$ # No quotes around $records: each path becomes its own argument
+$ awk 'NR == 1 || FNR > 1' $records > ch20/provenance.tsv
 $ cut -f 1-4,7,8 ch20/provenance.tsv
 run	route	format	pairs	tool	date
 SRR3198407	SRA Toolkit	Normalized	6060	sra-tools 3.4.1	2026-12-15
@@ -1222,9 +1313,11 @@ SRR3198504	SRA Toolkit	Normalized	11664	sra-tools 3.4.1	2026-12-15
 SRR3198511	SRA Toolkit	Normalized	10859	sra-tools 3.4.1	2026-12-15
 ```
 
-Columns 5 and 6 hold your own MD5s. Nova, Ceres, and Atlas wrote
-identical files, because `gzip -n` leaves the time out. The Mac's differ, since it
-has another version of gzip; the reads inside are the same.
+Columns 5 and 6 hold your own MD5s. In the book's tests Nova, Ceres, and
+Atlas wrote identical files, and the Mac's differed, with the same reads
+inside. `gzip -n` leaves out the file's name and time, but the compressed
+bytes still depend on the `gzip` program and its settings. So use these
+MD5s to check your copy, not to compare with someone else's.
 
 Submit a finished task again and it stops at once:
 
@@ -1234,8 +1327,12 @@ task 1: run SRR3198407, 6060 pairs, on atlas-0002
 SRR3198407 is already done
 ```
 
-So after a failure, submit the whole array again. Only the runs that are
-missing get downloaded.
+So after a failure, wait until the whole array has ended, then submit it
+again. Only the runs that are missing get downloaded. "Already done"
+means more than "the folder exists": the task compares the record with
+the sheet and the route, and the two files with their MD5s. If you want
+the same runs by the other route, it stops and tells you to move the
+first ones away: `mv ch20/runs ch20/runs_sra`.
 
 **Without a cluster.** The script is an ordinary bash script. Give it a
 task number and a scratch folder yourself:
@@ -1246,6 +1343,9 @@ bash ch20/jobs/fetch_runs.sbatch --dry-run
 # NAME=value before a command: set it for this one command
 TMPDIR=$PWD/ch20/tmp SLURM_ARRAY_TASK_ID=1 bash ch20/jobs/fetch_runs.sbatch
 ```
+
+For ENA, `fetch_runs_ena.sbatch` runs the same way. The `#SBATCH` lines
+are comments here, so leave them as they are.
 
 ### How much space?
 
@@ -1261,10 +1361,21 @@ same time, and `%2` in `--array=1-4%2` is how you limit that:
 : Disk space for one run. {#tbl-ch20-space}
 
 NCBI's [own advice](https://github.com/ncbi/sra-tools/wiki/08.-prefetch-and-fasterq-dump)
-is 17 times the size of the `.sra` file in all. For a large run, ask
-first: `pixi run -e sra fasterq-dump --size-check only <run folder>`
-stops with an error if there is not enough room, and prints nothing if
-there is. `prefetch` refuses runs over 20 GB until you raise
+is about 17 times the size of the `.sra` file in all. Take that as an
+estimate, and leave some room: `gzip` writes its file while the
+uncompressed one is still there. For a large run, download the `.sra`
+file and let `fasterq-dump` compare sizes first. Name the same folders
+as for the real conversion, because it looks at the disks they are on:
+
+```{.bash filename="Terminal (laptop)"}
+# --size-check only: convert nothing. No output: there is enough room
+pixi run -e sra fasterq-dump --size-check only --temp ch20/tmp -O ch20/sra ch20/sra/SRR3198504
+```
+
+It stops with an error if there is not enough room. It sees free space on
+the disk, and NCBI warns that it can miss a quota, so check yours too
+(@sec-hpc-slurm-storage). In a job, the folders are the ones under
+`$TMPDIR`. `prefetch` refuses runs over 20 GB until you raise
 `--max-size`. Raise the job's `--time` too.
 
 For a very large study there are two other roads: nf-core's
@@ -1278,10 +1389,11 @@ every quality is `?`. Are you done?
 
 ::: {.callout-tip collapse="true" appearance="minimal"}
 ## Answer
-No. That is what SRA Lite looks like. The `format` column of `done.tsv`
-settles it: `Normalized` or `Lite`. If it is Lite, set `vdb-config -Q
-no` on that computer, remove the run's folder, and submit the task
-again, or use ENA.
+Not yet. Equal qualities everywhere are a clue that you got SRA Lite. The
+`format` column of `done.tsv` settles it: `Normalized` or `Lite`. If it
+is Lite, run `vdb-config -Q no` on that computer, remove the run's
+folder, submit the task again, and read `format` again: the setting is a
+preference, "if available". Still Lite? Look at what ENA has for the run.
 :::
 :::
 
@@ -1327,19 +1439,27 @@ Eighteen **experiments**: that is what a record in this database is. ENA
 listed 18 **runs** for the same project. The numbers agree only because
 each library here was sequenced in one run (@tbl-ch20-accessions).
 
-A web address that answers with data instead of a page is called a
-**REST API**. You have used three:
+Services like these, which take a question in a web address and answer
+with structured data, are often called **REST APIs**. You have used
+three:
 
 ::: {.wide-table}
 | Service | What to ask it | Limit | From R or Python |
 |:--------|:---------------|:------|:-----------------|
-| [Ensembl REST](https://rest.ensembl.org/) | one gene, transcript, or region | 55,000 requests an hour | any JSON reader |
+| [Ensembl REST](https://rest.ensembl.org/) (legacy) | one gene, transcript, or region | 55,000 requests an hour | any JSON reader |
 | NCBI [E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) (`esearch`, `esummary`, `efetch`) | search any NCBI database, fetch records | 3 a second; 10 with an API key | `rentrez` in R, `Bio.Entrez` in Biopython |
 | [ENA Portal](https://www.ebi.ac.uk/ena/portal/api/) (`filereport`) | the runs and files of a study | see its page | any TSV reader |
-| Ensembl [BioMart](https://www.ensembl.org/biomart/martview) | tables: many genes, the columns you choose | not stated | `biomaRt` in R |
+| Ensembl [BioMart](https://www.ensembl.org/biomart/martview) (legacy) | tables: many genes, the columns you choose | not stated | `biomaRt` in R |
 
 : Services that answer questions over the web. {#tbl-ch20-apis}
 :::
+
+**Legacy** is Ensembl's own word. This REST service and BioMart belong to
+the old numbered series, which ended with release 116. They still answer,
+but Ensembl's new site has other services. Its
+[documentation](https://training.ensembl.org/trainonline) covers both, and
+the [archives page](https://www.ensembl.org/help/articles/archives) lists
+the old releases.
 
 Four rules keep you, and everyone else, out of trouble:
 
@@ -1351,18 +1471,25 @@ Four rules keep you, and everyone else, out of trouble:
 - **Say who you are when a service asks.** NCBI wants a `tool=` name and
   an `email=` in the addresses that scripts use.
 - **Save the reply, and the release.** A live service changes, even when
-  all your files are pinned. Ensembl tells you which release answered:
-
-```{.bash .transcript filename="Terminal (laptop)"}
-$ curl -fsS 'https://rest.ensembl.org/info/data?content-type=application/json'; echo
-{"releases":[116]}
-```
+  all your files are pinned. Save both, and let the analysis read the
+  files.
 
 ### A table of genes in R or Python
 
-R and Python read a service's JSON straight into a data frame. Both tabs
-ask Ensembl the same question: every gene on chromosome I, with its
-name.
+Ask Ensembl for every gene on chromosome I, and which release answered:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ base=https://rest.ensembl.org
+$ # overlap/region: what lies in a region; feature=gene: only the genes
+$ curl -fsS "$base/overlap/region/saccharomyces_cerevisiae/I:1-230218?feature=gene;content-type=application/json" > ch20/genes_I.json
+$ curl -fsS "$base/info/data?content-type=application/json" > ch20/genes_I_release.json
+$ cat ch20/genes_I_release.json; echo
+{"releases":[116]}
+```
+
+R and Python read JSON straight into a data frame. Both tabs read the
+saved file, so they give the same table next year, even if the service
+does not:
 
 ::: {.panel-tabset group="language"}
 
@@ -1370,11 +1497,8 @@ name.
 
 ```{.r .transcript filename="R console (laptop): ch20/genes.R"}
 > library(jsonlite)
-> # paste0(): one long address from two parts
-> url <- paste0("https://rest.ensembl.org/overlap/region/saccharomyces_cerevisiae/",
-+               "I:1-230218?feature=gene;content-type=application/json")
-> # fromJSON() (jsonlite): fetch the address, make a data frame
-> genes <- fromJSON(url)
+> # fromJSON() (jsonlite): read JSON, make a data frame
+> genes <- fromJSON("ch20/genes_I.json")
 > # The service promises no order: sort by start, then ID
 > genes <- genes[order(genes$start, genes$id),
 +                c("id", "external_name", "start", "end", "strand")]
@@ -1395,11 +1519,8 @@ name.
 
 ```{.python .transcript filename="Python (laptop): ch20/genes.py"}
 >>> import pandas as pd
->>> # Two strings in a row become one
->>> url = ("https://rest.ensembl.org/overlap/region/saccharomyces_cerevisiae/"
-...        "I:1-230218?feature=gene;content-type=application/json")
->>> # read_json(): fetch the address, make a data frame
->>> genes = pd.read_json(url)
+>>> # read_json(): read JSON, make a data frame
+>>> genes = pd.read_json("ch20/genes_I.json")
 >>> # The service promises no order: sort by start, then ID
 >>> genes = genes.sort_values(["start", "id"])[
 ...     ["id", "external_name", "start", "end", "strand"]]
@@ -1445,7 +1566,7 @@ pinned?
 ## Answer
 No. The service answers with whatever release it has that day. Save its
 reply as a file, with the release number and the date, and let the
-analysis read the file.
+analysis read the file, as both tabs above do.
 :::
 :::
 
@@ -1464,7 +1585,7 @@ providers say so in their own words:
 | [NCBI](https://www.ncbi.nlm.nih.gov/home/about/policies/) (GenBank, RefSeq, SRA, GEO) | "places no restrictions on the use or distribution of the data", but some submitters "may claim patent, copyright, or other intellectual property rights" | accessions, and the resource's paper |
 | [ENA and INSDC](https://www.insdc.org/policy/) | "free and unrestricted access" | the study's accession |
 | [UCSC](https://genome.ucsc.edu/conditions.html) | most files "freely available for both public and commercial use", with named exceptions | the assembly, and the track's source |
-| [SGD](https://sites.google.com/view/yeastgenome-help/about) (the yeast genes) | CC BY 4.0: use freely, with credit | the genome release, and the SGD paper |
+| [SGD](https://sites.google.com/view/yeastgenome-help/about) (the yeast genes) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): use freely, also commercially, with credit | the genome release, and the SGD paper |
 | nf-core test data | MIT, for nf-core's repository | nf-core, and the original study |
 
 : Terms of the sources in this chapter, read 2026-12-15. Check the page
@@ -1476,6 +1597,10 @@ liftOver chain files, for example, are free for non-commercial use only.
 And data can pass through several hands. The book's reads came from a
 lab, through GEO, SRA, and nf-core. nf-core's license covers nf-core's
 work. The lab still deserves the credit.
+
+**CC BY 4.0 asks for a little more when you pass the data on**, for
+example in a package or on your lab's website: name the source, link to
+the license, and say what you changed.
 
 ::: {.callout-caution .misconception}
 ## Misconception: "It is public, so I can use it without saying so"
@@ -1490,18 +1615,21 @@ same files:
 > Reads were aligned to the *Saccharomyces cerevisiae* genome assembly
 > R64-1-1 (GCA_000146045.2) with gene annotation from Ensembl release
 > 116 (gene build 2018-10; downloaded 2026-12-15) [@dyer2024ensembl].
-> Public RNA-seq reads were obtained from GEO series GSE107813
-> (BioProject PRJNA421472) with the SRA Toolkit 3.4.1; run accessions
-> are in Table S1. The data were first described by …
+> Public RNA-seq reads [@wu2018repression; GEO series GSE107813] were
+> downloaded from the Sequence Read Archive (BioProject PRJNA421472)
+> with the SRA Toolkit 3.4.1; run accessions are in Table S1.
 
-It names the assembly, the annotation, the release, the date, the study,
-and the tool, and it says what kind of accession each one is. The runs
-go in a supplementary table, which your `provenance.tsv` already is. The
+It names the assembly, the annotation, the release, the date, the paper
+behind the reads, and the tool. It also says what each accession is: the
+study in GEO, the reads in SRA. The runs go in a supplementary table: the
+`provenance.tsv` of the job that fetched that study. (Yours from §6 lists
+the practice study, `PRJNA307609`.) The
 book does the same for its own files in
 [`data/README.md`](https://github.com/austin-putz/book-bioinf-computing/blob/main/data/README.md).
 
 **Human data are different.** Reads from people can identify them, so
-most are behind an application and a signed agreement, in
+many data sets are under **controlled access**: you need an application
+and a signed agreement, in
 [dbGaP](https://dbgap.ncbi.nlm.nih.gov/) or the
 [EGA](https://ega-archive.org/). The agreement says where the files may
 be stored, who may open them, and when they must be deleted. Talk to
@@ -1521,7 +1649,8 @@ genes in a product. Is it allowed, and what does it owe?
 ## Answer
 Ensembl sets no restrictions. The genes come from SGD, whose CC BY 4.0
 license allows commercial use with credit. So yes, if it credits both
-and says which release it used.
+and says which release it used. If the product contains the genes, it
+also links to the license and says what was changed.
 :::
 :::
 
@@ -1531,7 +1660,7 @@ and says which release it used.
   from one release of one provider. An NCBI accession or `sacCer3` fixes
   the genome only; an Ensembl release folder fixes both.
 - **Pin the URL**, use `curl -f`, then check with the provider's kind of
-  checksum: `sum` at Ensembl, MD5 elsewhere.
+  checksum: `sum` at Ensembl, MD5 at UCSC, NCBI, and ENA.
 - A **file's MD5** says whether you have the file that was listed. A
   **sequence digest** says whether two files hold the same bases.
 - **IDs change between annotations.** A join can return a few rows and
@@ -1541,9 +1670,11 @@ and says which release it used.
 - **NCBI Datasets** packs a genome and its genes with their MD5s. **GEO**
   holds descriptions and processed files; the reads are in SRA and ENA.
 - **Many runs** need a sample sheet, one task per run, checks before the
-  final rename, and one record per run.
+  final rename, and one record per run. A check that could not run must
+  count as failed.
 - **Services** answer small questions. Save the reply with its release.
-- **Public data are free to use and not free of credit.**
+- **Most public data are free to use, and none are free of credit.** Read
+  the terms: some files, and many human data sets, have conditions.
 
 ::: {.wide-table}
 | Task | Command |
@@ -1560,8 +1691,8 @@ and says which release it used.
 | `.sra` to FASTQ | `fasterq-dump --temp scratch -O folder folder/RUN` |
 | pick fields out of JSON | `jq -r '.field' file` |
 
-: The commands of this chapter. The SRA Toolkit's run with `pixi run -e
-sra`, the rest of the book's tools with `pixi run`. {#tbl-ch20-commands}
+: The commands of this chapter. Run the SRA Toolkit commands with `pixi
+run -e sra`, and the rest of the book's tools with `pixi run`. {#tbl-ch20-commands}
 :::
 
 ## Check your understanding {#sec-reference-data-check}
@@ -1590,7 +1721,8 @@ I	230218	6681ac2f62509cfc220d78751b8dc524
 ```
 
 1. The length and above all the digest are the same. The name differs:
-   UCSC says `chrI`, so its BED files need renaming first.
+   UCSC says `chrI`, so you would first change the chromosome name in
+   the BED file's first column.
 2. An MD5 of a file covers its header, line breaks, and compression. The
    digest covers only the bases.
 3. Nothing. The same genome can carry different annotations, with
@@ -1621,8 +1753,20 @@ $ pixi run seqkit seq -s ch20/ensembl/$rm_file | tr -cd 'N' | wc -c
 ```
 
 18,841 `N`s, as many as `dna_sm` has lowercase letters: the same
-repeats. Ignoring case cannot bring them back, because the letters
-themselves are gone.
+repeats. Now the digests, with case and without:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ ens=ch20/ensembl/Saccharomyces_cerevisiae.R64-1-1
+$ pixi run seqkit fx2tab -n -i -s -I $ens.dna.chromosome.I.fa.gz $ens.dna_rm.chromosome.I.fa.gz
+I	6681ac2f62509cfc220d78751b8dc524
+I	e82c019c64810f7bcf0115b63c5cf59a
+$ pixi run seqkit fx2tab -n -i -s $ens.dna.chromosome.I.fa.gz $ens.dna_rm.chromosome.I.fa.gz
+I	da18da0ff05479c18d112f9b56a5b18f
+I	f8124e6b427742cde7f9e2d3e32543ce
+```
+
+They differ both times. Ignoring case cannot bring the bases back,
+because the letters themselves are gone.
 :::
 :::
 
@@ -1694,7 +1838,8 @@ Then add two more runs to the **end** of the sheet:
 grep -E '^SRR3198(256|257)' ch20/PRJNA307609.tsv | sort >> ch20/runs.tsv
 ```
 
-Submit only the new tasks. Merge the records again: are there six runs?
+Submit only the new tasks, with the same script as before. Merge the
+records again: are there six runs?
 Then submit task 1 once more. What does it do, and why? (Without a
 cluster: make the sheet, do the dry run for all six rows, and run one
 task on the laptop.)
@@ -1704,19 +1849,22 @@ task on the laptop.)
 `sbatch --array=5-6 ch20/jobs/fetch_runs.sbatch`. Afterwards:
 
 ```{.bash .transcript filename="Terminal (login node)"}
-$ awk 'NR == 1 || FNR > 1' ch20/runs/*/done.tsv > ch20/provenance.tsv
+$ # The sheet is longer now, so make the list of records again
+$ records=$(tail -n +2 ch20/runs.tsv | cut -f 1 | sed 's|.*|ch20/runs/&/done.tsv|')
+$ awk 'NR == 1 || FNR > 1' $records > ch20/provenance.tsv
 $ cut -f 1-4 ch20/provenance.tsv
 run	route	format	pairs
-SRR3198256	SRA Toolkit	Normalized	117115
-SRR3198257	SRA Toolkit	Normalized	25698
 SRR3198407	SRA Toolkit	Normalized	6060
 SRR3198421	SRA Toolkit	Normalized	22762
 SRR3198504	SRA Toolkit	Normalized	11664
 SRR3198511	SRA Toolkit	Normalized	10859
+SRR3198256	SRA Toolkit	Normalized	117115
+SRR3198257	SRA Toolkit	Normalized	25698
 ```
 
 Six runs. Task 1 prints `SRR3198407 is already done` and ends with
-status 0, because `ch20/runs/SRR3198407/done.tsv` exists. Had you sorted
+status 0: the record in `ch20/runs/SRR3198407/` fits the sheet and the
+route, and both files still have their MD5s. Had you sorted
 the whole sheet again, the new runs would have moved to rows 1 and 2,
 and `--array=5-6` would have found two runs that were already done.
 :::
@@ -1737,7 +1885,12 @@ $ awk -F'\t' '$1 == "NC_001133.9" && $3 == "gene"' $gtf | wc -l
 101
 $ awk -F'\t' '$1 == "NC_001133.9" && $3 == "gene"' $gtf |
 >   cut -f 9 | cut -d '"' -f 2 | LC_ALL=C sort -u > ch20/ncbi_gene_id.txt
-$ # comm -13: only in the second list; head: the first five
+$ # comm -23: only in the first list (NCBI); -13: only in the second
+$ LC_ALL=C comm -23 ch20/ncbi_gene_id.txt ch20/e116_gene_id.txt | wc -l
+6
+$ LC_ALL=C comm -13 ch20/ncbi_gene_id.txt ch20/e116_gene_id.txt | wc -l
+31
+$ # The first five of those 31
 $ LC_ALL=C comm -13 ch20/ncbi_gene_id.txt ch20/e116_gene_id.txt | head -n 5
 HRA1
 YAL004W
@@ -1746,10 +1899,22 @@ YAL016C-B
 YAL019W-A
 ```
 
-101, which is 25 fewer. 31 IDs are only in Ensembl. SGD calls 25 of them
-**dubious**: stretches that could code for a protein but probably do
-not, and NCBI leaves those out. The other six are RNA genes that both
-have under different IDs: Ensembl's `HRA1` is `YNCA0001W` at NCBI.
+101, which is 25 fewer: 6 IDs are only at NCBI and 31 only at Ensembl.
+Are some of them the same genes under two names? Compare positions, not
+names:
+
+```{.bash .transcript filename="Terminal (laptop)"}
+$ # Columns 4, 5, 7: start, end, strand; then the first field's value
+$ awk -F'\t' '$1 == "NC_001133.9" && $3 == "gene" && /YNCA0001W/' $gtf | cut -d '"' -f 1,2 | cut -f 4,5,7,9
+99305	99868	+	gene_id "YNCA0001W
+$ gzip -dc ch20/ensembl/genes_116.gtf.gz | awk -F'\t' '$3 == "gene" && /"HRA1"/' | cut -d '"' -f 1,2 | cut -f 4,5,7,9
+99305	99868	+	gene_id "HRA1
+```
+
+One gene, two IDs. All six of NCBI's are RNA genes that match one of
+Ensembl's 31 like this. That leaves 25, and SGD calls those **dubious**:
+stretches that could code for a protein but probably do not. NCBI leaves
+them out.
 Neither count is wrong. They answer different questions, so say whose
 you used.
 :::
@@ -1774,8 +1939,10 @@ $ tail -n +2 ch20/PRJNA421472.tsv | cut -f 2 | tr ';' '\n' |
 ```
 
 About 108 GB gzipped, to keep. With the toolkit, one run of 3.5 GB needs
-about 17 × 3.5 = 60 GB on the node's disk while it runs, so four tasks
-on one node would need 240 GB: limit them with `%`. Keep the files in
+about 17 × 3.5 = 60 GB on the node's disk while it runs. Slurm may put
+several tasks on one node, so four at a time could need 240 GB there, and
+other people's jobs use the same disk. `%` limits how many run at once:
+with `%2`, plan for 120 GB on one node. Keep the files in
 project storage, not in home or scratch (@sec-hpc-slurm-storage).
 Reads that are public can be downloaded again, so they are the last
 thing that needs a backup; the sheet and `provenance.tsv` are the first.

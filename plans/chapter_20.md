@@ -1466,3 +1466,10 @@ chapter says and the script allows); Chapter 15's `prefetch` and
   (reading the pairs is the lesson), a new folder for each NCBI
   download, separate output folders per route.
 
+**Checked again 2026-12-16** after these changes: 128 outputs on the
+Intel Mac, 0 differ; `tests/ch20-job.sh` on the Mac and on Nova, Ceres,
+and Atlas; the job as SLURM arrays on all three clusters: six toolkit
+runs (same MD5s on all three), a finished task again, ENA refused over the
+toolkit's folder, four ENA runs, and two jobs fetching the same run at
+once (one finishes, the other stops at `mv -T`). Not repeated on Apple
+silicon or WSL.

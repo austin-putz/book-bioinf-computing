@@ -1471,5 +1471,7 @@ Intel Mac, 0 differ; `tests/ch20-job.sh` on the Mac and on Nova, Ceres,
 and Atlas; the job as SLURM arrays on all three clusters: six toolkit
 runs (same MD5s on all three), a finished task again, ENA refused over the
 toolkit's folder, four ENA runs, and two jobs fetching the same run at
-once (one finishes, the other stops at `mv -T`). Not repeated on Apple
-silicon or WSL.
+once (one finishes, the other stops at `mv -T`). Apple silicon (GitHub
+Actions): 128 outputs, 0 differ. WSL, Ubuntu 26.04 (2026-12-17, fresh
+install): `tests/ch20-job.sh`, catch-up test 20, then 128 outputs, 0
+differ.

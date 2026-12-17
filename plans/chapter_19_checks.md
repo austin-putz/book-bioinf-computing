@@ -1,15 +1,16 @@
 ---
 title: "Chapter 19: Checks on the clusters, WSL, and Apple silicon"
 subtitle: "DuckDB and SQLite in SLURM jobs and on project storage (Nova, Ceres, Atlas), and the chapter on Ubuntu 26.04 (WSL) and Apple silicon"
-date: 2026-12-15
+date: 2026-12-17
 ---
 
-Claude ran these on 2026-12-15 for `chapter_19.md`, *Checks to capture*
+Claude ran sections 1–6 on 2026-12-15 for `chapter_19.md`, *Checks to capture*
 9, and parts of 10 and 12. Nothing in the reader-facing folders was
 changed: everything ran in `…/<user>/bioinf-computing-checks/ch19` in
 project storage, with the published Chapter 17–19 pair (the copy
 installed for Chapter 18's checks, same `pixi.lock`). DuckDB 1.5.5,
-sqlite 3.54.1. Each test is a real job: 2 CPUs, 4 GB.
+sqlite 3.54.1. Each test is a real job: 2 CPUs, 4 GB. Section 7 (the
+published chapter) followed on 2026-12-16 and 17.
 
 ## 1. What DuckDB sees in a job
 
@@ -146,7 +147,44 @@ in the book's `CLAUDE.md`.
   Mac's too, so the larger ones are Linux's. DuckDB's defaults there:
   3 threads, 5.5 GiB.
 
+## 7. The published chapter, and upgrading to its environment
+
+Run 2026-12-16 and 17, after the Codex changes (`d57b449`), from a clone
+of the book in a throwaway home. Sections 1–5 tested the draft's
+commands; this is `tests/catchup/ch20.sh` (Chapter 19's smoke tests),
+then `scripts/ch19_values.sh --here` compared with
+`tests/apple-silicon/ch19/expected.txt` (from the Intel Mac).
+
+**The upgrade (12).** The reader stopped at Chapter 17's start: that
+day's script and environment (commit `646941c`, pair
+`2026-12-10-ch16`). Then today's `bioinf-computing-setup.sh 20`
+(commit `eed9982`, pair `2026-12-15-ch20`, which holds Chapter 19's
+packages).
+
+| Machine | Upgrade | Commands against the Intel Mac | `db_job.sbatch` |
+|:--|:--|:--|:--|
+| Ceres | pass, 75 s | no differences | 620 rows |
+| Atlas | pass, 31 s | no differences | 620 rows |
+| Nova | pass, 7 s | one character (below) | 620 rows |
+| WSL | pass, 9 s | no differences | no SLURM |
+
+- **Every upgrade:** `pixi.toml` and `pixi.lock` became the book's
+  current pair, the old ones were saved as `.bak`, and a second run
+  changed nothing.
+- **"differs from the book's copy (kept yours)"** appears for about 14
+  scripts this reader never edited. Their comments were revised after
+  2026-12-10; the script never overwrites a reader's file.
+- **Nova's one character:** R printed `# A tibble: 4 x 2`, not `4 × 2`,
+  because the test's SSH command had no `LANG`. A login shell there
+  sets `en_US.UTF-8`, and with it a small tibble printed `×`. The whole
+  comparison was not repeated.
+- **`db_job.sbatch`** was submitted as the chapter says: the account put
+  in on Ceres and Atlas, its line deleted on Nova.
+- **A fresh install on WSL** (2026-12-16, commit `9d052b9`,
+  `tests/apple-silicon/run.sh 19`) passed too, no differences.
+- **Apple silicon** passed again for `d57b449`, run
+  [49695851655](https://github.com/austin-putz/book-bioinf-computing/actions/runs/49695851655).
+
 ## Still open
 
-- The upgrade from the environment before this one (12).
 - Two nodes writing under load, and WAL mode: not tested, not taught.

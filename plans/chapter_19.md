@@ -1819,8 +1819,8 @@ them reproduced.
 
 - None open.
 - Cluster checks done 2026-12-15 (`chapter_19_checks.md`).
-- Next: drafting. WSL and Apple silicon checked the same day. Left in
-  *Checks to capture*: the upgrade from the previous environment, and what the capture script and the browser show.
+- Drafted, and the published chapter checked on every machine, the
+  environment upgrade included (2026-12-17, `chapter_19_checks.md` §7).
 
 ## Drafting notes (2026-12-15)
 

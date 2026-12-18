@@ -292,6 +292,28 @@ Checklist (2026-12-17):
   ShortRead, pysam's `FastxFile`, pyfaidx, linked.
 - `scripts/ch15_alternatives.sh`.
 
+Checklist (2026-12-17):
+
+- [x] *Alternatives: working with FASTA and FASTQ files*
+  (`tbl-alt-seqkit`, Table 15.3) after the *Other tools, same index*
+  paragraph, before *Index the shared reference, once*. The mock-up's
+  five rows; the caption says each pair gave the same output on
+  `genome.fa`, `toy.fa`, and SRR6357070's read 1. Job column narrowed
+  with the separator dashes so every command fits on one line. If you
+  swap: `-r`, checked on `toy.fa` (`s2` → `CC`, not `GG`).
+- [x] One sentence after the tabs' header paragraph: ShortRead,
+  pysam's `FastxFile` (splits the header into `.name` and `.comment`,
+  as Biopython does; tested), pyfaidx. Links return 200.
+- [x] New `scripts/ch15_alternatives.sh` passes. Found while testing:
+  `seqkit seq -p` prints a `[WARN]` recommending `-t`, and `-t dna`
+  swaps it for an `[INFO]`; output unchanged, so the box keeps the
+  plain command. `seqkit fq2fa` and `seqtk seq -A` give the same bytes
+  (101-base reads, one line each).
+- [x] Chapter 15 renders without warnings; 0 unresolved references;
+  box checked in light and dark; `make check` passes.
+- [x] Austin's review (approved 2026-12-17)
+- [x] commit (pushed)
+
 ### Step 6: Appendix B (FastQC) and the later chapters
 
 - Appendix B: box *Alternatives: checking read quality* after the
@@ -328,6 +350,6 @@ Checklist (2026-12-17):
 | 2 | Chapter 14 (review gate) | done 2026-12-17 |
 | 3 | Chapter 16 (review gate) | done 2026-12-17 |
 | 4 | Chapters 12 and 13 | done 2026-12-17 |
-| 5 | Chapter 15 | to do |
+| 5 | Chapter 15 | done 2026-12-17 |
 | 6 | Appendix B; Chapters 17, 18, 20, 26 | to do |
 | 7 | wrap-up | to do |

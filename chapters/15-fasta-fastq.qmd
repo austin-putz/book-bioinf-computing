@@ -335,6 +335,14 @@ as the name, description included; Biopython splits it into `.id` (up
 to the first space) and `.description` (the whole line). If you compare
 names between files, know which one you have.
 
+Other people's code may read records with other packages:
+[ShortRead](https://bioconductor.org/packages/ShortRead/) (Bioconductor,
+for FASTQ in R), [pysam's
+`FastxFile`](https://pysam.readthedocs.io/en/latest/api.html#pysam.FastxFile)
+(Python; it splits the header as Biopython does, into `.name` and
+`.comment`), and [pyfaidx](https://github.com/mdshw5/pyfaidx), which
+takes regions through the index of §3.
+
 ::: {.check}
 **Check yourself.** A FASTA header reads `>chrI Saccharomyces
 cerevisiae chromosome I`. What name will most tools use for this
@@ -522,6 +530,29 @@ Python and Bioconductor's Rsamtools read the same index. A reference
 compressed with `bgzip` (blocked gzip, @sec-intervals-variants) can be
 indexed too, with a second file, `.gzi`, by `samtools faidx`; plain
 gzip cannot.
+
+::: {.callout-note .alternatives icon=false}
+## Alternatives: working with FASTA and FASTQ files
+
+This book uses seqkit. In other people's scripts you will also meet
+[seqtk](https://github.com/lh3/seqtk), an older and smaller program,
+and `samtools faidx` for regions:
+
+| Job | seqkit (this book) | In their code |
+|:------|:----------------------|:----------------------|
+| take a region | `seqkit faidx genome.fa I:121-130` | `samtools faidx genome.fa I:121-130` |
+| keep the sequences in a list | `seqkit grep -f ids.txt toy.fa` | `seqtk subseq toy.fa ids.txt` |
+| FASTQ to FASTA | `seqkit fq2fa R1.fastq.gz` | `seqtk seq -A R1.fastq.gz` |
+| reverse complement | `seqkit seq -r -p toy.fa` | `seqtk seq -r toy.fa` |
+| count reads and bases | `seqkit stats R1.fastq.gz` | `seqtk size R1.fastq.gz` |
+
+: The same jobs in seqkit, seqtk, and samtools; each pair gave the same output on this chapter's `genome.fa` and `toy.fa` and on SRR6357070's read 1 (seqkit 2.14, seqtk 1.5, samtools 1.24). {#tbl-alt-seqkit}
+
+**If you swap:** watch `-r`. In `seqtk seq` it means reverse
+*complement*; in `seqkit seq` it only reverses, and `-p` adds the
+complement. Try both on `toy.fa`: `s2` must come back as `CC`, not
+`GG`.
+:::
 
 ### Index the shared reference, once
 

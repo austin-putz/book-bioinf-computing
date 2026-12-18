@@ -202,6 +202,48 @@ Checklist (2026-12-17):
 - **Stop. Austin reviews; adjust the rules in STYLE-GUIDE if the two
   boxes taught us something, before step 4.**
 
+Checklist (2026-12-17):
+
+- [x] *Alternatives: aligning RNA-seq reads* (`tbl-alt-align`), at the
+  end of *Make a BAM to study* (after its check). Kind: *choosing a
+  tool*. Rows HISAT2, minimap2 (`-ax splice:sr`: minimap2 2.31 has a
+  preset for short RNA-seq reads; `-ax splice` is for long reads),
+  Salmon/kallisto (a different job), BWA/Bowtie2 (no). The Tool
+  column shows only the start of each call; full calls wrapped badly
+- [x] Tested, not remembered: BWA and Bowtie2 run on the chapter's
+  spliced pair `SRR6357070.42692509`. BWA clips one mate (`78M23S`)
+  and splits the other (`49S52M` + supplementary `50M51H`); Bowtie2
+  leaves both unmapped. minimap2 gives `SRR6357070.25017281` MAPQ 60,
+  range 0–60
+- [x] MAPQ section: paragraph *One read, two aligners* before the
+  misconception (HISAT2 MAPQ 60 vs 255; `-q 255` keeps 81,790 vs 0;
+  `-q 60` keeps 79,498)
+- [x] `scripts/ch16_alternatives.sh` passes (about 10 s; run from
+  `~/bioinf-computing` after `src/08_align.sh`). minimap2, BWA,
+  Bowtie2 added to `scripts/alternatives/pixi.toml`
+- [x] Chapter 16 renders without warnings; browser: box in light and
+  dark, table fits (678 px in 699), refs resolve. Chapter 16's later
+  tables shift by one; no chapter types their numbers
+- [x] `make check` passes; the six links return 200
+- [x] Austin: yes to the optional sort box. *Alternatives: sorting
+  and indexing a BAM* (`tbl-alt-sort`), at the end of §8 (after its
+  check); terminal layout (Job / samtools / In their code). Tested:
+  same 103,232 records and 13,267 in `I:164000-165000` from all three;
+  tie order differs. Picard indexes only with `-CREATE_INDEX true`,
+  as `out.bai`; sambamba indexes itself, as `out.bam.bai`. Name sort:
+  `samtools sort -n` is natural order, Picard and sambamba `-n` plain
+  text, like `samtools sort -N`
+- [x] sambamba 1.0.1 segfaults on the Intel Mac and cannot share an
+  environment with pyarrow 26 on linux-64: it has its own environment
+  (`-e sambamba`) in `scripts/alternatives/pixi.toml`, and was checked
+  on Linux in the official pixi container (command in the script's
+  header; the script skips it where it does not run). Picard 3.5.0
+  added to the default environment
+- [x] Whole script passes on the Mac (sambamba skipped) and on Linux
+  in Docker (all); render, browser (light and dark), `make check`
+- [x] Austin's review (approved 2026-12-17)
+- [x] commit
+
 ### Step 4: Chapter 12 (data.table) and Chapter 13 (Polars)
 
 - Chapter 12: box *Alternatives: data.table code* after
@@ -258,7 +300,7 @@ Checklist (2026-12-17):
 |:-----|:-----|:-------|
 | 1 | theme, STYLE-GUIDE, CLAUDE.md, alternatives env | done 2026-12-17 |
 | 2 | Chapter 14 (review gate) | done 2026-12-17 |
-| 3 | Chapter 16 (review gate) | to do |
+| 3 | Chapter 16 (review gate) | done 2026-12-17 |
 | 4 | Chapters 12 and 13 | to do |
 | 5 | Chapter 15 | to do |
 | 6 | Appendix B; Chapters 17, 18, 20, 26 | to do |

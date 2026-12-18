@@ -440,6 +440,25 @@ records beside it.
 :::
 :::
 
+::: {.callout-note .alternatives icon=false}
+## Alternatives: aligning RNA-seq reads
+This book uses STAR. In other people's code you will also meet:
+
+| Tool | In place of STAR? | What is different |
+|:--------------------|:----------------|:------------------------------------------|
+| [HISAT2](https://daehwankimlab.github.io/hisat2/) `hisat2 -x genome …` | Yes | Its own index, built by `hisat2-build` from the same `genome.fa`; needs less memory than STAR. Writes SAM, which you sort and index as §8 does. MAPQ is 0, 1, or 60, never 255. |
+| [minimap2](https://github.com/lh3/minimap2) `minimap2 -ax splice:sr` | Yes; `-ax splice` is for long reads (Nanopore, PacBio) | Takes the genome FASTA itself, no index step. MAPQ runs from 0 to 60. |
+| [Salmon](https://combine-lab.github.io/salmon/) `salmon quant`, [kallisto](https://pachterlab.github.io/kallisto/manual.html) `kallisto quant` | No: a different job | They estimate counts per transcript and write a table, not a BAM of genome positions. Use them when counts are all you need. |
+| [BWA](https://github.com/lh3/bwa) `bwa mem`, [Bowtie2](https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml) `bowtie2` | No: DNA aligners | They do not split a read across an intron. On the pair of §5 that spans one (STAR: `78M366N23M`, `50M366N51M`), BWA clips one mate (`78M23S`) and cuts the other into two records; Bowtie2 leaves both unmapped. |
+
+: Other aligners you will meet, each run with its default settings on `SRR6357070` and the book's `genome.fa` (HISAT2 2.2.3, minimap2 2.31, BWA 0.7.19, Bowtie2 2.5.5). {#tbl-alt-align}
+
+**If you swap:** build the tool's own index from the same `genome.fa`
+(a STAR index is no use to it), and look up its MAPQ scale before you
+filter on MAPQ (§5): a filter written for STAR's BAM can drop every
+record of another aligner's.
+:::
+
 ## SAM: the header and the eleven fields {#sec-sam-bam-cram-sam}
 
 @sec-orientation opened with one read, `SRR6357070.25017281`. Here it
@@ -944,6 +963,15 @@ a MAPQ filter. BWA and Bowtie2, aligners for DNA, write a scale closer
 to the specification's, from 0 to about 60; a rule like "keep MAPQ ≥
 30" means one thing in their files and another in STAR's.
 
+**One read, two aligners.** HISAT2, another RNA-seq aligner
+(@tbl-alt-align), run with its default settings on the same reads,
+puts `SRR6357070.25017281` at the same position, 164,478, with MAPQ 60
+instead of 255. HISAT2 writes only 0, 1, and 60 here. So the filter
+`samtools view -q 255`, "uniquely mapped" in STAR's BAM, keeps 81,790
+records of STAR's BAM and none of HISAT2's; on HISAT2's BAM, `-q 60`
+keeps 79,498. (HISAT2 2.2.3, which is not in the book environment;
+`scripts/ch16_alternatives.sh` reproduces these numbers.)
+
 ::: {.callout-caution .misconception}
 ## Misconception: "MAPQ 255, or MAPQ ≥ 30, means the same thing in every BAM"
 **Reality.** Each aligner sets its own scale. STAR's 255 means "aligned
@@ -1340,6 +1368,27 @@ What do you run first?
 `samtools sort` (by position, without `-n`), then `samtools index` on
 the sorted file.
 :::
+:::
+
+::: {.callout-note .alternatives icon=false}
+## Alternatives: sorting and indexing a BAM
+This book uses samtools. In other people's code you will also meet
+[Picard](https://broadinstitute.github.io/picard/) (Java, from the
+Broad Institute) and [sambamba](https://github.com/biod/sambamba):
+
+| Job | samtools (this book) | In their code |
+|:-------|:----------------------|:------------------------------|
+| Sort by position | `samtools sort -o out.bam in.bam` | `picard SortSam -I in.bam -O out.bam -SORT_ORDER coordinate`; `sambamba sort -o out.bam in.bam` |
+| Sort by name | `samtools sort -n`: names in natural order (`SRR6357070.1097` before `SRR6357070.10000071`) | `picard SortSam … -SORT_ORDER queryname` and `sambamba sort -n`: names as plain text (`SRR6357070.10000071` first), like `samtools sort -N` |
+| Index | `samtools index out.bam` writes `out.bam.bai` | Picard only with `-CREATE_INDEX true`, and it writes `out.bai`; `sambamba sort` writes `out.bam.bai` itself. samtools finds either name. |
+
+: Other sorters, each run on a name-sorted copy of `SRR6357070.sorted.bam` (samtools 1.24, Picard 3.5.0, sambamba 1.0.1). sambamba ran on Linux; its bioconda build crashed on the book's Intel Mac. {#tbl-alt-sort}
+
+**If you swap:** check that the header says `SO:coordinate` and that
+the index was built from that BAM (§9), then compare counts, not
+checksums: all three sorters kept the same 103,232 records and found
+13,267 in `I:164000-165000`, but records that start at the same
+position can come out in a different order.
 :::
 
 ## Keep the BAM, its index, and its reference matched {#sec-sam-bam-cram-matched}

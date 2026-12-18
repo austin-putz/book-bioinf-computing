@@ -23,12 +23,26 @@ python = "3.12.*"
 pandas = ">=3.1.2,<4"
 polars = ">=2.2.0,<3"
 pyarrow = ">=26.0.1,<27"
-# Terminal tools
+# Terminal tools (minimap2, BWA, Bowtie2: Chapter 16's aligner box)
 seqkit = ">=2.14.0,<3"
 seqtk = ">=1.5,<2"
 samtools = ">=1.24,<2"
 hisat2 = ">=2.2.3,<3"
+minimap2 = ">=2.31,<3"
+bwa = ">=0.7.19,<0.8"
+bowtie2 = ">=2.5.5,<3"
+picard = ">=3.5.0,<4"
 
 [activation.env]
 # An old R user library on the author's Mac crashes R; ignore it.
 R_LIBS_USER = "NULL"
+
+# sambamba 1.0.1 cannot share an environment with pyarrow 26 on linux-64,
+# so it has its own (Chapter 16's sort box):
+#   pixi run --manifest-path …/pixi.toml -e sambamba sambamba …
+[feature.sambamba.dependencies]
+sambamba = ">=1.0.1,<2"
+samtools = ">=1.24,<2"
+
+[environments]
+sambamba = { features = ["sambamba"], no-default-feature = true }

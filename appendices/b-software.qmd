@@ -421,6 +421,27 @@ expression." That does not make every FAIL harmless; what each module
 means is taught in the Genomics book (planned).
 :::
 
+::: {.callout-note .alternatives icon=false}
+## Alternatives: checking read quality
+This book uses FastQC. In other people's code you will also meet:
+
+| Tool | In place of FastQC? | What is different |
+|:---------------------------|:--------------|:------------------------------------|
+| [fastp](https://github.com/OpenGene/fastp) `fastp -i … -I …` | Yes, if you trim with fastp anyway (next card) | One pass trims and reports, so every number comes twice: before filtering and after. |
+| [SeqKit](https://bioinf.shenwei.me/seqkit/usage/#stats) `seqkit stats -a` | For numbers only | One row per file: reads, lengths, `Q20(%)`, `Q30(%)`, `AvgQual`. No plots, no pass or fail. |
+| [NanoPlot](https://github.com/wdecoster/NanoPlot) `NanoPlot --fastq` | For long reads | Plots read length against quality, made for Nanopore data. On these 101-base reads it skips those plots: every read has the same length. |
+| [MultiQC](https://docs.seqera.io/multiqc) `multiqc .` | No: a different job | It reads what other tools already wrote (FastQC's zips, fastp's JSON, STAR's logs), for every sample, and puts it in one report (last card). |
+
+: Other tools that report on reads, run on `SRR6357070` (fastp 1.4.0, SeqKit 2.14.0, NanoPlot 1.48.0, MultiQC 1.35). {#tbl-alt-read-qc tbl-colwidths="[32,17,51]"}
+
+**If you swap:** before you compare a quality number across tools,
+ask which reads and which average. For read 1, fastp's Q30 is 91.7 %
+before filtering and 93.9 % after; NanoPlot's mean read quality, 26.9,
+averages error probabilities as `seqkit stats -a` does, while FastQC's
+*Per sequence quality scores* averages the scores and peaks at 36
+(@sec-fasta-fastq-averages).
+:::
+
 ### fastp {#sec-software-card-fastp}
 
 ::: {#tbl-card-fastp}

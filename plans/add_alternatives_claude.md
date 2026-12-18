@@ -333,6 +333,40 @@ Checklist (2026-12-17):
 - Check every statement against the tool's docs; no new outputs
   unless a script shows them.
 
+Checklist (2026-12-18):
+
+- [x] *Alternatives: checking read quality* (`tbl-alt-read-qc`, Table
+  B.16) after the FastQC card's misconception, before the fastp card.
+  Choosing-a-tool columns; rows fastp (yes, if you trim with it),
+  `seqkit stats -a` (numbers only), NanoPlot (long reads; skips its
+  length-against-quality plots on 101-base reads), MultiQC (a
+  different job). If you swap: which reads (fastp's read 1 Q30 91.7 %
+  before, 93.9 % after) and which average (NanoPlot 26.9 = seqkit
+  `AvgQual` 26.89, probabilities; FastQC's per-read table peaks at 36,
+  scores), linked to `@sec-fasta-fastq-averages`. The separator
+  dashes did not set widths here, so the caption has
+  `tbl-colwidths="[32,17,51]"`.
+- [x] Chapter 26 stub: "MultiQC and its alternatives
+  (@tbl-alt-read-qc)"; `PLAN_CHAPTERS.md` the same in words.
+- [x] Chapter 17 (§5, after the first `intersect`): R and Python
+  (end of the section, *overlaps* row of `tbl-ch17-commands`),
+  pybedtools, BEDOPS (wants `sort-bed` first, from its docs).
+- [x] Chapter 18 (after the two-column read): Polars
+  `pl.scan_parquet()` reads only the columns a query uses, at
+  `.collect()` (tested on a toy file: `PROJECT 2/3 COLUMNS`), and
+  `@sec-databases-parquet`.
+- [x] Chapter 20 (after `tbl-ch20-read-routes`): `fastq-dump`, replaced
+  by `fasterq-dump` (NCBI wiki); without `--split-3`/`--split-files`
+  it joins the mates (tested, SRA Toolkit 3.4.1: SRR3198504's first
+  read 152 bases, 76 + 76). fetchngs was already linked at the end of
+  the section, so the note points there.
+- [x] New `scripts/appB_alternatives.sh` passes (NanoPlot 1.48.0 added
+  to `scripts/alternatives/pixi.toml`). All new links return 200.
+- [x] The five pages render without warnings; 0 unresolved references;
+  box checked in light and dark; `make check` passes.
+- [x] Austin's review (approved 2026-12-18)
+- [x] commit
+
 ### Step 7: wrap-up
 
 - Reread every box together: same voice, same columns, no box
@@ -351,5 +385,5 @@ Checklist (2026-12-17):
 | 3 | Chapter 16 (review gate) | done 2026-12-17 |
 | 4 | Chapters 12 and 13 | done 2026-12-17 |
 | 5 | Chapter 15 | done 2026-12-17 |
-| 6 | Appendix B; Chapters 17, 18, 20, 26 | to do |
+| 6 | Appendix B; Chapters 17, 18, 20, 26 | done 2026-12-18 |
 | 7 | wrap-up | to do |

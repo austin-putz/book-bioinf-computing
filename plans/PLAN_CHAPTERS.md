@@ -597,6 +597,7 @@ optional.
 - Running on SLURM
 - Logs, the work directory, and `-resume` after a failure
 - Reading the outputs (MultiQC)
+- MultiQC and its alternatives (link to Appendix B)
 - Choosing pipeline versions (releases use Semantic Versioning, Chapter 2; pin one with `-r`); recording and citing them
 
 ### 27. Writing Nextflow [optional]

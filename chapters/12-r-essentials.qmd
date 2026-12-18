@@ -862,7 +862,9 @@ for commas (`csv-is-csv`). The path in `read_tsv()` is relative to the
 matters: the book always runs
 R from the project folder, and scripts never call `setwd()`
 (`relative-to-script`). Compressed files ending `.gz` are read directly.
-@tbl-read-functions lists the readers you will meet, for reference.
+@tbl-read-functions lists the readers you will meet, for reference;
+how their defaults differ on an awkward file is @tbl-alt-read
+(@sec-tabular-data).
 
 **Then the matrix form.** Count tools and most Bioconductor code want a
 **matrix**: one type throughout, here numbers, with the gene IDs as
@@ -2393,7 +2395,7 @@ for everything this book does, they do the same thing.
 
 | Task | Tidyverse (the book) | Base R (what you will also read) |
 |:-----|:---------------------|:---------------------------------|
-| read a TSV | `read_tsv("f.tsv")` | `read.delim("f.tsv")` |
+| read a TSV (CSV) | `read_tsv("f.tsv")` (`read_csv()`) | `read.delim("f.tsv")` (`read.csv()`) |
 | keep rows | `filter(x, WT_REP2 > 1000)` | `x[x$WT_REP2 > 1000, ]` |
 | keep columns | `select(x, gene_id, WT_REP2)` | `x[, c("gene_id", "WT_REP2")]` |
 | sort | `arrange(x, desc(WT_REP2))` | `x[order(-x$WT_REP2), ]` |
@@ -2403,6 +2405,53 @@ for everything this book does, they do the same thing.
 | write a TSV | `write_tsv(x, "f.tsv")` | `write.table(x, "f.tsv", sep = "\t", quote = FALSE, row.names = FALSE)` |
 | chain steps | `x \|> f() \|> g()` | `g(f(x))` |
 | plot | ggplot2 | ggplot2 (the book never uses `plot()`) |
+
+::: {.callout-note .alternatives icon=false}
+## Alternatives: data.table code
+
+This book uses the tidyverse (dplyr) for tables. In other people's
+code you will also meet
+[data.table](https://rdatatable.gitlab.io/data.table/), which does
+everything inside one pair of brackets: `x[rows, columns, by =
+groups]`.
+
+: The tasks of @tbl-base-vs-tidy in data.table, checked on `gene_counts.tsv` (R 4.4, data.table 1.18, dplyr 1.2). {#tbl-alt-datatable}
+
+| Task | Tidyverse (the book) | data.table (in their code) |
+|:-------------|:---------------------------|:----------------------------------------|
+| keep rows | `filter(x, WT_REP2 > 1000)` | `x[WT_REP2 > 1000]`: column names without `x$`, no comma needed |
+| keep columns | `select(x, gene_id, WT_REP2)` | `x[, .(gene_id, WT_REP2)]`: `.()` is short for `list()` |
+| sort | `arrange(x, desc(WT_REP2))` | `x[order(-WT_REP2)]` |
+| add a column | `mutate(x, ratio = WT_REP1 / WT_REP2)` | `x[, ratio := WT_REP1 / WT_REP2]`: changes `x` itself and prints nothing |
+| count per group | `x \|> group_by(g) \|> summarize(n = n())` | `x[, .N, by = g]`: `.N` is the number of rows; groups come in order of first appearance, not sorted as in dplyr (`keyby = g` sorts) |
+
+The chapter's example, genes with more than 1,000 counts in
+`WT_REP2`, largest first (data.table is not in the book environment:
+this is to read, not to run):
+
+```{.r .transcript filename="R console (laptop): data.table"}
+> library(data.table)
+> # fread() (data.table): read the file as a data.table
+> x <- fread("data/counts/gene_counts.tsv")
+> # Keep rows, then sort and keep columns: x[...][...] chains steps
+> x[WT_REP2 > 1000][order(-WT_REP2), .(gene_id, WT_REP1, WT_REP2)]
+   gene_id WT_REP1 WT_REP2
+    <char>   <int>   <int>
+1: YAR009C   39591   18656
+2: YAR010C   17585    8031
+3: YAL038W   11347    6991
+4: YAL005C    8459    4415
+> # y <- x gives the same table a second name; it does not copy it
+> y <- x
+> y[, ratio := WT_REP1 / WT_REP2]
+> "ratio" %in% names(x)
+[1] TRUE
+```
+
+**If you swap:** `:=` changes the table itself, under every name it
+has: after `y <- x`, and inside a function, the original changes too.
+Make a copy first (`y <- copy(x)`), and check `names(x)` afterward.
+:::
 
 ### Tidy, long data
 

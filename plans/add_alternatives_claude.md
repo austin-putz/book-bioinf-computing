@@ -183,6 +183,9 @@ Checklist (2026-12-17):
 - [x] `make check` passes
 - [x] Austin's review (approved 2026-12-17)
 - [x] commit
+- [x] Rule learned (Austin: yes): STYLE-GUIDE §3 now says to show only
+  the recognizable part of a command in a cell and to set cramped
+  column widths with the separator row's dashes (theme repo).
 
 ### Step 3: Chapter 16, STAR (review gate)
 
@@ -257,6 +260,29 @@ Checklist (2026-12-17):
 - Script: extend `scripts/ch14_alternatives.R` or add
   `scripts/ch12_alternatives.R`.
 
+Checklist (2026-12-17):
+
+- [x] *Alternatives: data.table code* (`tbl-alt-datatable`, Table
+  12.12) after `tbl-base-vs-tidy`. Layout: Task / Tidyverse (the book)
+  / data.table (in their code). Rows keep rows, keep columns, sort,
+  add a column (`:=`), count per group (`by =` keeps first-appearance
+  order, dplyr sorts; `keyby =` sorts). A short transcript (the
+  syntax looks foreign): the chapter's four genes, then `y <- x` and
+  `:=` changing `x`. If you swap: `copy()`, check `names(x)`.
+- [x] `tbl-base-vs-tidy`: `read_csv()` and `read.csv()` beside the TSV
+  readers; the sentence before `tbl-read-functions` links to
+  `@tbl-alt-read` (`read.csv()` was already in that table).
+- [x] Chapter 13 *Extension: Polars* links to `@tbl-alt-read` and
+  `@tbl-alt-join`.
+- [x] New `scripts/ch12_alternatives.R` (run from `~/bioinf-computing`;
+  needs the project's count table, so not folded into the Chapter 14
+  script) passes. Found while testing: `:=` prints nothing only at the
+  top level (inside `capture.output()` it prints).
+- [x] Chapters 12 and 13 render without warnings; 0 unresolved
+  references; box checked in light and dark; `make check` passes.
+- [x] Austin's review (approved 2026-12-17)
+- [x] commit
+
 ### Step 5: Chapter 15, seqkit and record readers
 
 - Box *Alternatives: working with FASTA and FASTQ files* after the
@@ -301,7 +327,7 @@ Checklist (2026-12-17):
 | 1 | theme, STYLE-GUIDE, CLAUDE.md, alternatives env | done 2026-12-17 |
 | 2 | Chapter 14 (review gate) | done 2026-12-17 |
 | 3 | Chapter 16 (review gate) | done 2026-12-17 |
-| 4 | Chapters 12 and 13 | to do |
+| 4 | Chapters 12 and 13 | done 2026-12-17 |
 | 5 | Chapter 15 | to do |
 | 6 | Appendix B; Chapters 17, 18, 20, 26 | to do |
 | 7 | wrap-up | to do |

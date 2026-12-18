@@ -717,6 +717,27 @@ is no longer a missing token, and pandas' long default list (`NA`,
 listed tokens are missing. This is @sec-python-essentials's "two type
 surprises", resolved, and readr's trimming switched off.
 
+::: {.callout-note .alternatives icon=false}
+## Alternatives: reading a table
+
+This book uses readr (`read_csv()`, `read_tsv()`) and pandas
+(`pd.read_csv()`). In other people's code you will also meet:
+
+: Other table readers, each run with its defaults on `ch14/ids.csv` (R 4.4, data.table 1.18, pandas 3.1, Polars 2.2). {#tbl-alt-read}
+
+| In their code | From | What is different |
+|:--------------|:-----|:------------------|
+| `read.csv()`, `read.delim()` | R, [base](https://stat.ethz.ch/R-manual/R-devel/library/utils/html/read.table.html) | as in @tbl-reader-defaults: IDs as numbers, `WT-REP1` renamed `WT.REP1`, an empty text field is `""` |
+| `fread()` | R, [data.table](https://rdatatable.gitlab.io/data.table/reference/fread.html) | guesses the separator; IDs as whole numbers (`00123` is 123) and spaces trimmed; an empty text field is `""`; returns a data.table |
+| `pd.read_table()` | Python, [pandas](https://pandas.pydata.org/docs/reference/api/pandas.read_table.html) | `pd.read_csv()` with `sep="\t"` already set: the same defaults |
+| `pl.read_csv()` | Python, [Polars](https://docs.pola.rs/api/python/stable/reference/api/polars.read_csv.html) | only an empty field is missing: `NA` and `n/a` stay text, spaces stay. The text `NA` kept the IDs as text here; IDs that all look like numbers become integers (`00123` is 123) |
+
+**If you swap:** declare the ID column as text (`colClasses = c(id =
+"character")` in base R and `fread()`, `schema_overrides={"id":
+pl.String}` in Polars) and name the missing tokens, then check the
+column's type, its values, and the column names before a join.
+:::
+
 **A value that is not a number.** Ask for whole numbers on
 `counts_lt5.csv`:
 
@@ -1394,6 +1415,50 @@ join, the repeated key, and both problems at once. Use **Next** and
 | show coverage | — (use two anti-joins) | `how="outer", indicator=True` | adds `_merge`: `both`, `left_only`, `right_only` | **coverage** on both sides at once |
 :::
 
+::: {.callout-note .alternatives icon=false}
+## Alternatives: joining two tables
+
+This book uses dplyr (`left_join()` and the others) and pandas
+(`.merge()`). In other people's code you will also meet:
+
+: Other ways to join, run on `ch14/runs.tsv` and `ch14/conditions.tsv` (R 4.4, data.table 1.18, Polars 2.2). {#tbl-alt-join}
+
+| In their code | From | What is different |
+|:--------------|:-----|:------------------|
+| `merge(runs, conditions, by = "sample")` | R, [base](https://stat.ethz.ch/R-manual/R-devel/library/base/html/merge.html) | an inner join unless `all.x = TRUE` (left) or `all = TRUE` (full); rows come back sorted by the key, not in `runs`' order |
+| `conditions[runs, on = "sample"]` | R, [data.table](https://rdatatable.gitlab.io/data.table/reference/data.table.html) | keeps every row of the table **inside** the brackets: this is `left_join(runs, conditions, by = "sample")`; `nomatch = NULL` makes it inner |
+| `runs.join(conditions, on="sample", how="left")` | Python, [Polars](https://docs.pola.rs/api/python/stable/reference/dataframe/api/polars.DataFrame.join.html) | row order is not promised unless `maintain_order="left"`; `validate="m:1"` states the relationship; `how="anti"` is an anti-join |
+
+The data.table join reads backwards, so here it is on the toy tables
+(data.table is not in the book environment: this is to read, not to
+run):
+
+```{.r .transcript filename="R console (laptop): data.table"}
+> library(data.table)
+> # fread() (data.table): read each file as a data.table
+> runs <- fread("ch14/runs.tsv")
+> conditions <- fread("ch14/conditions.tsv")
+> # X[Y, on = "k"]: for each row of Y (runs), its rows in X
+> conditions[runs, on = "sample"]
+    sample condition    run
+    <char>    <char> <char>
+1: WT_REP1 wild_type   run1
+2: WT_REP1 wild_type   run1
+3: WT_rep2      <NA>   run2
+4: KO_REP1  knockout   run3
+5: KO_REP2  knockout   run4
+```
+
+The five rows of the left join, with `run1` twice, and the columns of
+`conditions` first.
+
+**If you swap:** the same two checks apply (anti-joins for keys
+without a partner, the stated relationship for extra rows), and check
+the row order: base `merge()` sorts, and Polars may not keep it. Line
+a table up with a count matrix by name (@sec-tabular-data-order),
+never by position.
+:::
+
 ### Coverage: which keys have no partner?
 
 An **anti-join** keeps the rows of one table whose key is **not** in the
@@ -1760,7 +1825,7 @@ count proves nothing. Check the keys on both sides: anti-joins (or the
 indicator) for coverage, the stated relationship for cardinality.
 :::
 
-### Order: lining metadata up with a count matrix
+### Order: lining metadata up with a count matrix {#sec-tabular-data-order}
 
 @sec-r-essentials checked that the sample table was in the count
 matrix's column order (`identical()`), and promised this chapter would
@@ -2225,9 +2290,10 @@ writers with the arguments of this chapter and a Python column.
 :::
 
 *Reference.* For a first look at a big table, read only some rows or
-columns (`n_max =`, `col_select =`; `nrows=`, `usecols=`). Tables too big
-for memory, and faster formats than text (`data.table::fread()`, Polars,
-Parquet, Arrow) are @sec-efficient-formats. Save text tables as UTF-8;
+columns (`n_max =`, `col_select =`; `nrows=`, `usecols=`). Readers you
+will meet in other people's code are in @tbl-alt-read. Tables too big
+for memory, and faster formats than text (Parquet, Arrow) are
+@sec-efficient-formats. Save text tables as UTF-8;
 encodings in depth are @sec-numbers-encodings. Spreadsheets are
 @sec-tabular-data-spreadsheets.
 

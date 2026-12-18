@@ -164,6 +164,26 @@ Checklist (2026-12-17):
   the scripts pass; `make check`.
 - **Stop. Austin reviews before step 3.**
 
+Checklist (2026-12-17):
+
+- [x] *Alternatives: reading a table* (`tbl-alt-read`), after the
+  import-schema tabset (it follows the schema, so *If you swap* can
+  point back to it); rows base R, `fread()`, `pd.read_table()`, Polars
+- [x] *Alternatives: joining two tables* (`tbl-alt-join`), after
+  `tbl-join-types`; rows `merge()`, data.table, Polars; one
+  data.table transcript; *If you swap* links the order section (new
+  id `sec-tabular-data-order`)
+- [x] *Reference* paragraph points to `tbl-alt-read`
+- [x] `scripts/ch14_alternatives.R` and `.py` pass. They write the
+  toy files to a temporary folder themselves, so they need no
+  project folder (simpler than the *Checking* section's plan)
+- [x] Chapter 14 renders without warnings; browser: both boxes in
+  light and dark, tables fit (678 px in 693), one other callout
+  within a screen of each, refs resolve
+- [x] `make check` passes
+- [x] Austin's review (approved 2026-12-17)
+- [x] commit
+
 ### Step 3: Chapter 16, STAR (review gate)
 
 - Box *Alternatives: aligning RNA-seq reads* after the alignment
@@ -237,7 +257,7 @@ Checklist (2026-12-17):
 | Step | What | Status |
 |:-----|:-----|:-------|
 | 1 | theme, STYLE-GUIDE, CLAUDE.md, alternatives env | done 2026-12-17 |
-| 2 | Chapter 14 (review gate) | to do |
+| 2 | Chapter 14 (review gate) | done 2026-12-17 |
 | 3 | Chapter 16 (review gate) | to do |
 | 4 | Chapters 12 and 13 | to do |
 | 5 | Chapter 15 | to do |

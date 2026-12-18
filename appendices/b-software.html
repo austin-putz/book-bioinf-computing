@@ -2223,13 +2223,72 @@ What each check means: the Genomics book (planned). Its report in an nf-core run
 <p><strong>Reality.</strong> FastQC’s pass and fail thresholds assume a random library. The yeast file above fails <em>Per base sequence content</em>, and FastQC’s own <a href="https://www.bioinformatics.babraham.ac.uk/projects/fastqc/Help/3%20Analysis%20Modules/4%20Per%20Base%20Sequence%20Content.html">help page for that module</a> says: “Nearly all RNA-Seq libraries will fail this module because of this bias, but this is not a problem which can be fixed by processing, and it doesn’t seem to adversely affect the ablity [sic] to measure expression.” That does not make every FAIL harmless; what each module means is taught in the Genomics book (planned).</p>
 </div>
 </div>
+<div class="alternatives callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Alternatives: checking read quality
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This book uses FastQC. In other people’s code you will also meet:</p>
+<div id="tbl-alt-read-qc" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[32,17,51]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alt-read-qc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;B.16: Other tools that report on reads, run on <code>SRR6357070</code> (fastp 1.4.0, SeqKit 2.14.0, NanoPlot 1.48.0, MultiQC 1.35).
+</figcaption>
+<div aria-describedby="tbl-alt-read-qc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 17%">
+<col style="width: 51%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">In place of FastQC?</th>
+<th style="text-align: left;">What is different</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/OpenGene/fastp">fastp</a> <code>fastp -i … -I …</code></td>
+<td style="text-align: left;">Yes, if you trim with fastp anyway (next card)</td>
+<td style="text-align: left;">One pass trims and reports, so every number comes twice: before filtering and after.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://bioinf.shenwei.me/seqkit/usage/#stats">SeqKit</a> <code>seqkit stats -a</code></td>
+<td style="text-align: left;">For numbers only</td>
+<td style="text-align: left;">One row per file: reads, lengths, <code>Q20(%)</code>, <code>Q30(%)</code>, <code>AvgQual</code>. No plots, no pass or fail.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://github.com/wdecoster/NanoPlot">NanoPlot</a> <code>NanoPlot --fastq</code></td>
+<td style="text-align: left;">For long reads</td>
+<td style="text-align: left;">Plots read length against quality, made for Nanopore data. On these 101-base reads it skips those plots: every read has the same length.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://docs.seqera.io/multiqc">MultiQC</a> <code>multiqc .</code></td>
+<td style="text-align: left;">No: a different job</td>
+<td style="text-align: left;">It reads what other tools already wrote (FastQC’s zips, fastp’s JSON, STAR’s logs), for every sample, and puts it in one report (last card).</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>If you swap:</strong> before you compare a quality number across tools, ask which reads and which average. For read 1, fastp’s Q30 is 91.7 % before filtering and 93.9 % after; NanoPlot’s mean read quality, 26.9, averages error probabilities as <code>seqkit stats -a</code> does, while FastQC’s <em>Per sequence quality scores</em> averages the scores and peaks at 36 (<a href="../chapters/15-fasta-fastq.html#sec-fasta-fastq-averages" class="quarto-xref"><span>Section 15.7</span></a>).</p>
+</div>
+</div>
 </section>
 <section id="sec-software-card-fastp" class="level3 page-columns page-full" data-number="B.5.3">
 <h3 data-number="B.5.3" class="anchored" data-anchor-id="sec-software-card-fastp"><span class="header-section-number">B.5.3</span> fastp</h3>
 <div id="tbl-card-fastp" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-fastp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.16: fastp: trimming and filtering, with a report before and after.
+Table&nbsp;B.17: fastp: trimming and filtering, with a report before and after.
 </figcaption>
 <div aria-describedby="tbl-card-fastp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2331,7 +2390,7 @@ The Genomics book (planned).
 <div id="tbl-card-star" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-star-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.17: STAR: spliced alignment of RNA-seq reads to a genome.
+Table&nbsp;B.18: STAR: spliced alignment of RNA-seq reads to a genome.
 </figcaption>
 <div aria-describedby="tbl-card-star-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2443,7 +2502,7 @@ The Transcriptomics book (planned); its place in nf-core/rnaseq: <a href="../cha
 <div id="tbl-card-samtools" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-samtools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.18: samtools: sorting, indexing, and counting a BAM file.
+Table&nbsp;B.19: samtools: sorting, indexing, and counting a BAM file.
 </figcaption>
 <div aria-describedby="tbl-card-samtools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2540,7 +2599,7 @@ SAM, BAM, and the samtools basics: <a href="../chapters/16-sam-bam-cram.html" cl
 <div id="tbl-card-salmon" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-salmon-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.19: Salmon: transcript abundances from reads, without a genome BAM.
+Table&nbsp;B.20: Salmon: transcript abundances from reads, without a genome BAM.
 </figcaption>
 <div aria-describedby="tbl-card-salmon-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2657,7 +2716,7 @@ The Transcriptomics book (planned); in nf-core/rnaseq: the pipeline’s chapter,
 <div id="tbl-card-minimap2" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-minimap2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.20: minimap2: long reads aligned to a reference.
+Table&nbsp;B.21: minimap2: long reads aligned to a reference.
 </figcaption>
 <div aria-describedby="tbl-card-minimap2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2754,7 +2813,7 @@ The idea behind it (minimizers): <a href="../chapters/31-indexing-genomes.html" 
 <div id="tbl-card-bcftools" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-bcftools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.21: bcftools: filtering a VCF file.
+Table&nbsp;B.22: bcftools: filtering a VCF file.
 </figcaption>
 <div aria-describedby="tbl-card-bcftools-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2851,7 +2910,7 @@ VCF and its tools: <a href="../chapters/17-intervals-variants.html" class="quart
 <div id="tbl-card-multiqc" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-card-multiqc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;B.22: MultiQC: one report from many tools and samples.
+Table&nbsp;B.23: MultiQC: one report from many tools and samples.
 </figcaption>
 <div aria-describedby="tbl-card-multiqc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
 <div class="tool-card page-columns page-full">
@@ -2999,7 +3058,7 @@ Figure&nbsp;B.3: General Statistics at the top of the MultiQC report from the ca
 <li>Your next project aligns RNA-seq reads to a mammalian genome, and memory on your cluster is tight. Using the <em>Use it when</em> column, what could you use instead of STAR, and what would you check before you ask for the job’s memory?</li>
 </ol>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3008,7 +3067,7 @@ Figure&nbsp;B.3: General Statistics at the top of the MultiQC report from the ca
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><p>From the tables:</p>

@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-9addd4b9241c7e679f3cc05bdee7fa72.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-139fa5b77d9e47627863179fe82d531a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
@@ -3322,7 +3322,7 @@ Table&nbsp;17.9: Index files and what goes wrong when one is stale. Rebuild any 
 </section>
 <section id="sec-intervals-variants-script" class="level2" data-number="17.8">
 <h2 data-number="17.8" class="anchored" data-anchor-id="sec-intervals-variants-script"><span class="header-section-number">17.8</span> Check the annotation: the supplied script</h2>
-<p>Before the project relies on its annotation, check it. List what can be wrong first. <a href="15-fasta-fastq.html#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.4</span></a> (<a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a>) said an annotation’s sequence names must exist in the genome and its intervals must fit within the sequences’ lengths. This chapter added more: a start no larger than its end and at least 1, nine tab-separated fields, a strand, and exactly one ID on every transcript.</p>
+<p>Before the project relies on its annotation, check it. List what can be wrong first. <a href="15-fasta-fastq.html#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.5</span></a> (<a href="15-fasta-fastq.html" class="quarto-xref"><span>Chapter 15</span></a>) said an annotation’s sequence names must exist in the genome and its intervals must fit within the sequences’ lengths. This chapter added more: a start no larger than its end and at least 1, nine tab-separated fields, a strand, and exactly one ID on every transcript.</p>
 <p>The supplied script checks all of these, then writes the transcripts as a sorted, bgzipped, indexed BED file. Save it as <code>src/09_check_annotation.sh</code> and read it top to bottom before you run it (<a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>’s habit). Its arguments are the GTF, the <code>.fai</code>, and an output folder, with the project’s files as defaults, so the breakages below write somewhere else. Nothing about the test data (124 transcripts, CDC19) is written into it: those numbers belong to the worked example and the tests.</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -3531,7 +3531,7 @@ fai:      data/ref/genome.fa.fai
 output:   cf5eff7b84bc9ed2a18a12fc603d9756  results/annotation/transcripts.bed.gz
 finished: 2026-12-15 12:07:20 -0600
 annotation: 124 transcripts on 1 sequence, all within the genome; 1 line on a sequence not in the genome (not_in_genome), left out</code></pre>
-<p>The summary names the one line it left out: the CDS line on <code>not_in_genome</code> that <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> met. Your dates differ, and so does the script’s MD5 if your copy differs from the book’s by even a space. The summary describes a <strong>structure and bounds check</strong>: the names exist and the intervals fit the lengths in the <code>.fai</code>. It does not test the <code>.fai</code> itself (its offsets into the FASTA are only checked to be numbers), and it does not establish that the GTF was made for this assembly; names and lengths cannot (<a href="15-fasta-fastq.html#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.4</span></a>).</p>
+<p>The summary names the one line it left out: the CDS line on <code>not_in_genome</code> that <a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a> met. Your dates differ, and so does the script’s MD5 if your copy differs from the book’s by even a space. The summary describes a <strong>structure and bounds check</strong>: the names exist and the intervals fit the lengths in the <code>.fai</code>. It does not test the <code>.fai</code> itself (its offsets into the FASTA are only checked to be numbers), and it does not establish that the GTF was made for this assembly; names and lengths cannot (<a href="15-fasta-fastq.html#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.5</span></a>).</p>
 <div id="fig-annotation-check" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-annotation-check-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">

@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-9addd4b9241c7e679f3cc05bdee7fa72.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-139fa5b77d9e47627863179fe82d531a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
@@ -1109,6 +1109,7 @@ s2 | s2 | 2
 </div>
 </div>
 <p>Both readers join the wrapped lines: <code>s1</code> is 12 bases, chromosome I is 230,218. They differ in the header. Biostrings keeps the whole header as the name, description included; Biopython splits it into <code>.id</code> (up to the first space) and <code>.description</code> (the whole line). If you compare names between files, know which one you have.</p>
+<p>Other people’s code may read records with other packages: <a href="https://bioconductor.org/packages/ShortRead/">ShortRead</a> (Bioconductor, for FASTQ in R), <a href="https://pysam.readthedocs.io/en/latest/api.html#pysam.FastxFile">pysam’s <code>FastxFile</code></a> (Python; it splits the header as Biopython does, into <code>.name</code> and <code>.comment</code>), and <a href="https://github.com/mdshw5/pyfaidx">pyfaidx</a>, which takes regions through the index of §3.</p>
 <div class="check">
 <p><strong>Check yourself.</strong> A FASTA header reads <code>&gt;chrI Saccharomyces cerevisiae chromosome I</code>. What name will most tools use for this sequence?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -1466,6 +1467,70 @@ seq: ACCCTCCATT</code></pre>
 </div>
 </div>
 <p><strong>Other tools, same index.</strong> <a href="https://www.htslib.org/doc/samtools-faidx.html"><code>samtools faidx</code></a> writes the same <code>.fai</code> line and is what most pipelines use (<a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>’s <code>samtools --help</code> listed it; <a href="16-sam-bam-cram.html" class="quarto-xref"><span>Chapter 16</span></a> runs it). pyfaidx in Python and Bioconductor’s Rsamtools read the same index. A reference compressed with <code>bgzip</code> (blocked gzip, <a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>) can be indexed too, with a second file, <code>.gzi</code>, by <code>samtools faidx</code>; plain gzip cannot.</p>
+<div class="alternatives callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Alternatives: working with FASTA and FASTQ files
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This book uses seqkit. In other people’s scripts you will also meet <a href="https://github.com/lh3/seqtk">seqtk</a>, an older and smaller program, and <code>samtools faidx</code> for regions:</p>
+<div id="tbl-alt-seqkit" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alt-seqkit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;15.3: The same jobs in seqkit, seqtk, and samtools; each pair gave the same output on this chapter’s <code>genome.fa</code> and <code>toy.fa</code> and on SRR6357070’s read 1 (seqkit 2.14, seqtk 1.5, samtools 1.24).
+</figcaption>
+<div aria-describedby="tbl-alt-seqkit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 43%">
+<col style="width: 43%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Job</th>
+<th style="text-align: left;">seqkit (this book)</th>
+<th style="text-align: left;">In their code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">take a region</td>
+<td style="text-align: left;"><code>seqkit faidx genome.fa I:121-130</code></td>
+<td style="text-align: left;"><code>samtools faidx genome.fa I:121-130</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">keep the sequences in a list</td>
+<td style="text-align: left;"><code>seqkit grep -f ids.txt toy.fa</code></td>
+<td style="text-align: left;"><code>seqtk subseq toy.fa ids.txt</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FASTQ to FASTA</td>
+<td style="text-align: left;"><code>seqkit fq2fa R1.fastq.gz</code></td>
+<td style="text-align: left;"><code>seqtk seq -A R1.fastq.gz</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">reverse complement</td>
+<td style="text-align: left;"><code>seqkit seq -r -p toy.fa</code></td>
+<td style="text-align: left;"><code>seqtk seq -r toy.fa</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">count reads and bases</td>
+<td style="text-align: left;"><code>seqkit stats R1.fastq.gz</code></td>
+<td style="text-align: left;"><code>seqtk size R1.fastq.gz</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>If you swap:</strong> watch <code>-r</code>. In <code>seqtk seq</code> it means reverse <em>complement</em>; in <code>seqkit seq</code> it only reverses, and <code>-p</code> adds the complement. Try both on <code>toy.fa</code>: <code>s2</code> must come back as <code>CC</code>, not <code>GG</code>.</p>
+</div>
+</div>
 <section id="index-the-shared-reference-once" class="level3" data-number="15.3.1">
 <h3 data-number="15.3.1" class="anchored" data-anchor-id="index-the-shared-reference-once"><span class="header-section-number">15.3.1</span> Index the shared reference, once</h3>
 <p>Later chapters need the genome uncompressed and indexed: a region query, a CRAM file (<a href="16-sam-bam-cram.html" class="quarto-xref"><span>Chapter 16</span></a>), an aligner. The shared reference folder is read-only (<a href="03-organizing-projects.html#sec-organizing-projects-shared" class="quarto-xref"><span>Section 3.5</span></a>), and that is the point: an index is built once, by whoever looks after the reference, and every project uses it. Build it in a staging folder, check it, and only then install it:</p>
@@ -1519,25 +1584,6 @@ genome.fa.fai: OK</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> <code>genome.fa.fai</code> says 60 bases and 61 bytes per line. Why the difference, and what would the bytes be for the same file saved with Windows line endings?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The newline is a byte. With Windows line endings each line ends in two bytes, CR and LF, so 62.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Check yourself.</strong> You download a newer release of the genome into the same file name and keep the old <code>.fai</code>. What can go wrong?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -1548,6 +1594,25 @@ genome.fa.fai: OK</code></pre>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The newline is a byte. With Windows line endings each line ends in two bytes, CR and LF, so 62.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> You download a newer release of the genome into the same file name and keep the old <code>.fai</code>. What can go wrong?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The lengths and offsets no longer describe the file: a region query can return the wrong bases with status 0, as <code>stale.fa</code> did, or fail. Rebuild the index (<code>seqkit faidx -U</code>, or <code>samtools faidx</code>).</p>
 </div>
@@ -1624,11 +1689,11 @@ genome.fa.fai: OK</code></pre>
 </div>
 </div>
 <p>The test genome holds <strong>only chromosome I</strong>: a deliberately reduced reference, small enough to download in a second. Real yeast annotations, for all 16 chromosomes, would fail this check on 15 of them. A cut-down reference leaves out on purpose what it leaves out.</p>
-<p><strong>One chromosome, four names.</strong> The same sequence goes by different names in different sources (<a href="#tbl-chrom-names" class="quarto-xref">Table&nbsp;<span>15.3</span></a>, <a href="#fig-same-chromosome-names" class="quarto-xref">Figure&nbsp;<span>15.3</span></a>).</p>
+<p><strong>One chromosome, four names.</strong> The same sequence goes by different names in different sources (<a href="#tbl-chrom-names" class="quarto-xref">Table&nbsp;<span>15.4</span></a>, <a href="#fig-same-chromosome-names" class="quarto-xref">Figure&nbsp;<span>15.3</span></a>).</p>
 <div id="tbl-chrom-names" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-chrom-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.3: Chromosome I of the yeast reference in four sources, from UCSC’s <a href="https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chromAlias.txt"><code>sacCer3.chromAlias.txt</code></a> and <a href="https://www.ensembl.org/Saccharomyces_cerevisiae/Info/Annotation">Ensembl’s assembly record</a>. All four describe 230,218 bases (UCSC’s <a href="https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chrom.sizes"><code>sacCer3.chrom.sizes</code></a>). For human, the same split gives <code>1</code> (Ensembl, <code>GRCh38</code>) and <code>chr1</code> (UCSC, <code>hg38</code>).
+Table&nbsp;15.4: Chromosome I of the yeast reference in four sources, from UCSC’s <a href="https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chromAlias.txt"><code>sacCer3.chromAlias.txt</code></a> and <a href="https://www.ensembl.org/Saccharomyces_cerevisiae/Info/Annotation">Ensembl’s assembly record</a>. All four describe 230,218 bases (UCSC’s <a href="https://hgdownload.soe.ucsc.edu/goldenPath/sacCer3/bigZips/sacCer3.chrom.sizes"><code>sacCer3.chrom.sizes</code></a>). For human, the same split gives <code>1</code> (Ensembl, <code>GRCh38</code>) and <code>chr1</code> (UCSC, <code>hg38</code>).
 </figcaption>
 <div aria-describedby="tbl-chrom-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1748,11 +1813,11 @@ Figure&nbsp;15.3: One chromosome, four names. A GTF name the genome lacks (<code
 </figcaption>
 </figure>
 </div>
-<p>Now name it. A <strong>genome assembly</strong> (or build) is one version of a species’ sequence, with a name (<code>R64-1-1</code>, <code>sacCer3</code>, <code>GRCh38</code>) and an accession (<code>GCA_000146045.2</code>). An <strong>annotation</strong> is made for one assembly and has its own release; record both, as <code>data/README.md</code> does for the book’s files. Mixing builds by accident is easy, because files from different builds can look alike. <a href="#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.4</span></a> lists what each check can tell you.</p>
+<p>Now name it. A <strong>genome assembly</strong> (or build) is one version of a species’ sequence, with a name (<code>R64-1-1</code>, <code>sacCer3</code>, <code>GRCh38</code>) and an accession (<code>GCA_000146045.2</code>). An <strong>annotation</strong> is made for one assembly and has its own release; record both, as <code>data/README.md</code> does for the book’s files. Mixing builds by accident is easy, because files from different builds can look alike. <a href="#tbl-reference-checks" class="quarto-xref">Table&nbsp;<span>15.5</span></a> lists what each check can tell you.</p>
 <div id="tbl-reference-checks" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-reference-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.4: What each reference check can and cannot establish.
+Table&nbsp;15.5: What each reference check can and cannot establish.
 </figcaption>
 <div aria-describedby="tbl-reference-checks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1863,25 +1928,6 @@ I   8aef9a59acb6a60ea3d5e3734f6ded69</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> A BED file uses <code>chrI</code>, the reference <code>I</code>. Is <code>sed 's/^chr//'</code> safe?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>It fixes the alias only. Look the name up in the alias table, then check that every renamed name exists in the <code>.fai</code> and every interval is within its length. That rules out some mismatched builds; the recorded assembly confirms the right one.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Check yourself.</strong> Two FASTA files have the same names and lengths. Is the sequence the same?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -1892,6 +1938,25 @@ I   8aef9a59acb6a60ea3d5e3734f6ded69</code></pre>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>It fixes the alias only. Look the name up in the alias table, then check that every renamed name exists in the <code>.fai</code> and every interval is within its length. That rules out some mismatched builds; the recorded assembly confirms the right one.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> Two FASTA files have the same names and lengths. Is the sequence the same?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Not proven. Compare a digest of each named sequence (<code>seqkit fx2tab -n -i -s -I</code>, or <code>@SQ M5</code>) with a trusted one. <code>seqkit sum</code> compares the whole file’s sequences, without their names. The recorded accession and version say which reference each file was meant to be.</p>
 </div>
@@ -1957,11 +2022,11 @@ Figure&nbsp;15.4: The header of the first read: the ID up to the first space (ru
 </figcaption>
 </figure>
 </div>
-<p>Headers differ by where the file came from (<a href="#tbl-fastq-headers" class="quarto-xref">Table&nbsp;<span>15.5</span></a>).</p>
+<p>Headers differ by where the file came from (<a href="#tbl-fastq-headers" class="quarto-xref">Table&nbsp;<span>15.6</span></a>).</p>
 <div id="tbl-fastq-headers" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fastq-headers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.5: FASTQ header styles. Illumina documents its fields on its <a href="https://help.basespace.illumina.com/files-used-by-basespace/fastq-files">FASTQ files page</a>, with the example <code>@SIM:1:FCX:1:15:6329:1045 1:N:0:2</code>.
+Table&nbsp;15.6: FASTQ header styles. Illumina documents its fields on its <a href="https://help.basespace.illumina.com/files-used-by-basespace/fastq-files">FASTQ files page</a>, with the example <code>@SIM:1:FCX:1:15:6329:1045 1:N:0:2</code>.
 </figcaption>
 <div aria-describedby="tbl-fastq-headers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2107,7 +2172,7 @@ ch15/multi.fastq 2 [6, 4]</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> A FASTQ file has 10 lines. How many reads does it hold?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2116,7 +2181,7 @@ ch15/multi.fastq 2 [6, 4]</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>You cannot tell from the line count: records may be wrapped, so 10 lines could be one read, two, or two and a half of a broken file. Ask a parser.</p>
 </div>
@@ -2161,11 +2226,11 @@ ch15/multi.fastq 2 [6, 4]</code></pre>
 </div>
 </div>
 </div>
-<p><a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a> counted the quality characters in this file and found six. Fill in the first four columns of <a href="#tbl-quality-alphabet" class="quarto-xref">Table&nbsp;<span>15.6</span></a> before you read them: the code (<code>printf</code>), the score (code − 33), and the error probability, from the formula below the table.</p>
+<p><a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a> counted the quality characters in this file and found six. Fill in the first four columns of <a href="#tbl-quality-alphabet" class="quarto-xref">Table&nbsp;<span>15.7</span></a> before you read them: the code (<code>printf</code>), the score (code − 33), and the error probability, from the formula below the table.</p>
 <div id="tbl-quality-alphabet" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quality-alphabet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.6: The six quality characters of <code>SRR6357070_1.fastq.gz</code> (R1) and <code>_2</code> (R2). Counts from <code>seqkit fx2tab -i</code> (column 3), one character per line, <code>sort | uniq -c</code>; <code>scripts/ch15_values.sh</code>.
+Table&nbsp;15.7: The six quality characters of <code>SRR6357070_1.fastq.gz</code> (R1) and <code>_2</code> (R2). Counts from <code>seqkit fx2tab -i</code> (column 3), one character per line, <code>sort | uniq -c</code>; <code>scripts/ch15_values.sh</code>.
 </figcaption>
 <div aria-describedby="tbl-quality-alphabet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2241,11 +2306,11 @@ Table&nbsp;15.6: The six quality characters of <code>SRR6357070_1.fastq.gz</code
 </div>
 </figure>
 </div>
-<p>Now name it. The <strong>Phred score</strong> of a base is Q = −10 log₁₀ p, where p is the estimated probability that the base call is wrong <span class="citation" data-cites="ewing1998basecalling">(<a href="../references.html#ref-ewing1998basecalling" role="doc-biblioref">Ewing and Green 1998</a>)</span>. Turned around, p = 10^(−Q/10). Every 10 points cuts the estimated error probability tenfold (<a href="#tbl-phred-scale" class="quarto-xref">Table&nbsp;<span>15.7</span></a>, <a href="#fig-phred-scale" class="quarto-xref">Figure&nbsp;<span>15.5</span></a>).</p>
+<p>Now name it. The <strong>Phred score</strong> of a base is Q = −10 log₁₀ p, where p is the estimated probability that the base call is wrong <span class="citation" data-cites="ewing1998basecalling">(<a href="../references.html#ref-ewing1998basecalling" role="doc-biblioref">Ewing and Green 1998</a>)</span>. Turned around, p = 10^(−Q/10). Every 10 points cuts the estimated error probability tenfold (<a href="#tbl-phred-scale" class="quarto-xref">Table&nbsp;<span>15.8</span></a>, <a href="#fig-phred-scale" class="quarto-xref">Figure&nbsp;<span>15.5</span></a>).</p>
 <div class="no-row-height column-margin column-container"></div><div id="tbl-phred-scale" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-phred-scale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.7: The Phred scale.
+Table&nbsp;15.8: The Phred scale.
 </figcaption>
 <div aria-describedby="tbl-phred-scale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2446,11 +2511,11 @@ Figure&nbsp;15.5: Phred+33: each character is a score (code − 33), and every 1
 </figure>
 </div>
 <p>Two things the table shows. First, <strong>only six values occur</strong>, where scores could range over forty. That is consistent with <strong>binned</strong> qualities: some sequencing software reports a few fixed levels instead of every score, to make files smaller (these reads came from an Illumina HiSeq 2500, ENA says). The file alone cannot tell you whether the instrument or later processing did the binning. Second, <strong>every <code>N</code> has quality <code>#</code></strong>, Q2: the 280 <code>#</code> in R1 are the 280 <code>N</code> bases seqkit counted in <a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>, and the same holds for R2’s 18,842. Equal totals alone would not prove that; comparing the two strings position by position does (<code>scripts/ch15_values.sh</code>, section 6): every <code>N</code> sits at a <code>#</code>, and every <code>#</code> at an <code>N</code>.</p>
-<p><strong>Which encoding?</strong> Phred+33 is today’s standard, but older Illumina files added 64 instead of 33 (<strong>Phred+64</strong>), and the oldest used a different scale altogether (<strong>Solexa+64</strong>). A file does not say which it uses. The characters can only rule encodings out (<a href="#tbl-encoding-ranges" class="quarto-xref">Table&nbsp;<span>15.8</span></a>):</p>
+<p><strong>Which encoding?</strong> Phred+33 is today’s standard, but older Illumina files added 64 instead of 33 (<strong>Phred+64</strong>), and the oldest used a different scale altogether (<strong>Solexa+64</strong>). A file does not say which it uses. The characters can only rule encodings out (<a href="#tbl-encoding-ranges" class="quarto-xref">Table&nbsp;<span>15.9</span></a>):</p>
 <div id="tbl-encoding-ranges" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
 <figure class="quarto-float quarto-float-tbl figure page-columns page-full">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-encoding-ranges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.8: The three FASTQ quality encodings, as <span class="citation" data-cites="cock2010sanger">Cock et al. (<a href="../references.html#ref-cock2010sanger" role="doc-biblioref">2010</a>)</span> defines them. All three may use characters up to <code>~</code>; raw Illumina scores were then expected only up to Q40 (<code>I</code> in Phred+33, <code>h</code> in Phred+64).
+Table&nbsp;15.9: The three FASTQ quality encodings, as <span class="citation" data-cites="cock2010sanger">Cock et al. (<a href="../references.html#ref-cock2010sanger" role="doc-biblioref">2010</a>)</span> defines them. All three may use characters up to <code>~</code>; raw Illumina scores were then expected only up to Q40 (<code>I</code> in Phred+33, <code>h</code> in Phred+64).
 </figcaption>
 <div class="no-row-height column-margin column-container"></div><div aria-describedby="tbl-encoding-ranges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2513,25 +2578,6 @@ Table&nbsp;15.8: The three FASTQ quality encodings, as <span class="citation" da
 <div class="check">
 <p><strong>Check yourself.</strong> What is the error probability of <code>?</code>, and of <code>5</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>?</code> is code 63: 63 − 33 = Q30, 1 in 1,000. <code>5</code> is code 53: Q20, 1 in 100.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Check yourself.</strong> Is “Phred 30” a 30% chance of error?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -2542,6 +2588,25 @@ Table&nbsp;15.8: The three FASTQ quality encodings, as <span class="citation" da
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>?</code> is code 63: 63 − 33 = Q30, 1 in 1,000. <code>5</code> is code 53: Q20, 1 in 100.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> Is “Phred 30” a 30% chance of error?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>No: 10^(−30/10) = 0.001, a 0.1% chance.</p>
 </div>
@@ -2647,7 +2712,7 @@ Figure&nbsp;15.6: Two averages for the toy read <code>FF7F#</code>: the mean of 
 </div>
 <p><strong>Try it.</strong> Type or paste a quality string into <a href="#fig-quality-calculator" class="quarto-xref">Figure&nbsp;<span>15.7</span></a>. Start with <code>FF7F#</code>, then delete the <code>#</code>: the score average moves from 27.00 to 33.25, the probability average from 8.94 to 27.63. Then paste the first read’s quality line from <code>seqkit fx2tab -i</code> (column 3) and compare with Chapter 13’s 36.60 and seqkit’s 36.39.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb53" data-startfrom="1269" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1268;"><span id="cb53-1269"><a href="#cb53-1269" aria-hidden="true" tabindex="-1"></a>viewof qualString <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Quality string (Phred+33)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"FF7F#"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb53" data-startfrom="1300" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1299;"><span id="cb53-1300"><a href="#cb53-1300" aria-hidden="true" tabindex="-1"></a>viewof qualString <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">text</span>({<span class="dt">label</span><span class="op">:</span> <span class="st">"Quality string (Phred+33)"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="st">"FF7F#"</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">420</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -2658,58 +2723,58 @@ Figure&nbsp;15.6: Two averages for the toy read <code>FF7F#</code>: the mean of 
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-quality-calculator-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb54" data-startfrom="1275" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1274;"><span id="cb54-1275"><a href="#cb54-1275" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb54-1276"><a href="#cb54-1276" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> chars <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>(qualString)<span class="op">;</span></span>
-<span id="cb54-1277"><a href="#cb54-1277" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> bad <span class="op">=</span> chars<span class="op">.</span><span class="fu">filter</span>((c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">&lt;</span> <span class="dv">33</span> <span class="op">||</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">&gt;</span> <span class="dv">126</span>)<span class="op">;</span></span>
-<span id="cb54-1278"><a href="#cb54-1278" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (chars<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>)</span>
-<span id="cb54-1279"><a href="#cb54-1279" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;Type at least one quality character.&lt;/p&gt;`</span><span class="op">;</span></span>
-<span id="cb54-1280"><a href="#cb54-1280" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (bad<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb54-1281"><a href="#cb54-1281" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;strong&gt;Not a Phred+33 quality string:&lt;/strong&gt;</span></span>
-<span id="cb54-1282"><a href="#cb54-1282" aria-hidden="true" tabindex="-1"></a><span class="vs">      </span><span class="sc">${</span>bad<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> character(s) outside printable ASCII 33–126</span></span>
-<span id="cb54-1283"><a href="#cb54-1283" aria-hidden="true" tabindex="-1"></a><span class="vs">      (spaces count). Every quality character is one of &lt;code&gt;!&lt;/code&gt; … &lt;code&gt;~&lt;/code&gt;.&lt;/p&gt;`</span><span class="op">;</span></span>
-<span id="cb54-1284"><a href="#cb54-1284" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> q <span class="op">=</span> chars<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span>)<span class="op">;</span></span>
-<span id="cb54-1285"><a href="#cb54-1285" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> p <span class="op">=</span> q<span class="op">.</span><span class="fu">map</span>((x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>x <span class="op">/</span> <span class="dv">10</span>))<span class="op">;</span></span>
-<span id="cb54-1286"><a href="#cb54-1286" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> meanQ <span class="op">=</span> q<span class="op">.</span><span class="fu">reduce</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a <span class="op">+</span> b<span class="op">,</span> <span class="dv">0</span>) <span class="op">/</span> q<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
-<span id="cb54-1287"><a href="#cb54-1287" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> meanP <span class="op">=</span> p<span class="op">.</span><span class="fu">reduce</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a <span class="op">+</span> b<span class="op">,</span> <span class="dv">0</span>) <span class="op">/</span> p<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
-<span id="cb54-1288"><a href="#cb54-1288" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> qOfMeanP <span class="op">=</span> <span class="op">-</span><span class="dv">10</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(meanP)<span class="op">;</span></span>
-<span id="cb54-1289"><a href="#cb54-1289" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fmtP <span class="op">=</span> (x) <span class="kw">=&gt;</span> x <span class="op">&gt;=</span> <span class="fl">0.01</span> <span class="op">?</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>) <span class="op">:</span> x<span class="op">.</span><span class="fu">toPrecision</span>(<span class="dv">2</span>)<span class="op">;</span></span>
-<span id="cb54-1290"><a href="#cb54-1290" aria-hidden="true" tabindex="-1"></a>  <span class="co">// distinct characters, in code order, with counts</span></span>
-<span id="cb54-1291"><a href="#cb54-1291" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> seen <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>()<span class="op">;</span></span>
-<span id="cb54-1292"><a href="#cb54-1292" aria-hidden="true" tabindex="-1"></a>  chars<span class="op">.</span><span class="fu">forEach</span>((c) <span class="kw">=&gt;</span> seen<span class="op">.</span><span class="fu">set</span>(c<span class="op">,</span> (seen<span class="op">.</span><span class="fu">get</span>(c) <span class="op">||</span> <span class="dv">0</span>) <span class="op">+</span> <span class="dv">1</span>))<span class="op">;</span></span>
-<span id="cb54-1293"><a href="#cb54-1293" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> [<span class="op">...</span>seen<span class="op">.</span><span class="fu">entries</span>()]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a[<span class="dv">0</span>]<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> b[<span class="dv">0</span>]<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>))<span class="op">;</span></span>
-<span id="cb54-1294"><a href="#cb54-1294" aria-hidden="true" tabindex="-1"></a>  <span class="co">// one bar per base, height on a log axis of the error probability: from 1 down to</span></span>
-<span id="cb54-1295"><a href="#cb54-1295" aria-hidden="true" tabindex="-1"></a>  <span class="co">// 1e-5 (Q50), or further when a score is higher (Q93 is the most Phred+33 allows)</span></span>
-<span id="cb54-1296"><a href="#cb54-1296" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> H <span class="op">=</span> <span class="dv">180</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">70</span><span class="op">,</span> right <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">16</span><span class="op">;</span></span>
-<span id="cb54-1297"><a href="#cb54-1297" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> n <span class="op">=</span> q<span class="op">.</span><span class="at">length</span><span class="op">,</span> bw <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">36</span><span class="op">,</span> (W <span class="op">-</span> left <span class="op">-</span> right) <span class="op">/</span> n)<span class="op">;</span></span>
-<span id="cb54-1298"><a href="#cb54-1298" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> decades <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">5</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>q) <span class="op">/</span> <span class="dv">10</span>))<span class="op">;</span></span>
-<span id="cb54-1299"><a href="#cb54-1299" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> yOf <span class="op">=</span> (pp) <span class="kw">=&gt;</span> top <span class="op">+</span> (<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(pp) <span class="op">/</span> decades) <span class="op">*</span> H<span class="op">;</span>   <span class="co">// p = 1 at the top</span></span>
-<span id="cb54-1300"><a href="#cb54-1300" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> base <span class="op">=</span> top <span class="op">+</span> H<span class="op">;</span></span>
-<span id="cb54-1301"><a href="#cb54-1301" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ticks <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> decades}<span class="op">,</span> (_<span class="op">,</span> d) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>d))<span class="op">;</span></span>
-<span id="cb54-1302"><a href="#cb54-1302" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fig <span class="op">=</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 </span><span class="sc">${</span>W<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">70</span><span class="sc">}</span><span class="vs">" role="img"</span></span>
-<span id="cb54-1303"><a href="#cb54-1303" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`</span><span class="sc">${</span>n<span class="sc">}</span><span class="vs"> bases; mean of scores </span><span class="sc">${</span>meanQ<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">; score of the mean error probability </span><span class="sc">${</span>qOfMeanP<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
-<span id="cb54-1304"><a href="#cb54-1304" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>ticks<span class="op">.</span><span class="fu">map</span>((t) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb54-1305"><a href="#cb54-1305" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;line x1="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span><span class="fu">yOf</span>(t)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span><span class="fu">yOf</span>(t)<span class="sc">}</span><span class="vs">" class="stroke-line" stroke-width="1"/&gt;</span></span>
-<span id="cb54-1306"><a href="#cb54-1306" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(t) <span class="op">+</span> <span class="dv">4</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="mono fill-muted"&gt;</span><span class="sc">${</span>t<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb54-1307"><a href="#cb54-1307" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb54-1308"><a href="#cb54-1308" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">4</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="fill-muted"&gt;error p&lt;/text&gt;</span></span>
-<span id="cb54-1309"><a href="#cb54-1309" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>p<span class="op">.</span><span class="fu">map</span>((pp<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;rect x="</span><span class="sc">${</span>left <span class="op">+</span> i <span class="op">*</span> bw <span class="op">+</span> bw <span class="op">*</span> <span class="fl">0.1</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(pp)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>bw <span class="op">*</span> <span class="fl">0.8</span><span class="sc">}</span><span class="vs">"</span></span>
-<span id="cb54-1310"><a href="#cb54-1310" aria-hidden="true" tabindex="-1"></a><span class="vs">        height="</span><span class="sc">${</span>base <span class="op">-</span> <span class="fu">yOf</span>(pp)<span class="sc">}</span><span class="vs">" class="</span><span class="sc">${</span>q[i] <span class="op">&lt;</span> <span class="dv">20</span> <span class="op">?</span> <span class="st">"fill-warn-soft stroke-warn"</span> <span class="op">:</span> <span class="st">"fill-given-soft stroke-given"</span><span class="sc">}</span><span class="vs">"/&gt;`</span>)<span class="sc">}</span></span>
-<span id="cb54-1311"><a href="#cb54-1311" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>n <span class="op">&lt;=</span> <span class="dv">40</span> <span class="op">?</span> chars<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="</span><span class="sc">${</span>left <span class="op">+</span> i <span class="op">*</span> bw <span class="op">+</span> bw <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">16</span><span class="sc">}</span><span class="vs">" font-size="12"</span></span>
-<span id="cb54-1312"><a href="#cb54-1312" aria-hidden="true" tabindex="-1"></a><span class="vs">        text-anchor="middle" class="mono"&gt;</span><span class="sc">${</span>c<span class="sc">}</span><span class="vs">&lt;/text&gt;`</span>) <span class="op">:</span> <span class="st">""</span><span class="sc">}</span></span>
-<span id="cb54-1313"><a href="#cb54-1313" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;line x1="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP)<span class="sc">}</span><span class="vs">" class="stroke-ink"</span></span>
-<span id="cb54-1314"><a href="#cb54-1314" aria-hidden="true" tabindex="-1"></a><span class="vs">          stroke-width="1.5" stroke-dasharray="5 4"/&gt;</span></span>
-<span id="cb54-1315"><a href="#cb54-1315" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP) <span class="op">-</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="mono"&gt;mean p = </span><span class="sc">${</span><span class="fu">fmtP</span>(meanP)<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb54-1316"><a href="#cb54-1316" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">42</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Mean of the scores: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>meanQ<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
-<span id="cb54-1317"><a href="#cb54-1317" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="370" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">42</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Score of the mean probability: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>qOfMeanP<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
-<span id="cb54-1318"><a href="#cb54-1318" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">62</span><span class="sc">}</span><span class="vs">" font-size="12" class="fill-muted"&gt;Bars: each base's error probability, log axis; bases below Q20 outlined as problems. Phred+33 only.&lt;/text&gt;</span></span>
-<span id="cb54-1319"><a href="#cb54-1319" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
-<span id="cb54-1320"><a href="#cb54-1320" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> table <span class="op">=</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;table class="table table-sm"&gt;</span></span>
-<span id="cb54-1321"><a href="#cb54-1321" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Character&lt;/th&gt;&lt;th&gt;Code&lt;/th&gt;&lt;th&gt;Phred Q&lt;/th&gt;&lt;th&gt;Error probability&lt;/th&gt;&lt;th&gt;Count&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></span>
-<span id="cb54-1322"><a href="#cb54-1322" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;tbody&gt;</span><span class="sc">${</span>rows<span class="op">.</span><span class="fu">map</span>(([c<span class="op">,</span> k]) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;tr&gt;</span></span>
-<span id="cb54-1323"><a href="#cb54-1323" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;td&gt;&lt;code&gt;</span><span class="sc">${</span>c<span class="sc">}</span><span class="vs">&lt;/code&gt;&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span><span class="sc">}</span><span class="vs">&lt;/td&gt;</span></span>
-<span id="cb54-1324"><a href="#cb54-1324" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;td&gt;</span><span class="sc">${</span><span class="fu">fmtP</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>(c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span>) <span class="op">/</span> <span class="dv">10</span>))<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>k<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;`</span>)<span class="sc">}</span><span class="vs">&lt;/tbody&gt;&lt;/table&gt;`</span><span class="op">;</span></span>
-<span id="cb54-1325"><a href="#cb54-1325" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;div&gt;</span><span class="sc">${</span>fig<span class="sc">}${</span>table<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb54-1326"><a href="#cb54-1326" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb54" data-startfrom="1306" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 1305;"><span id="cb54-1306"><a href="#cb54-1306" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb54-1307"><a href="#cb54-1307" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> chars <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>(qualString)<span class="op">;</span></span>
+<span id="cb54-1308"><a href="#cb54-1308" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> bad <span class="op">=</span> chars<span class="op">.</span><span class="fu">filter</span>((c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">&lt;</span> <span class="dv">33</span> <span class="op">||</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">&gt;</span> <span class="dv">126</span>)<span class="op">;</span></span>
+<span id="cb54-1309"><a href="#cb54-1309" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (chars<span class="op">.</span><span class="at">length</span> <span class="op">===</span> <span class="dv">0</span>)</span>
+<span id="cb54-1310"><a href="#cb54-1310" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;Type at least one quality character.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb54-1311"><a href="#cb54-1311" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (bad<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb54-1312"><a href="#cb54-1312" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;&lt;strong&gt;Not a Phred+33 quality string:&lt;/strong&gt;</span></span>
+<span id="cb54-1313"><a href="#cb54-1313" aria-hidden="true" tabindex="-1"></a><span class="vs">      </span><span class="sc">${</span>bad<span class="op">.</span><span class="at">length</span><span class="sc">}</span><span class="vs"> character(s) outside printable ASCII 33–126</span></span>
+<span id="cb54-1314"><a href="#cb54-1314" aria-hidden="true" tabindex="-1"></a><span class="vs">      (spaces count). Every quality character is one of &lt;code&gt;!&lt;/code&gt; … &lt;code&gt;~&lt;/code&gt;.&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb54-1315"><a href="#cb54-1315" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> q <span class="op">=</span> chars<span class="op">.</span><span class="fu">map</span>((c) <span class="kw">=&gt;</span> c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span>)<span class="op">;</span></span>
+<span id="cb54-1316"><a href="#cb54-1316" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> p <span class="op">=</span> q<span class="op">.</span><span class="fu">map</span>((x) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>x <span class="op">/</span> <span class="dv">10</span>))<span class="op">;</span></span>
+<span id="cb54-1317"><a href="#cb54-1317" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> meanQ <span class="op">=</span> q<span class="op">.</span><span class="fu">reduce</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a <span class="op">+</span> b<span class="op">,</span> <span class="dv">0</span>) <span class="op">/</span> q<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
+<span id="cb54-1318"><a href="#cb54-1318" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> meanP <span class="op">=</span> p<span class="op">.</span><span class="fu">reduce</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a <span class="op">+</span> b<span class="op">,</span> <span class="dv">0</span>) <span class="op">/</span> p<span class="op">.</span><span class="at">length</span><span class="op">;</span></span>
+<span id="cb54-1319"><a href="#cb54-1319" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> qOfMeanP <span class="op">=</span> <span class="op">-</span><span class="dv">10</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(meanP)<span class="op">;</span></span>
+<span id="cb54-1320"><a href="#cb54-1320" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fmtP <span class="op">=</span> (x) <span class="kw">=&gt;</span> x <span class="op">&gt;=</span> <span class="fl">0.01</span> <span class="op">?</span> x<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>) <span class="op">:</span> x<span class="op">.</span><span class="fu">toPrecision</span>(<span class="dv">2</span>)<span class="op">;</span></span>
+<span id="cb54-1321"><a href="#cb54-1321" aria-hidden="true" tabindex="-1"></a>  <span class="co">// distinct characters, in code order, with counts</span></span>
+<span id="cb54-1322"><a href="#cb54-1322" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> seen <span class="op">=</span> <span class="kw">new</span> <span class="bu">Map</span>()<span class="op">;</span></span>
+<span id="cb54-1323"><a href="#cb54-1323" aria-hidden="true" tabindex="-1"></a>  chars<span class="op">.</span><span class="fu">forEach</span>((c) <span class="kw">=&gt;</span> seen<span class="op">.</span><span class="fu">set</span>(c<span class="op">,</span> (seen<span class="op">.</span><span class="fu">get</span>(c) <span class="op">||</span> <span class="dv">0</span>) <span class="op">+</span> <span class="dv">1</span>))<span class="op">;</span></span>
+<span id="cb54-1324"><a href="#cb54-1324" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> rows <span class="op">=</span> [<span class="op">...</span>seen<span class="op">.</span><span class="fu">entries</span>()]<span class="op">.</span><span class="fu">sort</span>((a<span class="op">,</span> b) <span class="kw">=&gt;</span> a[<span class="dv">0</span>]<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> b[<span class="dv">0</span>]<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>))<span class="op">;</span></span>
+<span id="cb54-1325"><a href="#cb54-1325" aria-hidden="true" tabindex="-1"></a>  <span class="co">// one bar per base, height on a log axis of the error probability: from 1 down to</span></span>
+<span id="cb54-1326"><a href="#cb54-1326" aria-hidden="true" tabindex="-1"></a>  <span class="co">// 1e-5 (Q50), or further when a score is higher (Q93 is the most Phred+33 allows)</span></span>
+<span id="cb54-1327"><a href="#cb54-1327" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> H <span class="op">=</span> <span class="dv">180</span><span class="op">,</span> left <span class="op">=</span> <span class="dv">70</span><span class="op">,</span> right <span class="op">=</span> <span class="dv">20</span><span class="op">,</span> top <span class="op">=</span> <span class="dv">16</span><span class="op">;</span></span>
+<span id="cb54-1328"><a href="#cb54-1328" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> n <span class="op">=</span> q<span class="op">.</span><span class="at">length</span><span class="op">,</span> bw <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">36</span><span class="op">,</span> (W <span class="op">-</span> left <span class="op">-</span> right) <span class="op">/</span> n)<span class="op">;</span></span>
+<span id="cb54-1329"><a href="#cb54-1329" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> decades <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">5</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">ceil</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="op">...</span>q) <span class="op">/</span> <span class="dv">10</span>))<span class="op">;</span></span>
+<span id="cb54-1330"><a href="#cb54-1330" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> yOf <span class="op">=</span> (pp) <span class="kw">=&gt;</span> top <span class="op">+</span> (<span class="op">-</span><span class="bu">Math</span><span class="op">.</span><span class="fu">log10</span>(pp) <span class="op">/</span> decades) <span class="op">*</span> H<span class="op">;</span>   <span class="co">// p = 1 at the top</span></span>
+<span id="cb54-1331"><a href="#cb54-1331" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> base <span class="op">=</span> top <span class="op">+</span> H<span class="op">;</span></span>
+<span id="cb54-1332"><a href="#cb54-1332" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> ticks <span class="op">=</span> <span class="bu">Array</span><span class="op">.</span><span class="fu">from</span>({<span class="dt">length</span><span class="op">:</span> decades}<span class="op">,</span> (_<span class="op">,</span> d) <span class="kw">=&gt;</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>d))<span class="op">;</span></span>
+<span id="cb54-1333"><a href="#cb54-1333" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fig <span class="op">=</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 </span><span class="sc">${</span>W<span class="sc">}</span><span class="vs"> </span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">70</span><span class="sc">}</span><span class="vs">" role="img"</span></span>
+<span id="cb54-1334"><a href="#cb54-1334" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`</span><span class="sc">${</span>n<span class="sc">}</span><span class="vs"> bases; mean of scores </span><span class="sc">${</span>meanQ<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">; score of the mean error probability </span><span class="sc">${</span>qOfMeanP<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
+<span id="cb54-1335"><a href="#cb54-1335" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>ticks<span class="op">.</span><span class="fu">map</span>((t) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb54-1336"><a href="#cb54-1336" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;line x1="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span><span class="fu">yOf</span>(t)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span><span class="fu">yOf</span>(t)<span class="sc">}</span><span class="vs">" class="stroke-line" stroke-width="1"/&gt;</span></span>
+<span id="cb54-1337"><a href="#cb54-1337" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(t) <span class="op">+</span> <span class="dv">4</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="mono fill-muted"&gt;</span><span class="sc">${</span>t<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb54-1338"><a href="#cb54-1338" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;/g&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb54-1339"><a href="#cb54-1339" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>left <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">4</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="fill-muted"&gt;error p&lt;/text&gt;</span></span>
+<span id="cb54-1340"><a href="#cb54-1340" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>p<span class="op">.</span><span class="fu">map</span>((pp<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;rect x="</span><span class="sc">${</span>left <span class="op">+</span> i <span class="op">*</span> bw <span class="op">+</span> bw <span class="op">*</span> <span class="fl">0.1</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(pp)<span class="sc">}</span><span class="vs">" width="</span><span class="sc">${</span>bw <span class="op">*</span> <span class="fl">0.8</span><span class="sc">}</span><span class="vs">"</span></span>
+<span id="cb54-1341"><a href="#cb54-1341" aria-hidden="true" tabindex="-1"></a><span class="vs">        height="</span><span class="sc">${</span>base <span class="op">-</span> <span class="fu">yOf</span>(pp)<span class="sc">}</span><span class="vs">" class="</span><span class="sc">${</span>q[i] <span class="op">&lt;</span> <span class="dv">20</span> <span class="op">?</span> <span class="st">"fill-warn-soft stroke-warn"</span> <span class="op">:</span> <span class="st">"fill-given-soft stroke-given"</span><span class="sc">}</span><span class="vs">"/&gt;`</span>)<span class="sc">}</span></span>
+<span id="cb54-1342"><a href="#cb54-1342" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>n <span class="op">&lt;=</span> <span class="dv">40</span> <span class="op">?</span> chars<span class="op">.</span><span class="fu">map</span>((c<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;text x="</span><span class="sc">${</span>left <span class="op">+</span> i <span class="op">*</span> bw <span class="op">+</span> bw <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">16</span><span class="sc">}</span><span class="vs">" font-size="12"</span></span>
+<span id="cb54-1343"><a href="#cb54-1343" aria-hidden="true" tabindex="-1"></a><span class="vs">        text-anchor="middle" class="mono"&gt;</span><span class="sc">${</span>c<span class="sc">}</span><span class="vs">&lt;/text&gt;`</span>) <span class="op">:</span> <span class="st">""</span><span class="sc">}</span></span>
+<span id="cb54-1344"><a href="#cb54-1344" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;line x1="</span><span class="sc">${</span>left<span class="sc">}</span><span class="vs">" x2="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y1="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP)<span class="sc">}</span><span class="vs">" y2="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP)<span class="sc">}</span><span class="vs">" class="stroke-ink"</span></span>
+<span id="cb54-1345"><a href="#cb54-1345" aria-hidden="true" tabindex="-1"></a><span class="vs">          stroke-width="1.5" stroke-dasharray="5 4"/&gt;</span></span>
+<span id="cb54-1346"><a href="#cb54-1346" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>W <span class="op">-</span> right<span class="sc">}</span><span class="vs">" y="</span><span class="sc">${</span><span class="fu">yOf</span>(meanP) <span class="op">-</span> <span class="dv">5</span><span class="sc">}</span><span class="vs">" font-size="12" text-anchor="end" class="mono"&gt;mean p = </span><span class="sc">${</span><span class="fu">fmtP</span>(meanP)<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb54-1347"><a href="#cb54-1347" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">42</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Mean of the scores: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>meanQ<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb54-1348"><a href="#cb54-1348" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="370" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">42</span><span class="sc">}</span><span class="vs">" font-size="15"&gt;Score of the mean probability: &lt;tspan class="mono" font-weight="700"&gt;</span><span class="sc">${</span>qOfMeanP<span class="op">.</span><span class="fu">toFixed</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="vs">&lt;/tspan&gt;&lt;/text&gt;</span></span>
+<span id="cb54-1349"><a href="#cb54-1349" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="20" y="</span><span class="sc">${</span>base <span class="op">+</span> <span class="dv">62</span><span class="sc">}</span><span class="vs">" font-size="12" class="fill-muted"&gt;Bars: each base's error probability, log axis; bases below Q20 outlined as problems. Phred+33 only.&lt;/text&gt;</span></span>
+<span id="cb54-1350"><a href="#cb54-1350" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
+<span id="cb54-1351"><a href="#cb54-1351" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> table <span class="op">=</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;table class="table table-sm"&gt;</span></span>
+<span id="cb54-1352"><a href="#cb54-1352" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Character&lt;/th&gt;&lt;th&gt;Code&lt;/th&gt;&lt;th&gt;Phred Q&lt;/th&gt;&lt;th&gt;Error probability&lt;/th&gt;&lt;th&gt;Count&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span></span>
+<span id="cb54-1353"><a href="#cb54-1353" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;tbody&gt;</span><span class="sc">${</span>rows<span class="op">.</span><span class="fu">map</span>(([c<span class="op">,</span> k]) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;tr&gt;</span></span>
+<span id="cb54-1354"><a href="#cb54-1354" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;td&gt;&lt;code&gt;</span><span class="sc">${</span>c<span class="sc">}</span><span class="vs">&lt;/code&gt;&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>)<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span><span class="sc">}</span><span class="vs">&lt;/td&gt;</span></span>
+<span id="cb54-1355"><a href="#cb54-1355" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;td&gt;</span><span class="sc">${</span><span class="fu">fmtP</span>(<span class="bu">Math</span><span class="op">.</span><span class="fu">pow</span>(<span class="dv">10</span><span class="op">,</span> <span class="op">-</span>(c<span class="op">.</span><span class="fu">charCodeAt</span>(<span class="dv">0</span>) <span class="op">-</span> <span class="dv">33</span>) <span class="op">/</span> <span class="dv">10</span>))<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;td&gt;</span><span class="sc">${</span>k<span class="sc">}</span><span class="vs">&lt;/td&gt;&lt;/tr&gt;`</span>)<span class="sc">}</span><span class="vs">&lt;/tbody&gt;&lt;/table&gt;`</span><span class="op">;</span></span>
+<span id="cb54-1356"><a href="#cb54-1356" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;div&gt;</span><span class="sc">${</span>fig<span class="sc">}${</span>table<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb54-1357"><a href="#cb54-1357" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="expression">
 
@@ -2805,7 +2870,7 @@ Figure&nbsp;15.7: A quality calculator for any Phred+33 string (toy input). Each
 <div class="check">
 <p><strong>Check yourself.</strong> Tool A reports an average quality of 35 for a file, tool B 27. Which is wrong?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2814,7 +2879,7 @@ Figure&nbsp;15.7: A quality calculator for any Phred+33 string (toy input). Each
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Possibly neither. A may average the scores and B the error probabilities, as with this book’s R1. Check each tool’s documentation.</p>
 </div>
@@ -3010,7 +3075,7 @@ Figure&nbsp;15.8: Each fragment is read from both ends, read 1 into <code>_1</co
 <div class="check">
 <p><strong>Check yourself.</strong> Both mate files have 50,000 reads. Are they paired correctly?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3019,7 +3084,7 @@ Figure&nbsp;15.8: Each fragment is read from both ends, read 1 into <code>_1</co
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Not proven. Compare the IDs in order, and check that the two files do not hold the same reads (compare them decompressed).</p>
 </div>
@@ -3085,11 +3150,11 @@ space: status 0
 dangling: status 0
 caption: status 0
 short: status 255</code></pre>
-<p>Only the short quality line fails (<code>unequal sequence and quality</code>). So “seqkit read it” is not “it is good FASTQ” either. Other checks catch most of the rest. <code>seqkit stats</code> reports a <code>format</code> column (<code>FASTA</code> for the gzipped FASTA, empty for the empty file), <code>num_seqs</code> (0 for the empty file), and <code>min_len</code> (0 for the dangling header, read as a record with no bases). A quality byte outside the printable range, like the space, shows up when you look at the quality lines themselves (<code>seqkit seq -q</code>) byte by byte, as the script does. The <code>+</code> line that names <code>r9</code> while the header says <code>r1</code> passes everything seqkit offers. Biopython’s parser rejects that one, but it accepts an empty file and a quality string with a space. No single tool checks everything; know what your check promises (<a href="#tbl-check-promises" class="quarto-xref">Table&nbsp;<span>15.9</span></a>).</p>
+<p>Only the short quality line fails (<code>unequal sequence and quality</code>). So “seqkit read it” is not “it is good FASTQ” either. Other checks catch most of the rest. <code>seqkit stats</code> reports a <code>format</code> column (<code>FASTA</code> for the gzipped FASTA, empty for the empty file), <code>num_seqs</code> (0 for the empty file), and <code>min_len</code> (0 for the dangling header, read as a record with no bases). A quality byte outside the printable range, like the space, shows up when you look at the quality lines themselves (<code>seqkit seq -q</code>) byte by byte, as the script does. The <code>+</code> line that names <code>r9</code> while the header says <code>r1</code> passes everything seqkit offers. Biopython’s parser rejects that one, but it accepts an empty file and a quality string with a space. No single tool checks everything; know what your check promises (<a href="#tbl-check-promises" class="quarto-xref">Table&nbsp;<span>15.10</span></a>).</p>
 <div id="tbl-check-promises" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-check-promises-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.9: What each check promises.
+Table&nbsp;15.10: What each check promises.
 </figcaption>
 <div aria-describedby="tbl-check-promises-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3167,7 +3232,7 @@ Table&nbsp;15.9: What each check promises.
 <p><a href="04-getting-help.html" class="quarto-xref"><span>Chapter 4</span></a>’s warning applies once more: no error message is not the same as a correct result.</p>
 <section id="the-script" class="level3" data-number="15.9.1">
 <h3 data-number="15.9.1" class="anchored" data-anchor-id="the-script"><span class="header-section-number">15.9.1</span> The script</h3>
-<p>The supplied script combines the checks of <a href="#tbl-check-promises" class="quarto-xref">Table&nbsp;<span>15.9</span></a>. It works from the project’s table of runs, <code>data/meta/reads.tsv</code> (columns <code>sample</code>, <code>run</code>, <code>fastq_1</code>, <code>fastq_2</code>), so it checks the runs the project says it has, not whatever files happen to be in a folder. Two kinds of result: a problem with the table itself (a wrong header, an empty field, a run twice, a missing file) stops the script before it reads any FASTQ and leaves the last <code>fastq_checks.tsv</code> as it was; anything else writes a new <code>fastq_checks.tsv</code>, with a row for every run, failures included, and exits with status 1 if any run failed. Save it as <code>src/07_check_fastq.sh</code> and read it top to bottom before you run it, as in <a href="08-shell-scripts.html#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a>:</p>
+<p>The supplied script combines the checks of <a href="#tbl-check-promises" class="quarto-xref">Table&nbsp;<span>15.10</span></a>. It works from the project’s table of runs, <code>data/meta/reads.tsv</code> (columns <code>sample</code>, <code>run</code>, <code>fastq_1</code>, <code>fastq_2</code>), so it checks the runs the project says it has, not whatever files happen to be in a folder. Two kinds of result: a problem with the table itself (a wrong header, an empty field, a run twice, a missing file) stops the script before it reads any FASTQ and leaves the last <code>fastq_checks.tsv</code> as it was; anything else writes a new <code>fastq_checks.tsv</code>, with a row for every run, failures included, and exits with status 1 if any run failed. Save it as <code>src/07_check_fastq.sh</code> and read it top to bottom before you run it, as in <a href="08-shell-scripts.html#sec-shell-scripts-read" class="quarto-xref"><span>Section 8.9</span></a>:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>src/07_check_fastq.sh</strong></pre>
@@ -3556,25 +3621,6 @@ Figure&nbsp;15.9: What <code>src/07_check_fastq.sh</code> checks for each run: t
 <div class="check">
 <p><strong>Check yourself.</strong> A script’s log shows that <code>seqkit stats</code> printed an error, but the script carried on. Why?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-26" class="callout-26-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>seqkit stats</code> exits 0 even when it cannot read a file, so <code>set -e</code> never sees a failure. Use a command that fails properly (<code>gzip -t</code>, <code>seqkit seq</code>), or check the output’s columns, as the script does.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Check yourself.</strong> <code>seqkit seq -n -i</code> exits 0 on a file. Is it good FASTQ?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -3585,6 +3631,25 @@ Figure&nbsp;15.9: What <code>src/07_check_fastq.sh</code> checks for each run: t
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-27" class="callout-27-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>seqkit stats</code> exits 0 even when it cannot read a file, so <code>set -e</code> never sees a failure. Use a command that fails properly (<code>gzip -t</code>, <code>seqkit seq</code>), or check the output’s columns, as the script does.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> <code>seqkit seq -n -i</code> exits 0 on a file. Is it good FASTQ?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-28" class="callout-28-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Not proven: it exits 0 on an empty gzip and a gzipped FASTA too. Check the format, that there are reads, and the quality bytes.</p>
 </div>
@@ -3607,11 +3672,11 @@ Figure&nbsp;15.9: What <code>src/07_check_fastq.sh</code> checks for each run: t
 <pre class="console"><code>run_accession   sample_alias    experiment_accession    library_layout  read_count  fastq_bytes
 SRR6357070  GSM2879618  SRX3453465  PAIRED  47629288    2508204897;2523412524</code></pre>
 <p>The answer is a table with the fields you asked for, after the run’s accession. The run is paired-end, with 47,629,288 read pairs: ENA’s <code>read_count</code> counts pairs, which the archives call <strong>spots</strong>. Its two FASTQ files are about 2.5 GB each. The book’s files hold 50,000 of those pairs, which nf-core picked for its test data. That is why the first read’s spot number, 25017281, is so large (§5).</p>
-<p><strong>Three archives, one set of accessions.</strong> NCBI’s Sequence Read Archive (SRA) in the US, ENA in Europe, and DDBJ in Japan exchange their data, so a run has the same accession in all three. Its prefix says where it was first submitted: <code>SRR</code>, <code>ERR</code>, or <code>DRR</code>. A study links its accessions as in <a href="#tbl-archive-accessions" class="quarto-xref">Table&nbsp;<span>15.10</span></a>, from the study down to the run. You download a run, but a paper usually cites the study, so you start at the top and work down.</p>
+<p><strong>Three archives, one set of accessions.</strong> NCBI’s Sequence Read Archive (SRA) in the US, ENA in Europe, and DDBJ in Japan exchange their data, so a run has the same accession in all three. Its prefix says where it was first submitted: <code>SRR</code>, <code>ERR</code>, or <code>DRR</code>. A study links its accessions as in <a href="#tbl-archive-accessions" class="quarto-xref">Table&nbsp;<span>15.11</span></a>, from the study down to the run. You download a run, but a paper usually cites the study, so you start at the top and work down.</p>
 <div id="tbl-archive-accessions" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-archive-accessions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.10: The accessions of one run, from the study down. ENA lists them in its <code>filereport</code> fields (<code>study_accession</code>, <code>secondary_study_accession</code>, <code>sample_accession</code>, <code>secondary_sample_accession</code>, <code>experiment_accession</code>); the <code>GSE</code> number is on GEO’s page for the sample.
+Table&nbsp;15.11: The accessions of one run, from the study down. ENA lists them in its <code>filereport</code> fields (<code>study_accession</code>, <code>secondary_study_accession</code>, <code>sample_accession</code>, <code>secondary_sample_accession</code>, <code>experiment_accession</code>); the <code>GSE</code> number is on GEO’s page for the sample.
 </figcaption>
 <div aria-describedby="tbl-archive-accessions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3714,7 +3779,7 @@ SRR3198504  ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_1.fast
 <span id="cb78-12"><a href="#cb78-12" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> gzip <span class="at">-dc</span> ch15/ena/SRR3198504_2.fastq.gz <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 1</span>
 <span id="cb78-13"><a href="#cb78-13" aria-hidden="true" tabindex="-1"></a><span class="ex">@SRR3198504.1</span> 1/2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>11,664 reads in each file, one per spot. The header is the “Archive download” row of <a href="#tbl-fastq-headers" class="quarto-xref">Table&nbsp;<span>15.5</span></a>: run and spot as the ID, then the spot again with <code>/1</code> or <code>/2</code>. It has the same layout as the book’s files, without nf-core’s tag.</p>
+<p>11,664 reads in each file, one per spot. The header is the “Archive download” row of <a href="#tbl-fastq-headers" class="quarto-xref">Table&nbsp;<span>15.6</span></a>: run and spot as the ID, then the spot again with <code>/1</code> or <code>/2</code>. It has the same layout as the book’s files, without nf-core’s tag.</p>
 </section>
 <section id="from-ncbi-.sra-files" class="level3" data-number="15.10.2">
 <h3 data-number="15.10.2" class="anchored" data-anchor-id="from-ncbi-.sra-files"><span class="header-section-number">15.10.2</span> From NCBI: <code>.sra</code> files</h3>
@@ -3777,7 +3842,7 @@ SRR3198504  ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_1.fast
 <li><strong>A different header for the same reads.</strong> <code>@SRR3198504.1 1 length=76</code>: the ID is the same as ENA’s, but there is no <code>/1</code>, and the <code>+</code> line repeats the header, which makes the file larger. The bases and qualities are the same as in ENA’s files (compared with <code>seqkit fx2tab</code>). So the header style comes from the tool that wrote the file, not from the reads.</li>
 <li><strong>Counts to check.</strong> “spots read” is the number of pairs and should match the run’s entry in the archive (ENA’s <code>read_count</code>). Each file should hold that many reads.</li>
 </ul>
-<p><strong>SRA Lite: qualities you did not get.</strong> SRA stores many runs in two forms (<a href="#tbl-sra-formats" class="quarto-xref">Table&nbsp;<span>15.11</span></a>), as its <a href="https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/">data formats page</a> explains. The same run, fetched after setting the toolkit to prefer the smaller form with <code>pixi run -e sra vdb-config -Q yes</code> (<code>prefetch</code>’s output trimmed to the lines that changed):</p>
+<p><strong>SRA Lite: qualities you did not get.</strong> SRA stores many runs in two forms (<a href="#tbl-sra-formats" class="quarto-xref">Table&nbsp;<span>15.12</span></a>), as its <a href="https://www.ncbi.nlm.nih.gov/sra/docs/sra-data-formats/">data formats page</a> explains. The same run, fetched after setting the toolkit to prefer the smaller form with <code>pixi run -e sra vdb-config -Q yes</code> (<code>prefetch</code>’s output trimmed to the lines that changed):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop, after Chapter 20)</strong></pre>
@@ -3806,7 +3871,7 @@ SRR3198504  ftp.sra.ebi.ac.uk/vol1/fastq/SRR319/004/SRR3198504/SRR3198504_1.fast
 <div id="tbl-sra-formats" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sra-formats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.11: SRA’s two forms of a run. The toolkit fetches the normalized form unless it is set to prefer SRA Lite; <code>prefetch</code> says which it is retrieving.
+Table&nbsp;15.12: SRA’s two forms of a run. The toolkit fetches the normalized form unless it is set to prefer SRA Lite; <code>prefetch</code> says which it is retrieving.
 </figcaption>
 <div aria-describedby="tbl-sra-formats-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3868,11 +3933,11 @@ Table&nbsp;15.11: SRA’s two forms of a run. The toolkit fetches the normalized
 <p><strong>Reality.</strong> It is NCBI’s own binary format: <code>gzip</code> refuses it, and only the SRA Toolkit reads it. <code>fasterq-dump</code> writes the FASTQ files, and it chooses their names, their headers, and whether they hold the full qualities.</p>
 </div>
 </div>
-<p><strong>Which route?</strong> <a href="#tbl-read-downloads" class="quarto-xref">Table&nbsp;<span>15.12</span></a> compares the three ways to get a run’s reads.</p>
+<p><strong>Which route?</strong> <a href="#tbl-read-downloads" class="quarto-xref">Table&nbsp;<span>15.13</span></a> compares the three ways to get a run’s reads.</p>
 <div id="tbl-read-downloads" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-read-downloads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.12: Three ways to download a run’s reads. NCBI’s limits are from its <a href="https://www.ncbi.nlm.nih.gov/sra/docs/sradownload/">download guide</a>.
+Table&nbsp;15.13: Three ways to download a run’s reads. NCBI’s limits are from its <a href="https://www.ncbi.nlm.nih.gov/sra/docs/sradownload/">download guide</a>.
 </figcaption>
 <div aria-describedby="tbl-read-downloads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3918,7 +3983,7 @@ Table&nbsp;15.12: Three ways to download a run’s reads. NCBI’s limits are fr
 <div class="check">
 <p><strong>Check yourself.</strong> You downloaded a run from NCBI, and every quality character in it is <code>?</code>. Are the reads broken?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-30-contents" aria-controls="callout-30" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3927,7 +3992,7 @@ Table&nbsp;15.12: Three ways to download a run’s reads. NCBI’s limits are fr
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-30" class="callout-30-contents callout-collapse collapse">
+<div id="callout-31" class="callout-31-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The bases are fine, but the qualities are not the sequencer’s: it is SRA Lite, which sets every base of a passing read to Phred 30. Fetch the full form (<code>.sra</code>) or ENA’s FASTQ files if you need qualities.</p>
 </div>
@@ -3953,7 +4018,7 @@ Table&nbsp;15.12: Three ways to download a run’s reads. NCBI’s limits are fr
 <div id="tbl-ch15-commands" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-ch15-commands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;15.13: The commands of this chapter.
+Table&nbsp;15.14: The commands of this chapter.
 </figcaption>
 <div aria-describedby="tbl-ch15-commands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -4089,7 +4154,7 @@ Table&nbsp;15.13: The commands of this chapter.
 <li>Why does the script compare the two files’ decompressed data before their read IDs?</li>
 </ol>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-31-contents" aria-controls="callout-31" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -4098,7 +4163,7 @@ Table&nbsp;15.13: The commands of this chapter.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-31" class="callout-31-contents callout-collapse collapse">
+<div id="callout-32" class="callout-32-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li>The summary says <code>all passed</code> (four runs, or one); the <code>counts</code> column says <code>match</code> for every run. <code>counts pending</code> means the files passed but <code>results/read_counts.tsv</code> has no row for some of them: run Chapter 10’s <code>src/01_count_reads.sh</code>, as the message says, and check again.</li>
@@ -4115,25 +4180,6 @@ Table&nbsp;15.13: The commands of this chapter.
 <div class="check">
 <p><strong>Exercise 1: a region by hand and by index.</strong> Extract <code>I:121-130</code> from the shared <code>genome.fa</code> with <code>seqkit faidx</code>. Then get the same ten bases with <code>head -c</code> and <code>tail -c</code>, using the byte offset you worked out from the <code>.fai</code> line in §3.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-32-contents" aria-controls="callout-32" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-32" class="callout-32-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><code>pixi run seqkit faidx data/ref/genome.fa I:121-130</code> gives <code>ACCCTCCATT</code>. Base 121 is at byte 125, counting from 0, so bytes 125 to 134 are the first 135 bytes minus the first 125: <code>head -c 135 data/ref/genome.fa | tail -c 10</code> gives <code>ACCCTCCATT</code> too. (<code>head</code> first, so the pipeline reads only 135 bytes and ends without a broken pipe.)</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 2: decode a quality line.</strong> Take the second read of <code>SRR6357070_1.fastq.gz</code> (<code>pixi run seqkit fx2tab -i data/raw/SRR6357070_1.fastq.gz | head -n 2</code>, column 3). Decode its first ten quality characters with <a href="#tbl-quality-alphabet" class="quarto-xref">Table&nbsp;<span>15.6</span></a> and check them with <code>printf '%d\n' "'B"</code>; the R | Python tab of §6 is an optional second check. How many of the ten bases have a 1-in-1,000 or worse chance of being wrong? (<code>seqkit fx2tab -q</code> is no help here: it gives one averaged number per read.)</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -4144,6 +4190,25 @@ Table&nbsp;15.13: The commands of this chapter.
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-33" class="callout-33-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>pixi run seqkit faidx data/ref/genome.fa I:121-130</code> gives <code>ACCCTCCATT</code>. Base 121 is at byte 125, counting from 0, so bytes 125 to 134 are the first 135 bytes minus the first 125: <code>head -c 135 data/ref/genome.fa | tail -c 10</code> gives <code>ACCCTCCATT</code> too. (<code>head</code> first, so the pipeline reads only 135 bytes and ends without a broken pipe.)</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 2: decode a quality line.</strong> Take the second read of <code>SRR6357070_1.fastq.gz</code> (<code>pixi run seqkit fx2tab -i data/raw/SRR6357070_1.fastq.gz | head -n 2</code>, column 3). Decode its first ten quality characters with <a href="#tbl-quality-alphabet" class="quarto-xref">Table&nbsp;<span>15.7</span></a> and check them with <code>printf '%d\n' "'B"</code>; the R | Python tab of §6 is an optional second check. How many of the ten bases have a 1-in-1,000 or worse chance of being wrong? (<code>seqkit fx2tab -q</code> is no help here: it gives one averaged number per read.)</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-34" class="callout-34-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The read is <code>SRR6357070.6710070</code>; its first ten characters are <code>BBBBBFFFFF</code>: five 33s and five 37s. 1 in 1,000 is Q30, and all ten are above it, so none.</p>
 </div>
@@ -4161,7 +4226,7 @@ Table&nbsp;15.13: The commands of this chapter.
 </div>
 <p>Find the names missing from <code>genome.fa.fai</code> with <code>comm</code>, rename them with <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>sed</code>, then confirm with <code>awk</code> that every name now exists and that every interval is valid: a start (column 2) of 0 or more, below its end (column 3), and an end within the chromosome’s length (<code>.fai</code> column 2).</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-34-contents" aria-controls="callout-34" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -4170,7 +4235,7 @@ Table&nbsp;15.13: The commands of this chapter.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-34" class="callout-34-contents callout-collapse collapse">
+<div id="callout-35" class="callout-35-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -4199,25 +4264,6 @@ Table&nbsp;15.13: The commands of this chapter.
 <div class="check">
 <p><strong>Exercise 4: every run, every mate.</strong> On the four-run project (after <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s downloads or the catch-up script), do all four runs pass <code>src/07_check_fastq.sh</code>? Which run has the most <code>N</code> bases, summed over its two files? (<code>seqkit stats -a -T</code>, column <code>sum_n</code>.)</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-35-contents" aria-controls="callout-35" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-35" class="callout-35-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>All four pass. <code>SRR6357072</code>: 564 + 20,221 = 20,785. (<code>SRR6357070</code> has 280 + 18,842 = 19,122.) In every run read 2 has far more <code>N</code> than read 1.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Exercise 5: what catches what.</strong> Point a one-run table in <code>ch15/breaks/</code> at each of three broken files from §9 (<code>space</code>, <code>empty</code>, <code>dangling</code>), with <code>ch15/caption_2.fastq.gz</code> (or any good file) as the other mate, and run the script with <code>ch15/checks</code> as the output folder. In <code>NOTEBOOK.md</code>, record which check caught each and its message. The mates are never compared here: a structure failure skips that check. Then name one problem the script would miss.</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-36-contents" aria-controls="callout-36" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -4229,13 +4275,13 @@ Table&nbsp;15.13: The commands of this chapter.
 </div>
 <div id="callout-36" class="callout-36-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>quality byte outside ASCII 33-126</code> for <code>space</code>; <code>not FASTQ</code> for <code>empty</code> (seqkit’s <code>format</code> column is empty); <code>a read with no bases</code> for <code>dangling</code> (<code>min_len</code> 0). All three are <code>structure</code> failures, exit status 1. Missed: a <code>+</code> line that names a different read, as the script’s header says.</p>
+<p>All four pass. <code>SRR6357072</code>: 564 + 20,221 = 20,785. (<code>SRR6357070</code> has 280 + 18,842 = 19,122.) In every run read 2 has far more <code>N</code> than read 1.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 6 (optional): two averages on read 2.</strong> Change §7’s R or Python code to read <code>SRR6357070_2.fastq.gz</code>, compute both averages, and compare with <code>seqkit stats -a</code> (<code>AvgQual</code>). Explain the size of the gap, compared with read 1, in two sentences.</p>
+<p><strong>Exercise 5: what catches what.</strong> Point a one-run table in <code>ch15/breaks/</code> at each of three broken files from §9 (<code>space</code>, <code>empty</code>, <code>dangling</code>), with <code>ch15/caption_2.fastq.gz</code> (or any good file) as the other mate, and run the script with <code>ch15/checks</code> as the output folder. In <code>NOTEBOOK.md</code>, record which check caught each and its message. The mates are never compared here: a structure failure skips that check. Then name one problem the script would miss.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-37-contents" aria-controls="callout-37" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -4248,13 +4294,13 @@ Table&nbsp;15.13: The commands of this chapter.
 </div>
 <div id="callout-37" class="callout-37-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>34.88 (mean of the scores) and 23.28 (score of the mean probability; seqkit’s <code>AvgQual</code>). The gap is larger than read 1’s (35.21 vs 26.89) because read 2 has 18,842 bases at Q2, and each of them adds 0.63 to the sum of error probabilities, while it moves the mean of the scores very little.</p>
+<p><code>quality byte outside ASCII 33-126</code> for <code>space</code>; <code>not FASTQ</code> for <code>empty</code> (seqkit’s <code>format</code> column is empty); <code>a read with no bases</code> for <code>dangling</code> (<code>min_len</code> 0). All three are <code>structure</code> failures, exit status 1. Missed: a <code>+</code> line that names a different read, as the script’s header says.</p>
 </div>
 </div>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 7: every run of the study.</strong> The book’s runs belong to GEO series <code>GSE107813</code> (part of the paper’s <code>GSE110004</code>), BioProject <code>PRJNA421472</code>. Ask ENA’s <code>filereport</code> for all runs of the study, with the fields <code>sample_alias</code>, <code>library_layout</code>, and <code>read_count</code>, and save the table in <code>ch15/ena/</code>. How many runs are there, are they all paired, and which are the book’s seven? Then try <code>GSE107813</code> as the accession, without <code>-f</code>.</p>
+<p><strong>Exercise 6 (optional): two averages on read 2.</strong> Change §7’s R or Python code to read <code>SRR6357070_2.fastq.gz</code>, compute both averages, and compare with <code>seqkit stats -a</code> (<code>AvgQual</code>). Explain the size of the gap, compared with read 1, in two sentences.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-38-contents" aria-controls="callout-38" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -4266,6 +4312,25 @@ Table&nbsp;15.13: The commands of this chapter.
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-38" class="callout-38-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>34.88 (mean of the scores) and 23.28 (score of the mean probability; seqkit’s <code>AvgQual</code>). The gap is larger than read 1’s (35.21 vs 26.89) because read 2 has 18,842 bases at Q2, and each of them adds 0.63 to the sum of error probabilities, while it moves the mean of the scores very little.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Exercise 7: every run of the study.</strong> The book’s runs belong to GEO series <code>GSE107813</code> (part of the paper’s <code>GSE110004</code>), BioProject <code>PRJNA421472</code>. Ask ENA’s <code>filereport</code> for all runs of the study, with the fields <code>sample_alias</code>, <code>library_layout</code>, and <code>read_count</code>, and save the table in <code>ch15/ena/</code>. How many runs are there, are they all paired, and which are the book’s seven? Then try <code>GSE107813</code> as the accession, without <code>-f</code>.</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-39-contents" aria-controls="callout-39" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-39" class="callout-39-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="code-with-filename">
 <div class="code-with-filename-file">

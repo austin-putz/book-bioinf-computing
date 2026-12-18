@@ -104,9 +104,9 @@ div.csl-indent {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-9addd4b9241c7e679f3cc05bdee7fa72.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-6590c0effecd8e25f9229241e5584e3f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-139fa5b77d9e47627863179fe82d531a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../site_libs/quarto-contrib/bioinf-transcript-0.1.0/transcript.js"></script>
 <script src="../site_libs/quarto-contrib/bioinf-steps-0.1.0/steps.js"></script>
 <script id="quarto-search-options" type="application/json">{
@@ -1148,6 +1148,60 @@ Figure&nbsp;16.1: What <code>src/08_align.sh</code> does. The reads and the refe
 </div>
 </div>
 </div>
+<div class="alternatives callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Alternatives: aligning RNA-seq reads
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This book uses STAR. In other people’s code you will also meet:</p>
+<div id="tbl-alt-align" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alt-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;16.1: Other aligners you will meet, each run with its default settings on <code>SRR6357070</code> and the book’s <code>genome.fa</code> (HISAT2 2.2.3, minimap2 2.31, BWA 0.7.19, Bowtie2 2.5.5).
+</figcaption>
+<div aria-describedby="tbl-alt-align-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">In place of STAR?</th>
+<th style="text-align: left;">What is different</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://daehwankimlab.github.io/hisat2/">HISAT2</a> <code>hisat2 -x genome …</code></td>
+<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">Its own index, built by <code>hisat2-build</code> from the same <code>genome.fa</code>; needs less memory than STAR. Writes SAM, which you sort and index as §8 does. MAPQ is 0, 1, or 60, never 255.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/lh3/minimap2">minimap2</a> <code>minimap2 -ax splice:sr</code></td>
+<td style="text-align: left;">Yes; <code>-ax splice</code> is for long reads (Nanopore, PacBio)</td>
+<td style="text-align: left;">Takes the genome FASTA itself, no index step. MAPQ runs from 0 to 60.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><a href="https://combine-lab.github.io/salmon/">Salmon</a> <code>salmon quant</code>, <a href="https://pachterlab.github.io/kallisto/manual.html">kallisto</a> <code>kallisto quant</code></td>
+<td style="text-align: left;">No: a different job</td>
+<td style="text-align: left;">They estimate counts per transcript and write a table, not a BAM of genome positions. Use them when counts are all you need.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><a href="https://github.com/lh3/bwa">BWA</a> <code>bwa mem</code>, <a href="https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml">Bowtie2</a> <code>bowtie2</code></td>
+<td style="text-align: left;">No: DNA aligners</td>
+<td style="text-align: left;">They do not split a read across an intron. On the pair of §5 that spans one (STAR: <code>78M366N23M</code>, <code>50M366N51M</code>), BWA clips one mate (<code>78M23S</code>) and cuts the other into two records; Bowtie2 leaves both unmapped.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>If you swap:</strong> build the tool’s own index from the same <code>genome.fa</code> (a STAR index is no use to it), and look up its MAPQ scale before you filter on MAPQ (§5): a filter written for STAR’s BAM can drop every record of another aligner’s.</p>
+</div>
+</div>
 </section>
 <section id="sec-sam-bam-cram-sam" class="level2" data-number="16.3">
 <h2 data-number="16.3" class="anchored" data-anchor-id="sec-sam-bam-cram-sam"><span class="header-section-number">16.3</span> SAM: the header and the eleven fields</h2>
@@ -1198,7 +1252,7 @@ GTAGATTCAGTAAGTTTCTGGCCTAAGATGAAGGTCGTGCT</code></pre>
 <div id="tbl-header-lines" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-header-lines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.1: SAM header lines. Each starts with <code>@</code> and two capital letters; <code>TAG:value</code> pairs follow, separated by tabs, except in <code>@CO</code>, whose text is free.
+Table&nbsp;16.2: SAM header lines. Each starts with <code>@</code> and two capital letters; <code>TAG:value</code> pairs follow, separated by tabs, except in <code>@CO</code>, whose text is free.
 </figcaption>
 <div aria-describedby="tbl-header-lines-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1245,7 +1299,7 @@ Table&nbsp;16.1: SAM header lines. Each starts with <code>@</code> and two capit
 </div>
 </figure>
 </div>
-<p><strong>The records.</strong> Each record (one line below the header) is one <strong>alignment</strong> with 11 required fields, separated by tabs, then any number of optional <strong>tags</strong>. <a href="#fig-sam-record" class="quarto-xref">Figure&nbsp;<span>16.2</span></a> labels the record above, and <a href="#tbl-sam-fields" class="quarto-xref">Table&nbsp;<span>16.2</span></a> lists the fields.</p>
+<p><strong>The records.</strong> Each record (one line below the header) is one <strong>alignment</strong> with 11 required fields, separated by tabs, then any number of optional <strong>tags</strong>. <a href="#fig-sam-record" class="quarto-xref">Figure&nbsp;<span>16.2</span></a> labels the record above, and <a href="#tbl-sam-fields" class="quarto-xref">Table&nbsp;<span>16.3</span></a> lists the fields.</p>
 <div id="fig-sam-record" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-sam-record-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1349,7 +1403,7 @@ Figure&nbsp;16.2: The read-1 record of <code>SRR6357070.25017281</code>, field b
 <div id="tbl-sam-fields" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sam-fields-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.2: The 11 required fields of a SAM record (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4).
+Table&nbsp;16.3: The 11 required fields of a SAM record (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4).
 </figcaption>
 <div aria-describedby="tbl-sam-fields-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1456,7 +1510,7 @@ Table&nbsp;16.2: The 11 required fields of a SAM record (<a href="https://samtoo
 <div class="check">
 <p><strong>Check yourself.</strong> A record has <code>POS</code> 1000 and CIGAR <code>50M</code>. Which reference positions does it cover?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -1465,7 +1519,7 @@ Table&nbsp;16.2: The 11 required fields of a SAM record (<a href="https://samtoo
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>1000 to 1049: 50 positions, starting at 1000 and counting it (1000 + 50 − 1).</p>
 </div>
@@ -1603,7 +1657,7 @@ Figure&nbsp;16.3: FLAG 99 as twelve bits, drawn lowest value first, from left to
 <div id="tbl-flag-bits" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-flag-bits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.3: The twelve FLAG bits (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4). Counts are sums over the table of ten FLAG values above.
+Table&nbsp;16.4: The twelve FLAG bits (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4). Counts are sums over the table of ten FLAG values above.
 </figcaption>
 <div aria-describedby="tbl-flag-bits-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1713,9 +1767,9 @@ Table&nbsp;16.3: The twelve FLAG bits (<a href="https://samtools.github.io/hts-s
 </div>
 </figure>
 </div>
-<p>Mates come in pairs of values (99 with 147, 83 with 163) because each mate states its own strand and its mate’s. Which strand most read 1s fall on depends on how the library was made; the count ratio here is a hint, not proof, and the Transcriptomics book infers it properly. Nobody memorizes the bits: <code>samtools flags</code>, <a href="#tbl-flag-bits" class="quarto-xref">Table&nbsp;<span>16.3</span></a>, and the interactive decoder below do the work.</p>
+<p>Mates come in pairs of values (99 with 147, 83 with 163) because each mate states its own strand and its mate’s. Which strand most read 1s fall on depends on how the library was made; the count ratio here is a hint, not proof, and the Transcriptomics book infers it properly. Nobody memorizes the bits: <code>samtools flags</code>, <a href="#tbl-flag-bits" class="quarto-xref">Table&nbsp;<span>16.4</span></a>, and the interactive decoder below do the work.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb22" data-startfrom="668" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 667;"><span id="cb22-668"><a href="#cb22-668" aria-hidden="true" tabindex="-1"></a>viewof flagValue <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">number</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">4095</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"FLAG"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">99</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">140</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb22" data-startfrom="687" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 686;"><span id="cb22-687"><a href="#cb22-687" aria-hidden="true" tabindex="-1"></a>viewof flagValue <span class="op">=</span> Inputs<span class="op">.</span><span class="fu">number</span>([<span class="dv">0</span><span class="op">,</span> <span class="dv">4095</span>]<span class="op">,</span> {<span class="dt">label</span><span class="op">:</span> <span class="st">"FLAG"</span><span class="op">,</span> <span class="dt">value</span><span class="op">:</span> <span class="dv">99</span><span class="op">,</span> <span class="dt">step</span><span class="op">:</span> <span class="dv">1</span><span class="op">,</span> <span class="dt">width</span><span class="op">:</span> <span class="dv">140</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-1" data-nodetype="declaration">
 
@@ -1726,40 +1780,40 @@ Table&nbsp;16.3: The twelve FLAG bits (<a href="https://samtools.github.io/hts-s
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flag-decoder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb23" data-startfrom="674" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 673;"><span id="cb23-674"><a href="#cb23-674" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb23-675"><a href="#cb23-675" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> bits <span class="op">=</span> [</span>
-<span id="cb23-676"><a href="#cb23-676" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">1</span><span class="op">,</span> <span class="st">"PAIRED"</span><span class="op">,</span> <span class="st">"paired"</span>]<span class="op">,</span> [<span class="dv">2</span><span class="op">,</span> <span class="st">"PROPER_PAIR"</span><span class="op">,</span> <span class="st">"proper pair"</span>]<span class="op">,</span> [<span class="dv">4</span><span class="op">,</span> <span class="st">"UNMAP"</span><span class="op">,</span> <span class="st">"unmapped"</span>]<span class="op">,</span></span>
-<span id="cb23-677"><a href="#cb23-677" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">8</span><span class="op">,</span> <span class="st">"MUNMAP"</span><span class="op">,</span> <span class="st">"mate unmapped"</span>]<span class="op">,</span> [<span class="dv">16</span><span class="op">,</span> <span class="st">"REVERSE"</span><span class="op">,</span> <span class="st">"reverse strand"</span>]<span class="op">,</span></span>
-<span id="cb23-678"><a href="#cb23-678" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">32</span><span class="op">,</span> <span class="st">"MREVERSE"</span><span class="op">,</span> <span class="st">"mate reverse strand"</span>]<span class="op">,</span> [<span class="dv">64</span><span class="op">,</span> <span class="st">"READ1"</span><span class="op">,</span> <span class="st">"read 1"</span>]<span class="op">,</span> [<span class="dv">128</span><span class="op">,</span> <span class="st">"READ2"</span><span class="op">,</span> <span class="st">"read 2"</span>]<span class="op">,</span></span>
-<span id="cb23-679"><a href="#cb23-679" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">256</span><span class="op">,</span> <span class="st">"SECONDARY"</span><span class="op">,</span> <span class="st">"secondary"</span>]<span class="op">,</span> [<span class="dv">512</span><span class="op">,</span> <span class="st">"QCFAIL"</span><span class="op">,</span> <span class="st">"failed QC"</span>]<span class="op">,</span> [<span class="dv">1024</span><span class="op">,</span> <span class="st">"DUP"</span><span class="op">,</span> <span class="st">"duplicate"</span>]<span class="op">,</span></span>
-<span id="cb23-680"><a href="#cb23-680" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">2048</span><span class="op">,</span> <span class="st">"SUPPLEMENTARY"</span><span class="op">,</span> <span class="st">"supplementary"</span>]]<span class="op">;</span></span>
-<span id="cb23-681"><a href="#cb23-681" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> inFile <span class="op">=</span> {<span class="dv">99</span><span class="op">:</span> <span class="dv">32910</span><span class="op">,</span> <span class="dv">147</span><span class="op">:</span> <span class="dv">32910</span><span class="op">,</span> <span class="dv">83</span><span class="op">:</span> <span class="dv">8949</span><span class="op">,</span> <span class="dv">163</span><span class="op">:</span> <span class="dv">8949</span><span class="op">,</span> <span class="dv">77</span><span class="op">:</span> <span class="dv">8141</span><span class="op">,</span> <span class="dv">141</span><span class="op">:</span> <span class="dv">8141</span><span class="op">,</span></span>
-<span id="cb23-682"><a href="#cb23-682" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">355</span><span class="op">:</span> <span class="dv">1522</span><span class="op">,</span> <span class="dv">403</span><span class="op">:</span> <span class="dv">1522</span><span class="op">,</span> <span class="dv">339</span><span class="op">:</span> <span class="dv">94</span><span class="op">,</span> <span class="dv">419</span><span class="op">:</span> <span class="dv">94</span>}<span class="op">;</span></span>
-<span id="cb23-683"><a href="#cb23-683" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> v <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">0</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">4095</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(flagValue <span class="op">||</span> <span class="dv">0</span>)))<span class="op">;</span></span>
-<span id="cb23-684"><a href="#cb23-684" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> <span class="kw">set</span> <span class="op">=</span> bits<span class="op">.</span><span class="fu">filter</span>(([b]) <span class="kw">=&gt;</span> v <span class="op">&amp;</span> b)<span class="op">;</span></span>
-<span id="cb23-685"><a href="#cb23-685" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> bw <span class="op">=</span> <span class="dv">56</span><span class="op">,</span> x0 <span class="op">=</span> <span class="dv">24</span><span class="op">;</span></span>
-<span id="cb23-686"><a href="#cb23-686" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fig <span class="op">=</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 </span><span class="sc">${</span>W<span class="sc">}</span><span class="vs"> 150" role="img"</span></span>
-<span id="cb23-687"><a href="#cb23-687" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`FLAG </span><span class="sc">${</span>v<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s) <span class="kw">=&gt;</span> s[<span class="dv">1</span>])<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">||</span> <span class="st">"no bits set"</span><span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
-<span id="cb23-688"><a href="#cb23-688" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>bits<span class="op">.</span><span class="fu">map</span>(([b<span class="op">,</span> name]<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
-<span id="cb23-689"><a href="#cb23-689" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> x <span class="op">=</span> x0 <span class="op">+</span> i <span class="op">*</span> bw<span class="op">,</span> on <span class="op">=</span> (v <span class="op">&amp;</span> b) <span class="op">!==</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb23-690"><a href="#cb23-690" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
-<span id="cb23-691"><a href="#cb23-691" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;rect x="</span><span class="sc">${</span>x<span class="sc">}</span><span class="vs">" y="30" width="</span><span class="sc">${</span>bw <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" height="40" rx="4"</span></span>
-<span id="cb23-692"><a href="#cb23-692" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given-soft stroke-given"</span> <span class="op">:</span> <span class="st">"fill-surface stroke-line"</span><span class="sc">}</span><span class="vs">"/&gt;</span></span>
-<span id="cb23-693"><a href="#cb23-693" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="56" font-size="15" text-anchor="middle"</span></span>
-<span id="cb23-694"><a href="#cb23-694" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="mono" font-weight="</span><span class="sc">${</span>on <span class="op">?</span> <span class="dv">700</span> <span class="op">:</span> <span class="dv">400</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>on <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb23-695"><a href="#cb23-695" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="22" font-size="11" text-anchor="middle" class="mono fill-muted"&gt;</span><span class="sc">${</span>b<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb23-696"><a href="#cb23-696" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="88" font-size="10" text-anchor="middle"</span></span>
-<span id="cb23-697"><a href="#cb23-697" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="st">"fill-muted"</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>name<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> <span class="dv">9</span> <span class="op">?</span> name<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span>) <span class="op">+</span> <span class="st">"…"</span> <span class="op">:</span> name<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb23-698"><a href="#cb23-698" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;/g&gt;`</span><span class="op">;</span></span>
-<span id="cb23-699"><a href="#cb23-699" aria-hidden="true" tabindex="-1"></a>    })<span class="sc">}</span></span>
-<span id="cb23-700"><a href="#cb23-700" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>x0<span class="sc">}</span><span class="vs">" y="122" font-size="15"&gt;</span><span class="sc">${</span>v<span class="sc">}</span><span class="vs"> = </span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s) <span class="kw">=&gt;</span> s[<span class="dv">0</span>])<span class="op">.</span><span class="fu">join</span>(<span class="st">" + "</span>) <span class="op">:</span> <span class="st">"0 (no bits set)"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb23-701"><a href="#cb23-701" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>x0<span class="sc">}</span><span class="vs">" y="142" font-size="13" class="fill-muted"&gt;</span><span class="sc">${</span></span>
-<span id="cb23-702"><a href="#cb23-702" aria-hidden="true" tabindex="-1"></a>      v <span class="kw">in</span> inFile <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>inFile[v]<span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span>)<span class="sc">}</span><span class="vs"> records in your BAM have exactly this FLAG.`</span></span>
-<span id="cb23-703"><a href="#cb23-703" aria-hidden="true" tabindex="-1"></a>                  <span class="op">:</span> <span class="st">"No record in your BAM has exactly this FLAG."</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
-<span id="cb23-704"><a href="#cb23-704" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
-<span id="cb23-705"><a href="#cb23-705" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> list <span class="op">=</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;</span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>i <span class="op">?</span> <span class="st">", "</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">&lt;code&gt;</span><span class="sc">${</span>s[<span class="dv">1</span>]<span class="sc">}</span><span class="vs">&lt;/code&gt; (</span><span class="sc">${</span>s[<span class="dv">2</span>]<span class="sc">}</span><span class="vs">)`</span>) <span class="op">:</span> <span class="st">"No bits set: an unpaired read, mapped, on the forward strand."</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span><span class="op">;</span></span>
-<span id="cb23-706"><a href="#cb23-706" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;div&gt;</span><span class="sc">${</span>fig<span class="sc">}${</span>list<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
-<span id="cb23-707"><a href="#cb23-707" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code hidden" id="cb23" data-startfrom="693" data-source-offset="0"><pre class="sourceCode js code-with-copy"><code class="sourceCode javascript" style="counter-reset: source-line 692;"><span id="cb23-693"><a href="#cb23-693" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb23-694"><a href="#cb23-694" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> bits <span class="op">=</span> [</span>
+<span id="cb23-695"><a href="#cb23-695" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">1</span><span class="op">,</span> <span class="st">"PAIRED"</span><span class="op">,</span> <span class="st">"paired"</span>]<span class="op">,</span> [<span class="dv">2</span><span class="op">,</span> <span class="st">"PROPER_PAIR"</span><span class="op">,</span> <span class="st">"proper pair"</span>]<span class="op">,</span> [<span class="dv">4</span><span class="op">,</span> <span class="st">"UNMAP"</span><span class="op">,</span> <span class="st">"unmapped"</span>]<span class="op">,</span></span>
+<span id="cb23-696"><a href="#cb23-696" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">8</span><span class="op">,</span> <span class="st">"MUNMAP"</span><span class="op">,</span> <span class="st">"mate unmapped"</span>]<span class="op">,</span> [<span class="dv">16</span><span class="op">,</span> <span class="st">"REVERSE"</span><span class="op">,</span> <span class="st">"reverse strand"</span>]<span class="op">,</span></span>
+<span id="cb23-697"><a href="#cb23-697" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">32</span><span class="op">,</span> <span class="st">"MREVERSE"</span><span class="op">,</span> <span class="st">"mate reverse strand"</span>]<span class="op">,</span> [<span class="dv">64</span><span class="op">,</span> <span class="st">"READ1"</span><span class="op">,</span> <span class="st">"read 1"</span>]<span class="op">,</span> [<span class="dv">128</span><span class="op">,</span> <span class="st">"READ2"</span><span class="op">,</span> <span class="st">"read 2"</span>]<span class="op">,</span></span>
+<span id="cb23-698"><a href="#cb23-698" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">256</span><span class="op">,</span> <span class="st">"SECONDARY"</span><span class="op">,</span> <span class="st">"secondary"</span>]<span class="op">,</span> [<span class="dv">512</span><span class="op">,</span> <span class="st">"QCFAIL"</span><span class="op">,</span> <span class="st">"failed QC"</span>]<span class="op">,</span> [<span class="dv">1024</span><span class="op">,</span> <span class="st">"DUP"</span><span class="op">,</span> <span class="st">"duplicate"</span>]<span class="op">,</span></span>
+<span id="cb23-699"><a href="#cb23-699" aria-hidden="true" tabindex="-1"></a>    [<span class="dv">2048</span><span class="op">,</span> <span class="st">"SUPPLEMENTARY"</span><span class="op">,</span> <span class="st">"supplementary"</span>]]<span class="op">;</span></span>
+<span id="cb23-700"><a href="#cb23-700" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> inFile <span class="op">=</span> {<span class="dv">99</span><span class="op">:</span> <span class="dv">32910</span><span class="op">,</span> <span class="dv">147</span><span class="op">:</span> <span class="dv">32910</span><span class="op">,</span> <span class="dv">83</span><span class="op">:</span> <span class="dv">8949</span><span class="op">,</span> <span class="dv">163</span><span class="op">:</span> <span class="dv">8949</span><span class="op">,</span> <span class="dv">77</span><span class="op">:</span> <span class="dv">8141</span><span class="op">,</span> <span class="dv">141</span><span class="op">:</span> <span class="dv">8141</span><span class="op">,</span></span>
+<span id="cb23-701"><a href="#cb23-701" aria-hidden="true" tabindex="-1"></a>                  <span class="dv">355</span><span class="op">:</span> <span class="dv">1522</span><span class="op">,</span> <span class="dv">403</span><span class="op">:</span> <span class="dv">1522</span><span class="op">,</span> <span class="dv">339</span><span class="op">:</span> <span class="dv">94</span><span class="op">,</span> <span class="dv">419</span><span class="op">:</span> <span class="dv">94</span>}<span class="op">;</span></span>
+<span id="cb23-702"><a href="#cb23-702" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> v <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">max</span>(<span class="dv">0</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">4095</span><span class="op">,</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(flagValue <span class="op">||</span> <span class="dv">0</span>)))<span class="op">;</span></span>
+<span id="cb23-703"><a href="#cb23-703" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> <span class="kw">set</span> <span class="op">=</span> bits<span class="op">.</span><span class="fu">filter</span>(([b]) <span class="kw">=&gt;</span> v <span class="op">&amp;</span> b)<span class="op">;</span></span>
+<span id="cb23-704"><a href="#cb23-704" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> W <span class="op">=</span> <span class="dv">720</span><span class="op">,</span> bw <span class="op">=</span> <span class="dv">56</span><span class="op">,</span> x0 <span class="op">=</span> <span class="dv">24</span><span class="op">;</span></span>
+<span id="cb23-705"><a href="#cb23-705" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> fig <span class="op">=</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;svg class="diagram" viewBox="0 0 </span><span class="sc">${</span>W<span class="sc">}</span><span class="vs"> 150" role="img"</span></span>
+<span id="cb23-706"><a href="#cb23-706" aria-hidden="true" tabindex="-1"></a><span class="vs">      aria-label="</span><span class="sc">${</span><span class="vs">`FLAG </span><span class="sc">${</span>v<span class="sc">}</span><span class="vs">: </span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s) <span class="kw">=&gt;</span> s[<span class="dv">1</span>])<span class="op">.</span><span class="fu">join</span>(<span class="st">", "</span>) <span class="op">||</span> <span class="st">"no bits set"</span><span class="sc">}</span><span class="vs">`</span><span class="sc">}</span><span class="vs">"&gt;</span></span>
+<span id="cb23-707"><a href="#cb23-707" aria-hidden="true" tabindex="-1"></a><span class="vs">    </span><span class="sc">${</span>bits<span class="op">.</span><span class="fu">map</span>(([b<span class="op">,</span> name]<span class="op">,</span> i) <span class="kw">=&gt;</span> {</span>
+<span id="cb23-708"><a href="#cb23-708" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> x <span class="op">=</span> x0 <span class="op">+</span> i <span class="op">*</span> bw<span class="op">,</span> on <span class="op">=</span> (v <span class="op">&amp;</span> b) <span class="op">!==</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-709"><a href="#cb23-709" aria-hidden="true" tabindex="-1"></a>      <span class="cf">return</span> htl<span class="op">.</span><span class="fu">svg</span><span class="vs">`&lt;g&gt;</span></span>
+<span id="cb23-710"><a href="#cb23-710" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;rect x="</span><span class="sc">${</span>x<span class="sc">}</span><span class="vs">" y="30" width="</span><span class="sc">${</span>bw <span class="op">-</span> <span class="dv">6</span><span class="sc">}</span><span class="vs">" height="40" rx="4"</span></span>
+<span id="cb23-711"><a href="#cb23-711" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">"fill-given-soft stroke-given"</span> <span class="op">:</span> <span class="st">"fill-surface stroke-line"</span><span class="sc">}</span><span class="vs">"/&gt;</span></span>
+<span id="cb23-712"><a href="#cb23-712" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="56" font-size="15" text-anchor="middle"</span></span>
+<span id="cb23-713"><a href="#cb23-713" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="mono" font-weight="</span><span class="sc">${</span>on <span class="op">?</span> <span class="dv">700</span> <span class="op">:</span> <span class="dv">400</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>on <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb23-714"><a href="#cb23-714" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="22" font-size="11" text-anchor="middle" class="mono fill-muted"&gt;</span><span class="sc">${</span>b<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb23-715"><a href="#cb23-715" aria-hidden="true" tabindex="-1"></a><span class="vs">        &lt;text x="</span><span class="sc">${</span>x <span class="op">+</span> (bw <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">2</span><span class="sc">}</span><span class="vs">" y="88" font-size="10" text-anchor="middle"</span></span>
+<span id="cb23-716"><a href="#cb23-716" aria-hidden="true" tabindex="-1"></a><span class="vs">              class="</span><span class="sc">${</span>on <span class="op">?</span> <span class="st">""</span> <span class="op">:</span> <span class="st">"fill-muted"</span><span class="sc">}</span><span class="vs">"&gt;</span><span class="sc">${</span>name<span class="op">.</span><span class="at">length</span> <span class="op">&gt;</span> <span class="dv">9</span> <span class="op">?</span> name<span class="op">.</span><span class="fu">slice</span>(<span class="dv">0</span><span class="op">,</span> <span class="dv">8</span>) <span class="op">+</span> <span class="st">"…"</span> <span class="op">:</span> name<span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb23-717"><a href="#cb23-717" aria-hidden="true" tabindex="-1"></a><span class="vs">      &lt;/g&gt;`</span><span class="op">;</span></span>
+<span id="cb23-718"><a href="#cb23-718" aria-hidden="true" tabindex="-1"></a>    })<span class="sc">}</span></span>
+<span id="cb23-719"><a href="#cb23-719" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>x0<span class="sc">}</span><span class="vs">" y="122" font-size="15"&gt;</span><span class="sc">${</span>v<span class="sc">}</span><span class="vs"> = </span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s) <span class="kw">=&gt;</span> s[<span class="dv">0</span>])<span class="op">.</span><span class="fu">join</span>(<span class="st">" + "</span>) <span class="op">:</span> <span class="st">"0 (no bits set)"</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb23-720"><a href="#cb23-720" aria-hidden="true" tabindex="-1"></a><span class="vs">    &lt;text x="</span><span class="sc">${</span>x0<span class="sc">}</span><span class="vs">" y="142" font-size="13" class="fill-muted"&gt;</span><span class="sc">${</span></span>
+<span id="cb23-721"><a href="#cb23-721" aria-hidden="true" tabindex="-1"></a>      v <span class="kw">in</span> inFile <span class="op">?</span> <span class="vs">`</span><span class="sc">${</span>inFile[v]<span class="op">.</span><span class="fu">toLocaleString</span>(<span class="st">"en-US"</span>)<span class="sc">}</span><span class="vs"> records in your BAM have exactly this FLAG.`</span></span>
+<span id="cb23-722"><a href="#cb23-722" aria-hidden="true" tabindex="-1"></a>                  <span class="op">:</span> <span class="st">"No record in your BAM has exactly this FLAG."</span><span class="sc">}</span><span class="vs">&lt;/text&gt;</span></span>
+<span id="cb23-723"><a href="#cb23-723" aria-hidden="true" tabindex="-1"></a><span class="vs">  &lt;/svg&gt;`</span><span class="op">;</span></span>
+<span id="cb23-724"><a href="#cb23-724" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> list <span class="op">=</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;p&gt;</span><span class="sc">${</span><span class="kw">set</span><span class="op">.</span><span class="at">length</span> <span class="op">?</span> <span class="kw">set</span><span class="op">.</span><span class="fu">map</span>((s<span class="op">,</span> i) <span class="kw">=&gt;</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`</span><span class="sc">${</span>i <span class="op">?</span> <span class="st">", "</span> <span class="op">:</span> <span class="st">""</span><span class="sc">}</span><span class="vs">&lt;code&gt;</span><span class="sc">${</span>s[<span class="dv">1</span>]<span class="sc">}</span><span class="vs">&lt;/code&gt; (</span><span class="sc">${</span>s[<span class="dv">2</span>]<span class="sc">}</span><span class="vs">)`</span>) <span class="op">:</span> <span class="st">"No bits set: an unpaired read, mapped, on the forward strand."</span><span class="sc">}</span><span class="vs">&lt;/p&gt;`</span><span class="op">;</span></span>
+<span id="cb23-725"><a href="#cb23-725" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> htl<span class="op">.</span><span class="fu">html</span><span class="vs">`&lt;div&gt;</span><span class="sc">${</span>fig<span class="sc">}${</span>list<span class="sc">}</span><span class="vs">&lt;/div&gt;`</span><span class="op">;</span></span>
+<span id="cb23-726"><a href="#cb23-726" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div id="ojs-cell-2" data-nodetype="expression">
 
@@ -1827,7 +1881,7 @@ Figure&nbsp;16.4: A FLAG decoder (interactive). Type a FLAG from 0 to 4,095: the
 <div id="tbl-records-reads-pairs" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-records-reads-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.4: One BAM, seven numbers. A percentage means something only with what it is a percentage of.
+Table&nbsp;16.5: One BAM, seven numbers. A percentage means something only with what it is a percentage of.
 </figcaption>
 <div aria-describedby="tbl-records-reads-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -1958,25 +2012,6 @@ Figure&nbsp;16.5: <code>flagstat</code>’s first lines, read as records, read e
 <div class="check">
 <p><strong>Check yourself.</strong> What does FLAG 83 say, and what will its mate’s FLAG most likely be? And to keep only mapped records, <code>-f 4</code> or <code>-F 4</code>?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon no-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Answer
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>83 = 1 + 2 + 16 + 64: paired, proper pair, this read reversed, read 1. Its mate is read 2, not reversed, with its mate reversed: 1 + 2 + 32 + 128 = 163. To keep mapped records, drop the unmapped bit: <code>-F 4</code>.</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>Check yourself.</strong> <code>flagstat</code> says 103,232 in total and 3,232 secondary, and the script kept unmapped reads, so every read end has one primary record. How many read pairs went into this run? Can you halve “primary mapped” to get mapped pairs?</p>
-<div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
@@ -1987,6 +2022,25 @@ Figure&nbsp;16.5: <code>flagstat</code>’s first lines, read as records, read e
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>83 = 1 + 2 + 16 + 64: paired, proper pair, this read reversed, read 1. Its mate is read 2, not reversed, with its mate reversed: 1 + 2 + 32 + 128 = 163. To keep mapped records, drop the unmapped bit: <code>-F 4</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="check">
+<p><strong>Check yourself.</strong> <code>flagstat</code> says 103,232 in total and 3,232 secondary, and the script kept unmapped reads, so every read end has one primary record. How many read pairs went into this run? Can you halve “primary mapped” to get mapped pairs?</p>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>103,232 − 3,232 = 100,000 primary records, one per read end, so 50,000 pairs, as STAR’s “Number of input reads” confirms. Halving primary mapped gives mapped pairs only when every read is paired and there are no singletons; <code>flagstat</code>’s <code>singletons</code> line says whether there are.</p>
 </div>
@@ -2219,7 +2273,7 @@ Figure&nbsp;16.6: Five toy reads on a 30-base reference. The first is <code>M</c
 <div id="tbl-cigar-ops" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cigar-ops-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.5: CIGAR operations (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4). Counts are occurrences, not records: <code>50M366N51M</code> counts two <code>M</code>s and one <code>N</code>.
+Table&nbsp;16.6: CIGAR operations (<a href="https://samtools.github.io/hts-specs/SAMv1.pdf">SAM specification</a>, §1.4). Counts are occurrences, not records: <code>50M366N51M</code> counts two <code>M</code>s and one <code>N</code>.
 </figcaption>
 <div aria-describedby="tbl-cigar-ops-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2324,6 +2378,7 @@ Table&nbsp;16.5: CIGAR operations (<a href="https://samtools.github.io/hts-specs
    3500 1
    1532 3</code></pre>
 <p>Four values. In the SAM specification, MAPQ is meant to be a Phred-scaled estimate of the probability that the position is wrong (−10 log<sub>10</sub> p, as for base qualities), and 255 means “not available”. STAR uses its own four-value scale (<a href="https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf">STAR manual</a>): 255 for a read that aligned to one place (its default <code>--outSAMmapqUnique 255</code>), 3 for two places, 1 for three or four, 0 for more. The 0 bin here also holds every unmapped record (all 16,282 have MAPQ 0), so drop unmapped reads with <code>-F 4</code>, not with a MAPQ filter. BWA and Bowtie2, aligners for DNA, write a scale closer to the specification’s, from 0 to about 60; a rule like “keep MAPQ ≥ 30” means one thing in their files and another in STAR’s.</p>
+<p><strong>One read, two aligners.</strong> HISAT2, another RNA-seq aligner (<a href="#tbl-alt-align" class="quarto-xref">Table&nbsp;<span>16.1</span></a>), run with its default settings on the same reads, puts <code>SRR6357070.25017281</code> at the same position, 164,478, with MAPQ 60 instead of 255. HISAT2 writes only 0, 1, and 60 here. So the filter <code>samtools view -q 255</code>, “uniquely mapped” in STAR’s BAM, keeps 81,790 records of STAR’s BAM and none of HISAT2’s; on HISAT2’s BAM, <code>-q 60</code> keeps 79,498. (HISAT2 2.2.3, which is not in the book environment; <code>scripts/ch16_alternatives.sh</code> reproduces these numbers.)</p>
 <div class="misconception callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -2354,7 +2409,7 @@ SRR6357070.14517941 339 I   12903   3   101M    NH:i:2  HI:i:2  AS:i:192    nM:i
 <div id="tbl-common-tags" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-common-tags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.6: Common tags.
+Table&nbsp;16.7: Common tags.
 </figcaption>
 <div aria-describedby="tbl-common-tags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2424,7 +2479,7 @@ Table&nbsp;16.6: Common tags.
 <div class="check">
 <p><strong>Check yourself.</strong> CIGAR <code>5S20M100N76M</code>: how many read bases, and how many reference positions from the first aligned base to the last? And two BAMs from different aligners; you keep MAPQ ≥ 30 in both. Is that the same rule?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2433,7 +2488,7 @@ Table&nbsp;16.6: Common tags.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Read: 5 + 20 + 76 = 101 (<code>S</code> counts, <code>N</code> does not). Reference: 20 + 100 + 76 = 196 (<code>S</code> does not count, <code>N</code> does). Not the same rule: STAR never writes 30 (its values are 0, 1, 3, 255), so the filter keeps only its unique reads, while in a BWA file 30 is a cut-off on BWA’s Phred-scaled estimate.</p>
 </div>
@@ -2489,7 +2544,7 @@ ch16/SRR6357070.cram: 103232 records, first bytes 4352414d</code></pre>
 <div id="tbl-alignment-sizes" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alignment-sizes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.7: The same alignments in each format (STAR 2.7.11b, samtools 1.24; decimal MB, 1 MB = 1,000,000 bytes).
+Table&nbsp;16.8: The same alignments in each format (STAR 2.7.11b, samtools 1.24; decimal MB, 1 MB = 1,000,000 bytes).
 </figcaption>
 <div aria-describedby="tbl-alignment-sizes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2622,7 +2677,7 @@ UR:/home/you/bioinf-computing/ch16/genome.fa</code></pre>
 <div id="tbl-sam-bam-cram" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sam-bam-cram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.8: SAM, BAM, and CRAM side by side.
+Table&nbsp;16.9: SAM, BAM, and CRAM side by side.
 </figcaption>
 <div aria-describedby="tbl-sam-bam-cram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -2685,7 +2740,7 @@ Table&nbsp;16.8: SAM, BAM, and CRAM side by side.
 <div class="check">
 <p><strong>Check yourself.</strong> You send a colleague a CRAM. What else must they have?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -2694,7 +2749,7 @@ Table&nbsp;16.8: SAM, BAM, and CRAM side by side.
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>For a reference-based CRAM, the usual kind: the same reference sequence, a FASTA whose sequences have the <code>M5</code> digests in the CRAM’s <code>@SQ</code> lines (<code>samtools dict</code> shows them). A file with the same name is not enough; the <code>UR</code> path points into your machine, not theirs.</p>
 </div>
@@ -2720,7 +2775,7 @@ Table&nbsp;16.8: SAM, BAM, and CRAM side by side.
 <div id="tbl-samtools-commands" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-samtools-commands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.9: samtools commands (<a href="https://www.htslib.org/doc/samtools.html">samtools manual</a>). <code>view -L regions.bed</code> filters by the regions of a BED file (<a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>).
+Table&nbsp;16.10: samtools commands (<a href="https://www.htslib.org/doc/samtools.html">samtools manual</a>). <code>view -L regions.bed</code> filters by the regions of a BED file (<a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>).
 </figcaption>
 <div aria-describedby="tbl-samtools-commands-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3013,7 +3068,7 @@ Figure&nbsp;16.7: From STAR’s output to a region query, step by step. Step 4 i
 <div class="check">
 <p><strong>Check yourself.</strong> <code>samtools index</code> stops with “Unsorted positions”. What do you run first?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3022,11 +3077,65 @@ Figure&nbsp;16.7: From STAR’s output to a region query, step by step. Step 4 i
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>samtools sort</code> (by position, without <code>-n</code>), then <code>samtools index</code> on the sorted file.</p>
 </div>
 </div>
+</div>
+</div>
+<div class="alternatives callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Alternatives: sorting and indexing a BAM
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This book uses samtools. In other people’s code you will also meet <a href="https://broadinstitute.github.io/picard/">Picard</a> (Java, from the Broad Institute) and <a href="https://github.com/biod/sambamba">sambamba</a>:</p>
+<div id="tbl-alt-sort" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-alt-sort-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;16.11: Other sorters, each run on a name-sorted copy of <code>SRR6357070.sorted.bam</code> (samtools 1.24, Picard 3.5.0, sambamba 1.0.1). sambamba ran on Linux; its bioconda build crashed on the book’s Intel Mac.
+</figcaption>
+<div aria-describedby="tbl-alt-sort-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 37%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Job</th>
+<th style="text-align: left;">samtools (this book)</th>
+<th style="text-align: left;">In their code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Sort by position</td>
+<td style="text-align: left;"><code>samtools sort -o out.bam in.bam</code></td>
+<td style="text-align: left;"><code>picard SortSam -I in.bam -O out.bam -SORT_ORDER coordinate</code>; <code>sambamba sort -o out.bam in.bam</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sort by name</td>
+<td style="text-align: left;"><code>samtools sort -n</code>: names in natural order (<code>SRR6357070.1097</code> before <code>SRR6357070.10000071</code>)</td>
+<td style="text-align: left;"><code>picard SortSam … -SORT_ORDER queryname</code> and <code>sambamba sort -n</code>: names as plain text (<code>SRR6357070.10000071</code> first), like <code>samtools sort -N</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Index</td>
+<td style="text-align: left;"><code>samtools index out.bam</code> writes <code>out.bam.bai</code></td>
+<td style="text-align: left;">Picard only with <code>-CREATE_INDEX true</code>, and it writes <code>out.bai</code>; <code>sambamba sort</code> writes <code>out.bam.bai</code> itself. samtools finds either name.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>If you swap:</strong> check that the header says <code>SO:coordinate</code> and that the index was built from that BAM (§9), then compare counts, not checksums: all three sorters kept the same 103,232 records and found 13,267 in <code>I:164000-165000</code>, but records that start at the same position can come out in a different order.</p>
 </div>
 </div>
 </section>
@@ -3244,7 +3353,7 @@ status 1</code></pre>
 [W::cram_write_SAM_hdr] NOTE: the CRAM file will be bigger than using an external reference
 status 0</code></pre>
 <p>Warnings, then exit status 0: samtools wrote a CRAM against a reference that is not the one the reads were aligned to, and worked around the gap by embedding a reference made from the reads themselves (<code>embed_ref=2</code>), which says nothing about whether your FASTA matches. Names and lengths can expose a mismatch like this one; proving the same sequence needs a digest (<code>M5</code>) or a trusted record of which reference was used. Its <code>flagstat</code> makes §4’s point once more: 187,109 records, none unmapped (nf-core left them out), and 3 singletons, so halving its primary mapped records does not give pairs exactly.</p>
-<p><a href="#fig-matched-files" class="quarto-xref">Figure&nbsp;<span>16.8</span></a> puts the three questions together, and <a href="#tbl-matched-files-errors" class="quarto-xref">Table&nbsp;<span>16.10</span></a> lists every symptom.</p>
+<p><a href="#fig-matched-files" class="quarto-xref">Figure&nbsp;<span>16.8</span></a> puts the three questions together, and <a href="#tbl-matched-files-errors" class="quarto-xref">Table&nbsp;<span>16.12</span></a> lists every symptom.</p>
 <div id="fig-matched-files" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-matched-files-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -3301,7 +3410,7 @@ Figure&nbsp;16.8: A BAM, its index, and its reference, and the question each lin
 <div id="tbl-matched-files-errors" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-matched-files-errors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;16.10: What breaks the BAM, index, and reference link, and how each shows.
+Table&nbsp;16.12: What breaks the BAM, index, and reference link, and how each shows.
 </figcaption>
 <div aria-describedby="tbl-matched-files-errors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -3391,7 +3500,7 @@ Table&nbsp;16.10: What breaks the BAM, index, and reference link, and how each s
 <div class="check">
 <p><strong>Check yourself.</strong> A region query prints a warning and 0. Name two possible causes, and what tells them apart. And <code>quickcheck</code> passes after a copy: is the file intact?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3400,7 +3509,7 @@ Table&nbsp;16.10: What breaks the BAM, index, and reference link, and how each s
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-21" class="callout-21-contents callout-collapse collapse">
+<div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A name not in the BAM’s <code>@SQ</code> lines (the warning says so), or, without the warning, a region with no reads. Check the header. <code>quickcheck</code> proves the header and the end are there, not the middle: compare a checksum or read the whole file.</p>
 </div>
@@ -3523,7 +3632,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> Rsamtools gives <code>pos</code> 164478 for Chapter 1’s read and pysam gives <code>reference_start</code> 164477. Which one is wrong?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3532,7 +3641,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-22" class="callout-22-contents callout-collapse collapse">
+<div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Neither. Rsamtools keeps SAM’s 1-based positions; pysam is 0-based, so the same first base is 164477 there (<a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>).</p>
 </div>
@@ -3597,7 +3706,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <div class="check">
 <p><strong>Check yourself.</strong> A job runs <code>samtools sort -@ 8 -m 4G</code> with <code>--mem=8G</code>. When can it use more memory than it asked for?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3606,7 +3715,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-24" class="callout-24-contents callout-collapse collapse">
+<div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Whenever the BAM is large enough to fill the buffers: sort may then use about 8 × 4 GiB = 32 GiB, four times the request, and SLURM kills the job for memory (<code>OUT_OF_MEMORY</code> in <code>sacct</code>). A small BAM never fills them and finishes. Plan <code>--mem</code> for the largest input, or lower <code>-m</code>.</p>
 </div>
@@ -3645,7 +3754,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <li>A colleague sends you <code>sample.bam</code> and <code>sample.bam.bai</code> aligned to “the yeast genome”. What do you run before using them with your <code>genome.fa</code>?</li>
 </ol>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -3654,7 +3763,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-25" class="callout-25-contents callout-collapse collapse">
+<div id="callout-27" class="callout-27-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
 <li><code>header and EOF check passed</code> (the file has its header and end marker), <code>83718</code> (mapped primary records; counting them read the whole file, so every block decompressed), and <code>13267</code> (the index answers a known query with the expected count: a spot check that it belongs to this BAM, for one region).</li>
@@ -3668,8 +3777,8 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <section id="sec-sam-bam-cram-exercises" class="level2" data-number="16.14">
 <h2 data-number="16.14" class="anchored" data-anchor-id="sec-sam-bam-cram-exercises"><span class="header-section-number">16.14</span> Exercises</h2>
 <ol type="1">
-<li><strong>Read one record.</strong> Pick a record with flag 163 from your BAM. In <code>NOTEBOOK.md</code>, fill in the last column of <a href="#tbl-sam-fields" class="quarto-xref">Table&nbsp;<span>16.2</span></a> for it: decode the flag, add up the CIGAR, and find its mate.</li>
-<li><strong>Flags by hand, then by samtools.</strong> Decode 77, 141, and 355 on paper with <a href="#tbl-flag-bits" class="quarto-xref">Table&nbsp;<span>16.3</span></a>, then check with <code>samtools flags</code>. Count the records with bit <code>0x100</code> set two ways, <code>samtools view -c -f 0x100</code> and the <code>cut | sort | uniq -c</code> table of §4; both must give 3,232.</li>
+<li><strong>Read one record.</strong> Pick a record with flag 163 from your BAM. In <code>NOTEBOOK.md</code>, fill in the last column of <a href="#tbl-sam-fields" class="quarto-xref">Table&nbsp;<span>16.3</span></a> for it: decode the flag, add up the CIGAR, and find its mate.</li>
+<li><strong>Flags by hand, then by samtools.</strong> Decode 77, 141, and 355 on paper with <a href="#tbl-flag-bits" class="quarto-xref">Table&nbsp;<span>16.4</span></a>, then check with <code>samtools flags</code>. Count the records with bit <code>0x100</code> set two ways, <code>samtools view -c -f 0x100</code> and the <code>cut | sort | uniq -c</code> table of §4; both must give 3,232.</li>
 <li><strong>Sizes.</strong> Make the SAM and the CRAM of §6 if you have not. Then compress the SAM with <code>pixi run bgzip -c ch16/SRR6357070.sam &gt; ch16/SRR6357070.sam.bgz</code> (bgzip comes with HTSlib) and index the result with <code>samtools index</code>. Does it index, unlike the plain <code>.sam.gz</code>? Does a region query on it give 13,267? What does that tell you about BGZF? (bgzip itself is <a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>’s.)</li>
 <li><strong>Break it, read it, fix it.</strong> For each of §9’s cases (a) to (e), record the exact message and exit status in <code>NOTEBOOK.md</code>, then fix it and show that the fix worked: (a) and (b) a fresh copy that passes a full <code>view -c</code> with 103,232; (c) <code>samtools index</code> on the copy, then the region query with 13,267 and no warning; (d) the name from <code>samtools view -H</code>, then 13,267; (e) the restored FASTA, then a full read with exit status 0.</li>
 <li><strong>(Optional; needs <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s local data step.) A second run.</strong> In a copy of the script, change <code>RUN</code> to <code>SRR6357072</code> and <code>SAMPLE</code> to <code>WT_REP2</code>, run it, and compare the two <code>flagstat</code> files and STAR logs in one small table. Then compare your <code>SRR6357072</code> BAM’s size with Chapter 1’s 3.3 MB for nf-core’s <code>WT_REP2</code> BAM

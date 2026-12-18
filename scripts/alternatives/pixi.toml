@@ -1,0 +1,34 @@
+# Environment for checking the book's Alternatives boxes (STYLE-GUIDE §3).
+# Not the book environment: readers never install this. It holds the
+# tools the boxes compare with the book's own, so the scripts
+# scripts/chNN_alternatives.* can reproduce every output a box shows.
+# Run from the reader's project folder (~/bioinf-computing):
+#   pixi run --manifest-path <book repo>/scripts/alternatives/pixi.toml \
+#     Rscript <book repo>/scripts/ch14_alternatives.R
+# Add a package here when a box needs it; never add it to setup/pixi.toml.
+
+[workspace]
+name = "bioinf-computing-alternatives"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64", "osx-64"]
+
+[dependencies]
+# R: base R readers, data.table, and readr/dplyr to compare with
+r-base = "4.4.*"
+r-readr = ">=2.2.0,<3"
+"r-data.table" = ">=1.18.6.1,<2"
+r-dplyr = ">=1.2.1,<2"
+# Python: pandas to compare with, and Polars
+python = "3.12.*"
+pandas = ">=3.1.2,<4"
+polars = ">=2.2.0,<3"
+pyarrow = ">=26.0.1,<27"
+# Terminal tools
+seqkit = ">=2.14.0,<3"
+seqtk = ">=1.5,<2"
+samtools = ">=1.24,<2"
+hisat2 = ">=2.2.3,<3"
+
+[activation.env]
+# An old R user library on the author's Mac crashes R; ignore it.
+R_LIBS_USER = "NULL"

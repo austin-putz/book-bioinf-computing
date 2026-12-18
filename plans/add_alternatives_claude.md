@@ -1,0 +1,245 @@
+---
+title: "Alternatives boxes: plan"
+subtitle: "Temporary plan, one step per session. Delete it (and its CLAUDE.md line) when every row of the status table is committed."
+date: 2026-12-17
+---
+
+## Why this exists
+
+Readers learn one tool for each job (readr, pandas, seqkit, STAR, …),
+but their lab's code may use another (`fread()`, Polars, seqtk,
+HISAT2). An **alternatives box** lets them read that code and tells
+them what to check if they switch tools.
+
+Demo page (layout A, approved 2026-12-17, after a Codex review of the
+mock-up): `../book-bioinf-theme/example/alternatives.qmd`.
+
+## Decisions (Austin, 2026-12-17)
+
+1. **Layout A.** A callout that is always open. Under its title: one
+   sentence naming the book's tool, then a table, then one **If you
+   swap:** line. Add a short code box only where the syntax looks
+   foreign (data.table's `[ ]` join). No language tabs and no collapsed
+   box.
+2. **One full box per job**, in the chapter that teaches the job in
+   depth. Any other chapter or Part that meets the job gets one
+   sentence naming the best-known alternatives and a link to the box.
+   No box is repeated.
+3. **A data.table box in Chapter 12**, beside `tbl-base-vs-tidy`.
+4. **Alternatives are read-only.** They stay out of the book
+   environment (`setup/pixi.toml`), so the catch-up script and its
+   tests are unaffected. Every output or number shown is reproduced by
+   a script in its own environment (see *Checking*, below).
+5. **Start with Chapter 14 (reading) and Chapter 16 (STAR)**; Austin
+   reviews both before the rest.
+
+## The box: rules (go into STYLE-GUIDE §3 in step 1)
+
+- Markup: `::: {.callout-note .alternatives icon=false}`, title
+  `## Alternatives: <the job>` (e.g. "reading a table"). The theme
+  draws a double edge and a ⇄ before the title.
+- Place it after the book's own tool has been run and explained,
+  never before. It counts toward the ~3 callouts per screen.
+- Open with one sentence: "This book uses X. In other people's code
+  you will also meet:"
+- The table has a caption and a `tbl-alt-…` label, like every table.
+  Columns:
+  - **Same job in other code:** *In their code* (the actual call),
+    *From* (language and package, linked to official docs), *What is
+    different*. A terminal tool uses *Job*, *this book's command*,
+    *In their code*.
+  - **Choosing a tool:** *Tool*, *In place of X?*, *What is
+    different*. Say plainly when a tool does a different job (Salmon
+    does not replace STAR if you need a genome BAM).
+  - At most ~5 rows. Longer tool lists: link to Appendix B.
+- End with **If you swap:** one or two sentences giving a check
+  readers can run on their own data, tied to something the chapter
+  showed. State tool behavior only as tested on the stated file and
+  versions (the Polars mistake: it does read `00123` as 123 when every
+  ID looks like a number).
+- Code inside a box follows STYLE-GUIDE §6 (transcripts, comments,
+  package named in the comment).
+- Official links only (CLAUDE.md, *Writing and visuals*).
+
+## Checking
+
+- One environment for all alternatives:
+  `scripts/alternatives/pixi.toml` + `pixi.lock` (not the book's).
+  It holds r-base 4.4, r-data.table, r-readr, r-dplyr, python 3.12,
+  pandas, polars, seqtk, samtools 1.24, hisat2 (add more as needed).
+  Not on readers' machines; MIT like all scripts.
+- One script per chapter that shows any alternative:
+  `scripts/chNN_alternatives.{R,py,sh}`. Run with
+  `pixi run --manifest-path scripts/alternatives/pixi.toml …`, from
+  the reader's project folder (`~/bioinf-computing`) as the chapter's
+  other value scripts are. It prints every value or output the box
+  shows and stops if one differs (same pattern as `scripts/ch16_values.sh`).
+- Mac note: set `R_LIBS_USER=NULL` (old user library; see memory).
+  Put it in that `pixi.toml`'s `[activation.env]`, as the book's does.
+- Outputs verified on 2026-12-17 (Intel Mac, data.table 1.18.6.1,
+  readr 2.2.0, R 4.4.3, pandas 3.1.2, Polars 2.2.0, seqkit 2.14.0,
+  seqtk 1.5, samtools 1.24, HISAT2 2.2.3). Rerun them; do not copy
+  them unchecked:
+  - all-numeric IDs (`00123`): readr keeps text; base R, `fread()`,
+    pandas, and Polars read integers. `ch14/ids.csv` (with `NA`, a
+    space) reads as text in Polars, as integers in `fread()`;
+  - `conditions[runs, on = "sample"]` gives the 5 rows of the
+    left join; base `merge(..., all.x = TRUE)` sorts by `sample`;
+  - seqkit, samtools, seqtk give `ACCCTCCATT` for `I:121-130`; seqkit
+    writes `.fai` (`.seqkit.fai` only with `-f`);
+  - `seqtk seq -r` reverse-complements; `seqkit seq -r` only reverses
+    (`-p` complements);
+  - HISAT2 on SRR6357070 (default settings, own index of `genome.fa`):
+    80.33 % overall; read `SRR6357070.25017281` MAPQ 60 at 164478
+    (STAR: 255). `samtools view -c -q 255`: STAR BAM 81,790, HISAT2
+    0; `-q 60` on HISAT2: 79,498.
+
+## Steps
+
+One step per session. Each step starts after a `/compact` or in a new
+session, with this prompt:
+
+> Do step N of `plans/add_alternatives_claude.md`. Read only that file,
+> STYLE-GUIDE §3 and §6, and the chapter sections the step names
+> (find them with grep; do not read whole chapters). Draft, render,
+> check in the browser, run the step's checks, and stop for my review
+> before committing.
+
+After Austin approves: commit (theme first, then the book), and
+update the status table here.
+
+### Step 1: the theme and the rules
+
+- `../book-bioinf-theme`: move the mock-up's CSS into
+  `_extensions/bioinf/bioinf-rules.scss` (callout section, after
+  `.misconception`); check light and dark.
+- STYLE-GUIDE §3: add the row to the callout table and the rules
+  above. §5: note that `tbl-alt-` tables live in alternatives boxes.
+- `example/alternatives.qmd`: turn the mock-up into the demo page
+  (layout A only, one box of each kind: same job, choosing a tool,
+  with code). Remove layouts B and C and the Part 3 list.
+- Commit in the theme repo (local only, no remote). Copy into this
+  book the way the last updates were made (`_extensions/bioinf/`,
+  commit "Theme: alternatives callout from book-bioinf-theme <hash>").
+- `../CLAUDE.md`, *Writing and visuals* → Callouts: add "alternatives"
+  to the fixed vocabulary. This book's `CLAUDE.md`, *Files*: one line
+  for this plan.
+- Make `scripts/alternatives/pixi.toml` and its lock.
+- Checks: theme example renders; `quarto render` of one chapter of
+  this book shows no change.
+
+Checklist (2026-12-17):
+
+- [x] CSS in `bioinf-rules.scss`; light and dark checked
+- [x] STYLE-GUIDE §3 row and rules; §5 note
+- [x] `example/alternatives.qmd` reduced to the demo page (four
+  boxes: same job, terminal tool, with code, choosing a tool)
+- [x] `../CLAUDE.md` callout vocabulary; this book's `CLAUDE.md` line
+- [x] `scripts/alternatives/pixi.toml` + `pixi.lock` (linux-64,
+  osx-64; versions match *Checking*; sambamba, pyfaidx left out
+  until a box needs them)
+- [x] example renders; Chapter 14 HTML identical before and after
+  the theme copy (apart from the stylesheet's file name)
+- [x] Austin's review (approved 2026-12-17; Codex's review deleted)
+- [x] commits: theme `c4ba585`, theme copy `0141c6d`, book files,
+  series `CLAUDE.md`
+
+### Step 2: Chapter 14, reading and joining (review gate)
+
+- Box *Alternatives: reading a table* next to `tbl-reader-defaults`
+  (§ *Identifiers, column types, and missing tokens*). Rows: base
+  R, `fread()`, `pd.read_table()`, Polars. If you swap: declare the
+  ID column as text (`colClasses`, `dtype`, `schema_overrides`), then
+  check its type, values, and column names before a join.
+- Box *Alternatives: joining two tables* after *Inner and left
+  joins*. Rows: base `merge()`, data.table, Polars (with
+  `maintain_order="left"`). One transcript:
+  `conditions[runs, on = "sample"]` only. If you swap: unmatched keys,
+  extra rows, row order; line up with a count matrix by name.
+- `tbl-read-write-tables` *Reference* paragraph: point to the box
+  instead of naming `fread()` and Polars again.
+- `scripts/ch14_alternatives.R` and `.py`.
+- Checks: `quarto render chapters/14-tabular-data.qmd`; browser (both
+  boxes, light and dark, no table overflow, ≤3 callouts per screen);
+  the scripts pass; `make check`.
+- **Stop. Austin reviews before step 3.**
+
+### Step 3: Chapter 16, STAR (review gate)
+
+- Box *Alternatives: aligning RNA-seq reads* after the alignment
+  script has run (§ *Make a BAM to study*). Rows: HISAT2, minimap2
+  `-ax splice`, Salmon and kallisto, BWA and Bowtie2 (no). If you
+  swap: that tool's own index, and look up its MAPQ scale before
+  filtering (link to the MAPQ section).
+- In the MAPQ section (near the misconception "MAPQ 255, or MAPQ ≥
+  30, …"): the HISAT2 example as text, with the numbers.
+- Optional, Austin to say: after *Sorting and indexing*, a short
+  box comparing `samtools sort` with Picard `SortSam` and `sambamba
+  sort` (check: output coordinate-sorted, index built from that BAM).
+- `scripts/ch16_alternatives.sh`: builds the HISAT2 index in a
+  temporary folder, aligns, and checks the numbers above.
+- Checks as in step 2.
+- **Stop. Austin reviews; adjust the rules in STYLE-GUIDE if the two
+  boxes taught us something, before step 4.**
+
+### Step 4: Chapter 12 (data.table) and Chapter 13 (Polars)
+
+- Chapter 12: box *Alternatives: data.table code* after
+  `tbl-base-vs-tidy` (§ *Reading base R*). Rows: keep rows, keep
+  columns, add a column (`:=`), count per group. If you swap: `:=`
+  changes the table itself. In `tbl-base-vs-tidy`, add `read.csv()`
+  beside `read.delim()`; in `tbl-read-functions`, link to Chapter
+  14's box.
+- Chapter 13: the *Extension: Polars* paragraph links to Chapter 14's
+  box.
+- Script: extend `scripts/ch14_alternatives.R` or add
+  `scripts/ch12_alternatives.R`.
+
+### Step 5: Chapter 15, seqkit and record readers
+
+- Box *Alternatives: working with FASTA and FASTQ files* after the
+  `.fai` example (§ *The `.fai` index*), plain FASTA in both region
+  rows. Rows as in the mock-up. If you swap: `-r`.
+- One sentence (not a box) after the Biostrings/Biopython tabs:
+  ShortRead, pysam's `FastxFile`, pyfaidx, linked.
+- `scripts/ch15_alternatives.sh`.
+
+### Step 6: Appendix B (FastQC) and the later chapters
+
+- Appendix B: box *Alternatives: checking read quality* after the
+  FastQC card (fastp, `seqkit stats -a`, NanoPlot, MultiQC). If you
+  swap: raw or filtered reads, and how the number is calculated
+  (link to Chapter 15's two averages).
+- Chapter 26 stub: add "MultiQC and its alternatives (link to
+  Appendix B)" to the planned topics, and the same in
+  `PLAN_CHAPTERS.md`.
+- Chapter 17: one sentence at the first overlap example linking to
+  its bedtools / GenomicRanges / PyRanges summary row.
+- Chapter 18: one sentence linking the Parquet examples to Polars
+  `scan_parquet()` and Chapter 19's DuckDB.
+- Chapter 20: a note after `tbl-ch20-read-routes`: `fastq-dump` in
+  older scripts, and nf-core/fetchngs for many accessions (Chapter
+  26).
+- Check every statement against the tool's docs; no new outputs
+  unless a script shows them.
+
+### Step 7: wrap-up
+
+- Reread every box together: same voice, same columns, no box
+  repeated, links work (`curl` each).
+- `index.qmd` needs no change. `make check`; render the whole book.
+- Delete this plan and its CLAUDE.md line; keep the rules in
+  STYLE-GUIDE. Delete the scratch environment in the session's
+  scratchpad if it is still there.
+
+## Status
+
+| Step | What | Status |
+|:-----|:-----|:-------|
+| 1 | theme, STYLE-GUIDE, CLAUDE.md, alternatives env | done 2026-12-17 |
+| 2 | Chapter 14 (review gate) | to do |
+| 3 | Chapter 16 (review gate) | to do |
+| 4 | Chapters 12 and 13 | to do |
+| 5 | Chapter 15 | to do |
+| 6 | Appendix B; Chapters 17, 18, 20, 26 | to do |
+| 7 | wrap-up | to do |

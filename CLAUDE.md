@@ -107,6 +107,11 @@ missing (another clone), carry on without it.
     (transcripts, comments, packages), with Chapter 15 before/after
     examples and a status table. Delete it, and this line, when every
     chapter is done.
+  - `add_alternatives_claude.md` (temporary): plan for the
+    *Alternatives* boxes (STYLE-GUIDE §3), one step per session, with
+    a status table. Their outputs are checked in their own
+    environment, `scripts/alternatives/` (not the book's). Delete the
+    plan, and this line, when every step is committed.
 - `_quarto.yml`: the book config, started from the theme's
   `example/_quarto.yml`. Its `chapters:` list mirrors `PLAN_CHAPTERS.md`
   (one `part:` per Part); keep the two in step.

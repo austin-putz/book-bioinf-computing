@@ -107,11 +107,6 @@ missing (another clone), carry on without it.
     (transcripts, comments, packages), with Chapter 15 before/after
     examples and a status table. Delete it, and this line, when every
     chapter is done.
-  - `add_alternatives_claude.md` (temporary): plan for the
-    *Alternatives* boxes (STYLE-GUIDE §3), one step per session, with
-    a status table. Their outputs are checked in their own
-    environment, `scripts/alternatives/` (not the book's). Delete the
-    plan, and this line, when every step is committed.
 - `_quarto.yml`: the book config, started from the theme's
   `example/_quarto.yml`. Its `chapters:` list mirrors `PLAN_CHAPTERS.md`
   (one `part:` per Part); keep the two in step.
@@ -164,6 +159,9 @@ missing (another clone), carry on without it.
 - `scripts/`: code that produces numbers or files shown in the book, named
   by chapter (e.g., `ch01_file_sizes.R` measures Chapter 1's file sizes).
   Code, so MIT. The chapter names the script beside the result.
+  Outputs in *Alternatives* boxes (STYLE-GUIDE §3) are checked by
+  `*_alternatives.*` in their own environment, `scripts/alternatives/`,
+  not the book's.
 - `figures/`: hand-drawn SVGs, named after their figure label without
   `fig-` (e.g., `fastq-record.svg` for `fig-fastq-record`). Screenshots
   of open-source tools on the book's data are PNGs, same naming

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -99,9 +99,9 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
@@ -847,7 +847,7 @@ div.csl-indent {
 <li>Prove a fresh run works (<a href="#sec-r-essentials-errors" class="quarto-xref"><span>Section 12.9</span></a>).</li>
 <li>Write and render the report (<a href="#sec-r-essentials-report" class="quarto-xref"><span>Section 12.10</span></a>).</li>
 </ol>
-<p>1 and <a href="#sec-r-essentials-packages" class="quarto-xref"><span>Section 12.7</span></a> explain what the script’s checks and <code>library()</code> lines do, and the missing-value and label exercises test them; read them next. <a href="#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a> can wait if the terminal route works; <a href="#sec-r-essentials-later" class="quarto-xref"><span>Section 12.11</span></a> is for recognition. Tables marked <em>for reference</em> need not be learned row by row.</p>
+<p><a href="#sec-r-essentials-select" class="quarto-xref"><span>Section 12.6</span></a> and <a href="#sec-r-essentials-packages" class="quarto-xref"><span>Section 12.7</span></a> explain what the script’s checks and <code>library()</code> lines do, and the missing-value and label exercises test them; read them next. <a href="#sec-r-essentials-vscode" class="quarto-xref"><span>Section 12.3</span></a> can wait if the terminal route works; <a href="#sec-r-essentials-later" class="quarto-xref"><span>Section 12.11</span></a> is for recognition. Tables marked <em>for reference</em> need not be learned row by row.</p>
 </section>
 <section id="sec-r-essentials-console" class="level2" data-number="12.2">
 <h2 data-number="12.2" class="anchored" data-anchor-id="sec-r-essentials-console"><span class="header-section-number">12.2</span> The console and a first script</h2>
@@ -4275,10 +4275,7 @@ Figure&nbsp;12.11: The parts of the supplied script, in file order (abridged). Y
 <li><strong><code>library()</code> lines</strong>, inside <code>suppressPackageStartupMessages()</code> so the packages’ start-up notes do not clutter the output.</li>
 <li>A <strong>settings block</strong>: paths, <code>min_count</code>, output names, one per line, with comments. This is what you change.</li>
 <li>An <strong>optional argument</strong>: <code>commandArgs(trailingOnly = TRUE)</code> is the words after the script’s name on the command line (<code>$1</code> in a bash script, <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>); here the first one replaces the count table’s path. Scripts with many options use a package for them (<a href="34-reusable-code.html" class="quarto-xref"><span>Chapter 34</span></a>).</li>
-<li><strong>Checks</strong> with messages that say what is wrong: the count checks from <a href="#sec-r-essentials-read" class="quarto-xref"><span>Section 12.5</span></a> and the label checks from
-<ol class="example" type="1">
-<li><code>stop()</code> ends the script with an error, so nothing below runs on bad input.</li>
-</ol></li>
+<li><strong>Checks</strong> with messages that say what is wrong: the count checks from <a href="#sec-r-essentials-read" class="quarto-xref"><span>Section 12.5</span></a> and the label checks from <a href="#sec-r-essentials-select" class="quarto-xref"><span>Section 12.6</span></a>. <code>stop()</code> ends the script with an error, so nothing below runs on bad input.</li>
 <li><strong>The work</strong>: the summary table, and the plot object.</li>
 <li><strong>Writing</strong>: each output is first written to a temporary file <strong>in the same folder</strong> (<code>tempfile(tmpdir = …, fileext = …)</code>; <code>ggsave()</code> needs the extension to pick the format), then renamed to its real name. <code>file.rename()</code> returns <code>TRUE</code> or <code>FALSE</code>, and the script stops if it is <code>FALSE</code>. As in <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>, a crash halfway never leaves a half-written file under the real name. Each output is protected <strong>on its own</strong>, though: if saving the plot failed after the table was renamed, you would have a new table beside an old plot. So render the report only after both <code>wrote</code> lines have appeared.</li>
 <li><strong><code>message()</code></strong> for each output written. <code>message()</code> goes to standard error and <code>cat()</code>/<code>print()</code> to standard output (<a href="06-text-tools.html#sec-text-tools-streams" class="quarto-xref"><span>Section 6.4</span></a>), so a log captures both only with <code>2&gt;&amp;1</code>, or in a job’s <code>--output</code> file, which gets both.</li>

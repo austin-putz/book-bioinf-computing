@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -99,9 +99,9 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
@@ -1205,7 +1205,7 @@ Table&nbsp;16.1: Other aligners you will meet. HISAT2 2.2.3, minimap2 2.31, BWA 
 </section>
 <section id="sec-sam-bam-cram-sam" class="level2" data-number="16.3">
 <h2 data-number="16.3" class="anchored" data-anchor-id="sec-sam-bam-cram-sam"><span class="header-section-number">16.3</span> SAM: the header and the eleven fields</h2>
-<p>1 opened with one read, <code>SRR6357070.25017281</code>. Here it is again, now placed on the genome. <code>samtools view</code> prints a BAM’s records as text, one per line; given a region, it prints only the records there. The region must reach the second mate’s start too, so it runs to 164,567:</p>
+<p><a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> opened with one read, <code>SRR6357070.25017281</code>. Here it is again, now placed on the genome. <code>samtools view</code> prints a BAM’s records as text, one per line; given a region, it prints only the records there. The region must reach the second mate’s start too, so it runs to 164,567:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -3684,7 +3684,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> logs</span>
 <span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a><span class="ex">sbatch</span> jobs/08_align.sbatch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The script sets <code>THREADS</code> from <code>$SLURM_CPUS_PER_TASK</code>, so STAR’s <code>--runThreadN</code> and samtools’ <code>-@</code> use the CPUs the job asked for, no more (<a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a>). On Nova and on Ceres the job took about a minute and <code>sacct</code> showed a peak memory (<code>MaxRSS</code>) of 0.6 GB; every count matched the laptop’s. Three points matter more for real BAMs, which are a few GB per sample (1):</p>
+<p>The script sets <code>THREADS</code> from <code>$SLURM_CPUS_PER_TASK</code>, so STAR’s <code>--runThreadN</code> and samtools’ <code>-@</code> use the CPUs the job asked for, no more (<a href="10-hpc-slurm.html#sec-hpc-slurm-resources" class="quarto-xref"><span>Section 10.7</span></a>). On Nova and on Ceres the job took about a minute and <code>sacct</code> showed a peak memory (<code>MaxRSS</code>) of 0.6 GB; every count matched the laptop’s. Three points matter more for real BAMs, which are a few GB per sample (<a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>):</p>
 <ol type="1">
 <li><strong>Memory is per thread.</strong> <code>samtools sort -m</code> (768 MiB by default) is an approximate amount <strong>per thread</strong>, not a ceiling for the job: <code>-@ 4 -m 2G</code> can use about 8 GiB plus overhead once the BAM is big enough to fill the buffers (a small BAM like this one uses far less). Plan for it in <code>--mem</code>, or a large sort is killed for memory (<a href="10-hpc-slurm.html#sec-hpc-slurm-failures" class="quarto-xref"><span>Section 10.8</span></a>).</li>
 <li><strong>Temporary files go beside the output, unless <code>-T</code> says otherwise.</strong> When the records do not fit in memory, sort writes them out in pieces and merges them. With <code>-m 1M</code> and <code>TMPDIR</code> set to another folder, the book saw 28 temporary files appear beside the output and none in <code>TMPDIR</code>: samtools does not read <code>TMPDIR</code> (<a href="07-linux-system.html" class="quarto-xref"><span>Chapter 7</span></a>). The script passes <code>-T</code> with a folder that <code>mktemp</code> made in <code>$TMPDIR</code>, so its temporary files land on the node’s local disk (<a href="10-hpc-slurm.html#sec-hpc-slurm-storage" class="quarto-xref"><span>Section 10.3</span></a>) in a folder no other job uses. On Nova and Ceres, <code>$TMPDIR</code> in a job is <code>/tmp</code>, a folder private to the job and emptied when it ends; on a cluster where <code>/tmp</code> is shared, the <code>mktemp</code> name keeps jobs apart. Never point them at a home folder with a small quota.</li>
@@ -3781,10 +3781,7 @@ SRR6357070.25017281 99 164477 101M 255 1</code></pre>
 <li><strong>Flags by hand, then by samtools.</strong> Decode 77, 141, and 355 on paper with <a href="#tbl-flag-bits" class="quarto-xref">Table&nbsp;<span>16.4</span></a>, then check with <code>samtools flags</code>. Count the records with bit <code>0x100</code> set two ways, <code>samtools view -c -f 0x100</code> and the <code>cut | sort | uniq -c</code> table of §4; both must give 3,232.</li>
 <li><strong>Sizes.</strong> Make the SAM and the CRAM of §6 if you have not. Then compress the SAM with <code>pixi run bgzip -c ch16/SRR6357070.sam &gt; ch16/SRR6357070.sam.bgz</code> (bgzip comes with HTSlib) and index the result with <code>samtools index</code>. Does it index, unlike the plain <code>.sam.gz</code>? Does a region query on it give 13,267? What does that tell you about BGZF? (bgzip itself is <a href="17-intervals-variants.html" class="quarto-xref"><span>Chapter 17</span></a>’s.)</li>
 <li><strong>Break it, read it, fix it.</strong> For each of §9’s cases (a) to (e), record the exact message and exit status in <code>NOTEBOOK.md</code>, then fix it and show that the fix worked: (a) and (b) a fresh copy that passes a full <code>view -c</code> with 103,232; (c) <code>samtools index</code> on the copy, then the region query with 13,267 and no warning; (d) the name from <code>samtools view -H</code>, then 13,267; (e) the restored FASTA, then a full read with exit status 0.</li>
-<li><strong>(Optional; needs <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s local data step.) A second run.</strong> In a copy of the script, change <code>RUN</code> to <code>SRR6357072</code> and <code>SAMPLE</code> to <code>WT_REP2</code>, run it, and compare the two <code>flagstat</code> files and STAR logs in one small table. Then compare your <code>SRR6357072</code> BAM’s size with Chapter 1’s 3.3 MB for nf-core’s <code>WT_REP2</code> BAM
-<ol class="example" type="1">
-<li>and give one reason they differ.</li>
-</ol></li>
+<li><strong>(Optional; needs <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>’s local data step.) A second run.</strong> In a copy of the script, change <code>RUN</code> to <code>SRR6357072</code> and <code>SAMPLE</code> to <code>WT_REP2</code>, run it, and compare the two <code>flagstat</code> files and STAR logs in one small table. Then compare your <code>SRR6357072</code> BAM’s size with Chapter 1’s 3.3 MB for nf-core’s <code>WT_REP2</code> BAM (<a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>) and give one reason they differ.</li>
 <li><strong>(Optional) Flags in code.</strong> In your tab, count records per FLAG value (R: <code>table()</code> of <code>scanBam(bf, param = ScanBamParam(what = "flag"))[[1]]$flag</code>; Python: a <code>collections.Counter</code> of <code>a.flag</code> over <code>fetch(until_eof=True)</code>) and compare with §4’s table: the ten values must match.</li>
 </ol>
 </section>

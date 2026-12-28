@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -99,9 +99,9 @@ div.csl-indent {
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-76fa0636f8f0471db87466b1bb44c0ae.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../site_libs/bootstrap/bootstrap-02673cf3e4b43f628e685f6e03bd22dc.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
@@ -801,7 +801,7 @@ div.csl-indent {
 </div>
 <section id="sec-linux-system-intro" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="sec-linux-system-intro"><span class="header-section-number">7.1</span> What this chapter does</h2>
-<p>Part I asked you to run several “system” commands on trust. In <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> you pasted a block into <code>~/.bash_profile</code> (Mac) that put the GNU tools first on your <code>PATH</code>. In 1 the pixi installer added a line to <code>~/.bashrc</code>, bare <code>seqkit</code> said <code>command not found</code> while <code>pixi run seqkit</code> worked, and <code>export EDITOR=nano</code> lasted only until the terminal closed. In <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>, <code>chmod a-w</code> made the raw reads read-only, yet <code>rm -f</code> could still delete a read-only file in a writable folder. This chapter explains each of these, so that when one goes wrong you know where to look.</p>
+<p>Part I asked you to run several “system” commands on trust. In <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> you pasted a block into <code>~/.bash_profile</code> (Mac) that put the GNU tools first on your <code>PATH</code>. In <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a> the pixi installer added a line to <code>~/.bashrc</code>, bare <code>seqkit</code> said <code>command not found</code> while <code>pixi run seqkit</code> worked, and <code>export EDITOR=nano</code> lasted only until the terminal closed. In <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>, <code>chmod a-w</code> made the raw reads read-only, yet <code>rm -f</code> could still delete a read-only file in a writable folder. This chapter explains each of these, so that when one goes wrong you know where to look.</p>
 <p>The chapter has two halves, and it works well as two sittings. The first is about <strong>who may do what and how commands are found</strong>: permissions, making a script run, <code>PATH</code>, environment variables, and the startup files that set them. The second is about <strong>the running system</strong>: processes, disk space, the differences between Linux and macOS tools, Linux distributions, and Windows line endings.</p>
 <p>Commands run on your laptop. Everything that changes files happens in this chapter’s practice folder, <code>~/bioinf-computing/ch07</code>; in the project, <code>~/bioinf-computing</code>, you only look (<code>ls -l</code>, <code>du</code>). Two things you will deliberately change outside it: a few lines in your <code>~/.bashrc</code> (<a href="#sec-linux-system-startup" class="quarto-xref"><span>Section 7.6</span></a>, with a backup first) and your notes in <code>NOTEBOOK.md</code>. Make the practice folder:</p>
 <div class="code-with-filename">
@@ -1107,7 +1107,7 @@ Table&nbsp;7.1: What each letter allows, on a file and on a folder, and the mess
 <li>how: <code>+</code> add, <code>-</code> remove, <code>=</code> set exactly;</li>
 <li>what: <code>r</code>, <code>w</code>, <code>x</code>.</li>
 </ul>
-<p>You have used it twice already: <code>chmod a-w</code> (remove write for all, <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>) and <code>chmod 700 ~/.ssh</code> (1). The second is the <strong>octal</strong> form: one digit per class, each the sum of <code>r</code> = 4, <code>w</code> = 2, <code>x</code> = 1 (<a href="#fig-permission-string" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>). So <code>7</code> = <code>rwx</code>, <code>6</code> = <code>rw-</code>, <code>5</code> = <code>r-x</code>, <code>4</code> = <code>r--</code>, <code>0</code> = <code>---</code>, and <code>700</code> means the owner may do everything and nobody else anything. GNU <code>stat</code> prints both forms (macOS’s own <code>stat</code> has different options: <a href="#sec-linux-system-gnu-bsd" class="quarto-xref"><span>Section 7.9</span></a>):</p>
+<p>You have used it twice already: <code>chmod a-w</code> (remove write for all, <a href="03-organizing-projects.html" class="quarto-xref"><span>Chapter 3</span></a>) and <code>chmod 700 ~/.ssh</code> (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>). The second is the <strong>octal</strong> form: one digit per class, each the sum of <code>r</code> = 4, <code>w</code> = 2, <code>x</code> = 1 (<a href="#fig-permission-string" class="quarto-xref">Figure&nbsp;<span>7.1</span></a>). So <code>7</code> = <code>rwx</code>, <code>6</code> = <code>rw-</code>, <code>5</code> = <code>r-x</code>, <code>4</code> = <code>r--</code>, <code>0</code> = <code>---</code>, and <code>700</code> means the owner may do everything and nobody else anything. GNU <code>stat</code> prints both forms (macOS’s own <code>stat</code> has different options: <a href="#sec-linux-system-gnu-bsd" class="quarto-xref"><span>Section 7.9</span></a>):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -1383,7 +1383,7 @@ Table&nbsp;7.3: Two special permissions on shared folders (overview).
 <p>Both folders have the setgid <code>s</code>, so the new file belongs to the lab’s group, not to your main group (<code>domain users</code> on Nova). It is <code>rw-rw-r--</code> because Nova’s umask is <code>0002</code>, so your labmates can edit it. The group folder also has a capital <code>T</code>. That is the sticky bit on a folder that others can’t enter (no <code>x</code> for other); a lowercase <code>t</code> means the sticky bit plus <code>x</code>. The <code>.</code> after each permission string means the file has an SELinux security label, which you can ignore. Delete the test file with <code>rm group_test</code> when you are done.</p>
 <p>SCINet’s Ceres follows the same pattern in <code>/project/&lt;name&gt;</code>, owned by <code>root</code> and the group <code>proj-&lt;name&gt;</code>, with two differences. Your main group there is a personal group named after you, so without the setgid <code>s</code> your files would belong to a group nobody else is in. And the umask is <code>0027</code>, so the same <code>touch</code> gives <code>-rw-r-----</code>, and a folder you make gives <code>drwxr-s---</code>: your lab can read and enter, but not edit or add files, until you run <code>chmod g+w</code> on them. Atlas, SCINet’s other cluster, gives the same results; its project folder is <code>drwxrws---</code>, without the sticky <code>T</code> and without the SELinux <code>.</code>.</p>
 <p>The <a href="https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html">GNU coreutils manual</a> describes all of this in full.</p>
-<p><strong>Administrators and <code>sudo</code>.</strong> On your laptop, <code>sudo</code> runs one command as the administrator (<code>root</code>), for changes to the system itself, such as installing packages with <code>apt</code>. Never use it to fix permissions on your own files: files created by <code>root</code> in your home folder are a new problem. On a cluster you are not an administrator and this book never needs <code>sudo</code>: the book environment and later ones install into your own folders (1, <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a>).</p>
+<p><strong>Administrators and <code>sudo</code>.</strong> On your laptop, <code>sudo</code> runs one command as the administrator (<code>root</code>), for changes to the system itself, such as installing packages with <code>apt</code>. Never use it to fix permissions on your own files: files created by <code>root</code> in your home folder are a new problem. On a cluster you are not an administrator and this book never needs <code>sudo</code>: the book environment and later ones install into your own folders (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>, <a href="23-environments.html" class="quarto-xref"><span>Chapter 23</span></a>).</p>
 <div class="check">
 <p><strong>Check yourself.</strong> (a) A folder is <code>drwxr-xr-x</code> and owned by you; a file in it is <code>-r--r--r--</code>. Can you delete the file? (b) What does <code>chmod 640 notes.txt</code> give, as a string? (c) A folder you own is <code>drw-r--r--</code>. Can you <code>cat</code> a readable file inside it?</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
@@ -1660,7 +1660,7 @@ Figure&nbsp;7.3: What happens when you type <code>./hello.sh</code>. A path skip
 /usr/bin
 /sbin
 /bin</code></pre>
-<p>Bash searches these folders <strong>in order, top to bottom, and runs the first match</strong>. <code>~/.pixi/bin</code> is first because 1’s pixi installer added it to the front. Your list will be longer or ordered differently: Ubuntu adds <code>/usr/games</code> and <code>/snap/bin</code>, and on a Mac after <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> the GNU folders come first.</p>
+<p>Bash searches these folders <strong>in order, top to bottom, and runs the first match</strong>. <code>~/.pixi/bin</code> is first because <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>’s pixi installer added it to the front. Your list will be longer or ordered differently: Ubuntu adds <code>/usr/games</code> and <code>/snap/bin</code>, and on a Mac after <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a> the GNU folders come first.</p>
 <p><strong>Which copy runs?</strong> <code>type -a</code> asks bash for every match, in the order bash would use them:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
@@ -1689,7 +1689,7 @@ ls is /bin/ls</code></pre>
 </div>
 <p>The GNU <code>ls</code> comes first, then Apple’s own (<code>/opt/homebrew/…</code> on Apple silicon). That order is what <a href="01-orientation.html" class="quarto-xref"><span>Chapter 1</span></a>’s <code>gnubin</code> lines arranged.</p>
 <p>So the full order is: aliases, then functions (named groups of commands, <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>), then builtins, then the folders of <code>PATH</code>. Changing <code>PATH</code> cannot override an alias or builtin of the same name. <code>alias</code> alone lists your aliases; a backslash (<code>\ls</code>) or <code>command ls</code> runs the program without the alias, as you did in <a href="#sec-linux-system-permissions" class="quarto-xref"><span>Section 7.2</span></a>.</p>
-<p><strong>The book’s environment.</strong> Now the explanation 1 promised. From the project folder:</p>
+<p><strong>The book’s environment.</strong> Now the explanation <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a> promised. From the project folder:</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -1897,7 +1897,7 @@ Table&nbsp;7.5: Commands for finding out what runs.
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><strong>Reality.</strong> (From 1, now with the mechanism.) A tool runs by name only if its folder is on that shell’s <code>PATH</code>. The book environment’s folder is added by <code>pixi run</code> and <code>pixi shell</code>, for that command or shell only; a module’s by <code>module load</code>.</p>
+<p><strong>Reality.</strong> (From <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>, now with the mechanism.) A tool runs by name only if its folder is on that shell’s <code>PATH</code>. The book environment’s folder is added by <code>pixi run</code> and <code>pixi shell</code>, for that command or shell only; a module’s by <code>module load</code>.</p>
 </div>
 </div>
 <div class="check">
@@ -1987,7 +1987,7 @@ Table&nbsp;7.6: How long a variable lasts.
 <td style="text-align: left;"><code>export NAME=value</code></td>
 <td style="text-align: left;">this shell</td>
 <td style="text-align: center;">yes</td>
-<td style="text-align: left;"><code>export EDITOR=nano</code> (1)</td>
+<td style="text-align: left;"><code>export EDITOR=nano</code> (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">a line in <code>~/.bashrc</code></td>
@@ -2070,7 +2070,7 @@ Table&nbsp;7.7: Environment variables you will meet.
 <td style="text-align: left;"><code>EDITOR</code></td>
 <td style="text-align: left;">the editor tools open for you</td>
 <td style="text-align: left;">git, crontab</td>
-<td style="text-align: left;">1, <a href="21-git.html" class="quarto-xref"><span>Chapter 21</span></a></td>
+<td style="text-align: left;"><a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>, <a href="21-git.html" class="quarto-xref"><span>Chapter 21</span></a></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><code>TMPDIR</code></td>
@@ -2088,7 +2088,7 @@ Table&nbsp;7.7: Environment variables you will meet.
 <td style="text-align: left;"><code>PIXI_CACHE_DIR</code></td>
 <td style="text-align: left;">where pixi keeps downloaded packages</td>
 <td style="text-align: left;">pixi</td>
-<td style="text-align: left;">1</td>
+<td style="text-align: left;"><a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><code>SLURM_*</code></td>
@@ -2154,7 +2154,7 @@ LC_COLLATE="en_US.UTF-8"</code></pre>
 <span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> bash <span class="at">-c</span> <span class="st">'[[ $- == *i* ]] &amp;&amp; echo interactive || echo "not interactive"'</span></span>
 <span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="ex">not</span> interactive</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>(Copy these as they are; <code>&amp;&amp;</code> and <code>||</code> are <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>.) This output is from a terminal window on desktop Ubuntu, which is <strong>interactive</strong> (you type into it) but <strong>not a login</strong> shell; so is VS Code’s terminal on Linux and WSL, and a <code>bash</code> typed inside a shell. <code>bash -l</code> starts a login shell, and a <code>bash -c</code> that just runs a line is not interactive. An SSH login is both login and interactive; so is a new Ubuntu window on WSL (Windows Terminal, or <code>wsl</code> typed in PowerShell), a new Terminal window on a Mac, and VS Code’s terminal on a Mac with 1’s <code>-l</code> setting. There the first line says <code>login</code>, and bash’s own messages start with <code>-bash:</code> instead of <code>bash:</code>. Run the first two lines in each place you open a shell, including your cluster, to see what yours are.</p>
+<p>(Copy these as they are; <code>&amp;&amp;</code> and <code>||</code> are <a href="08-shell-scripts.html" class="quarto-xref"><span>Chapter 8</span></a>.) This output is from a terminal window on desktop Ubuntu, which is <strong>interactive</strong> (you type into it) but <strong>not a login</strong> shell; so is VS Code’s terminal on Linux and WSL, and a <code>bash</code> typed inside a shell. <code>bash -l</code> starts a login shell, and a <code>bash -c</code> that just runs a line is not interactive. An SSH login is both login and interactive; so is a new Ubuntu window on WSL (Windows Terminal, or <code>wsl</code> typed in PowerShell), a new Terminal window on a Mac, and VS Code’s terminal on a Mac with <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>’s <code>-l</code> setting. There the first line says <code>login</code>, and bash’s own messages start with <code>-bash:</code> instead of <code>bash:</code>. Run the first two lines in each place you open a shell, including your cluster, to see what yours are.</p>
 <p><strong>Now name it</strong> (<a href="#tbl-startup-files" class="quarto-xref">Table&nbsp;<span>7.8</span></a>, <a href="#fig-startup-files" class="quarto-xref">Figure&nbsp;<span>7.5</span></a>). These are the rules from the <a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Startup-Files.html">Bash manual</a> for the cases you will meet:</p>
 <div id="tbl-startup-files" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2304,7 +2304,7 @@ Figure&nbsp;7.5: Which startup file bash reads, by how it was started. A login s
 <p>A script that sees one of your variables usually <strong>inherited</strong> it from the shell that started it (it was exported there); that does not mean the script read <code>~/.bashrc</code>.</p>
 <section id="changing-.bashrc-safely" class="level3" data-number="7.6.1">
 <h3 data-number="7.6.1" class="anchored" data-anchor-id="changing-.bashrc-safely"><span class="header-section-number">7.6.1</span> Changing <code>~/.bashrc</code> safely</h3>
-<p>Make 1’s <code>EDITOR</code> setting permanent. First a backup, with <code>cp -n</code> so that a second try never overwrites the first backup (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>; ignore the <code>non-portable</code> warning Ubuntu’s <code>cp</code> prints):</p>
+<p>Make <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>’s <code>EDITOR</code> setting permanent. First a backup, with <code>cp -n</code> so that a second try never overwrites the first backup (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>; ignore the <code>non-portable</code> warning Ubuntu’s <code>cp</code> prints):</p>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>Terminal (laptop)</strong></pre>
@@ -2651,15 +2651,12 @@ MiB Swap:   1024.0 total,   1024.0 free,      0.0 used.   6468.1 avail Mem
 160K    /home/you/bioinf-computing/pixi.lock
 4.3M    /home/you/bioinf-computing/data
 1.3G    /home/you/bioinf-computing/.pixi</code></pre>
-<p>(With <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>sort -n</code>, <code>1.2G</code> would sort before <code>512K</code>; <code>sort -h</code> reads the units.) The book’s software is three hundred times bigger than its data. Real projects reverse that, but environments are never small, which is why they belong on storage with room for them (1).</p>
+<p>(With <a href="06-text-tools.html" class="quarto-xref"><span>Chapter 6</span></a>’s <code>sort -n</code>, <code>1.2G</code> would sort before <code>512K</code>; <code>sort -h</code> reads the units.) The book’s software is three hundred times bigger than its data. Real projects reverse that, but environments are never small, which is why they belong on storage with room for them (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>).</p>
 <p><strong>Now name it.</strong> <code>df</code> answers “how full is this disk?”; <code>du</code> answers “how much is in these folders?”. Three details make <code>du</code> less obvious than it looks:</p>
 <ul>
 <li><code>ls -l</code> on a folder shows the size of its list of names (<code>4096</code>), not of its contents (<a href="05-shell-basics.html" class="quarto-xref"><span>Chapter 5</span></a>); <code>du</code> measures the contents.</li>
 <li><code>du</code> reports space <strong>used on disk</strong>, rounded up to whole blocks, so a folder of small files uses more than the file sizes add up to: <code>du -sh ~/bioinf-computing/practice/share/run1</code> says <code>12K</code> for files totalling 86 bytes (<code>du -sh --apparent-size</code> gives the sum of sizes).</li>
-<li>Files can share space. pixi keeps downloaded packages in a <strong>cache</strong> (<code>~/.cache/rattler</code> on Linux) and links the environment’s files to it, so the same 1.3 GB shows up once: <code>du -sh ~/.cache/rattler ~/bioinf-computing/.pixi</code> counts it under whichever comes first (here <code>1.3G</code> for the cache, then <code>97M</code> for <code>.pixi</code>). On a Mac, pixi uses APFS clones instead (<code>~/Library/Caches/rattler</code>): they share space on disk too, but <code>du</code> counts them in full each time, so the two folders together look twice as big as they are. <code>PIXI_CACHE_DIR</code>
-<ol class="example" type="1">
-<li>moves the cache; it does not move an environment that already exists.</li>
-</ol></li>
+<li>Files can share space. pixi keeps downloaded packages in a <strong>cache</strong> (<code>~/.cache/rattler</code> on Linux) and links the environment’s files to it, so the same 1.3 GB shows up once: <code>du -sh ~/.cache/rattler ~/bioinf-computing/.pixi</code> counts it under whichever comes first (here <code>1.3G</code> for the cache, then <code>97M</code> for <code>.pixi</code>). On a Mac, pixi uses APFS clones instead (<code>~/Library/Caches/rattler</code>): they share space on disk too, but <code>du</code> counts them in full each time, so the two folders together look twice as big as they are. <code>PIXI_CACHE_DIR</code> (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>) moves the cache; it does not move an environment that already exists.</li>
 </ul>
 <p><a href="#tbl-disk-commands" class="quarto-xref">Table&nbsp;<span>7.10</span></a> gathers the questions.</p>
 <div id="tbl-disk-commands" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -3234,7 +3231,7 @@ Table&nbsp;7.13: The Linux distributions you are most likely to meet. The instal
 <div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="a">
-<li>Two things: AlmaLinux is in the Red Hat family, so it has no <code>apt</code> (<code>command not found</code>), and you have no <code>sudo</code> on a cluster anyway. Use the book environment (Bioconda has samtools, 1) or the site’s module (<code>module load samtools/&lt;version&gt;</code>, <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>).</li>
+<li>Two things: AlmaLinux is in the Red Hat family, so it has no <code>apt</code> (<code>command not found</code>), and you have no <code>sudo</code> on a cluster anyway. Use the book environment (Bioconda has samtools, <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>) or the site’s module (<code>module load samtools/&lt;version&gt;</code>, <a href="10-hpc-slurm.html" class="quarto-xref"><span>Chapter 10</span></a>).</li>
 <li>Linux Mint is built on Ubuntu, so Ubuntu’s instructions, with <code>apt</code>.</li>
 </ol>
 </div>
@@ -3781,7 +3778,7 @@ drwx------ 700 private</code></pre>
 </div>
 </div>
 <div class="check">
-<p><strong>Exercise 4. Make a setting permanent.</strong> Back up <code>~/.bashrc</code> with <code>cp -n</code>, then add <code>export EDITOR=nano</code> (and, on a cluster where 1 told you to, the <code>PIXI_CACHE_DIR</code> line) if it is not there yet. Prove it works in a new terminal and, if you have a cluster account, in a new SSH login. Record in <code>NOTEBOOK.md</code> which of <code>~/.bash_profile</code>, <code>~/.bash_login</code>, <code>~/.profile</code>, and <code>~/.bashrc</code> exist on each machine, and which one reads <code>~/.bashrc</code>.</p>
+<p><strong>Exercise 4. Make a setting permanent.</strong> Back up <code>~/.bashrc</code> with <code>cp -n</code>, then add <code>export EDITOR=nano</code> (and, on a cluster where <a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a> told you to, the <code>PIXI_CACHE_DIR</code> line) if it is not there yet. Prove it works in a new terminal and, if you have a cluster account, in a new SSH login. Record in <code>NOTEBOOK.md</code> which of <code>~/.bash_profile</code>, <code>~/.bash_login</code>, <code>~/.profile</code>, and <code>~/.bashrc</code> exist on each machine, and which one reads <code>~/.bashrc</code>.</p>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-33-contents" aria-controls="callout-33" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -3841,7 +3838,7 @@ drwx------ 700 private</code></pre>
 <span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a><span class="co"># .[!.]*: the hidden names too; tail -n 5: the last 5 lines</span></span>
 <span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a><span class="fu">du</span> <span class="at">-sh</span> <span class="pp">*</span> .<span class="pp">[</span><span class="ss">!.</span><span class="pp">]*</span> <span class="kw">|</span> <span class="fu">sort</span> <span class="at">-h</span> <span class="kw">|</span> <span class="fu">tail</span> <span class="at">-n</span> 5</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>In <code>top</code>, look for <code>sleep</code> in the <code>COMMAND</code> column (press <code>q</code> to quit). The largest item is <code>.pixi</code> (about 1.3 GB on Linux): Python, R, and seqkit with every library they need, for one operating system. The data are a few megabytes. Real projects have far more data, but environments are always this kind of size, which is why pixi’s cache and environments go on project storage on a cluster (1).</p>
+<p>In <code>top</code>, look for <code>sleep</code> in the <code>COMMAND</code> column (press <code>q</code> to quit). The largest item is <code>.pixi</code> (about 1.3 GB on Linux): Python, R, and seqkit with every library they need, for one operating system. The data are a few megabytes. Real projects have far more data, but environments are always this kind of size, which is why pixi’s cache and environments go on project storage on a cluster (<a href="02-book-setup.html" class="quarto-xref"><span>Chapter 2</span></a>).</p>
 </div>
 </div>
 </div>
